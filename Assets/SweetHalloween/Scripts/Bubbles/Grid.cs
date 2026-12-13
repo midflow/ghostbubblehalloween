@@ -55,7 +55,8 @@ public class Grid : MonoBehaviour
                 ball = box.GetComponent<Grid>().busy;
                 if( ball != null )
                 {
-                       ball.GetComponent<bouncer>().bounceToCatapult( transform.position );
+                    box.GetComponent<Grid>().busy = null;
+                    ball.GetComponent<bouncer>().bounceToCatapult(transform.position);
                     //ball.GetComponent<ball>().newBall = true;
 
                     busy = ball;
@@ -66,7 +67,8 @@ public class Grid : MonoBehaviour
             {
                 if( ( GamePlay.Instance.GameStatus == GameState.Playing || GamePlay.Instance.GameStatus == GameState.Win || GamePlay.Instance.GameStatus == GameState.WaitForTarget2 ) && LevelData.LimitAmount > 0 )
                 {
-                    busy = Camera.main.GetComponent<mainscript>().createFirstBall( transform.position );
+                    if (mainscript.Instance.newBall2 == null)
+                        busy = mainscript.Instance.createFirstBall(transform.position);
 
                 }
                 //box = boxFirst;

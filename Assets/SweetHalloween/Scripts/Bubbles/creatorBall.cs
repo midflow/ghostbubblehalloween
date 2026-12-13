@@ -28,6 +28,8 @@ public class creatorBall : MonoBehaviour
     public List<GameObject> squares = new List<GameObject>();
     int[] map;
     private int openingShotIndex;
+    public BoardView Board { get; private set; }
+    public bool Moving { get; private set; }
 
     // Use this for initialization
     void Start()
@@ -41,6 +43,7 @@ public class creatorBall : MonoBehaviour
         LevelData.LoadDataFromXML( mainscript.Instance.currentLevel );
 
         createMesh();
+        Board = new BoardView(squares);
         //LevelData.LoadDataFromLocal(mainscript.Instance.currentLevel);
         LoadMap( LevelData.map );
         if( LevelData.mode == ModeGame.Vertical || LevelData.mode == ModeGame.Animals )
@@ -68,8 +71,7 @@ public class creatorBall : MonoBehaviour
             pivot.gameObject.AddComponent<LockLevelRounded>();
             GamePlay.Instance.GameStatus = GameState.PreTutorial;
         }
-        Camera.main.GetComponent<mainscript>().connectNearBallsGlobal();
-        StartCoroutine( getBallsForMesh() );
+        mainscript.Instance.GetColorsInGame();
         ShowBugs();
     }
 
@@ -77,7 +79,7 @@ public class creatorBall : MonoBehaviour
     public void LoadMap( int[] pMap )
     {
         map = pMap;
-        int key = -1;
+
         for( int i = 0; i < rows; i++ )
         {
             for( int j = 0; j < columns; j++ )
@@ -91,12 +93,15 @@ public class creatorBall : MonoBehaviour
                     var bubble = createBall(GetSquare(i, j).transform.position, color, false, i);
                     if (wax || stone)
                         bubble.GetComponent<ball>().AddObstacle(color, stone);
+                    Board.Bind(i * columns + j, bubble.GetComponent<ball>(),
+                        wax || stone ? mapValue : (int)bubble.GetComponent<ColorBallScript>().mainColor);
                 }
                 else if( mapValue == 0 && LevelData.mode == ModeGame.Vertical && i == 0 )
                 {
                     GameObject star = (GameObject)Instantiate(Resources.Load("Prefabs/TargetStar"),
                         GetSquare(i, j).transform.position, Quaternion.identity);
                     openingStars.Add(star.transform);
+                    mainscript.Instance.TargetCounter1++;
                 }
             }
         }
@@ -118,10 +123,11 @@ public class creatorBall : MonoBehaviour
 
     IEnumerator MoveUpDownCor( bool inGameCheck = false )
     {
+        Moving = true;
         yield return new WaitForSeconds( 0.1f );
         if( !inGameCheck )
             GamePlay.Instance.GameStatus = GameState.BlockedGame;
-        bool up = false;
+
         List<float> table = new List<float>();
         var game = mainscript.Instance;
         float lineY = -1.3f + (inGameCheck ? game.BottomLayoutOffset : game.BoardLayoutOffset);
@@ -145,7 +151,7 @@ public class creatorBall : MonoBehaviour
                 else if( item.position.y < lineY + 1f )
                 {
                     table.Add( item.position.y );
-                    up = true;
+
                 }
             }
             i++;
@@ -154,7 +160,7 @@ public class creatorBall : MonoBehaviour
 
         if( table.Count > 0 )
         {
-            if( up ) AddMesh();
+
 
             float targetY = 0;
             table.Sort();
@@ -182,10 +188,10 @@ public class creatorBall : MonoBehaviour
             }
         }
 
-        //        Debug.Log("lift finished");
+        Moving = false;
         if( GamePlay.Instance.GameStatus == GameState.BlockedGame )
             GamePlay.Instance.GameStatus = GameState.PreTutorial;
-        else if( GamePlay.Instance.GameStatus != GameState.GameOver && GamePlay.Instance.GameStatus != GameState.Win )
+        else if (!inGameCheck && GamePlay.Instance.GameStatus != GameState.Pause)
             GamePlay.Instance.GameStatus = GameState.Playing;
 
 
@@ -245,28 +251,6 @@ public class creatorBall : MonoBehaviour
 
     }
 
-    IEnumerator getBallsForMesh()
-    {
-        GameObject[] meshes = GameObject.FindGameObjectsWithTag( "Mesh" );
-        foreach( GameObject obj1 in meshes )
-        {
-            Collider2D[] fixedBalls = Physics2D.OverlapCircleAll( obj1.transform.position, 0.2f, 1 << 9 );  //balls
-            foreach( Collider2D obj in fixedBalls )
-            {
-                obj1.GetComponent<Grid>().Busy = obj.gameObject;
-                //	obj.GetComponent<bouncer>().offset = obj1.GetComponent<Grid>().offset;
-            }
-        }
-        yield return new WaitForSeconds( 0.5f );
-    }
-
-    public void EnableGridColliders()
-    {
-        foreach( GameObject item in squares )
-        {
-            item.GetComponent<BoxCollider2D>().enabled = true;
-        }
-    }
     public void OffGridColliders()
     {
         foreach( GameObject item in squares )
@@ -316,8 +300,6 @@ public class creatorBall : MonoBehaviour
         b.transform.parent = Meshes.transform;
         b.tag = "" + color;
 
-        GameObject[] fixedBalls = GameObject.FindObjectsOfType( typeof( GameObject ) ) as GameObject[];
-        b.name = b.name + fixedBalls.Length.ToString();
         if( newball )
         {
 
@@ -440,35 +422,15 @@ public class creatorBall : MonoBehaviour
                 Vector3 v = new Vector3( transform.position.x + i * b.transform.localScale.x + offset, transform.position.y - j * b.transform.localScale.y, transform.position.z );
                 b.transform.parent = Meshes.transform;
                 b.transform.localPosition = v;
-                GameObject[] fixedBalls = GameObject.FindGameObjectsWithTag( "Mesh" );
-                b.name = b.name + fixedBalls.Length.ToString();
-                b.GetComponent<Grid>().offset = offset;
+                b.name += squares.Count.ToString();
+                var slot = b.GetComponent<Grid>();
+                slot.offset = offset;
+                slot.enabled = false; // Only launcher and reserve need Grid.Update.
                 squares.Add( b );
                 lastRow = j;
             }
         }
         creatorBall.Instance.OffGridColliders();
-
-    }
-
-    public void AddMesh()
-    {
-        GameObject Meshes = GameObject.Find( "-Meshes" );
-        float offset = 0;
-        int j = lastRow + 1;
-        for( int i = 0; i < columns; i++ )
-        {
-            if( j % 2 == 0 ) offset = 0; else offset = offsetStep;
-            GameObject b = Instantiate( thePrefab, transform.position, transform.rotation ) as GameObject;
-            Vector3 v = new Vector3( transform.position.x + i * b.transform.localScale.x + offset, transform.position.y - j * b.transform.localScale.y, transform.position.z );
-            b.transform.parent = Meshes.transform;
-            b.transform.position = v + Vector3.up * mainscript.Instance.BoardLayoutOffset;
-            GameObject[] fixedBalls = GameObject.FindGameObjectsWithTag( "Mesh" );
-            b.name = b.name + fixedBalls.Length.ToString();
-            b.GetComponent<Grid>().offset = offset;
-            squares.Add( b );
-        }
-        lastRow = j;
 
     }
 

@@ -13,9 +13,8 @@ public class Pot : MonoBehaviour {
 
     void OnCollisionEnter2D(Collision2D col)
     {
-        if (col.gameObject.name.Contains("ball"))
+        if (col.gameObject.TryGetComponent<ball>(out var bubble) && bubble.SplashDestroy())
         {
-            col.gameObject.GetComponent<ball>().SplashDestroy();
             col.gameObject.GetComponent<Rigidbody2D>().isKinematic = true;
             col.gameObject.GetComponent<Collider2D>().enabled = false;
             PlaySplash(col.contacts[0].point);

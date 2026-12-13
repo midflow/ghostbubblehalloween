@@ -102,8 +102,13 @@ public class DrawLine : MonoBehaviour
     void Update()
     {
         if (Input.GetMouseButtonDown(0))
+        {
+            CancelAim();
             aiming = GamePlay.Instance != null && GamePlay.Instance.GameStatus == GameState.Playing
-                && !Grid.waitForAnim && Camera.main.pixelRect.Contains(Input.mousePosition) && !PointerOverUi();
+                && !Grid.waitForAnim && Camera.main.pixelRect.Contains(Input.mousePosition) && !PointerOverUi()
+                && !creatorBall.Instance.Moving && mainscript.Instance.Session.Aim();
+        }
+        if (GamePlay.Instance == null || GamePlay.Instance.GameStatus != GameState.Playing) CancelAim();
 
         if (!aiming || !Input.GetMouseButton(0) || Grid.waitForAnim || mainscript.StopControl || GamePlay.Instance == null
             || GamePlay.Instance.GameStatus != GameState.Playing)
@@ -128,6 +133,13 @@ public class DrawLine : MonoBehaviour
             return;
         }
 
+        Predict(shot, direction);
+        GeneratePositionsPoints();
+    }
+
+    public static void Predict(GameObject shot, Vector2 direction)
+    {
+        Vector2 origin = shot.transform.position;
         const float distance = 18f;
         int mask = LayerMask.GetMask("Ball", "Border", "TopBorder");
         var circle = shot.GetComponent<CircleCollider2D>();
@@ -145,7 +157,6 @@ public class DrawLine : MonoBehaviour
             waypoints[2] = next.collider != null ? next.centroid : nextOrigin + rebound * distance;
         }
 
-        GeneratePositionsPoints();
     }
 
     public static bool CanReleaseShot()
@@ -156,6 +167,12 @@ public class DrawLine : MonoBehaviour
     public static void CancelAim()
     {
         aiming = false;
+        if (mainscript.Instance != null) mainscript.Instance.Session.CancelAim();
+    }
+
+    void LateUpdate()
+    {
+        if (Input.GetMouseButtonUp(0)) CancelAim();
     }
 
     private void OnDisable()

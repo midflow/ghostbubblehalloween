@@ -14,11 +14,12 @@ using Object = UnityEngine.Object;
 internal static class CampaignSmokeCheck
 {
     private const string SessionKey = "GhostBubbleCampaignSmoke";
-    private static readonly int[] Levels = { 1, 2, 48, 56, 70, 84, 99 };
+    private static readonly int[] Levels = { 1, 2, 48, 56, 70, 84, 99, 1, 2, 1, 1, 1, 1, 27, 56, 70, 1, 1 };
     private static readonly string[] IntegerPreferences =
     {
         "OpenLevel", "Lauched", "Lifes", "Gems", "Music", "Sound",
-        "FiveBallsBoost", "ColorBallBoost", "FireBallBoost"
+        "FiveBallsBoost", "ColorBallBoost", "FireBallBoost",
+        "Level.001.Completed", "Level.001.StarsCount", "Score1"
     };
 
     [Serializable]
@@ -148,6 +149,11 @@ internal static class CampaignSmokeCheck
                     return;
 
                 int level = controller.currentLevel;
+                if (levelIndex >= 7)
+                {
+                    if (!ExerciseShot(controller)) return;
+                    goto advance;
+                }
                 if (level == 1)
                 {
                     if (!firstLevelStarted)
@@ -206,6 +212,7 @@ internal static class CampaignSmokeCheck
                 }
             }
 
+        advance:
             levelIndex++;
             if (levelIndex == Levels.Length)
             {
@@ -509,6 +516,101 @@ internal static class CampaignSmokeCheck
         Require(GamePlay.Instance.GameStatus == GameState.PreTutorial
             && Object.FindFirstObjectByType<PreTutorial>() != null, "The info button did not show gameplay help.");
         Debug.Log("CAMPAIGN_SMOKE reserve swap and settings callbacks");
+        return true;
+    }
+
+    static int launchedIndex = -1;
+    static Quaternion rotation;
+    static Vector2 predicted;
+    static uint initialBoard;
+    static float initialShots;
+    static bool ExerciseShot(mainscript game)
+    {
+        var session = game.Session;
+        bool rounded = levelIndex == 8;
+        bool bank = levelIndex == 11;
+        bool falling = levelIndex == 12;
+        bool legacy = levelIndex == 13;
+        bool special = levelIndex == 16 || levelIndex == 17;
+        bool obstacle = levelIndex == 14 || levelIndex == 15;
+        bool final = levelIndex == 9 || levelIndex == 10;
+        bool win = levelIndex == 10;
+        if (launchedIndex != levelIndex)
+        {
+            if (GamePlay.Instance.GameStatus == GameState.PreTutorial)
+            {
+                Object.FindFirstObjectByType<PreTutorial>().Stop();
+                return false;
+            }
+            var loaded = game.boxCatapult.GetComponent<Grid>().Busy;
+            if (GamePlay.Instance.GameStatus != GameState.Playing || loaded == null ||
+                !loaded.GetComponent<ball>().newBall || game.creatorBall.Moving) return false;
+            var bubble = loaded.GetComponent<ball>();
+            Require(session.Sequence == 0 && session.Phase == ShotPhase.Ready, "retry retained session");
+            var settings = FindSettings();
+            settings.ShowSettings(settings.gameObject);
+            Require(Time.timeScale == 0 && GamePlay.Instance.GameStatus == GameState.Pause, "settings pause");
+            settings.ShowSettings(settings.gameObject);
+            Require(Time.timeScale > 0 && GamePlay.Instance.GameStatus == GameState.Playing, "settings resume");
+            Require(session.Aim() && !bubble.TryLaunch(loaded.transform.position), "launcher dead zone");
+            if (final) LevelData.LimitAmount = 1;
+            if (win) game.TargetCounter1 = 5;
+            if (levelIndex == 9) loaded.GetComponent<ColorBallScript>().SetColor(BallColor.yellow);
+            rotation = game.Balls.parent.rotation;
+            initialShots = LevelData.LimitAmount;
+            initialBoard = game.creatorBall.Board.Model.Fingerprint();
+            Vector2 aim = game.creatorBall.squares[rounded ? 146 : 37].transform.position;
+            if (bank) aim = (Vector2)loaded.transform.position + new Vector2(6f, 5f);
+            if (bank)
+            {
+                Physics2D.SyncTransforms();
+                DrawLine.Predict(loaded, (aim - (Vector2)loaded.transform.position).normalized);
+                predicted = DrawLine.waypoints[2];
+                Debug.Log($"BANK origin={DrawLine.waypoints[0]} wall={DrawLine.waypoints[1]} expected={predicted}");
+                Require(DrawLine.waypoints[1].x > 3 && predicted.x < 0, "preview did not cross center");
+            }
+            if (special) bubble.SetBoost(levelIndex == 16 ? BoostType.ColorBallBoost : BoostType.FireBallBoost);
+            if (obstacle)
+            {
+                int target = Array.FindLastIndex(LevelData.map, tile => LevelData.IsWaxTile(tile) || tile == 20);
+                Require(target >= 0, "missing obstacle");
+                aim = game.creatorBall.squares[target].transform.position;
+            }
+            if (legacy) aim = game.creatorBall.squares[324].transform.position;
+            if (falling)
+            {
+                // Isolate an existing lower tile by cutting all six edges.
+                foreach (int id in game.creatorBall.Board.Model.Neighbors(34))
+                {
+                    var neighbor = game.creatorBall.squares[id].GetComponent<Grid>().Busy;
+                    if (neighbor != null) neighbor.GetComponent<ball>().StartFall();
+                }
+                Require(game.creatorBall.Board.Model[34] != 0, "missing fall fixture");
+            }
+            Require(game.creatorBall.Board.Nearest(new Vector2(1000,1000), 0) == -1, "no legal cell");
+            Require(bubble.TryLaunch(aim) && !bubble.TryLaunch(aim), "launch guard");
+            launchedIndex = levelIndex;
+            return false;
+        }
+        if (session.Phase == ShotPhase.Shooting || session.Phase == ShotPhase.Attach) return false;
+        Require(session.Sequence == 1 && LevelData.LimitAmount == initialShots - 1, "shot count");
+        if (special) Require(game.LastAttachment == -1 && mainscript.Score > 0, "boost did not resolve");
+        else Require(game.LastAttachment >= 0, "missed board");
+        if (bank)
+        {
+            Vector2 snapped = game.creatorBall.squares[game.LastAttachment].transform.position;
+            Require(game.LastAttachment % 11 < 6 && Vector2.Distance(predicted, snapped) < 0.67f,
+                $"incorrect rebound {game.LastAttachment} expected={predicted} snapped={snapped}");
+        }
+        if (falling) Require(game.creatorBall.Board.Model[34] == 0, "detached cell remained");
+        if (legacy) Require(game.LastAttachment / 11 >= 28, "incorrect long board contact");
+        Require(game.creatorBall.Board.Model.Fingerprint() != initialBoard, "no attachment");
+        Require(session.Phase == (win ? ShotPhase.Win : final ? ShotPhase.Lose : ShotPhase.Ready),
+            $"wrong phase {session.Phase} targets={game.TargetCounter1}");
+        if (rounded && rotation == game.Balls.parent.rotation) return false;
+        if (levelIndex == 7 || win) Require(mainscript.Score == 450 && game.LastAttachment == 49, "vertical replay");
+        if (rounded) Require(mainscript.Score == 210 && game.LastAttachment == 158, "rounded replay");
+        Debug.Log($"SHOT_CHECK case={levelIndex} mode={LevelData.mode} phase={session.Phase} score={mainscript.Score}");
         return true;
     }
 

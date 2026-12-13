@@ -1,3 +1,4 @@
+> Archived legacy proposal. Superseded by docs/RELEASE_STRATEGY.md and docs/ECONOMY_DESIGN.md. Do not execute production steps.
 # Triển khai mua hàng Google Play cho Best Halloween Bubble Shooter
 
 Rà soát ngày 05/12/2026. Tên hiển thị là **Best Halloween Bubble Shooter**. Mã ứng dụng Android là `com.midflow.ghostbubblehalloween`. Giữ mã này cho bản cập nhật và dùng đúng mã khi đăng ký ứng dụng, sản phẩm và Firebase.

@@ -50,10 +50,11 @@ public class LevelData
     public static bool TestWithoutBoosts { get; private set; }
 #endif
 
+    public static int AttemptSeed { get; private set; }
+
     public static void BeginAttempt()
     {
-        boardRandom = null;
-        shotRandom = null;
+        AttemptSeed = Environment.TickCount;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         var arguments = Environment.GetCommandLineArgs();
         TestSeed = null;
@@ -61,11 +62,12 @@ public class LevelData
         int option = Array.IndexOf(arguments, "-campaignSeed");
         if (option >= 0 && option + 1 < arguments.Length && int.TryParse(arguments[option + 1], out int seed))
         {
-            boardRandom = new System.Random(seed);
-            shotRandom = new System.Random(seed ^ 0x5EED);
+            AttemptSeed = seed;
             TestSeed = seed;
         }
 #endif
+        boardRandom = new System.Random(AttemptSeed);
+        shotRandom = new System.Random(AttemptSeed ^ 0x5EED);
     }
 
     public static int BoardColorIndex(int count) => boardRandom?.Next(count) ?? UnityEngine.Random.Range(0, count);
@@ -95,6 +97,20 @@ public class LevelData
         //TextReader textReader = new StreamReader( textAsset );
         //TextReader textReader = new TextReader( textAsset );
         ProcessGameDataFromXML( textReader );
+        // Preserve the original XML and its palette. Only empty cells may be bridged.
+        foreach (string line in Resources.Load<TextAsset>("LegacyLinks").text.Split('\n'))
+        {
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            var fields = line.Trim().Split(' ');
+            if (int.Parse(fields[0]) != currentLevel) continue;
+            for (int n = 2; n < fields.Length; n++)
+            {
+                int cell = int.Parse(fields[n]);
+                if (cell < 11 || cell >= map.Length || map[cell] != 0)
+                    throw new FormatException($"Invalid legacy link {currentLevel}/{cell}");
+                map[cell] = (int)BallColor.random;
+            }
+        }
        // textReader.Close();
 
     }
@@ -239,11 +255,9 @@ public class LevelData
                 randomList.Add(BallColor.violet);
             for (int i = 0; i < colors-2; i++)
             {
-                BallColor randCol = BallColor.yellow;
-                while (colorsDict.ContainsValue(randCol))
-                {
-                    randCol = randomList[BoardColorIndex(randomList.Count)];
-                }
+                int choice = BoardColorIndex(randomList.Count);
+                BallColor randCol = randomList[choice];
+                randomList.RemoveAt(choice);
                 colorsDict.Add(2 + i, randCol);
                 
             }

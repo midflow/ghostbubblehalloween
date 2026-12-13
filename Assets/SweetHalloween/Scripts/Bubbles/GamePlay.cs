@@ -131,7 +131,8 @@ public class GamePlay : MonoBehaviour {
             item.StartFall();
         }
 
-        while( LevelData.LimitAmount > 0 )
+        float bonusDeadline = Time.time + 10f;
+        while (LevelData.LimitAmount > 0 && Time.time < bonusDeadline)
         {
             if( mainscript.Instance.boxCatapult.GetComponent<Grid>().Busy != null )
             {
@@ -151,7 +152,8 @@ public class GamePlay : MonoBehaviour {
                 item.StartFall();
         }
         yield return new WaitForSeconds( 2f );
-        while( GameObject.FindGameObjectsWithTag( "Ball" ).Length > 0  )
+        float fallDeadline = Time.time + 6f;
+        while (Time.time < fallDeadline && GameObject.FindGameObjectsWithTag("Ball").Length > 0)
         {
             yield return new WaitForSeconds( 0.1f );
         }

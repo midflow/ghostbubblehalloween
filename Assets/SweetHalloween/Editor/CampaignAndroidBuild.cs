@@ -34,6 +34,8 @@ internal static class CampaignAndroidBuild
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
             throw new BuildFailedException("Start Unity with -buildTarget Android to build the campaign APK.");
 
+        if (PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android) != "com.midflow.ghostbubblehalloween")
+            throw new BuildFailedException("Unexpected Android identifier for S00–01.");
         var arguments = Environment.GetCommandLineArgs();
         int outputOption = Array.IndexOf(arguments, "-campaignApkOutput");
         if (outputOption < 0 || outputOption + 1 >= arguments.Length)
@@ -53,7 +55,10 @@ internal static class CampaignAndroidBuild
 
         bool wasBundle = EditorUserBuildSettings.buildAppBundle;
         bool wasSigned = PlayerSettings.Android.useCustomKeystore;
-        ApplyBranding();
+        // QA builds use the checked-in branding and must not rewrite PlayerSettings.
+        var expectedScenes = new[] { "menu", "map", "game" };
+        if (!options.scenes.Select(scene => System.IO.Path.GetFileNameWithoutExtension(scene)).SequenceEqual(expectedScenes))
+            throw new BuildFailedException("Unexpected campaign scene order.");
         try
         {
             EditorUserBuildSettings.buildAppBundle = false;

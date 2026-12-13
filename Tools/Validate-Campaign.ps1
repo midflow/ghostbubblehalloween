@@ -45,7 +45,15 @@ if ($levels.Count -ne 99 -or (Compare-Object $expected $actual)) {
     throw 'Campaign must contain exactly levels 1–99.'
 }
 
+$links = @{}
+foreach ($line in Get-Content -LiteralPath (Join-Path $ProjectRoot 'Assets/SweetHalloween/Resources/LegacyLinks.txt')) {
+    $fields = [int[]]($line -split ' ')
+    $id = $fields[0]
+    if ($id -notin 1..55 -or $links.ContainsKey($id) -or $fields.Count -lt 3) { throw "Invalid legacy link $line" }
+    $links[$id] = $fields[2..($fields.Length-1)]
+}
 $layouts = @{}
+$original = @{}
 $modes = @(0, 0)
 $chapterModes = @(0, 0, 0, 0, 0, 0)
 foreach ($file in $levels) {
@@ -84,12 +92,20 @@ foreach ($file in $levels) {
     if ($ghosts -ne $mode -or !(@($tiles | Where-Object { $_ -in 1..6 }).Count)) {
         throw "Missing or invalid objectives in level $number"
     }
-    if ($mode -eq 0 -and @($tiles[0..10] | Where-Object { $_ -notin 11..15 -and $_ -ne 20 }).Count -lt 6) {
+    if ($mode -eq 0 -and @($tiles[0..10] | Where-Object { $_ -in 1..6 }).Count -lt 6) {
         throw "Level $number needs at least six top-row targets"
     }
     if ($number -lt 56 -and @($tiles | Where-Object { $_ -gt 7 }).Count) {
         throw "Unexpected obstacle in legacy level $number"
     }
+    $raw = $tiles -join ','
+    if ($original.ContainsKey($raw)) { throw "Duplicate original layout at $number" }
+    $original[$raw] = $number
+    foreach ($cell in $links[$number]) {
+        if ($cell -lt 11 -or $cell -ge 770 -or $tiles[$cell] -ne 0) { throw "Invalid link $number/$cell" }
+        $tiles[$cell] = 6
+    }
+    Assert-ConnectedBoard $tiles $mode $number
     $layout = $tiles -join ','
     if ($layouts.ContainsKey($layout)) {
         throw "Duplicate layout at levels $($layouts[$layout]) and $number"
@@ -97,7 +113,6 @@ foreach ($file in $levels) {
     $layouts[$layout] = $number
     $modes[$mode]++
     if ($number -ge 56) {
-        Assert-ConnectedBoard $tiles $mode $number
         $chapter = if ($number -lt 70) { 0 } elseif ($number -lt 85) { 1 } else { 2 }
         $chapterModes[2 * $chapter + $mode]++
     }
@@ -113,5 +128,5 @@ if ($markerIds.Count -ne 55 -or (Compare-Object (1..55) $markerIds) -or
     $scene -notmatch 'propertyPath: Count\s+value: 99') {
     throw 'Map must contain the original 55 markers and configure 99 campaign levels.'
 }
-Write-Output 'Validated 99 unique levels, objectives, tiles, opening shots, new-board connectivity, chapter distribution and map configuration.'
+Write-Output 'Validated 99 unique levels, objectives, tiles, opening shots, effective connectivity for all boards, chapter distribution and map configuration.'
 

@@ -1,0 +1,90 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+internal static class CoreChecks
+{
+    static void Check(bool ok, string label)
+    {
+        if (!ok) throw new InvalidOperationException(label);
+    }
+
+    public static void Run()
+    {
+        var group = new List<int>();
+        var board = new BoardEngine(70);
+        Check(board.Neighbors(0).SequenceEqual(new[] {1, 11}), "corner wrap");
+        Check(board.Neighbors(12).OrderBy(x => x).SequenceEqual(new[] {1,2,11,13,23,24}), "odd row");
+        for (int i = 0; i < board.Count; i++)
+        {
+            foreach (int neighbor in board.Neighbors(i))
+                Check(board.Neighbors(neighbor).Contains(i), "asymmetric edge");
+        }
+        Check(!board.Place(-1, 1) && !board.Place(770, 1) && !board.Place(1, 6)
+            && !board.Place(0, 99), "invalid data");
+        Check(board.Place(0, 1) && !board.Place(0, 2) && board.Place(1, 1), "occupancy");
+        board.Match(0, group);
+        Check(group.Count == 2, "false positive match");
+        board.Place(11, 1);
+        board.Match(0, group);
+        Check(group.Count == 3 && group.Distinct().Count() == 3 && GameSession.PopScore(group.Count) == 60, "triangle");
+        for (int i = 0; i < board.Count; i++) board.Place(i, 1);
+        board.Match(400, group);
+        Check(group.Distinct().Count() == 770 && group.Count == 770, "large group");
+
+        board = new BoardEngine(3);
+        board.Place(0, 2);
+        board.Place(11, 20);
+        board.Place(22, 12);
+        board.Detached(false, group);
+        Check(group.Count == 0, "obstacles support links");
+        board.Remove(11);
+        board.Detached(false, group);
+        Check(group.SequenceEqual(new[] {22}), "singleton");
+        board.Place(11, 7);
+        board.Detached(true, group);
+        Check(group.Count == 0 && !board.GhostFree(), "center anchor");
+        board.Remove(0);
+        board.Remove(22);
+        board.Place(22, 20);
+        Check(board.GhostFree(), "stone blocks victory");
+
+        foreach (bool won in new[] {true, false})
+        {
+            var session = new GameSession();
+            Check(session.Aim() && session.Launch(1) && !session.Launch(1) && session.Attach() && !session.Attach(), "duplicate shot");
+            int order = 0;
+            session.Resolve(() => Check(order++ == 0, "match"), () => Check(order++ == 1, "fall"),
+                () => { Check(order == 2, "early objective"); return won; }, 0);
+            Check(session.Phase == (won ? ShotPhase.Win : ShotPhase.Lose), "last shot");
+            session.Rescue();
+            Check(session.Aim() != won, "rescue");
+        }
+
+        var offline = new GhostBubble.OfflinePlatform();
+        Check(offline.SignIn().Result.Item1 == GhostBubble.ServiceResult.Offline &&
+            offline.Purchase("test").Result.Item2.Length == 0 &&
+            offline.Write("guest", "", new byte[] { 1 }).Result == GhostBubble.ServiceResult.Offline, "offline");
+        LevelData.BeginAttempt();
+        Check(LevelData.TestSeed.HasValue, "Supply -campaignSeed");
+        int first = LevelData.ShotColorIndex(100000);
+        LevelData.BeginAttempt();
+        for (int n = 0; n < 100; n++) LevelData.BoardColorIndex(5);
+        Check(first == LevelData.ShotColorIndex(100000), "random streams coupled");
+        for (int level = 1; level <= 99; level++)
+        {
+            LevelData.LoadDataFromXML(level);
+            board = new BoardEngine(70);
+            for (int i = 0; i < board.Count; i++)
+            {
+                int tile = LevelData.map[i];
+                if (tile == 6) tile = (int)LevelData.colorsDict[LevelData.BoardColorIndex(LevelData.colorsDict.Count)];
+                Check(tile == 0 || board.Place(i, tile), $"bad tile {level}/{i}");
+            }
+            board.Detached(LevelData.mode == ModeGame.Rounded, group);
+            Check(group.Count == 0, $"disconnected level {level}");
+        }
+        Debug.Log("CORE_CHECKS passed hex, match, occupancy, connectivity, score, objectives, session, seed and 99 boards");
+    }
+}
