@@ -1,0 +1,35 @@
+"""Export audited Unity input paths and default importer settings. Run from repo root."""
+import csv
+import re
+import struct
+from pathlib import Path
+
+guids = set()
+with open('docs/assets.csv', 'w', newline='') as output:
+    writer = csv.writer(output, lineterminator='\n')
+    writer.writerow('path guid bytes format pixels importer type maxSize mipmaps compression usage origin license'.split())
+    for path in sorted(Path('Assets').rglob('*')):
+        if not path.is_file() or path.suffix == '.meta' or path.name.startswith('.'):
+            continue
+        meta = Path(str(path) + '.meta').read_text()
+        def field(name):
+            match = re.search(r'^ *' + name + r': *(\S+)', meta, re.M)
+            return match[1] if match else ''
+        guid = field('guid')
+        if not re.fullmatch('[a-f0-9]{32}', guid) or guid in guids:
+            raise ValueError(path)
+        guids.add(guid)
+        fmt = path.suffix[1:].lower()
+        with path.open('rb') as source:
+            header = source.read(26)
+        pixels = ''
+        if fmt == 'png':
+            pixels = '%dx%d' % struct.unpack('>II', header[16:24])
+        elif fmt == 'psd':
+            pixels = '%dx%d' % struct.unpack('>II', header[14:22])[::-1]
+        importer = re.search(r'^(\w+Importer):', meta, re.M)
+        usage = '/'.join(path.parts[1:-1])
+        writer.writerow([path, guid, path.stat().st_size, fmt, pixels, importer[1] if importer else '',
+                         field('textureType'), field('maxTextureSize'), field('enableMipMap'),
+                         field('textureCompression'), usage, 'repository', 'unverified'])
+print('Unique asset GUIDs:', len(guids))

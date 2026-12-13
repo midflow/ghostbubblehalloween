@@ -5,7 +5,6 @@ using System.Collections;
 using System;
 using UnityEngine.UI;
 using Assets.Plugins.SmartLevelsMap.Scripts;
-using Soomla.Store;
 using UnityEngine.EventSystems;
 public enum BoostType
 {
@@ -38,7 +37,7 @@ namespace InitScriptName
         public static bool sound = false;
         public static bool music = false;
 
-        public static int waitedPurchaseGems;
+
 
         public static List<string> selectedFriends;
         public static bool Lauched;
@@ -109,39 +108,7 @@ namespace InitScriptName
 
             boostPurchased = false;
 
-#if !GHOST_BUBBLE_CAMPAIGN_QA
-            if (Application.isEditor && Application.isBatchMode)
-                return;
-
-            if (GameObject.Find("CoreEvents") == null)
-            {
-                GameObject core = Instantiate(Resources.Load("Soomla/CoreEvents")) as GameObject;
-                core.name = "CoreEvents";
-                Instantiate(Resources.Load("Soomla/StoreEvents"));
-            }
-            //StoreEvents.OnSoomlaStoreInitialized += onSoomlaStoreInitialized;
-            //StoreEvents.OnCurrencyBalanceChanged += onCurrencyBalanceChanged;
-            StoreEvents.OnSoomlaStoreInitialized += onSoomlaStoreInitialized;
-            StoreEvents.OnMarketPurchase += onMarketPurchase;
-            if (!SoomlaStore.Initialized)
-            {
-                try
-                {
-                    SoomlaStore.Initialize(new SoomlaIntegration());
-                }
-                catch (Exception exception)
-                {
-                    Debug.LogWarning("Soomla initialization failed: " + exception.Message);
-                }
-            }
-#endif
-
-        }
-
-        void onSoomlaStoreInitialized()
-        {
-            //soomla
-
+            // No legacy store initialization or transaction callbacks.
         }
 
         void Start()
@@ -163,12 +130,6 @@ namespace InitScriptName
         void Update()
         {
 
-        }
-
-        //soomla
-        public void onMarketPurchase(PurchasableVirtualItem pvi, string payload, Dictionary<string, string> extra) 
-        {		
-            PurchaseSucceded();
         }
 
         public void AddGems( int count )
@@ -267,11 +228,6 @@ namespace InitScriptName
             return true;
         }
 
-        public void PurchaseSucceded()
-        {
-            AddGems( waitedPurchaseGems );
-            waitedPurchaseGems = 0;
-        }
         public bool TryBuyAndUseBoost(BoostType boostType, int price)
         {
             if (price <= 0 || Gems < price || !ApplyBoost(boostType))
@@ -380,8 +336,6 @@ namespace InitScriptName
         void OnDisable()
         {
             LevelsMap.LevelSelected -= OnLevelClicked;
-            StoreEvents.OnSoomlaStoreInitialized -= onSoomlaStoreInitialized;
-            StoreEvents.OnMarketPurchase -= onMarketPurchase;
         }
 
         #endregion

@@ -178,6 +178,9 @@ public class mainscript : MonoBehaviour {
 
 
         currentLevel = PlayerPrefs.GetInt( "OpenLevel", 1 );
+        Instance = this;
+        InitScript.Instance.BoostActivated = false;
+        doubleScore = 1;
         Grid.waitForAnim = false;
 		stage = 1;
 		mainscript.StopControl = false;
@@ -194,19 +197,62 @@ public class mainscript : MonoBehaviour {
 
         arrows.SetActive(false);
 
-		StartCoroutine( CheckColors());
+    }
 
-	}
+    public readonly GameSession Session = new();
+    float shotDeadline;
+    int shotColor;
+    Vector2 shotAim;
+    int attachment;
+    public int LastAttachment => attachment;
+    uint before;
 
-	IEnumerator CheckColors ()
-	{
-		while(true){
-		GetColorsInGame();
-		yield return new WaitForEndOfFrame();
-		SetColorsForNewBall();
-		}
+    public bool BeginShot(ball bubble, Vector2 aim)
+    {
+        if (GamePlay.Instance.GameStatus != GameState.Playing || Grid.waitForAnim || StopControl ||
+            creatorBall.Moving || boxCatapult.GetComponent<Grid>().Busy != bubble.gameObject ||
+            !Session.Launch((int)LevelData.LimitAmount)) return false;
+        shotDeadline = Time.time + 8f;
+        newBall = newBall2 = bubble.gameObject;
+        boxCatapult.GetComponent<Grid>().Busy = null;
+        shotColor = (int)bubble.GetComponent<ColorBallScript>().mainColor;
+        shotAim = aim;
+        attachment = -1;
+        before = creatorBall.Board.Model.Fingerprint();
+        return true;
+    }
 
-	}
+    public void Impact(ball bubble, int cell)
+    {
+        if (newBall != bubble.gameObject || !Session.Attach()) return;
+        attachment = cell;
+        checkBall = bubble.gameObject;
+    }
+
+    void ResolveShot()
+    {
+        var board = creatorBall.Board;
+        LevelData.LimitAmount--;
+        Session.Resolve(() =>
+        {
+            if (checkBall != null && attachment >= 0)
+                board.Match(checkBall.GetComponent<ball>());
+        }, board.Fall, () => LevelData.mode == ModeGame.Rounded
+            ? board.Model.GhostFree() : TargetCounter >= 6, (int)LevelData.LimitAmount);
+        newBall = newBall2 = checkBall = null;
+        GetColorsInGame();
+        SetColorsForNewBall();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        Debug.Log(System.FormattableString.Invariant($"SHOT level={currentLevel} seed={LevelData.AttemptSeed} seq={Session.Sequence} color={shotColor} aim={shotAim.x:R},{shotAim.y:R} cell={attachment} before={before:X8} after={board.Model.Fingerprint():X8} left={LevelData.LimitAmount} result={Session.Phase}"));
+#endif
+        if (Session.Phase == ShotPhase.Win)
+        {
+            if (LevelData.mode == ModeGame.Rounded) StartCoroutine(CheckFreeChickenCor());
+            GamePlay.Instance.GameStatus = GameState.Win;
+        }
+        else if (Session.Phase == ShotPhase.Lose) GamePlay.Instance.GameStatus = GameState.GameOver;
+        else if (LevelData.mode == ModeGame.Vertical) creatorBall.MoveLevelDown();
+    }
 
     private void DestroyBugs()
     {
@@ -227,13 +273,15 @@ public class mainscript : MonoBehaviour {
     }
 
 
+    Transform scoreCanvas;
+
     public void PopupScore(int value, Vector3 pos)
     {
         Score += value;
-        Transform parent = GameObject.Find( "CanvasScore" ).transform;
+        if (scoreCanvas == null) scoreCanvas = GameObject.Find("CanvasScore").transform;
         GameObject poptxt = Instantiate( popupScore, pos, Quaternion.identity ) as GameObject;
         poptxt.transform.GetComponentInChildren<Text>().text = "" + value;
-        poptxt.transform.SetParent( parent );
+        poptxt.transform.SetParent(scoreCanvas);
         poptxt.transform.localScale = Vector3.one;
         Destroy( poptxt, 1 );
     }
@@ -282,94 +330,18 @@ public class mainscript : MonoBehaviour {
             //			GameObject.Find("PauseButton").GetComponent<clickButton>().OnMouseDown();
         }
 
-        if (Input.GetKeyDown(KeyCode.A))
+        if (GamePlay.Instance.GameStatus == GameState.Playing)
         {
-           // creatorBall.AddMesh();
-
-        }
-		if(gameOver && !gameOverShown){
-			gameOverShown = true;
-
-		//	return;
-		}
-
-        if( GamePlay.Instance.GameStatus == GameState.Win )
-        {
-
-         //   return;
+            if (Session.Phase == ShotPhase.Lose && LevelData.LimitAmount > 0) Session.Rescue();
+            if (Session.Phase == ShotPhase.Shooting && (newBall == null || Time.time >= shotDeadline))
+            {
+                if (newBall != null) Destroy(newBall);
+                Session.Attach();
+                Debug.LogWarning("Recovered missing or stalled shot");
+            }
+            if (Session.Phase == ShotPhase.Attach) ResolveShot();
         }
 
-
-
-        if( checkBall != null &&( GamePlay.Instance.GameStatus == GameState.Playing || GamePlay.Instance.GameStatus == GameState.WaitForTarget2 ))
-        {
-			checkBall.GetComponent<ball>().checkNearestColor();
-			Destroy(checkBall.GetComponent<Rigidbody>());
-            LevelData.LimitAmount--;
-			checkBall = null;
-			//connectNearBallsGlobal();
-			int missCount = 1;
-			if(stage >= 3) missCount = 2;
-			if(stage >= 9) missCount = 1;
-			//Invoke("destroyAloneBall", 0.5f);
-            StartCoroutine( destroyAloneBall() );
-
-			if(!arcadeMode){
-		        if (bounceCounter >= missCount)
-		        {
-		            bounceCounter = 0;
-					dropDownTime = Time.time + 0.5f;
-					//Invoke("dropUp", 0.1f);
-		        }
-		        else
-		        {
-		            if (!destringAloneBall && !dropingDown)
-		            {
-		                //connectNearBallsGlobal();
-		                destringAloneBall = true;
-						//StartCoroutine(destroyAloneBall());
-					//	dropingDown = true;
-		
-		            }
-		        }
-			}
-//			if(stage > 0){
-//				revertButterFly *=-1;
-//				Invoke("startButterfly",Random.Range(1,3));
-//			}
-
-	//		createBall();
-		}
-
-        if( arcadeMode && Time.time > ArcadedropDownTime && GamePlay.Instance.GameStatus == GameState.Playing )
-        {
-		            bounceCounter = 0;
-					ArcadedropDownTime = Time.time + 10f;
-					dropDownTime = Time.time + 0.2f;
-					dropDown();
-		}
-
-
-		
-	 	if (Time.time > dropDownTime && dropDownTime != 0f)
-	    {
-		//	dropingDown = false;
-			CheckLosing();
-			dropDownTime = 0;
-			StartCoroutine(getBallsForMesh());
-	    }
-
-        if( LevelData.mode == ModeGame.Vertical && TargetCounter >= 6 && GamePlay.Instance.GameStatus == GameState.Playing )
-        {
-            GamePlay.Instance.GameStatus = GameState.Win;
-        }
-        else if( LevelData.mode == ModeGame.Rounded && TargetCounter >= 1 && GamePlay.Instance.GameStatus == GameState.WaitForTarget2 )
-            GamePlay.Instance.GameStatus = GameState.Win;
-
-        else if( LevelData.LimitAmount <= 0 && GamePlay.Instance.GameStatus == GameState.Playing && newBall == null )
-        {
-            GamePlay.Instance.GameStatus = GameState.GameOver;
-        }
         ProgressBarScript.Instance.UpdateDisplay( (float)score * 100f / ( (float)LevelData.star1 / ( ( LevelData.star1 * 100f / LevelData.star3 ) ) * 100f ) / 100f );
 
         if( score >= LevelData.star1 && stars <= 0 )
@@ -400,108 +372,11 @@ public class mainscript : MonoBehaviour {
         
 	}
 
-	public void CheckLosing(){
-		fixedBalls = GameObject.FindObjectsOfType(typeof(GameObject)) as GameObject[];
-		foreach(GameObject obj in fixedBalls) {
-			if(obj.layer == 9){
-                //if(transform.position.y <= gameOverBorder  ){
-                //    if(!mainscript.ElectricBoost)
-                //        Camera.main.GetComponent<mainscript>().gameOver = true;
-                //    else
-                //    {
-                //        mainscript.Instance.BurnRows(3);
-                //    }
-                //}
-			}
-		}
-	}
-
-	IEnumerator startBonusLiana(){
-		while(true){
-			yield return new WaitForSeconds(Random.Range(30,120));
-			Instantiate(BonusLiana);
-		}
-	}
-
-	IEnumerator startBonusScore(){
-		while(true){
-			yield return new WaitForSeconds(Random.Range(5,20));
-			Instantiate(BonusScore);
-		}
-	}
-	
-	IEnumerator startButterfly(){
-		while(true){
-			yield return new WaitForSeconds(Random.Range(5,10));
-			GameObject gm = GameObject.Find ("Creator");
-			revertButterFly *=-1;
-			gm.GetComponent<creatorButterFly>().createButterFly(revertButterFly);
-		}
-
-	}
-	
-	IEnumerator getBallsForMesh(){
-		GameObject[] meshes = GameObject.FindGameObjectsWithTag("Mesh");
-		foreach(GameObject obj1 in meshes) {    											
-			Collider2D[] fixedBalls = Physics2D.OverlapCircleAll(obj1.transform.position, 0.1f, 1<<9);  //balls
-			foreach(Collider2D obj in fixedBalls) {
-				obj1.GetComponent<Grid>().Busy = obj.gameObject;
-				obj.GetComponent<bouncer>().offset = obj1.GetComponent<Grid>().offset;
-			}
-		}
-		yield return new WaitForSeconds(0.2f);
-	}
-
-	
-	public GameObject createFirstBall(Vector3 vector3){
-		GameObject gm = GameObject.Find ("Creator");
-		return gm.GetComponent<creatorBall>().createBall(vector3, BallColor.random, true);
-	}
-	
-	public void connectNearBallsGlobal(){
-		///connect near balls
-		fixedBalls = GameObject.FindObjectsOfType(typeof(GameObject)) as GameObject[];
-		foreach(GameObject obj in fixedBalls) {
-            if( obj.layer == 9 )
-            {
-                obj.GetComponent<ball>().connectNearBalls();
-            }
-		}
-	
-	}
-
-    public void dropUp()
+    public GameObject createFirstBall(Vector3 position)
     {
-        if (!dropingDown)
-        {
-            creatorBall.AddMesh();
-            dropingDown = true;
-            GameObject Meshes = GameObject.Find("-Meshes");
-            iTween.MoveAdd(Meshes, iTween.Hash("y", 0.5f, "time", 0.3, "easetype", iTween.EaseType.linear, "onComplete", "OnMoveFinished"));
-
-        }
-  
+        return creatorBall.createBall(position, BallColor.random, true);
     }
 
-    void OnMoveFinished()
-    {
-        dropingDown = false;
-    }
-
-	public void dropDown(){
-
-		dropingDown = true;
-		fixedBalls = GameObject.FindObjectsOfType(typeof(GameObject)) as GameObject[];
-		foreach(GameObject obj in fixedBalls) {
-			if(obj.layer == 9)
-				obj.GetComponent<bouncer>().dropDown();
-		}
-		GameObject gm = GameObject.Find ("Creator");
-		gm.GetComponent<creatorBall>().createRow(0);
-	//	Invoke("destroyAloneBall", 1f);
-	//	destroyAloneBall();
-	}
-	
 	public void explode(GameObject gameObject){
 		//gameObject.GetComponent<Detonator>().Explode();
 	}
@@ -513,148 +388,33 @@ public class mainscript : MonoBehaviour {
 	    waitTime = Time.time + Random.Range(minimumWaitTime, maximumWaitTime);
 	}
 	
-	public IEnumerator destroyAloneBall(){
-        mainscript.Instance.newBall2 = null;
-
-        //if( GamePlay.Instance.GameStatus == GameState.Playing )
-        //    mainscript.Instance.newBall = null;
-        yield return new WaitForSeconds( Mathf.Clamp( (float)countOfPreparedToDestroy / 50, 0.6f, (float)countOfPreparedToDestroy / 50 ) );
- //       yield return new WaitForSeconds( 0.6f );
-		int i;
-	//	while(true){
-			connectNearBallsGlobal();
-			i=0;
-            int willDestroy = 0;
-			destringAloneBall = true;
-			Camera.main.GetComponent<mainscript>().arraycounter = 0;
-			GameObject[] fixedBalls = GameObject.FindObjectsOfType(typeof(GameObject)) as GameObject[];			// detect alone balls
-			Camera.main.GetComponent<mainscript>().controlArray.Clear();
-			foreach(GameObject obj in fixedBalls) {
-				if(obj!=null){
-					if(obj.layer == 9){
-
-						if(!findInArray(Camera.main.GetComponent<mainscript>().controlArray, obj.gameObject) ){
-							if(obj.GetComponent<ball>().nearBalls.Count<7 && obj.GetComponent<ball>().nearBalls.Count>0){
-												i++;
-							//	if(i>5){ i = 0; yield return new WaitForSeconds(0.5f); yield return new WaitForSeconds(0.5f);}
-						//		if(dropingDown) yield return new WaitForSeconds(1f);
-                                                yield return new WaitForEndOfFrame();
-								ArrayList b = new ArrayList();
-								obj.GetComponent<ball>().checkNearestBall(b);
-								if(b.Count >0 ){
-                                    willDestroy++;
-									destroy (b);
-								}
-							}
-						}
-					}	
-				}
-			}
-			destringAloneBall = false;
-		StartCoroutine(getBallsForMesh());
-		dropingDown = false;
-        //if( willDestroy > 0)
-        //    yield return new WaitForSeconds( 0.5f );
-
-        if(LevelData.mode == ModeGame.Vertical)
-            creatorBall.Instance.MoveLevelDown();
-        else if( LevelData.mode == ModeGame.Animals )
-            creatorBall.Instance.MoveLevelDown();
-        else if( LevelData.mode == ModeGame.Rounded )
-        {
-            CheckBallsBorderCross();
-        }
-
-        yield return new WaitForSeconds( 0.0f );
-        GetColorsInGame();
-        mainscript.Instance.newBall = null;
-        SetColorsForNewBall();
-
-		//	Debug.Log(i);
-	//		yield return new WaitForSeconds(2f);
-	//	}
-	}
-
     public void SetColorsForNewBall()
     {
+        Refresh(boxCatapult);
+        Refresh(boxSecond);
 
-        GameObject ball = null;
-        if( boxCatapult.GetComponent<Grid>().Busy != null && colorsDict .Count>0)
+        void Refresh(GameObject slot)
         {
-            ball = boxCatapult.GetComponent<Grid>().Busy;
-            BallColor color = ball.GetComponent<ColorBallScript>().mainColor;
-            if( !colorsDict.ContainsValue( color ) )
-            {
-                ball.GetComponent<ColorBallScript>().SetColor(colorsDict[LevelData.ShotColorIndex(colorsDict.Count)]);
-            }
+            var bubble = slot.GetComponent<Grid>().Busy;
+            if (bubble == null || colorsDict.Count == 0 || bubble.CompareTag("Ball")) return;
+            var color = bubble.GetComponent<ColorBallScript>();
+            if (!colorsDict.ContainsValue(color.mainColor))
+                color.SetColor(colorsDict[LevelData.ShotColorIndex(colorsDict.Count)]);
         }
     }
 
     public void GetColorsInGame()
     {
-        int i = 0;
         colorsDict.Clear();
-        foreach( Transform item in Balls )
-        {
-            if( item.tag == "centerball" || item.tag == "empty" || item.tag == "Ball" ) continue;
-            BallColor col = (BallColor)System.Enum.Parse( typeof( BallColor ), item.tag );
-            if (!colorsDict.ContainsValue(col) && col < BallColor.random)
-            {
-                colorsDict.Add(i, col );
-                i++;
-            }
-        }
-//        print( colorsDict.Count );
-        
-        //if( !colorsDict.ContainsValue( (BallColor)System.Enum.Parse( typeof( BallColor ), boxCatapult.GetComponent<Grid>().Busy.tag ) ) )
-        //{
-        //    boxCatapult.GetComponent<Grid>().Busy.GetComponent<ColorBallScript>().SetColor((BallColor) colorsDict[ Random.Range( 0, colorsDict.Count)]);
-        //}
-        //if( !colorsDict.ContainsValue( (BallColor)System.Enum.Parse( typeof( BallColor ), boxSecond.GetComponent<Grid>().Busy.tag ) ) )
-        //{
-        //    boxSecond.GetComponent<Grid>().Busy.GetComponent<ColorBallScript>().SetColor( (BallColor)colorsDict[Random.Range( 0, colorsDict.Count )] );
-        //}
-    }
-
-    public void CheckFreeChicken()
-    {
-        if( LevelData.mode != ModeGame.Rounded ) return;
-        if(GamePlay.Instance.GameStatus == GameState.Playing)
-            StartCoroutine( CheckFreeChickenCor() );
+        if (creatorBall.Board == null) return;
+        var board = creatorBall.Board.Model;
+        for (int i = 0; i < board.Count; i++)
+            if (board[i] >= 1 && board[i] <= 5 && !colorsDict.ContainsValue((BallColor)board[i]))
+                colorsDict.Add(colorsDict.Count, (BallColor)board[i]);
     }
 
     IEnumerator CheckFreeChickenCor()
     {
-        //  yield return new WaitForSeconds( Mathf.Clamp( (float)countOfPreparedToDestroy / 100, 1.5f, (float)countOfPreparedToDestroy / 100 ) );
-        GamePlay.Instance.GameStatus = GameState.WaitForTarget2;
-        yield return new WaitForSeconds( 1.5f );
-        bool finishGame = false;
-        if( LevelData.mode == ModeGame.Rounded )
-        {
-            finishGame = true;
-
-            GameObject balls = GameObject.Find( "-Ball" );
-//            print( "check free centerball " +  balls.transform.childCount);
-            foreach( Transform item in balls.transform )
-            {
-                if (item.TryGetComponent<ball>(out var bubble) && !bubble.IsStone
-                    && item.tag != "Ball" && item.tag != "centerball")
-                {
-                    finishGame = false;
-                }
-            }
-        }
-        if( !finishGame )
-        {
-            GetColorsInGame();
-
-            GamePlay.Instance.GameStatus = GameState.Playing;
-        }
-
-        else if( finishGame )
-        {
-            GamePlay.Instance.GameStatus = GameState.WaitForTarget2;
-
             GameObject centerball = GameObject.FindGameObjectWithTag( "centerball" );
             centerball.GetComponent<SpriteRenderer>().sortingLayerName = "UI layer";
             Vector3 targetPos = new Vector3( 2.3f, 6, 0 );
@@ -664,7 +424,7 @@ public class mainscript : MonoBehaviour {
             curveY.AddKey( 0.2f, centerball.transform.position.y - 1 );
             float startTime = Time.time;
             Vector3 startPos = centerball.transform.position;
-            float speed = 0.2f;
+
             float distCovered = 0;
             while( distCovered < 0.6f )
             {
@@ -673,84 +433,13 @@ public class mainscript : MonoBehaviour {
                 centerball.transform.Rotate( Vector3.back * 10 );
                 yield return new WaitForEndOfFrame();
             }
-            Destroy( centerball );
-
-            //if(centerball.GetComponent<SmoothMove>() == null)
-            //    centerball.AddComponent<SmoothMove>();
-        }
+            Destroy(centerball);
     }
-
-
-    void CheckBallsBorderCross()
-    {
-        foreach( Transform item in Balls )
-        {
-            item.GetComponent<ball>().CheckBallCrossedBorder();
-        }
-    }
-
- 
-
-	public bool findInArray(ArrayList b, GameObject destObj){
-		foreach(GameObject obj in b) {
-			
-			if(obj == destObj) return true;
-		}
-		return false;
-	}
-	
-	public void destroy( GameObject obj){
-		if(obj.name.IndexOf("ball")==0) obj.layer = 0;
-		Camera.main.GetComponent<mainscript>().bounceCounter = 0;
-	//	obj.GetComponent<OTSprite>().collidable = false;
-	//	Destroy(obj);
-		obj.GetComponent<ball>().Destroyed = true;
-		obj.GetComponent<ball>().growUp();
-		Camera.main.GetComponent<mainscript>().explode(obj.gameObject);
-	//	Score.Instance.addScore( 3);
-
-	}
-	
-	void playPop(){
-	//	if(!Camera.main.GetComponent<mainscript>().noSound) SoundBase.Instance.audio.PlayOneShot(SoundBase.Instance.Pops);
-			//AudioSource.PlayClipAtPoint(pops, transform.position);
-	}
-	
-	public void destroy( ArrayList b){
-		Camera.main.GetComponent<mainscript>().bounceCounter = 0;
-		int scoreCounter = 0;
-		int rate = 0;
-		int soundPool=0;
-
-		foreach(GameObject obj in b) {
-//			obj.GetComponent<OTSprite>().collidable = false;
-			if(obj.name.IndexOf("ball")==0) obj.layer = 0;
-			if(!obj.GetComponent<ball>().Destroyed){
-                //if(soundPool<5)
-                //    obj.GetComponent<ball>().growUpPlaySound();
-                //else
-                //    obj.GetComponent<ball>().growUp();
-		//		soundPool++;
-				if(scoreCounter > 3){
-					rate +=3;
-					scoreCounter += rate;
-				}
-				scoreCounter ++;
-                    obj.GetComponent<ball>().StartFall();
-			//	Destroy(obj);
-			//	obj.GetComponent<ball>().destroyed = true;
-			//	Camera.main.GetComponent<mainscript>().explode(obj.gameObject);
-			}
-		}
-        CheckFreeChicken();
-	//	Score.Instance.addScore( scoreCounter);
-
-	}
 
     public void ChangeBoost()
     {
         DrawLine.CancelAim();
-        if (Grid.waitForAnim || StopControl || GamePlay.Instance.GameStatus != GameState.Playing)
+        if (Grid.waitForAnim || StopControl || Session.Phase != ShotPhase.Ready || GamePlay.Instance.GameStatus != GameState.Playing)
             return;
 
         var launcher = boxCatapult.GetComponent<Grid>();
@@ -782,10 +471,10 @@ public class mainscript : MonoBehaviour {
             if( item.tag != "centerball" )
             {
 
-                destroy( item.gameObject );
+                item.GetComponent<ball>().Pop();
             }
         }
-            CheckFreeChicken();
+
     }
 }
 	

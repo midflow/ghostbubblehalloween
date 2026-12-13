@@ -5,7 +5,6 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using InitScriptName;
 using System.Collections.Generic;
-using Soomla.Store;
 using Assets.Plugins.SmartLevelsMap.Scripts;
 
 
@@ -22,8 +21,19 @@ public class AnimationManager : MonoBehaviour
     bool WaitForAksFriends;
     System.Collections.Generic.Dictionary<string, string> parameters;
 
+    bool pausedHere;
+    float previousScale;
+
     void OnEnable()
     {
+        if (name == "MenuSettings" && GamePlay.Instance != null && GamePlay.Instance.GameStatus == GameState.Playing)
+        {
+            pausedHere = true;
+            previousScale = Time.timeScale;
+            Time.timeScale = 0;
+            DrawLine.CancelAim();
+            GamePlay.Instance.GameStatus = GameState.Pause;
+        }
         if (name == "MenuPreGameOver")
             ShowRescueOffer();
 
@@ -68,11 +78,11 @@ public class AnimationManager : MonoBehaviour
     }
     void OnDisable()
     {
-        //if( PlayOnEnable )
-        //{
-        //    if( !GetComponent<SequencePlayer>().sequenceArray[0].isPlaying )
-        //        GetComponent<SequencePlayer>().sequenceArray[0].Play
-        //}
+        if (!pausedHere) return;
+        pausedHere = false;
+        Time.timeScale = previousScale;
+        if (GamePlay.Instance != null && GamePlay.Instance.GameStatus == GameState.Pause)
+            GamePlay.Instance.GameStatus = GameState.Playing;
     }
 
     public void OnFinished()
@@ -253,81 +263,19 @@ public class AnimationManager : MonoBehaviour
         SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot( SoundBase.Instance.click );
         var shop = GameObject.Find("Canvas").transform.Find("GemsShop");
         shop.gameObject.SetActive(true);
-#if GHOST_BUBBLE_CAMPAIGN_QA
         foreach (var button in shop.GetComponentsInChildren<UnityEngine.UI.Button>(true))
         {
             if (button.name.StartsWith("Pack", StringComparison.Ordinal))
                 button.interactable = false;
         }
-#endif
     }
 
-    public void Buy( GameObject pack )
+    // Serialized button entry point retained for legacy scenes.
+    public void Buy(GameObject pack)
     {
-#if !GHOST_BUBBLE_CAMPAIGN_QA
-#if UNITY_ANDROID && !UNITY_EDITOR
-        if (!SoomlaStore.Initialized)
-        {
-            Debug.LogWarning("Purchases are unavailable because Soomla did not initialize.");
-            return;
-        }
-#endif
-        SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot( SoundBase.Instance.click );
-        SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot( SoundBase.Instance.coins );
-        if( pack.name == "Pack1" )
-        {
-            InitScript.waitedPurchaseGems = int.Parse( pack.transform.Find( "Count" ).GetComponent<Text>().text.Replace( "x ", "" ) );
-#if UNITY_WEBPLAYER
-                InitScript.Instance.PurchaseSucceded();
-                CloseMenu();
-                return;
-#endif
-            //	INAPP.Instance.purchaseProduct("pack1");
-            //	INAPP.Instance.purchaseProduct("android.test.refunded");
-      //      print( StoreInventory.GetItemBalance( SoomlaIntegration.PACK1.ItemId ) );
-            StoreInventory.BuyItem( SoomlaIntegration.PACK1.ItemId );
-        }
-
-        if( pack.name == "Pack2" )
-        {
-            InitScript.waitedPurchaseGems = int.Parse( pack.transform.Find( "Count" ).GetComponent<Text>().text.Replace( "x ", "" ) );
-#if UNITY_WEBPLAYER
-            InitScript.Instance.PurchaseSucceded();
-            CloseMenu();
-            return;
-#endif
-            //INAPP.Instance.purchaseProduct( "pack2" );
-            //	INAPP.Instance.purchaseProduct("android.test.refunded");
-            StoreInventory.BuyItem( StoreInfo.CurrencyPacks[1].ItemId );
-        }
-        if( pack.name == "Pack3" )
-        {
-            InitScript.waitedPurchaseGems = int.Parse( pack.transform.Find( "Count" ).GetComponent<Text>().text.Replace( "x ", "" ) );
-#if UNITY_WEBPLAYER
-            InitScript.Instance.PurchaseSucceded();
-            CloseMenu();
-            return;
-#endif
-            //INAPP.Instance.purchaseProduct( "pack3" );
-            //	INAPP.Instance.purchaseProduct("android.test.refunded");
-            StoreInventory.BuyItem( StoreInfo.CurrencyPacks[2].ItemId );
-        }
-        if( pack.name == "Pack4" )
-        {
-            InitScript.waitedPurchaseGems = int.Parse( pack.transform.Find( "Count" ).GetComponent<Text>().text.Replace( "x ", "" ) );
-#if UNITY_WEBPLAYER
-            InitScript.Instance.PurchaseSucceded();
-            CloseMenu();
-            return;
-#endif
-            //INAPP.Instance.purchaseProduct( "pack4" );
-            //	INAPP.Instance.purchaseProduct("android.test.refunded");
-            StoreInventory.BuyItem( StoreInfo.CurrencyPacks[3].ItemId );
-        }
-        CloseMenu();
-#endif
-
+        Debug.LogWarning("Real-money purchases are disabled.");
     }
+
     public void BuyLifeShop()
     {
         SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot( SoundBase.Instance.click );
@@ -423,6 +371,7 @@ public class AnimationManager : MonoBehaviour
     {
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "game")
         {
+            if (pausedHere) gameObject.SetActive(false);
             if (GamePlay.Instance != null && GamePlay.Instance.GameStatus == GameState.Playing)
             {
                 DrawLine.CancelAim();

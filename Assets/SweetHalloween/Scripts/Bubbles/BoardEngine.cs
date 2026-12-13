@@ -1,0 +1,152 @@
+using System;
+using System.Collections.Generic;
+
+// Stable odd-row offset coordinates. Zero is empty, values above five are non-matchable.
+public sealed class BoardEngine
+{
+    public const int Width = 11;
+    public const int Center = 7;
+    public const int Stone = 20;
+    readonly int[] tiles;
+    readonly int[][] neighbors;
+    readonly bool[] visited;
+    readonly Queue<int> pending = new();
+    public int Count => tiles.Length;
+    public int this[int cell] => tiles[cell];
+    public IReadOnlyList<int> Neighbors(int cell) => neighbors[cell];
+
+    public BoardEngine(int rows)
+    {
+        if (rows < 1) throw new ArgumentOutOfRangeException(nameof(rows));
+        tiles = new int[checked(rows * Width)];
+        visited = new bool[Count];
+        neighbors = new int[Count][];
+        for (int i = 0; i < Count; i++)
+        {
+            int r = i / Width, c = i % Width, shift = 2 * (r & 1) - 1;
+            var adjacent = new List<int>(6);
+            void Add(int row, int col)
+            {
+                if ((uint)row < rows && (uint)col < Width) adjacent.Add(row * Width + col);
+            }
+            Add(r, c - 1);
+            Add(r, c + 1);
+            Add(r - 1, c);
+            Add(r - 1, c + shift);
+            Add(r + 1, c);
+            Add(r + 1, c + shift);
+            neighbors[i] = adjacent.ToArray();
+        }
+    }
+
+    public bool Place(int cell, int tile)
+    {
+        if ((uint)cell >= Count || tiles[cell] != 0 ||
+            !(tile is >= 1 and <= 5 or Center or Stone or >= 11 and <= 15 or >= 21 and <= 25)) return false;
+        tiles[cell] = tile;
+        return true;
+    }
+
+    public void Remove(int cell) => tiles[cell] = 0;
+
+    void Visit(int cell)
+    {
+        visited[cell] = true;
+        pending.Enqueue(cell);
+    }
+
+    // Mark on enqueue so cyclic groups cannot increase score or wax damage.
+    void Flood(int color, List<int> group)
+    {
+        while (pending.Count > 0)
+        {
+            int cell = pending.Dequeue();
+            group?.Add(cell);
+            foreach (int next in neighbors[cell])
+                if (!visited[next] && tiles[next] != 0 && (color == 0 || tiles[next] == color))
+                    Visit(next);
+        }
+    }
+
+    public void Match(int cell, List<int> group)
+    {
+        group.Clear();
+        if ((uint)cell >= Count || tiles[cell] < 1 || tiles[cell] > 5) return;
+        Array.Clear(visited, 0, Count);
+        Visit(cell);
+        Flood(tiles[cell], group);
+    }
+
+    public void Detached(bool rounded, List<int> result)
+    {
+        result.Clear();
+        Array.Clear(visited, 0, Count);
+        for (int i = 0; i < Count; i++)
+            if (tiles[i] != 0 && (rounded ? tiles[i] == Center : i < Width)) Visit(i);
+        Flood(0, null);
+        for (int i = 0; i < Count; i++)
+            if (tiles[i] != 0 && !visited[i]) result.Add(i);
+    }
+
+    public bool GhostFree()
+    {
+        bool center = false;
+        foreach (int tile in tiles)
+            if (tile == Center) center = true;
+            else if (tile != 0 && tile != Stone) return false;
+        return center;
+    }
+
+    public uint Fingerprint()
+    {
+        uint hash = 2166136261;
+        foreach (int tile in tiles) hash = unchecked((hash ^ (uint)tile) * 16777619);
+        return hash;
+    }
+}
+
+public enum ShotPhase { Ready, Aiming, Shooting, Attach, ResolveMatch, ResolveFalling, EvaluateObjectives, Win, Lose }
+
+public sealed class GameSession
+{
+    public ShotPhase Phase { get; private set; }
+    public int Sequence { get; private set; }
+    public bool Aim()
+    {
+        if (Phase != ShotPhase.Ready) return false;
+        Phase = ShotPhase.Aiming;
+        return true;
+    }
+    public void CancelAim()
+    {
+        if (Phase == ShotPhase.Aiming) Phase = ShotPhase.Ready;
+    }
+    public bool Launch(int shots)
+    {
+        if (shots <= 0 || Phase != ShotPhase.Aiming) return false;
+        Sequence++;
+        Phase = ShotPhase.Shooting;
+        return true;
+    }
+    public bool Attach()
+    {
+        if (Phase != ShotPhase.Shooting) return false;
+        Phase = ShotPhase.Attach;
+        return true;
+    }
+    public void Resolve(Action match, Action fall, Func<bool> objective, int remaining)
+    {
+        if (Phase != ShotPhase.Attach) throw new InvalidOperationException("No pending shot");
+        Phase = ShotPhase.ResolveMatch;
+        match();
+        Phase = ShotPhase.ResolveFalling;
+        fall();
+        Phase = ShotPhase.EvaluateObjectives;
+        Phase = objective() ? ShotPhase.Win : remaining <= 0 ? ShotPhase.Lose : ShotPhase.Ready;
+    }
+    public void Rescue()
+    {
+        if (Phase == ShotPhase.Lose) Phase = ShotPhase.Ready;
+    }
+    public static int PopScore(int count) => checked(5 * count * (count + 1));
+}

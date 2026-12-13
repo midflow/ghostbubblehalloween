@@ -33,9 +33,14 @@ public class ball : MonoBehaviour
         renderer.sortingOrder = sprite.sortingOrder + 1;
     }
 
-    private void RemoveWax(int amount)
+    public int Cell { get; internal set; } = -1;
+
+    internal void RemoveWax(int amount)
     {
         waxLayers = Mathf.Max(0, waxLayers - amount);
+        var model = creatorBall.Instance.Board.Model;
+        model.Remove(Cell);
+        model.Place(Cell, waxLayers == 0 ? (int)coveredColor : 20 + (int)coveredColor);
         if (waxLayers == 0)
         {
             GetComponent<ColorBallScript>().SetColor(coveredColor);
@@ -87,10 +92,8 @@ public class ball : MonoBehaviour
     float xOffset;
     float yOffset;
     public Vector3 targetPosition;
-    bool stopedBall;
     private bool destroyed;
     public bool NotSorting;
-    ArrayList fireballArray = new ArrayList();
 
     public bool Destroyed
     {
@@ -103,12 +106,11 @@ public class ball : MonoBehaviour
                 GetComponent<SpriteRenderer>().enabled = false;
 
             }
+            if (value && Cell >= 0) creatorBall.Instance.Board.Unbind(this);
             destroyed = value;
         }
     }
-    public ArrayList nearBalls = new ArrayList();
     //	private OTSpriteBatch spriteBatch = null;  
-    GameObject Meshes;
     public int countNEarBalls;
     bool gameOver;
     bool isPaused;
@@ -126,8 +128,6 @@ public class ball : MonoBehaviour
     private int HitBug;
     private bool fireBall;
     private static int fireworks;
-    private bool touchedTop;
-    private bool touchedSide;
     private int fireBallLimit = 10;
     private bool launched;
     private bool animStarted;
@@ -152,7 +152,6 @@ public class ball : MonoBehaviour
         //	sprite.onCollision = OnCollision;
         dropTarget = transform.position;
         //		spriteBatch = GameObject.Find("SpriteBatch").GetComponent<OTSpriteBatch>();    
-        Meshes = GameObject.Find( "-Ball" );
         // Add the custom tile action controller to this tile
         //      sprite.AddController(new MyActions(this));  
 
@@ -184,71 +183,43 @@ public class ball : MonoBehaviour
     {
         if( Input.GetMouseButtonUp( 0 ) )
         {
-            GameObject ball = gameObject;
             if (!launched && !setTarget && mainscript.Instance.newBall2 == null && newBall
                 && !mainscript.Instance.gameOver && GamePlay.Instance.GameStatus == GameState.Playing
                 && DrawLine.CanReleaseShot())
             {
-                Vector3 pos = Camera.main.ScreenToWorldPoint( Input.mousePosition );
-                worldPos = pos;
-                if( worldPos.y > mainscript.Instance.MinimumAimY && !mainscript.StopControl )
-                {
-                    DrawLine.CancelAim();
-                    launched = true;
-                    SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot( SoundBase.Instance.swish[0] );
-                    mTouchOffsetX = ( worldPos.x - ball.transform.position.x ); //+ MathUtils.random(-10, 10);
-                    mTouchOffsetY = ( worldPos.y - ball.transform.position.y );
-                    xOffset = (float)Mathf.Cos( Mathf.Atan2( mTouchOffsetY, mTouchOffsetX ) );
-                    yOffset = (float)Mathf.Sin( Mathf.Atan2( mTouchOffsetY, mTouchOffsetX ) );
-                    speed = new Vector2( xOffset, yOffset );
-                    if(!fireBall)
-                        GetComponent<CircleCollider2D>().enabled = true;
-                    target = worldPos;
-
-                    setTarget = true;
-                    startTime = Time.time;
-                    dropTarget = transform.position;
-                    InitScript.Instance.BoostActivated = false;
-                    mainscript.Instance.newBall = gameObject;
-                    mainscript.Instance.newBall2 = gameObject;
-                    GetComponent<Rigidbody2D>().AddForce( target - dropTarget, ForceMode2D.Force );
-
-                    //Debug.DrawLine( DrawLine.waypoints[0], target );
-                    //Debug.Break();
-                }
+                TryLaunch(Camera.main.ScreenToWorldPoint(Input.mousePosition));
             }
         }
-        if( transform.position != target && setTarget && !stopedBall && !isPaused && Camera.main.GetComponent<mainscript>().dropDownTime < Time.time )
-        {
-            float totalVelocity = Vector3.Magnitude( GetComponent<Rigidbody2D>().linearVelocity );
-            if( totalVelocity > 20 )
-            {
-                float tooHard = totalVelocity / ( 20 );
-                GetComponent<Rigidbody2D>().linearVelocity /= tooHard;
 
-            }
-            else if( totalVelocity < 15 )
-            {
-                float tooSlowRate = totalVelocity / ( 15 );
-                if( tooSlowRate != 0 )
-                    GetComponent<Rigidbody2D>().linearVelocity /= tooSlowRate;
-
-
-            }
-
-            if( GetComponent<Rigidbody2D>().linearVelocity.y < 1.5f && GetComponent<Rigidbody2D>().linearVelocity.y > 0 ) GetComponent<Rigidbody2D>().linearVelocity = new Vector2( GetComponent<Rigidbody2D>().linearVelocity.x, 1.7f );
-        }
-        if( setTarget )
+        if( setTarget && launched )
             triggerEnter();
+    }
 
-		if( (transform.position.y <= -10 + mainscript.Instance.BottomLayoutOffset || transform.position.y >= 5 + mainscript.Instance.BoardLayoutOffset) && fireBall && !Destroyed  )
-		{
-			mainscript.Instance.CheckFreeChicken();
-			setTarget = false;
-			launched = false;
-			DestroySingle(gameObject, 0.00001f);
-			mainscript.Instance.checkBall = gameObject;
-		}
+    public bool TryLaunch(Vector2 aim)
+    {
+        Vector2 direction = aim - (Vector2)transform.position;
+        if (!newBall || launched || setTarget || aim.y <= mainscript.Instance.MinimumAimY ||
+            direction.y <= 0 || !mainscript.Instance.BeginShot(this, aim)) return false;
+        DrawLine.CancelAim();
+        launched = setTarget = true;
+        SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot(SoundBase.Instance.swish[0]);
+        GetComponent<CircleCollider2D>().enabled = !fireBall;
+        target = aim;
+        startTime = Time.time;
+        dropTarget = transform.position;
+        InitScript.Instance.BoostActivated = false;
+        var body = GetComponent<Rigidbody2D>();
+        body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        body.linearVelocity = direction.normalized * 15f;
+        return true;
+    }
+
+    void FixedUpdate()
+    {
+        if (!setTarget || !launched) return;
+        var body = GetComponent<Rigidbody2D>();
+        if (body.linearVelocity.sqrMagnitude > 0)
+            body.linearVelocity = body.linearVelocity.normalized * 15f;
     }
 
     public void SetBoost( BoostType boostType )
@@ -270,41 +241,9 @@ public class ball : MonoBehaviour
             GetComponent<SpriteRenderer>().sortingOrder = 10;
             GetComponent<CircleCollider2D>().enabled = false; 
             fireBall = true;
-            fireballArray.Add( gameObject );
+            fireHits = new();
         }
     }
-
-    void FixedUpdate()
-    {
-        if( Camera.main.GetComponent<mainscript>().gameOver ) return;
-
-        if( stopedBall )
-        {
-
-            transform.position = meshPos;
-            stopedBall = false;
-            if( newBall )
-            {
-                newBall = false;
-                gameObject.layer = 9;
-                Camera.main.GetComponent<mainscript>().checkBall = gameObject;
-                this.enabled = false;
-            }
-
-        }
-
-    }
-
-    public GameObject findInArrayGameObject( ArrayList b, GameObject destObj )
-    {
-        foreach( GameObject obj in b )
-        {
-
-            if( obj == destObj ) return obj;
-        }
-        return null;
-    }
-
 
     public bool findInArray( ArrayList b, GameObject destObj )
     {
@@ -316,114 +255,19 @@ public class ball : MonoBehaviour
         return false;
     }
 
-    public ArrayList addFrom( ArrayList b, ArrayList b2 )
+    internal void Pop()
     {
-        foreach( GameObject obj in b )
-        {
-            if( !findInArray( b2, obj ) )
-            {
-                b2.Add( obj );
-            }
-        }
-        return b2;
+        if (Destroyed || falling) return;
+        gameObject.layer = 0;
+        Destroyed = true;
+        growUp();
     }
-
-    public void changeNearestColor()
-    {
-        GameObject gm = GameObject.Find( "Creator" );
-        Collider2D[] fixedBalls = Physics2D.OverlapCircleAll( transform.position, 0.5f, 1 << 9 );
-        foreach( Collider2D obj in fixedBalls )
-        {
-            gm.GetComponent<creatorBall>().createBall( obj.transform.position );
-            Destroy( obj.gameObject );
-        }
-
-    }
-
-
-    public void checkNextNearestColor( ArrayList b, int counter )
-    {
-        //		Debug.Log(b.Count);
-        Vector3 distEtalon = transform.localScale;
-        //		GameObject[] meshes = GameObject.FindGameObjectsWithTag(tag);
-        //		foreach(GameObject obj in meshes) {
-        int layerMask = 1 << LayerMask.NameToLayer( "Ball" );
-        Collider2D[] meshes = Physics2D.OverlapCircleAll( transform.position, 1.0f, layerMask );
-        foreach( Collider2D obj1 in meshes )
-        {
-            if( obj1.gameObject.tag == tag )
-            {
-                GameObject obj = obj1.gameObject;
-                float distTemp = Vector3.Distance( transform.position, obj.transform.position );
-                if( distTemp <= 1.0f )
-                {
-                    if( !findInArray( b, obj ) )
-                    {
-                        counter++;
-                        b.Add( obj );
-                        obj.GetComponent<bouncer>().checkNextNearestColor( b, counter );
-                        //		destroy();
-                        //obj.GetComponent<mesh>().checkNextNearestColor();
-                        //		obj.GetComponent<mesh>().destroy();
-                    }
-                }
-            }
-        }
-    }
-
-    public void checkNearestColor()
-    {
-        int counter = 0;
-        GameObject[] fixedBalls = GameObject.FindObjectsOfType( typeof( GameObject ) ) as GameObject[];			// change color tag of the rainbow
-        foreach( GameObject obj in fixedBalls )
-        {
-            if( obj.layer == 9 && ( obj.name.IndexOf( "Rainbow" ) > -1 ) )
-            {
-                obj.tag = tag;
-            }
-        }
-
-        ArrayList b = new ArrayList();
-        b.Add( gameObject );
-        Vector3 distEtalon = transform.localScale;
-        GameObject[] meshes = GameObject.FindGameObjectsWithTag( tag );
-        foreach( GameObject obj in meshes )
-        {    													// detect the same color balls
-            float distTemp = Vector3.Distance( transform.position, obj.transform.position );
-            if( distTemp <= 0.9f && distTemp > 0 )
-            {
-                b.Add( obj );
-                obj.GetComponent<bouncer>().checkNextNearestColor( b, counter );
-            }
-        }
-        mainscript.Instance.countOfPreparedToDestroy = b.Count;
-        if( b.Count >= 3 )
-        {
-            mainscript.Instance.ComboCount++;
-            DamageAdjacentWax(b);
-            destroy( b, 0.00001f );
-            mainscript.Instance.CheckFreeChicken();
-        }
-        if( b.Count < 3 )
-        {
-            Camera.main.GetComponent<mainscript>().bounceCounter++;
-            mainscript.Instance.ComboCount = 0;
-        }
-
-        b.Clear();
-        Camera.main.GetComponent<mainscript>().dropingDown = false;
-           FindLight( gameObject );
-
-    }
-
 
     public void StartFall()
     {
+        if (falling || Destroyed) return;
+        if (Cell >= 0) creatorBall.Instance.Board.Unbind(this);
         enabled = false;
-
-        if(mesh != null)
-            mesh.GetComponent<Grid>().Busy = null;
-        if( gameObject == null ) return;
         if( LevelData.mode == ModeGame.Vertical && isTarget )
         {
             Instantiate( Resources.Load( "Prefabs/TargetStar" ), gameObject.transform.position, Quaternion.identity );
@@ -472,138 +316,40 @@ public class ball : MonoBehaviour
 
     }
 
-    public bool checkNearestBall( ArrayList b )
+    void Attach(int hit)
     {
-        if(( mainscript.Instance.TopBorder.transform.position.y - transform.position.y <= 0.5f && LevelData.mode != ModeGame.Rounded ) || ( LevelData.mode == ModeGame.Rounded && tag == "centerball" ) )
+        var board = creatorBall.Instance.Board;
+        int cell = board.Nearest(transform.position, hit);
+        if (cell < 0)
         {
-            Camera.main.GetComponent<mainscript>().controlArray = addFrom( b, Camera.main.GetComponent<mainscript>().controlArray );
-            b.Clear();
-            return true;    /// don't destroy
+            FinishMiss();
+            return;
         }
-        if( findInArray( Camera.main.GetComponent<mainscript>().controlArray, gameObject ) ) { b.Clear(); return true; } /// don't destroy
-        b.Add( gameObject );
-        foreach( GameObject obj in nearBalls )
-        {
-            if( obj != gameObject && obj != null )
-            {
-                if( obj.gameObject.layer == 9 )
-                {
-                    //if(findInArray(Camera.main.GetComponent<mainscript>().controlArray, obj.gameObject)){b.Clear(); return true;} /// don't destroy
-                    //else{
-                    float distTemp = Vector3.Distance( transform.position, obj.transform.position );
-                    if( distTemp <= 0.9f && distTemp > 0 )
-                    {
-                        if( !findInArray( b, obj.gameObject ) )
-                        {
-                            //print( gameObject + " " + distTemp );
-                            Camera.main.GetComponent<mainscript>().arraycounter++;
-                            if( obj.GetComponent<ball>().checkNearestBall( b ) )
-                                return true;
-                        }
-                    }
-                    //}
-                }
-            }
-        }
-        return false;
 
+        var square = creatorBall.Instance.squares[cell];
+        var body = GetComponent<Rigidbody2D>();
+        body.simulated = false;
+        Destroy(body);
+        transform.SetParent(mainscript.Instance.Balls);
+        transform.position = square.transform.position;
+        gameObject.layer = 9;
+        newBall = false;
+        GetComponent<CircleCollider2D>().enabled = false;
+        board.Bind(cell, this, (int)GetComponent<ColorBallScript>().mainColor);
+        mainscript.Instance.Impact(this, cell);
+        enabled = false;
+        if (LevelData.mode == ModeGame.Rounded)
+            LockLevelRounded.Instance.Rotate(target, transform.position);
+        var animations = mainscript.Instance.animTable;
+        animations.Clear();
+        PlayHitAnim(transform.position, animations);
     }
 
-    public void connectNearBalls()
+    void FinishMiss()
     {
-        int layerMask = 1 << LayerMask.NameToLayer( "Ball" );
-        Collider2D[] fixedBalls = Physics2D.OverlapCircleAll( transform.position, 0.5f, layerMask );
-        nearBalls.Clear();
-
-        foreach( Collider2D obj in fixedBalls )
-        {
-            if( nearBalls.Count <= 7 )
-            {
-                    nearBalls.Add( obj.gameObject );
-            }
-        }
-        countNEarBalls = nearBalls.Count;
-    }
-
-    IEnumerator pullToMesh( Transform otherBall = null )
-    {
-        //	AudioSource.PlayClipAtPoint(join, new Vector3(5, 1, 2));
-        GameObject busyMesh = null;
-        float searchRadius = 0.2f;
-        while( findMesh )
-        {
-            Vector3 centerPoint = transform.position;
-            Collider2D[] fixedBalls1 = Physics2D.OverlapCircleAll( centerPoint, 0.1f, 1 << 10 );  //meshes
-
-                foreach( Collider2D obj1 in fixedBalls1 )
-                {
-                    if( obj1.gameObject.GetComponent<Grid>() == null ) DestroySingle( gameObject, 0.00001f );
-                    else if( obj1.gameObject.GetComponent<Grid>().Busy == null )
-                    {
-                        findMesh = false;
-                        stopedBall = true;
-                        if( meshPos.y <= obj1.gameObject.transform.position.y )
-                        {
-                            meshPos = obj1.gameObject.transform.position;
-                            busyMesh = obj1.gameObject;
-                        }
-                    }
-                }
-                if( findMesh )
-                {
-                    Collider2D[] fixedBalls = Physics2D.OverlapCircleAll( centerPoint, searchRadius, 1 << 10 );  //meshes
-                    foreach( Collider2D obj in fixedBalls )
-                    {
-                        if( obj.gameObject.GetComponent<Grid>() == null ) DestroySingle( gameObject, 0.00001f );
-                        else if( obj.gameObject.GetComponent<Grid>().Busy == null )
-                        {
-                            findMesh = false;
-                            stopedBall = true;
-
-
-                            if( meshPos.y <= obj.gameObject.transform.position.y )
-                            {
-                                meshPos = obj.gameObject.transform.position;
-                                busyMesh = obj.gameObject;
-                            }
-
-                            //yield return new WaitForSeconds(1f/10f);
-                        }
-                    }
-                }
-                if( busyMesh != null )
-                {
-                    busyMesh.GetComponent<Grid>().Busy = gameObject;
-                    gameObject.GetComponent<bouncer>().offset = busyMesh.GetComponent<Grid>().offset;
-                    if( LevelData.mode == ModeGame.Rounded )
-                        LockLevelRounded.Instance.Rotate( target, transform.position );
-
-                }
-                transform.parent = Meshes.transform;
-                Destroy( GetComponent<Rigidbody2D>() );
-                //  rigidbody2D.isKinematic = true;
-                yield return new WaitForFixedUpdate();
-                // StopCoroutine( "pullToMesh" );
-                dropTarget = transform.position;
-
-                if( findMesh ) searchRadius += 0.2f;
-
-            yield return new WaitForFixedUpdate();
-        }
-        mainscript.Instance.connectNearBallsGlobal();
-     //   FindLight( gameObject );
-
-        if( busyMesh != null )
-        {
-            Hashtable animTable = mainscript.Instance.animTable;
-            animTable.Clear();
-            PlayHitAnim( transform.position, animTable );
-        }
-        creatorBall.Instance.OffGridColliders();
-
-        yield return new WaitForSeconds( 0.5f );
-
-        // StartCoroutine( mainscript.Instance.destroyAloneBall() );
+        setTarget = false;
+        mainscript.Instance.Impact(this, -1);
+        Destroy(gameObject);
     }
 
     public void PlayHitAnim( Vector3 newBallPos, Hashtable animTable )
@@ -634,9 +380,10 @@ public class ball : MonoBehaviour
     {
         animStarted = true;
         animTable.Add( gameObject, gameObject );
-        if( tag == "centerball" ) yield break;
+        if (CompareTag("centerball")) { animStarted = false; yield break; }
         yield return new WaitForFixedUpdate();
         float dist = Vector3.Distance( transform.position, newBallPos );
+        if (dist < 0.001f) { animStarted = false; yield break; }
         force = 1 / dist + force;
         newBallPos = transform.position - newBallPos;
         if( transform.parent == null )
@@ -683,38 +430,6 @@ public class ball : MonoBehaviour
         transform.localPosition = startPos;
         animStarted = false;
     }
-    void OnTriggerStay2D( Collider2D other )
-    {
-        if( findMesh && other.gameObject.layer == 9 )
-        {
-            //	StartCoroutine(pullToMesh());
-        }
-    }
-
-    public void FindLight(GameObject activatedByBall)
-    {
-        int layerMask = 1 << LayerMask.NameToLayer( "Ball" );
-        Collider2D[] fixedBalls = Physics2D.OverlapCircleAll( transform.position, 0.5f, layerMask );
-        int i = 0;
-        foreach( Collider2D obj in fixedBalls )
-        {
-            i++;
-            if( i <= 10 )
-            {
-                if( ( obj.gameObject.tag == "light"  ) && GamePlay.Instance.GameStatus == GameState.Playing ) {
-                    DestroySingle( obj.gameObject );
-                    DestroySingle( activatedByBall );
-                }
-                else if( ( obj.gameObject.tag == "cloud"  ) && GamePlay.Instance.GameStatus == GameState.Playing ) 
-                {
-                    obj.GetComponent<ColorBallScript>().ChangeRandomColor();
-                }
-
-            }
-        }
-    }
-
-
     void OnCollisionEnter2D( Collision2D coll )
     {
         OnTriggerEnter2D( coll.collider );
@@ -722,97 +437,42 @@ public class ball : MonoBehaviour
 
     void OnTriggerEnter2D( Collider2D other )
     {
-        // stop
-        if( other.gameObject.name.Contains( "ball" ) && setTarget && name.IndexOf( "bug" ) < 0 )
+        if (!setTarget || !launched) return;
+        if (other.TryGetComponent<ball>(out var hit) && hit.Cell >= 0)
         {
-            if( other.TryGetComponent<ball>(out var otherBall) && !otherBall.enabled )
+            if (fireBall)
             {
-                if( ( other.gameObject.tag == "black_hole" ) && GamePlay.Instance.GameStatus == GameState.Playing )
-                {
-                    SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot( SoundBase.Instance.black_hole );
-                    DestroySingle( gameObject );
-                }
-
-                if( !fireBall )
-                    StopBall( true, other.transform );
-                else
-                {
-                    var hit = other.GetComponent<ball>();
-                    if (hit.Destroyed)
-                        return;
-                    if (hit.waxLayers > 0)
-                    {
-                        hit.RemoveWax(2);
-                        return;
-                    }
-                    if (!hit.IsStone && (other.CompareTag("empty") || other.CompareTag("centerball") || other.tag.Contains("animal")))
-                        return;
-                    fireBallLimit--;
-                    if( fireBallLimit > 0)
-                        DestroySingle( other.gameObject, 0.000000000001f );
-                    else
-                    {
-                        StopBall();
-                        destroy( fireballArray, 0.000000000001f );
-
-                    }
-
-
-                }
-      //           FindLight(gameObject);
-           }
-            //          }
-        }
-        else if( other.gameObject.name.IndexOf( "ball" ) == 0 && setTarget && name.IndexOf( "bug" ) == 0 )
-        {
-            if( other.gameObject.tag == gameObject.tag )
-            {
-                Destroy( other.gameObject );
-                //                Score.Instance.addScore(3);
+                if (!fireHits.Add(hit.Cell)) return;
+                if (hit.waxLayers > 0) { hit.RemoveWax(2); return; }
+                if (hit.CompareTag("centerball")) return;
+                DestroySingle(hit.gameObject);
+                if (--fireBallLimit <= 0) FinishMiss();
+                return;
             }
+            StopBall(hit.Cell);
         }
-
-        else if( other.gameObject.name == "TopBorder" && setTarget )
-        {
-            if( LevelData.mode == ModeGame.Vertical || LevelData.mode == ModeGame.Animals )
-            {
-                if( !findMesh )
-                {
-                    transform.position = new Vector3( transform.position.x, transform.position.y, transform.position.z );
-                    StopBall();
-
-                    if( fireBall )
-                    {
-                        destroy( fireballArray, 0.000000000001f );
-                    }
-                }
-
-            }
-        }
-
+        else if (other.gameObject == mainscript.Instance.TopBorder && LevelData.mode == ModeGame.Vertical)
+            StopBall(-1);
     }
 
-    void StopBall( bool pulltoMesh = true, Transform otherBall = null )
+    System.Collections.Generic.HashSet<int> fireHits;
+
+    void StopBall(int hit)
     {
-        launched = true;
-        mainscript.lastBall = gameObject.transform.position;
-        creatorBall.Instance.EnableGridColliders();
-        target = Vector2.zero;
+        mainscript.lastBall = transform.position;
         setTarget = false;
         GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
-        findMesh = true;
-		GetComponent<BoxCollider2D>().offset = Vector2.zero;
-        GetComponent<BoxCollider2D>().size = new Vector2( 0.5f, 0.5f );
-
-        if( GetComponent<SpriteRenderer>().sprite == boosts[0] )  //color ball boost
+        var box = GetComponent<BoxCollider2D>();
+        box.offset = Vector2.zero;
+        box.size = new Vector2(0.5f, 0.5f);
+        if (fireBall) FinishMiss();
+        else if (GetComponent<SpriteRenderer>().sprite == boosts[0])
         {
+            mainscript.Instance.Impact(this, -1);
             DestroyAround();
         }
-        if( pulltoMesh )
-            StartCoroutine( pullToMesh( otherBall ) );
-
+        else Attach(hit);
     }
-
 
     void DestroyAround()
     {
@@ -832,177 +492,46 @@ public class ball : MonoBehaviour
         {
             mainscript.Instance.ComboCount++;
             DamageAdjacentWax(b);
-            destroy( b, 0.001f );
-        }
-
-    }
-
-    void DestroyLine()
-    {
-
-        ArrayList b = new ArrayList();
-        int layerMask = 1 << LayerMask.NameToLayer( "Ball" );
-        RaycastHit2D[] fixedBalls = Physics2D.LinecastAll( transform.position + Vector3.left * 10, transform.position + Vector3.right * 10, layerMask );
-        int i = 0;
-        foreach( RaycastHit2D item in fixedBalls )
-        {
-                if( !findInArray( b, item.collider.gameObject ) )
-                {
-                    b.Add( item.collider.gameObject );
-                }
-        }
-
-
-        if( b.Count >= 0 )
-        {
-            mainscript.Instance.ComboCount++;
-            DamageAdjacentWax(b);
-            mainscript.Instance.destroy( b);
-        }
-
-        mainscript.Instance.StartCoroutine( mainscript.Instance.destroyAloneBall() );
-    }
-
-
-    public void CheckBallCrossedBorder()
-    {
-        if( Physics2D.OverlapCircle( transform.position, 0.1f, 1 << 14 ) != null || Physics2D.OverlapCircle( transform.position, 0.1f, 1 << 17 ) != null )
-        {
-            DestroySingle( gameObject, 0.00001f );
+            foreach (GameObject item in b) item.GetComponent<ball>().Pop();
+            mainscript.Instance.PopupScore(GameSession.PopScore(b.Count), transform.position);
         }
 
     }
 
     void triggerEnter()
     {
-
-        // check if we collided with a bottom block and adjust our speed and rotation accordingly
-        if( transform.position.y <= mainscript.Instance.bottomBorder && target.y < 0 )
+        var game = mainscript.Instance;
+        var body = GetComponent<Rigidbody2D>();
+        Vector2 velocity = body.linearVelocity;
+        if (transform.position.y <= game.bottomBorder && velocity.y < 0)
         {
-            growUp();
-            StopBall( false );
-            //target = new Vector2( target.x, target.y * -1 );
+            FinishMiss();
+            return;
         }
-        else
-        {
-
-            //// check if we collided with a left block and adjust our speed and rotation accordingly
-            if( transform.position.x <= mainscript.Instance.leftBorder && target.x < 0 && !touchedSide && fireBall )
-            {
-                //  touchedSide = true;
-                Invoke( "CanceltouchedSide", 0.1f );
-                 target = new Vector2( target.x * -1, target.y );
-                GetComponent<Rigidbody2D>().linearVelocity = new Vector2( GetComponent<Rigidbody2D>().linearVelocity.x * -1, GetComponent<Rigidbody2D>().linearVelocity.y );
-            }
-            // check if we collided with a right block and adjust our speed and rotation accordingly
-            if( transform.position.x >= mainscript.Instance.rightBorder && target.x > 0 && !touchedSide && fireBall )
-            {
-                //  touchedSide = true;
-                Invoke( "CanceltouchedSide", 0.1f );
-                 target = new Vector2( target.x * -1, target.y );
-                GetComponent<Rigidbody2D>().linearVelocity = new Vector2( GetComponent<Rigidbody2D>().linearVelocity.x * -1, GetComponent<Rigidbody2D>().linearVelocity.y );
-            }
-//             check if we collided with a right block and adjust our speed and rotation accordingly
-            if( transform.position.y >= mainscript.Instance.topBorder && target.y > 0 && LevelData.mode == ModeGame.Rounded && !touchedTop )
-            {
-                touchedTop = true;
-                // target = new Vector2( target.x, -target.y );
-                GetComponent<Rigidbody2D>().linearVelocity = new Vector2( GetComponent<Rigidbody2D>().linearVelocity.x, GetComponent<Rigidbody2D>().linearVelocity.y * -1 );
-                //         print( target.y );
-            }
-
-        }
-
-
-
+        if (fireBall && ((transform.position.x <= game.leftBorder && velocity.x < 0) ||
+                         (transform.position.x >= game.rightBorder && velocity.x > 0)))
+            velocity.x = -velocity.x;
+        if (transform.position.y >= game.topBorder && velocity.y > 0 && LevelData.mode == ModeGame.Rounded)
+            velocity.y = -velocity.y;
+        body.linearVelocity = velocity;
     }
 
-    void CanceltouchedSide()
+    void DestroySingle(GameObject obj)
     {
-        touchedSide = false;
-
+        var bubble = obj.GetComponent<ball>();
+        if (bubble.Destroyed || bubble.falling) return;
+        bubble.Pop();
+        mainscript.Instance.PopupScore(10, transform.position);
     }
 
-    public void destroy( ArrayList b, float speed = 0.1f )
+    bool splashed;
+    public bool SplashDestroy()
     {
-        StartCoroutine( DestroyCor( b, speed ) );
-    }
-
-    IEnumerator DestroyCor( ArrayList b, float speed = 0.1f )
-    {
-        ArrayList l = new ArrayList();
-        foreach( GameObject obj in b )
-        {
-            l.Add( obj );
-        }
-
-        Camera.main.GetComponent<mainscript>().bounceCounter = 0;
-        int scoreCounter = 0;
-        int rate = 0;
-        int soundPool = 0;
-        foreach( GameObject obj in l )
-        {
-            if( obj == null ) continue;
-            if( obj.name.IndexOf( "ball" ) == 0 ) obj.layer = 0;
-            //GameObject obj2 = findInArrayGameObject( b, obj );
-            //if(obj2 != null)
-            obj.GetComponent<ball>().growUp();
-            soundPool++;
-            GetComponent<Collider2D>().enabled = false;
-            if( scoreCounter > 3 )
-            {
-                rate += 10;
-                scoreCounter += rate;
-            }
-            scoreCounter += 10;
-            if( b.Count > 10 && Random.Range( 0, 10 ) > 5 ) mainscript.Instance.perfect.SetActive( true );
-            obj.GetComponent<ball>().Destroyed = true;
-            //		Destroy(obj);
-
-            //  Camera.main.GetComponent<mainscript>().explode( obj.gameObject );
-            if(b.Count<10 || soundPool % 20 == 0)
-                yield return new WaitForSeconds( speed );
-
-            //			Destroy(obj);
-        }
-        //if (name.IndexOf("bug") < 0)
-        //    Score.Instance.addScore(scoreCounter);
-        mainscript.Instance.PopupScore( scoreCounter, transform.position );
-     //   StartCoroutine( mainscript.Instance.destroyAloneBall() );
-
-    }
-
-    void DestroySingle( GameObject obj, float speed = 0.1f )
-    {
-        Camera.main.GetComponent<mainscript>().bounceCounter = 0;
-        int scoreCounter = 0;
-        int rate = 0;
-        int soundPool = 0;
-        if( obj.name.IndexOf( "ball" ) == 0 ) obj.layer = 0;
-        obj.GetComponent<ball>().growUp();
-        soundPool++;
-
-        if( obj.tag == "light" )
-        {
-            SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot( SoundBase.Instance.spark );
-            obj.GetComponent<ball>().DestroyLine();
-        }
-
-        if( scoreCounter > 3 )
-        {
-            rate += 10;
-            scoreCounter += rate;
-        }
-        scoreCounter += 10;
-        obj.GetComponent<ball>().Destroyed = true;
-        mainscript.Instance.PopupScore( scoreCounter, transform.position );
-
-    }
-
-    public void SplashDestroy()
-    {
-        if (setTarget) mainscript.Instance.newBall2 = null;
-        Destroy( gameObject );
+        if (splashed) return false;
+        splashed = true;
+        if (setTarget && launched) FinishMiss();
+        else Destroy(gameObject);
+        return true;
     }
 
     public void destroy()
@@ -1017,7 +546,7 @@ public class ball : MonoBehaviour
 
         Camera.main.GetComponent<mainscript>().bounceCounter = 0;
         //	collider.enabled = false;
-        obj.GetComponent<ball>().destroyed = true;
+        obj.GetComponent<ball>().Destroyed = true;
         //	Destroy(obj);
         //obj.GetComponent<ball>().growUpPlaySound();
         obj.GetComponent<ball>().growUp();

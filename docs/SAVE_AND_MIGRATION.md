@@ -1,0 +1,4 @@
+# Save compatibility
+PlayerPrefs remains authoritative. Preserve OpenLevel, Lauched (legacy spelling), Lifes, NextLifeUtc, DateOfExit, RestLifeTimer, Gems, Music, Sound, FiveBallsBoost, ColorBallBoost and FireBallBoost. For each N preserve ScoreN, Level.NNN.StarsCount and Level.NNN.Completed. Stars above zero imply legacy completion. Explicit completion supports zero-star wins. Never lower a personal best.
+
+Save 2.0 proposal for S07. Snapshot known keys and their presence without deleting originals. Validate ranges, schema, profile and checksum. Copy to a temporary versioned slot, reread it, then switch the active marker. On interruption resume idempotently or fall back to the previous slot. Test empty, partially corrupt, time-shifted, offline and interrupted saves. Keep separate guest and provider account namespaces. Persist currency transactions and reward IDs atomically. An app ID change creates separate storage. No cross-app import is implemented or promised.

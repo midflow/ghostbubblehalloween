@@ -9,17 +9,13 @@ public class SmoothMove : MonoBehaviour {
         transform.parent.SetParent( GameObject.Find( "-Meshes" ).transform );
         if( GamePlay.Instance.GameStatus == GameState.Playing )
             StartCoroutine( StartMove() );
-        else
-        {
-               mainscript.Instance.TargetCounter1++;
-        }
 	}
 	
 	// Update is called once per frame
 	IEnumerator StartMove () {
         GetComponent<SpriteRenderer>().sortingLayerName = "UI layer";
 
-        mainscript.Instance.TargetCounter1++;
+
         AnimationCurve curveX = new AnimationCurve( new Keyframe( 0, transform.position.x ), new Keyframe( 0.5f, targetPos.x ) );
         AnimationCurve curveY = new AnimationCurve( new Keyframe( 0, transform.position.y ), new Keyframe( 0.5f, targetPos.y ) );
         curveY.AddKey( 0.2f, transform.position.y - 4 );

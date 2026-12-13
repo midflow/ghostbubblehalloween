@@ -1,0 +1,4 @@
+# Asset register
+[Machine inventory](assets.csv) covers Unity inputs by path, GUID, bytes, format, PNG/PSD dimensions and selected serialized defaults. Regenerate via python3 Tools/AssetInventory.py. Blank fields mean absent or inapplicable. The .meta remains authoritative for platform overrides. Usage follows the source folder. SweetHalloween contains game presentation, Resources runtime data, scenes and code. SmartLevelsMap supplies navigation. Plugins and Soomla include platform integrations. Tools/ArtReview is outside runtime.
+
+Repository provenance does not prove redistribution rights. Before release obtain purchase records or explicit licenses for art, fonts, audio, scripts, maps, binaries and samples. Record author, grant, platform and attribution per asset. Quarantine or replace unresolved items before distribution. No new third-party art was acquired.
