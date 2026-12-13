@@ -103,6 +103,13 @@ internal static class CampaignSmokeCheck
             Scene activeScene = SceneManager.GetActiveScene();
             Require(EditorApplication.timeSinceStartup < deadline,
                 $"Timed out waiting for {(levelIndex < 0 ? "campaign map" : $"level {Levels[levelIndex]}")} in scene '{activeScene.path}'.");
+            if (resumeExpected != null && activeScene.name == "menu")
+            {
+                if (activeScene.handle == sceneHandle) return;
+                sceneHandle = activeScene.handle;
+                Require(GhostBubble.Progress.Resume(), "resume from menu rejected");
+                return;
+            }
             if (waitingForLevelList)
             {
                 if (activeScene.name != "map" || InitScript.Instance == null)
@@ -151,7 +158,32 @@ internal static class CampaignSmokeCheck
                 int level = controller.currentLevel;
                 if (levelIndex >= 7)
                 {
-                    if (!ExerciseShot(controller)) return;
+                    if (resumeExpected != null)
+                    {
+                        if (!VerifyResume(controller)) return;
+                    }
+                    else
+                    {
+                        if (!awaitingSnapshot && !ExerciseShot(controller)) return;
+                        if (levelIndex == 7 || levelIndex == 8)
+                        {
+                            awaitingSnapshot = true;
+                            if (controller.creatorBall.Moving) return;
+                            GhostBubble.Progress.Capture(true);
+                            var profile = GhostBubble.Progress.Current;
+                            if (profile.session == null) return;
+                            Require(GhostBubble.Progress.ValidCheckpoint(profile.session), "rejected live checkpoint");
+                            awaitingSnapshot = false;
+                            resumeExpected = profile.session;
+                            profile.session = GhostBubble.ProfileStore.Decode(
+                                GhostBubble.ProfileStore.Encode(profile), profile.owner).session;
+                            resumeLives = InitScript.Lifes;
+                            sceneHandle = activeScene.handle;
+                            deadline = EditorApplication.timeSinceStartup + 30;
+                            SceneManager.LoadScene("menu");
+                            return;
+                        }
+                    }
                     goto advance;
                 }
                 if (level == 1)
@@ -304,6 +336,12 @@ internal static class CampaignSmokeCheck
                             typeof(Button).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic)
                                 .Invoke(swapProjector, null);
                     }
+                    var village = canvas.transform.Find("Village/Page");
+                    Require(village != null && village.gameObject.activeInHierarchy, $"Missing Village UI {scene}");
+                    var actions = village.GetComponentsInChildren<UnityEngine.UI.Button>();
+                    Require(actions.Length >= 3, $"Missing actions in {scene}");
+                    foreach (var action in actions)
+                        RequireRectInSafeArea(camera, (RectTransform)action.transform, safe, action.name);
                     foreach (string control in controls)
                     {
                         var rect = canvas.transform.Find(control) as RectTransform;
@@ -338,6 +376,8 @@ internal static class CampaignSmokeCheck
                             CaptureLayout(camera, target, $"{shotName}-{size.x}x{size.y}");
                         if (scene == "game")
                         {
+                            if (size.y == 1600)
+                                CapturePalette(camera, target, shotName);
                             var settings = FindSettings();
                             try
                             {
@@ -436,6 +476,32 @@ internal static class CampaignSmokeCheck
         }
     }
 
+    // Presentation-only fixture. Restore the original five renderers before continuing the shot tests.
+    private static void CapturePalette(Camera camera, RenderTexture target, string name)
+    {
+        var renderers = mainscript.Instance.Balls.GetComponentsInChildren<ColorBallScript>()
+            .Where(c => (int)c.mainColor >= 1 && (int)c.mainColor <= 5)
+            .Select(c => c.GetComponent<SpriteRenderer>()).Where(r => r.enabled).Take(5).ToArray();
+        Require(renderers.Length == 5, "Insufficient palette samples");
+        var originals = renderers.Select(r => r.sprite).ToArray();
+        var radii = renderers.Select(r => r.GetComponent<CircleCollider2D>().radius).ToArray();
+        try
+        {
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                var art = VillageArt.Bubble((BallColor)(i+1));
+                Require(art != null, "Missing color " + (i+1));
+                renderers[i].sprite = art;
+                Require(renderers[i].GetComponent<CircleCollider2D>().radius == radii[i], "Palette changed radius");
+            }
+            CaptureLayout(camera, target, name + "-palette");
+        }
+        finally
+        {
+            for (int i = 0; i < renderers.Length; i++) renderers[i].sprite = originals[i];
+        }
+    }
+
     private static void CaptureWithoutTutorial(Camera camera, RenderTexture target, Animation animation, string name)
     {
         var rect = (RectTransform)animation.transform;
@@ -516,6 +582,42 @@ internal static class CampaignSmokeCheck
         Require(GamePlay.Instance.GameStatus == GameState.PreTutorial
             && Object.FindFirstObjectByType<PreTutorial>() != null, "The info button did not show gameplay help.");
         Debug.Log("CAMPAIGN_SMOKE reserve swap and settings callbacks");
+        return true;
+    }
+
+    static bool awaitingSnapshot;
+    static GhostBubble.Checkpoint resumeExpected;
+    static int resumeLives;
+
+    static bool VerifyResume(mainscript game)
+    {
+        if (GamePlay.Instance.GameStatus != GameState.Playing || game.creatorBall.Moving) return false;
+        var first = game.boxCatapult.GetComponent<Grid>().Busy;
+        var second = game.boxSecond.GetComponent<Grid>().Busy;
+        if (first == null || second == null || !first.GetComponent<ball>().newBall) return false;
+        var expected = resumeExpected;
+        var board = game.creatorBall.Board;
+        Require(InitScript.Lifes == resumeLives, "resume changed lives");
+        Require(game.Session.Sequence == expected.sequence && game.Session.Phase == ShotPhase.Ready &&
+            LevelData.LimitAmount == expected.shots && mainscript.Score == expected.score &&
+            game.ComboCount == expected.combo && game.TargetCounter1 == expected.targets, "resume changed gameplay");
+        Require(LevelData.ShotDraws == expected.cursor && LevelData.AttemptSeed == expected.seed &&
+            game.creatorBall.OpeningIndex == expected.opening &&
+            (int)first.GetComponent<ColorBallScript>().mainColor == expected.primary &&
+            (int)second.GetComponent<ColorBallScript>().mainColor == expected.reserve, "resume changed shots");
+        Require(board.Stage.Save().SequenceEqual(expected.stage) && game.Specials.Save() == expected.effects,
+            "resume changed objectives or inventory");
+        Require(Mathf.Abs(Mathf.DeltaAngle(game.Balls.parent.eulerAngles.z, expected.rotation)) < .01f,
+            "resume changed rotation");
+        for (int i = 0; i < board.Model.Count; i++)
+        {
+            Require(expected.cells[i] == board.Model[i], $"resume changed cell {i}");
+            if (i >= BoardEngine.Width || expected.cells[i] == 0) continue;
+            var bubble = game.creatorBall.squares[i].GetComponent<Grid>().Busy.GetComponent<ball>();
+            Require(bubble.isTarget == ((expected.targetMask & (1 << i)) != 0), $"resume changed target {i}");
+        }
+        Debug.Log($"RESUME_CHECK mode={LevelData.mode} level={expected.level} sequence={expected.sequence} board={board.Model.Fingerprint():X8}");
+        resumeExpected = null;
         return true;
     }
 

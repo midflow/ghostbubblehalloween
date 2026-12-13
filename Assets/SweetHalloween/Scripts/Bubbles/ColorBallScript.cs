@@ -23,6 +23,13 @@ public class ColorBallScript : MonoBehaviour {
     public void SetColor(BallColor color)
     {
         mainColor = color;
+        var art = VillageArt.Bubble(color);
+        if (art != null)
+        {
+            GetComponent<SpriteRenderer>().sprite = art;
+            gameObject.tag = color.ToString();
+            return;
+        }
         foreach (Sprite item in sprites)
         {
             if( item.name == "ball_" + color )

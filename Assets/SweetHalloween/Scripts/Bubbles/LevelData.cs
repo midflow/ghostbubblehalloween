@@ -52,9 +52,13 @@ public class LevelData
 
     public static int AttemptSeed { get; private set; }
 
-    public static void BeginAttempt()
+    public static int ShotDraws { get; private set; }
+
+    public static void BeginAttempt() => BeginAttempt(null, 0);
+
+    public static void BeginAttempt(int? restoredSeed, int cursor)
     {
-        AttemptSeed = Environment.TickCount;
+        AttemptSeed = restoredSeed ?? Environment.TickCount;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         var arguments = Environment.GetCommandLineArgs();
         TestSeed = null;
@@ -68,11 +72,18 @@ public class LevelData
 #endif
         boardRandom = new System.Random(AttemptSeed);
         shotRandom = new System.Random(AttemptSeed ^ 0x5EED);
+        ShotDraws = 0;
+        // Each bounded Next(count) consumes one sample, regardless of palette size.
+        while (ShotDraws < cursor) ShotColorIndex(1);
     }
 
     public static int BoardColorIndex(int count) => boardRandom?.Next(count) ?? UnityEngine.Random.Range(0, count);
 
-    public static int ShotColorIndex(int count) => shotRandom?.Next(count) ?? UnityEngine.Random.Range(0, count);
+    public static int ShotColorIndex(int count)
+    {
+        ShotDraws++;
+        return shotRandom?.Next(count) ?? UnityEngine.Random.Range(0, count);
+    }
 
     public static bool IsWaxTile(int tile) => tile >= 11 && tile <= 15;
 

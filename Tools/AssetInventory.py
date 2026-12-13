@@ -29,7 +29,15 @@ with open('docs/assets.csv', 'w', newline='') as output:
             pixels = '%dx%d' % struct.unpack('>II', header[14:22])[::-1]
         importer = re.search(r'^(\w+Importer):', meta, re.M)
         usage = '/'.join(path.parts[1:-1])
+        origin, license_status = 'repository', 'unverified'
+        if path.parent.name == 'Village':
+            if path.name == 'Night.png':
+                origin, license_status = 'generated for Village', 'prototype'
+            elif fmt in ('txt', 'ttf'):
+                origin, license_status = 'google/fonts Be Vietnam Pro', 'OFL-1.1'
+            else:
+                origin, license_status = 'Art Starter v0.1', 'local QA only'
         writer.writerow([path, guid, path.stat().st_size, fmt, pixels, importer[1] if importer else '',
                          field('textureType'), field('maxTextureSize'), field('enableMipMap'),
-                         field('textureCompression'), usage, 'repository', 'unverified'])
+                         field('textureCompression'), usage, origin, license_status])
 print('Unique asset GUIDs:', len(guids))

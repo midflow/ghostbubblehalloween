@@ -1,0 +1,199 @@
+{
+  "pack": "Ghost Bubble Halloween Art Starter v0.1",
+  "status": "REFERENCE_DERIVED_PROTOTYPE",
+  "source": "User-provided reference image (1254 x 1254 RGBA)",
+  "source_sha256": "7405e96f04e964535adec321d9c7061877fda62b57acc438cdc5d7edd8c583e9",
+  "license": "Unverified; confirm commercial rights before release.",
+  "processing": "Extracted nine main connected alpha components; centered on transparent canvases, no upscaling, minor isolated alpha specks excluded.",
+  "assets": [
+    {
+      "file": "sprites/bubble_blue_moon.png",
+      "role": "normal_blue",
+      "canvas_px": [
+        416,
+        416
+      ],
+      "visible_bbox_px": [
+        23,
+        24,
+        393,
+        391
+      ],
+      "source_bbox_px": [
+        35,
+        35,
+        405,
+        402
+      ],
+      "sha256": "ae9613c97168d910bcefe0c93d99465259ab5da76c409f53864d79be8e6ce405"
+    },
+    {
+      "file": "sprites/bubble_green_leaf.png",
+      "role": "normal_green",
+      "canvas_px": [
+        416,
+        416
+      ],
+      "visible_bbox_px": [
+        24,
+        21,
+        391,
+        394
+      ],
+      "source_bbox_px": [
+        439,
+        33,
+        806,
+        406
+      ],
+      "sha256": "034b50ce088e98efa6ecb315d0ecaccd34807841cf15266e76ac346d4d0beb0d"
+    },
+    {
+      "file": "sprites/bubble_red_heart.png",
+      "role": "normal_red",
+      "canvas_px": [
+        416,
+        416
+      ],
+      "visible_bbox_px": [
+        24,
+        23,
+        392,
+        392
+      ],
+      "source_bbox_px": [
+        840,
+        33,
+        1208,
+        402
+      ],
+      "sha256": "7dbdbafbe79c37172ebda7f591148ea4830aec468dcd86dd51ae4af99122679d"
+    },
+    {
+      "file": "sprites/bubble_purple_star.png",
+      "role": "normal_purple",
+      "canvas_px": [
+        416,
+        416
+      ],
+      "visible_bbox_px": [
+        23,
+        22,
+        392,
+        393
+      ],
+      "source_bbox_px": [
+        36,
+        435,
+        405,
+        806
+      ],
+      "sha256": "41a7480a603933a4ea89774c829e9e1ba967c02857ac13870cf75e231211b6f8"
+    },
+    {
+      "file": "sprites/bubble_yellow_sun.png",
+      "role": "normal_yellow",
+      "canvas_px": [
+        416,
+        416
+      ],
+      "visible_bbox_px": [
+        23,
+        23,
+        392,
+        392
+      ],
+      "source_bbox_px": [
+        435,
+        436,
+        804,
+        805
+      ],
+      "sha256": "7ac0806664fd13fb8f4beb3438a10a27c54f41ff96d20d1cbd7ad1a793ea59c5"
+    },
+    {
+      "file": "sprites/character_boo_happy.png",
+      "role": "character",
+      "canvas_px": [
+        448,
+        448
+      ],
+      "visible_bbox_px": [
+        35,
+        24,
+        412,
+        423
+      ],
+      "source_bbox_px": [
+        837,
+        419,
+        1214,
+        818
+      ],
+      "sha256": "33abc946addd728bba2597f76648bd4626bbf4b80af3799767ea8e28922217d6"
+    },
+    {
+      "file": "sprites/shooter_pumpkin.png",
+      "role": "shooter",
+      "canvas_px": [
+        448,
+        448
+      ],
+      "visible_bbox_px": [
+        21,
+        46,
+        426,
+        402
+      ],
+      "source_bbox_px": [
+        13,
+        865,
+        418,
+        1221
+      ],
+      "sha256": "a75d7ba8bd64af12da2a990b52d68a64f1fc464aacb286c820a9ac090380dc4d"
+    },
+    {
+      "file": "sprites/special_pumpkin_bomb.png",
+      "role": "special",
+      "canvas_px": [
+        448,
+        448
+      ],
+      "visible_bbox_px": [
+        46,
+        17,
+        402,
+        431
+      ],
+      "source_bbox_px": [
+        446,
+        810,
+        802,
+        1224
+      ],
+      "sha256": "9c175eb757a057e49376194d9f86b7094588f599da61df1d9d1904a2c4d0de7a"
+    },
+    {
+      "file": "sprites/special_witch_rocket.png",
+      "role": "special",
+      "canvas_px": [
+        448,
+        448
+      ],
+      "visible_bbox_px": [
+        45,
+        25,
+        403,
+        423
+      ],
+      "source_bbox_px": [
+        864,
+        836,
+        1222,
+        1234
+      ],
+      "sha256": "7df2a87db0bc0f6dea984e0b2f2819f64233c054d0f15b9e0a78f48ccc63be08"
+    }
+  ]
+}

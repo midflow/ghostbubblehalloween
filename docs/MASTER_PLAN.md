@@ -1,4 +1,4 @@
-# Ghost Bubble Halloween 2.0 · Master Plan v1.2
+# Ghost Bubble Halloween 2.0 · Master Plan v1.3
 Owner scope, December 2026. Build an offline-first premium casual puzzle game on the existing Unity project. Main path requires neither sign-in nor spending. Release identity remains open.
 
 |Sprint|Exit evidence|
@@ -14,4 +14,4 @@ Owner scope, December 2026. Build an offline-first premium casual puzzle game on
 |08 Polish|Android matrix, regression, performance, crash and offline soak|
 |09 Release|Owner-approved identity and signing, internal QA and launch decision|
 
-Only 00–01 are in execution. See PROJECT_STATUS for observed results. No quota justifies shipping unverified levels.
+S02–09 are authorized for autonomous engineering through release preparation. ChatGPT owns creative direction and product design. Engineering owns runtime, integration, QA and delivery. Premium Glossy 3D Halloween supersedes the earlier direction. See PROJECT_STATUS for observed results. No quota justifies shipping unverified levels.

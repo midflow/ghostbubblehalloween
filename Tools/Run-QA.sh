@@ -25,8 +25,10 @@ locked=json.load(open("Packages/packages-lock.json"))["dependencies"]
 for name,version in dependencies.items():
     if locked[name]["version"] != version: raise ValueError(name)'
 editor=("$UNITY_EDITOR" -batchmode -projectPath "$PWD" -buildTarget Android)
-run_gate edit "${editor[@]}" -quit -executeMethod CoreChecks.Run -campaignSeed 1729 -logFile "$out/edit.log"
+run_gate edit "${editor[@]}" -quit -nographics -executeMethod ProgramChecks.Run -campaignSeed 1729 -logFile "$out/edit.log"
 grep -F 'CORE_CHECKS passed' "$out/edit.log"
+grep -F 'PROGRAM_CHECKS passed' "$out/edit.log"
+cp Builds/CampaignAudit/summary.txt "$out/solver.txt"
 run_gate play "${editor[@]}" -executeMethod CampaignSmokeCheck.Run -campaignSeed 1729 -captureFullscreenLayout -logFile "$out/play.log"
 grep -F 'CAMPAIGN_SMOKE result=0' "$out/play.log"
 cp Logs/responsive-*.png "$out/"

@@ -42,7 +42,8 @@ public sealed class BoardEngine
     public bool Place(int cell, int tile)
     {
         if ((uint)cell >= Count || tiles[cell] != 0 ||
-            !(tile is >= 1 and <= 5 or Center or Stone or >= 11 and <= 15 or >= 21 and <= 25)) return false;
+            !(tile is >= 1 and <= 5 or Center or Stone or >= 11 and <= 15 or >= 21 and <= 25 ||
+              tile >= 31 && tile <= 105 && tile % 10 is >= 1 and <= 5)) return false;
         tiles[cell] = tile;
         return true;
     }
@@ -111,6 +112,12 @@ public sealed class GameSession
 {
     public ShotPhase Phase { get; private set; }
     public int Sequence { get; private set; }
+    public void RestoreSequence(int sequence)
+    {
+        if (sequence < 0 || sequence == int.MaxValue || Sequence != 0 || Phase != ShotPhase.Ready)
+            throw new InvalidOperationException("Invalid checkpoint sequence");
+        Sequence = sequence;
+    }
     public bool Aim()
     {
         if (Phase != ShotPhase.Ready) return false;

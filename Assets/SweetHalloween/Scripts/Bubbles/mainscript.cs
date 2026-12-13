@@ -116,6 +116,13 @@ public class mainscript : MonoBehaviour {
 
     private int _ComboCount;
 
+    public void RestoreCombo(int count)
+    {
+        _ComboCount = count;
+        doubleScore = count >= 6 ? 2 : 1;
+        FireEffect.SetActive(count >= 6);
+    }
+
     public int ComboCount
     {
         get { return _ComboCount; }
@@ -177,7 +184,8 @@ public class mainscript : MonoBehaviour {
         if( InitScript.Instance == null ) gameObject.AddComponent<InitScript>();
 
 
-        currentLevel = PlayerPrefs.GetInt( "OpenLevel", 1 );
+        currentLevel = ChallengeRun.Active ? ChallengeRun.Level : PlayerPrefs.GetInt( "OpenLevel", 1 );
+        score = 0;
         Instance = this;
         InitScript.Instance.BoostActivated = false;
         doubleScore = 1;
@@ -200,6 +208,17 @@ public class mainscript : MonoBehaviour {
     }
 
     public readonly GameSession Session = new();
+    public readonly SpecialInventory Specials = new();
+    internal bool BankShot;
+    internal int ImpactAxis;
+
+    public void ToggleSpecial(int slot)
+    {
+        if (Session.Phase != ShotPhase.Ready || Grid.waitForAnim || StopControl ||
+            GamePlay.Instance.GameStatus != GameState.Playing || InitScript.Instance.BoostActivated) return;
+        Specials.Toggle(slot);
+    }
+
     float shotDeadline;
     int shotColor;
     Vector2 shotAim;
@@ -212,6 +231,9 @@ public class mainscript : MonoBehaviour {
         if (GamePlay.Instance.GameStatus != GameState.Playing || Grid.waitForAnim || StopControl ||
             creatorBall.Moving || boxCatapult.GetComponent<Grid>().Busy != bubble.gameObject ||
             !Session.Launch((int)LevelData.LimitAmount)) return false;
+        BankShot = false;
+        creatorBall.Board.BeginTurn();
+        Specials.Begin(Session.Sequence, bubble.CompareTag("Ball"));
         shotDeadline = Time.time + 8f;
         newBall = newBall2 = bubble.gameObject;
         boxCatapult.GetComponent<Grid>().Busy = null;
@@ -235,19 +257,42 @@ public class mainscript : MonoBehaviour {
         LevelData.LimitAmount--;
         Session.Resolve(() =>
         {
-            if (checkBall != null && attachment >= 0)
+            if (Specials.Active)
+            {
+                Specials.Resolve(Session.Sequence, attachment >= 0, 0, 0, 0, false);
+                if (attachment >= 0) board.Activate(attachment, ImpactAxis, Specials.LastFirst, Specials.LastSecond);
+            }
+            else if (checkBall != null && attachment >= 0)
                 board.Match(checkBall.GetComponent<ball>());
-        }, board.Fall, () => LevelData.mode == ModeGame.Rounded
-            ? board.Model.GhostFree() : TargetCounter >= 6, (int)LevelData.LimitAmount);
+        }, board.Fall, () =>
+        {
+            if (Specials.Pending)
+                Specials.Resolve(Session.Sequence, attachment >= 0, board.Matched, board.Fallen, ComboCount, BankShot);
+            bool released = LevelData.mode == ModeGame.Rounded && board.Model.GhostFree();
+            bool done = LevelData.mode == ModeGame.Rounded ? released : TargetCounter >= 6;
+            int earnedStars = Score >= LevelData.star3 ? 3 : Score >= LevelData.star2 ? 2 : Score >= LevelData.star1 ? 1 : 0;
+            bool complete = board.Stage.Evaluate(Session.Sequence, Score, earnedStars, done, released,
+                Specials.LastEarned != SpecialKind.None, Specials.LastSecond != SpecialKind.None);
+            return board.Stage.Goals.Count == 0 ? done : complete;
+        }, (int)LevelData.LimitAmount);
+        if (Specials.LastEarned != SpecialKind.None || Specials.LastFirst != SpecialKind.None)
+            SpecialDisplay.Feedback(Specials);
+        if (ChallengeRun.Mode == ChallengeMode.Boss && Session.Phase == ShotPhase.Ready)
+            board.BossResponse(Session.Sequence);
         newBall = newBall2 = checkBall = null;
         GetColorsInGame();
         SetColorsForNewBall();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        Debug.Log(System.FormattableString.Invariant($"SHOT level={currentLevel} seed={LevelData.AttemptSeed} seq={Session.Sequence} color={shotColor} aim={shotAim.x:R},{shotAim.y:R} cell={attachment} before={before:X8} after={board.Model.Fingerprint():X8} left={LevelData.LimitAmount} result={Session.Phase}"));
+        Debug.Log(System.FormattableString.Invariant($"SHOT level={currentLevel} seed={LevelData.AttemptSeed} seq={Session.Sequence} color={shotColor} aim={shotAim.x:R},{shotAim.y:R} cell={attachment} before={before:X8} after={board.Model.Fingerprint():X8} left={LevelData.LimitAmount} result={Session.Phase} cast={Specials.LastFirst}+{Specials.LastSecond} earned={Specials.LastEarned}"));
 #endif
+        if (ChallengeRun.Active && Session.Phase is ShotPhase.Win or ShotPhase.Lose)
+        {
+            ChallengeRun.Resolve(Session.Phase == ShotPhase.Win);
+            return;
+        }
         if (Session.Phase == ShotPhase.Win)
         {
-            if (LevelData.mode == ModeGame.Rounded) StartCoroutine(CheckFreeChickenCor());
+            if (LevelData.mode == ModeGame.Rounded && board.Model.GhostFree()) StartCoroutine(CheckFreeChickenCor());
             GamePlay.Instance.GameStatus = GameState.Win;
         }
         else if (Session.Phase == ShotPhase.Lose) GamePlay.Instance.GameStatus = GameState.GameOver;
@@ -309,12 +354,10 @@ public class mainscript : MonoBehaviour {
         //		}
         stageTemp = 1;
         RandomizeWaitTime();
-        score = 0;
         noSound = PlayerPrefs.GetInt("Sound", PlayerPrefs.GetInt("noSound") == 1 ? 0 : 1) == 0;
         //		if(PlayerPrefs.GetInt("arcade")==1){ arcadeMode = true; 		highScore = PlayerPrefs.GetInt("scoreArcade");}
         //		if(PlayerPrefs.GetInt("arcade")==0){ arcadeMode = false;		highScore = PlayerPrefs.GetInt("score");}
 
-        GamePlay.Instance.GameStatus = GameState.BlockedGame;
         //		GameObject.Find("GUIHighscore").GetComponent<GUIText>().text = "High Score: " + highScore+"";
     }
 	
@@ -409,8 +452,12 @@ public class mainscript : MonoBehaviour {
         if (creatorBall.Board == null) return;
         var board = creatorBall.Board.Model;
         for (int i = 0; i < board.Count; i++)
-            if (board[i] >= 1 && board[i] <= 5 && !colorsDict.ContainsValue((BallColor)board[i]))
-                colorsDict.Add(colorsDict.Count, (BallColor)board[i]);
+        {
+            // A key must remain obtainable even when its last visible copy is matched.
+            int color = CoverRules.Kind(board[i]) == CoverKind.Lock ? board[i] % 10 : board[i];
+            if (color >= 1 && color <= 5 && !colorsDict.ContainsValue((BallColor)color))
+                colorsDict.Add(colorsDict.Count, (BallColor)color);
+        }
     }
 
     IEnumerator CheckFreeChickenCor()

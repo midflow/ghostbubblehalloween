@@ -22,3 +22,13 @@
 *.pfx
 .env
 .env.*
+
+# Reference-derived, local QA only. Metadata is tracked separately.
+/Assets/SweetHalloween/Resources/Village/bubble_*.png
+/Assets/SweetHalloween/Resources/Village/character_boo_happy.png
+/Assets/SweetHalloween/Resources/Village/shooter_pumpkin.png
+/Assets/SweetHalloween/Resources/Village/special_*.png
+/Assets/SweetHalloween/Resources/Village/bubble_*.png.meta
+/Assets/SweetHalloween/Resources/Village/character_boo_happy.png.meta
+/Assets/SweetHalloween/Resources/Village/shooter_pumpkin.png.meta
+/Assets/SweetHalloween/Resources/Village/special_*.png.meta

@@ -13,7 +13,7 @@ public class LockLevelRounded : MonoBehaviour {
 	void Start () {
         Instance = this;
         staticPos = transform.position;
-        newRot = Quaternion.identity;
+        newRot = transform.rotation;
 	}
 
     public void Rotate( Vector3 _dir, Vector3 _ballPos )

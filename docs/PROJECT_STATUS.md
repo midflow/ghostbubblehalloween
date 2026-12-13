@@ -50,3 +50,5 @@ Prototype Pumpkin Village in S02 with one representative Vertical level, a Round
 
 ## S02–09 engineering · codex/gb-s02-village
 Base a09df5c0a984a47f750b823e516f9a0af0e05c59 passed local Run-QA in Builds/20261214-053742-69066. PR #1 remains draft. Compared all 221 retired store integration files to Git blobs before archival. ProgramChecks exit 0 in Builds/Program/edit2.log on working tree.
+
+Program working tree · play3.log exit 0 includes Village safe areas, five-color fixtures for both modes and session round trips. qa1.apk installed on isolated API 35 arm64. Offline Classic win and cold Orbit resume captured. Solver estimates in CAMPAIGN_AUDIT. Challenge modes still under test.

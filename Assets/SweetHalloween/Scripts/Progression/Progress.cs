@@ -1,0 +1,274 @@
+using System;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace GhostBubble
+{
+    public static class Progress
+    {
+        static readonly string[] BoostKeys = { "FiveBallsBoost", "ColorBallBoost", "FireBallBoost" };
+        static ProfileStore store;
+        static Profile profile;
+        static bool initialized, pendingResume, available;
+        static int lastSequence = -1;
+        static readonly Economy config = new();
+        public static Func<int> SpecialSave;
+        public static Action<int> SpecialLoad;
+        public static Profile Current { get { Initialize(); return profile; } }
+        public static bool SaveOk { get; private set; } = true;
+        public static int Today => (int)(DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 86400);
+        public static int DailyLevel => Current.Challenge(Today, LevelData.CampaignLength);
+        public static bool DailyReady => Today > Current.claimDay;
+        public static int WeeklyTarget => config.weeklyTarget;
+        public static int WeeklyWins => (Today + 3) / 7 == Current.week ? Current.weeklyWins : 0;
+        public static bool CanResume => !ChallengeRun.Active && Current.session != null && available && !pendingResume;
+        static bool Isolated => Application.isBatchMode;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reset()
+        {
+            initialized = pendingResume = available = false;
+            store = null;
+            profile = null;
+            SaveOk = true;
+            lastSequence = -1;
+            SpecialSave = null;
+            SpecialLoad = null;
+        }
+
+        public static void Initialize()
+        {
+            if (initialized) return;
+            if (ChallengeRun.Active)
+            {
+                profile ??= new Profile();
+                return;
+            }
+            initialized = true;
+            profile = new Profile();
+            if (Isolated) return;
+            try
+            {
+                store = new ProfileStore(Application.persistentDataPath, "guest");
+                profile = store.Load(() => new Profile());
+                profile.Import(key => PlayerPrefs.GetInt(key));
+                if (profile.revision > 0) RestoreMissingKeys();
+                available = ValidCheckpoint(profile.session);
+                if (!available) profile.session = null;
+                profile.Challenge(Today, LevelData.CampaignLength);
+            }
+            catch (Exception ex)
+            {
+                store = null;
+                SaveOk = false;
+                Debug.LogWarning($"Progress read-only. {ex.Message}");
+            }
+        }
+
+        // Preserve the legacy interface while those scenes still own their counters.
+        static void RestoreMissingKeys()
+        {
+            void Missing(string key, int value)
+            {
+                if (!PlayerPrefs.HasKey(key)) PlayerPrefs.SetInt(key, value);
+            }
+            Missing("Lauched", 1);
+            Missing("Gems", profile.gems);
+            Missing("Lifes", profile.lives);
+            Missing("Music", profile.music);
+            Missing("Sound", profile.sound);
+            Missing("Haptic", profile.haptic);
+            Missing("ReducedMotion", profile.reduced);
+            Missing("Language", profile.language);
+            if (!PlayerPrefs.HasKey("NextLifeUtc")) PlayerPrefs.SetString("NextLifeUtc", profile.lifeDeadline.ToString());
+            for (int i = 0; i < 3; i++)
+                if (profile.boosts[i] > 0) Missing(BoostKeys[i], profile.boosts[i]);
+            for (int i = 0; i < Profile.Capacity; i++)
+            {
+                string prefix = $"Level.{i + 1:000}.";
+                if (profile.cleared[i]) Missing(prefix + "Completed", 1);
+                if (profile.stars[i] > 0) Missing(prefix + "StarsCount", profile.stars[i]);
+                if (profile.scores[i] > 0) Missing("Score" + (i + 1), profile.scores[i]);
+            }
+        }
+
+        public static bool Save()
+        {
+            if (ChallengeRun.Active) return false;
+            Initialize();
+            if (Isolated) return true;
+            if (store == null) return false;
+            try
+            {
+                profile.gems = PlayerPrefs.GetInt("Gems", 5);
+                profile.lives = PlayerPrefs.GetInt("Lifes", 5);
+                long.TryParse(PlayerPrefs.GetString("NextLifeUtc"), out profile.lifeDeadline);
+                profile.music = PlayerPrefs.GetInt("Music", 1);
+                profile.sound = PlayerPrefs.GetInt("Sound", 1);
+                profile.haptic = PlayerPrefs.GetInt("Haptic", 1);
+                profile.reduced = PlayerPrefs.GetInt("ReducedMotion");
+                profile.language = PlayerPrefs.GetInt("Language");
+                for (int i = 0; i < 3; i++) profile.boosts[i] = Math.Max(0, PlayerPrefs.GetInt(BoostKeys[i]));
+                store.Save(profile);
+                SaveOk = true;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                if (SaveOk) Debug.LogWarning($"Progress not saved. {ex.Message}");
+                SaveOk = false;
+                return false;
+            }
+        }
+
+        static bool PurchaseOrClaim(Func<Profile, bool> change)
+        {
+            if (ChallengeRun.Active) return false;
+            Initialize();
+            if (!Isolated && (store == null || !profile.Valid(profile.owner))) return false;
+            var snapshot = ProfileStore.Encode(profile);
+            try { if (!change(profile)) return false; }
+            catch (OverflowException)
+            {
+                profile = ProfileStore.Decode(snapshot, profile.owner);
+                return false;
+            }
+            if (Save()) return true;
+            profile = ProfileStore.Decode(snapshot, profile.owner);
+            return false;
+        }
+
+        public static bool ClaimDaily() => PurchaseOrClaim(p => p.Claim(Today, config));
+        public static bool Unlock(int ghostIndex) => PurchaseOrClaim(p => p.Unlock(ghostIndex, config));
+
+        public static void Victory(int level, int score, int stars, bool award)
+        {
+            if (ChallengeRun.Active || Isolated) return;
+            var before = ProfileStore.Encode(Current);
+            try
+            {
+                profile.Record(level, score, stars, (int)LevelData.mode, Today, LevelData.CampaignLength, config, award);
+            }
+            catch (OverflowException)
+            {
+                profile = ProfileStore.Decode(before, profile.owner);
+                profile.session = null;
+                SaveOk = available = false;
+                Debug.LogWarning("Profile reward overflow. Legacy result remains available.");
+                return;
+            }
+            available = false;
+            Save();
+        }
+
+        public static void ClearSession()
+        {
+            if (ChallengeRun.Active || Isolated) return;
+            available = false;
+            if (Current.session == null) return;
+            profile.session = null;
+            Save();
+        }
+
+        public static bool ValidCheckpoint(Checkpoint save)
+        {
+            if (save == null || save.level < 1 || save.level > LevelData.CampaignLength ||
+                save.shots < 1 || save.score < 0 || save.cursor < 0 || save.cursor > 100000 ||
+                save.targets < 0 || save.targets > BoardEngine.Width || save.targetMask < 0 || save.targetMask >= (1 << BoardEngine.Width) ||
+                save.sequence < 0 || save.sequence > 100000 || save.combo < 0 || save.opening < 0 ||
+                save.effects < 0 || save.effects > 1023 || (save.effects & 15) > 6 || ((save.effects >> 4) & 15) > 6 ||
+                !StageRules.ValidCounters(save.stage) || save.stage[5] != save.sequence ||
+                !float.IsFinite(save.pivotY) || save.primary < 1 || save.primary > 5 ||
+                save.reserve < 1 || save.reserve > 5 || save.cells?.Length != (creatorBall.rows + 1) * BoardEngine.Width ||
+                !float.IsFinite(save.rotation)) return false;
+            var model = new BoardEngine(creatorBall.rows + 1);
+            int centers = 0;
+            for (int i = 0; i < model.Count; i++)
+            {
+                int tile = save.cells[i];
+                if (i < BoardEngine.Width && tile == 0 && (save.targetMask & (1 << i)) != 0) return false;
+                if (tile == BoardEngine.Center) centers++;
+                if (tile != 0 && !model.Place(i, tile)) return false;
+            }
+            bool rounded = LevelData.ReadMode(save.level) == ModeGame.Rounded;
+            if (centers != (rounded ? 1 : 0) || (rounded && save.targetMask != 0)) return false;
+            var loose = new System.Collections.Generic.List<int>();
+            model.Detached(rounded, loose);
+            return loose.Count == 0 && Array.Exists(save.cells, tile => tile > 0 && tile != BoardEngine.Center);
+        }
+
+        public static bool Resume()
+        {
+            if (!CanResume || SceneManager.GetActiveScene().name == "game") return false;
+            pendingResume = true;
+            int level = Current.session.level;
+            PlayerPrefs.SetInt("OpenLevel", level);
+            InitScriptName.InitScript.openLevel = level;
+            SceneManager.LoadScene("game");
+            return true;
+        }
+
+        public static Checkpoint Enter(int level)
+        {
+            if (ChallengeRun.Active) return null;
+            lastSequence = -1;
+            if (Isolated && !pendingResume)
+            {
+                Current.session = null;
+                available = false;
+                return null;
+            }
+            var saved = Current.session;
+            bool resume = pendingResume && saved?.level == level;
+            available = pendingResume = false;
+            if (resume)
+            {
+                available = true;
+                return saved;
+            }
+            ClearSession();
+            return null;
+        }
+
+        // Snapshot only stable shot boundaries. Never resume a half-applied purchase or a flight.
+        public static void Capture(bool force = false)
+        {
+            // Batch scene tests may explicitly capture in RAM, never touch the personal slots.
+            if (ChallengeRun.Active || !initialized || (Isolated ? !force : store == null)) return;
+            var game = mainscript.Instance;
+            if (!force && game != null && lastSequence == game.Session.Sequence) return;
+            if (game == null || GamePlay.Instance == null || game.Session.Phase != ShotPhase.Ready ||
+                (GamePlay.Instance.GameStatus != GameState.Playing && GamePlay.Instance.GameStatus != GameState.Pause) ||
+                game.creatorBall == null || game.creatorBall.Board == null || game.creatorBall.Moving ||
+                Grid.waitForAnim || InitScriptName.InitScript.Instance.BoostActivated || LevelData.LimitAmount < 1) return;
+            var first = game.boxCatapult.GetComponent<Grid>().Busy;
+            var second = game.boxSecond.GetComponent<Grid>().Busy;
+            if (first == null || second == null || first == second || !first.GetComponent<ball>().newBall) return;
+            var model = game.creatorBall.Board.Model;
+            var snapshot = new Checkpoint
+            {
+                level = game.currentLevel, shots = (int)LevelData.LimitAmount, score = mainscript.Score,
+                primary = (int)first.GetComponent<ColorBallScript>().mainColor,
+                reserve = (int)second.GetComponent<ColorBallScript>().mainColor,
+                targets = game.TargetCounter1, cells = new int[model.Count],
+                rotation = game.Balls.parent.eulerAngles.z, seed = LevelData.AttemptSeed,
+                cursor = LevelData.ShotDraws, opening = game.creatorBall.OpeningIndex,
+                sequence = game.Session.Sequence, combo = game.ComboCount,
+                stage = game.creatorBall.Board.Stage.Save(),
+                pivotY = game.Balls.parent.position.y - game.BoardLayoutOffset,
+                effects = SpecialSave?.Invoke() ?? game.Specials.Save()
+            };
+            for (int cell = 0; cell < model.Count; cell++)
+            {
+                snapshot.cells[cell] = model[cell];
+                if (cell >= BoardEngine.Width || model[cell] == 0) continue;
+                var obj = game.creatorBall.squares[cell].GetComponent<Grid>().Busy;
+                if (obj != null && obj.GetComponent<ball>().isTarget) snapshot.targetMask |= 1 << cell;
+            }
+            profile.session = snapshot;
+            available = true;
+            lastSequence = game.Session.Sequence;
+            Save();
+        }
+    }
+}

@@ -22,7 +22,7 @@ public enum GameState
 
 public class GamePlay : MonoBehaviour {
     public static GamePlay Instance;
-    private GameState gameStatus;
+    private GameState gameStatus = GameState.BlockedGame;
     bool winStarted;
     public GameState GameStatus
     {
@@ -68,14 +68,19 @@ public class GamePlay : MonoBehaviour {
     }
 
 	// Use this for initialization
-	void Start () {
+    void Awake() {
         Instance = this;
 	}
+
+    void LateUpdate()
+    {
+        if (gameStatus == GameState.Playing) GhostBubble.Progress.Capture();
+    }
 
     void Update()
     {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        if (LevelData.TestSeed.HasValue || LevelData.TestWithoutBoosts)
+        if (ChallengeRun.Active || LevelData.TestSeed.HasValue || LevelData.TestWithoutBoosts)
             return;
 #endif
         if(Application.platform == RuntimePlatform.WindowsEditor || Application.platform == RuntimePlatform.OSXEditor)
@@ -95,7 +100,7 @@ public class GamePlay : MonoBehaviour {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         RecordPlaytestResult("win");
 #endif
-        SaveBestResult();
+        SaveBestResult(true);
         PlayerPrefsMapProgressManager.MarkCompleted(mainscript.Instance.currentLevel);
         InitScript.Instance.AddLife( 1 );
         GameObject levelCleared = GameObject.Find("Canvas").transform.Find("LevelCleared").gameObject;
@@ -165,11 +170,12 @@ public class GamePlay : MonoBehaviour {
 
     }
 
-    private static void SaveBestResult()
+    private static void SaveBestResult(bool award = false)
     {
         int level = mainscript.Instance.currentLevel;
         int score = mainscript.Score;
         int stars = score >= LevelData.star3 ? 3 : score >= LevelData.star2 ? 2 : score >= LevelData.star1 ? 1 : 0;
+        GhostBubble.Progress.Victory(level, score, stars, award);
         var progress = new PlayerPrefsMapProgressManager();
         if (stars > progress.LoadLevelStarsCount(level))
             progress.SaveLevelStarsCount(level, stars);
@@ -216,6 +222,7 @@ public class GamePlay : MonoBehaviour {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         RecordPlaytestResult("loss");
 #endif
+        GhostBubble.Progress.ClearSession();
         SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot( SoundBase.Instance.OutOfMoves );
         GameObject.Find( "Canvas" ).transform.Find( "OutOfMoves" ).gameObject.SetActive( true );
         yield return new WaitForSeconds( 1.5f );

@@ -11,8 +11,8 @@ using Assets.Plugins.SmartLevelsMap.Scripts;
 
 public class AnimationManager : MonoBehaviour
 {
-    private const int RescuePrice = 12;
-    private const int RescueShots = 12;
+    public const int RescuePrice = 12;
+    public const int RescueShots = 12;
     public bool PlayOnEnable = true;
     bool WaitForPickupFriends;
     private Text campaignSummary;
@@ -436,7 +436,7 @@ public class AnimationManager : MonoBehaviour
         }
 
         openingLevelList = true;
-        if (currentScene == "game" && InitScript.Instance != null
+        if (!ChallengeRun.Active && currentScene == "game" && InitScript.Instance != null
             && (GamePlay.Instance == null || GamePlay.Instance.GameStatus != GameState.Win))
             InitScript.Instance.AddLife(1);
         gameObject.SetActive(false);

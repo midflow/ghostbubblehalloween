@@ -78,6 +78,7 @@ namespace InitScriptName
 
         public void Awake()
         {
+            GhostBubble.Progress.Initialize();
             Instance = this;
             if( Application.loadedLevelName == "map" )
             {
@@ -137,6 +138,7 @@ namespace InitScriptName
             Gems += count;
             PlayerPrefs.SetInt( "Gems", Gems );
             PlayerPrefs.Save();
+            GhostBubble.Progress.Save();
         }
 
         public void SpendGems( int count )
@@ -145,6 +147,7 @@ namespace InitScriptName
             Gems -= count;
             PlayerPrefs.SetInt( "Gems", Gems );
             PlayerPrefs.Save();
+            GhostBubble.Progress.Save();
         }
 
         private const int LifeInterval = 900;
@@ -187,6 +190,7 @@ namespace InitScriptName
             PlayerPrefs.SetInt("Lifes", Lifes);
             PlayerPrefs.SetString(LifeDeadlineKey, lifeDeadline.ToString());
             PlayerPrefs.Save();
+            GhostBubble.Progress.Save();
         }
 
         public int SecondsUntilNextLife()
@@ -217,6 +221,7 @@ namespace InitScriptName
 
         public bool TrySpendLife()
         {
+            if (ChallengeRun.Active) return false;
             long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             RefreshLives(now);
             if (Lifes <= 0)
@@ -239,6 +244,7 @@ namespace InitScriptName
 
         private bool ApplyBoost(BoostType boostType)
         {
+            if (ChallengeRun.Active) return false;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (LevelData.TestWithoutBoosts)
                 return false;
@@ -265,6 +271,7 @@ namespace InitScriptName
             if (count <= 0 || !ApplyBoost(boostType))
                 return;
             PlayerPrefs.SetInt(key, count - 1);
+            GhostBubble.Progress.Save();
             PlayerPrefs.Save();
             ReloadBoosts();
         }
@@ -307,10 +314,19 @@ namespace InitScriptName
 
 
 
+        void OnApplicationQuit()
+        {
+            GhostBubble.Progress.Capture(true);
+            GhostBubble.Progress.Save();
+        }
+
         void OnApplicationPause(bool paused)
         {
             if (paused)
+            {
+                GhostBubble.Progress.Capture(true);
                 SaveLives();
+            }
             else
                 GetLife();
         }

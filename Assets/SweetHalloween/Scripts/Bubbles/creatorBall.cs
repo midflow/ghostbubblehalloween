@@ -28,6 +28,8 @@ public class creatorBall : MonoBehaviour
     public List<GameObject> squares = new List<GameObject>();
     int[] map;
     private int openingShotIndex;
+    public int OpeningIndex => openingShotIndex;
+    readonly Queue<BallColor> restoredShots = new();
     public BoardView Board { get; private set; }
     public bool Moving { get; private set; }
 
@@ -39,15 +41,20 @@ public class creatorBall : MonoBehaviour
         bug = bug_hd;
         thePrefab.transform.localScale = new Vector3( 0.67f, 0.58f, 1 );
         Meshes = GameObject.Find( "-Ball" );
-        LevelData.BeginAttempt();
+        var checkpoint = GhostBubble.Progress.Enter(mainscript.Instance.currentLevel);
+        LevelData.BeginAttempt(ChallengeRun.Mode == ChallengeMode.Precision ? 1729 : checkpoint?.seed, checkpoint?.cursor ?? 0);
         LevelData.LoadDataFromXML( mainscript.Instance.currentLevel );
 
         createMesh();
         Board = new BoardView(squares);
         //LevelData.LoadDataFromLocal(mainscript.Instance.currentLevel);
-        LoadMap( LevelData.map );
+        if (checkpoint == null) LoadMap(LevelData.map);
+        else Restore(checkpoint);
         if( LevelData.mode == ModeGame.Vertical || LevelData.mode == ModeGame.Animals )
-            MoveLevelUp();
+        {
+            if (checkpoint == null) MoveLevelUp();
+            else GamePlay.Instance.GameStatus = GameState.Playing;
+        }
         else
         {
             var game = mainscript.Instance;
@@ -63,18 +70,71 @@ public class creatorBall : MonoBehaviour
             foreach (SpriteRenderer tile in game.Balls.GetComponentsInChildren<SpriteRenderer>())
             {
                 Bounds bounds = tile.bounds;
+                // Preserve the original art footprint for framing, independent of transparent padding.
+                if (tile.TryGetComponent<ColorBallScript>(out var color))
+                {
+                    foreach (var original in color.sprites)
+                    {
+                        if (!original || original.name != "ball_" + color.mainColor) continue;
+                        bounds = new Bounds(tile.transform.TransformPoint(original.bounds.center),
+                            Vector3.Scale(tile.transform.lossyScale, original.bounds.size));
+                        break;
+                    }
+                }
                 radius = Mathf.Max(radius, Vector2.Distance(pivot.position, bounds.center)
                     + Mathf.Max(bounds.extents.x, bounds.extents.y));
             }
             pivot.position += Vector3.up * (game.topBorder - 0.26f - radius - pivot.position.y);
+            if (checkpoint != null)
+            {
+                pivot.position = new Vector3(pivot.position.x, checkpoint.pivotY + game.BoardLayoutOffset, pivot.position.z);
+                pivot.rotation = Quaternion.Euler(0f, 0f, checkpoint.rotation);
+            }
             Physics2D.SyncTransforms();
             pivot.gameObject.AddComponent<LockLevelRounded>();
-            GamePlay.Instance.GameStatus = GameState.PreTutorial;
+            GamePlay.Instance.GameStatus = checkpoint == null ? GameState.PreTutorial : GameState.Playing;
         }
         mainscript.Instance.GetColorsInGame();
         ShowBugs();
     }
 
+
+    void Restore(GhostBubble.Checkpoint saved)
+    {
+        var game = mainscript.Instance;
+        Board.Stage.Covers.Clear();
+        foreach (int cell in Board.Stage.Portals.Keys.ToArray())
+            if (CoverRules.Kind(saved.cells[cell]) != CoverKind.Portal)
+                Board.Stage.Portals.Remove(cell);
+        Board.Stage.Restore(saved.stage);
+        for (int cell = 0; cell < saved.cells.Length; cell++)
+        {
+            int tile = saved.cells[cell];
+            if (tile == 0) continue;
+            bool stone = tile == BoardEngine.Stone;
+            var color = stone ? BallColor.yellow : (BallColor)(tile % 10);
+            var bubble = createBall(squares[cell].transform.position, color, false, cell / columns).GetComponent<ball>();
+            bubble.isTarget = cell < columns && (saved.targetMask & (1 << cell)) != 0;
+            if (stone || CoverRules.Kind(tile) == CoverKind.Wax) bubble.AddObstacle(color, stone);
+            Board.RestoreTile(cell, bubble, tile);
+        }
+        if (LevelData.mode == ModeGame.Vertical)
+        {
+            Transform pivot = game.Balls.parent;
+            pivot.position = new Vector3(pivot.position.x, saved.pivotY + game.BoardLayoutOffset, pivot.position.z);
+            Physics2D.SyncTransforms();
+        }
+        game.TargetCounter1 = saved.targets;
+        game.Session.RestoreSequence(saved.sequence);
+        game.RestoreCombo(saved.combo);
+        if (GhostBubble.Progress.SpecialLoad != null) GhostBubble.Progress.SpecialLoad(saved.effects);
+        else game.Specials.Restore(saved.effects);
+        mainscript.Score = saved.score;
+        LevelData.LimitAmount = saved.shots;
+        openingShotIndex = saved.opening;
+        restoredShots.Enqueue((BallColor)saved.primary);
+        restoredShots.Enqueue((BallColor)saved.reserve);
+    }
 
     public void LoadMap( int[] pMap )
     {
@@ -273,6 +333,8 @@ public class creatorBall : MonoBehaviour
 
     public GameObject createBall( Vector3 vec, BallColor color = BallColor.random, bool newball = false, int row = 1 )
     {
+        if (newball && color == BallColor.random && restoredShots.Count > 0)
+            color = restoredShots.Dequeue();
         if (newball && color == BallColor.random)
         {
             if (GamePlay.Instance.GameStatus == GameState.Playing)

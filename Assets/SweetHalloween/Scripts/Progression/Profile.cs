@@ -1,0 +1,186 @@
+using System;
+using System.Linq;
+
+namespace GhostBubble
+{
+    [Serializable]
+    public sealed class Economy
+    {
+        public int dailyCoins = 20, challengeCoins = 35, weeklyCoins = 80;
+        public int clearCoins = 15, starCoins = 5, chapterCoins = 100, campaignCoins = 500;
+        public int unlockTokens = 4, unlockCoins = 60, weeklyTarget = 5;
+        public int chapterSize = 15, energyCap = 100;
+    }
+
+    [Serializable]
+    public sealed class Checkpoint
+    {
+        public int level, shots, score, targets, seed, cursor, opening, primary, reserve;
+        public int[] cells;
+        public int targetMask;
+        public float rotation, pivotY;
+        public int sequence;
+        public int[] stage;
+        public int effects, combo;
+    }
+
+    [Serializable]
+    public sealed class Profile
+    {
+        public const int Capacity = 150;
+        public int schema = 2;
+        public string owner = "guest";
+        public long revision, savedUtc, achievements, lifeDeadline;
+        public int coins, tokens, energy, bestScore, gems, lives;
+        public int albumMask = 1, chapters;
+        public bool campaignReward;
+        public int dailyLevel, dailyLevelDay = -1;
+        public int claimDay = -1, challengeDay = -1, activityDay = -1, week = -1;
+        public int dailyWins, weeklyWins, challengeWins, weeklyRewards;
+        public bool[] cleared = new bool[Capacity], weekClears = new bool[Capacity];
+        public int[] stars = new int[Capacity], scores = new int[Capacity];
+        public int[] records = new int[6], boosts = new int[3];
+        public int music = 1, sound = 1, haptic = 1, reduced;
+        public int language;
+        public Checkpoint session;
+        public int Stars => stars.Sum();
+        public int Completed => cleared.Count(done => done);
+        public int AchievementCount => Enumerable.Range(0, 36).Count(i => (achievements & (1L << i)) != 0);
+
+        public bool Valid(string account) =>
+            owner == account && !string.IsNullOrEmpty(owner) && schema == 2 && revision >= 0 &&
+            coins >= 0 && tokens >= 0 && energy >= 0 && lives >= 0 && gems >= 0 &&
+            cleared?.Length == Capacity && stars?.Length == Capacity && scores?.Length == Capacity &&
+            weekClears?.Length == Capacity && records?.Length == 6 && boosts?.Length == 3 &&
+            Array.TrueForAll(stars, n => n >= 0 && n <= 3) && Array.TrueForAll(scores, n => n >= 0) &&
+            Array.TrueForAll(boosts, n => n >= 0) && Array.TrueForAll(records, n => n >= 0) &&
+            (albumMask & 1) == 1 && (albumMask & ~63) == 0;
+
+        // Import maxima only. Expiring or spendable resources are synchronized separately.
+        public void Import(Func<string, int> read)
+        {
+            for (int i = 0; i < Capacity; i++)
+            {
+                string prefix = $"Level.{i + 1:000}.";
+                int rating = Math.Clamp(read(prefix + "StarsCount"), 0, 3);
+                cleared[i] |= rating > 0 || read(prefix + "Completed") == 1;
+                stars[i] = Math.Max(stars[i], rating);
+                scores[i] = Math.Max(scores[i], read("Score" + (i + 1)));
+                bestScore = Math.Max(bestScore, scores[i]);
+            }
+            RefreshAchievements();
+        }
+
+        // Day = Unix day in UTC. Challenges only target the contiguous unlocked prefix.
+        public int Challenge(int day, int count)
+        {
+            if (day == dailyLevelDay && dailyLevel >= 1 && dailyLevel <= count) return dailyLevel;
+            int available = 1;
+            while (available < count && cleared[available - 1]) available++;
+            int choice = 1 + new Random(day).Next(available);
+            if (day > dailyLevelDay) { dailyLevelDay = day; dailyLevel = choice; }
+            return choice;
+        }
+
+        public bool Claim(int day, Economy config)
+        {
+            if (day <= claimDay) return false;
+            coins = checked(coins + config.dailyCoins);
+            claimDay = day;
+            return true;
+        }
+
+        public bool Unlock(int ghost, Economy config)
+        {
+            if (ghost <= 0 || ghost >= 6 || (albumMask & (1 << ghost)) != 0 ||
+                tokens < config.unlockTokens || coins < config.unlockCoins) return false;
+            tokens -= config.unlockTokens;
+            coins -= config.unlockCoins;
+            albumMask |= 1 << ghost;
+            RefreshAchievements();
+            return true;
+        }
+
+        public void Record(int level, int score, int rating, int mode, int day, int count, Economy config, bool award)
+        {
+            if (level < 1 || level > count || count > Capacity || score < 0 || rating < 0 || rating > 3 ||
+                (uint)mode >= records.Length || day < 0) throw new ArgumentOutOfRangeException();
+            int i = level - 1;
+            bool daily = level == Challenge(day, count);
+            checked
+            {
+                if (!cleared[i])
+                {
+                    coins += config.clearCoins;
+                    tokens++;
+                    energy = Math.Min(config.energyCap, energy + 5);
+                }
+                coins += Math.Max(0, rating - stars[i]) * config.starCoins;
+                cleared[i] = true;
+                stars[i] = Math.Max(stars[i], rating);
+                scores[i] = Math.Max(scores[i], score);
+                records[mode] = Math.Max(records[mode], score);
+                bestScore = Math.Max(bestScore, score);
+                session = null;
+                if (award && day >= activityDay)
+                {
+                    if (day > activityDay) { dailyWins = 0; activityDay = day; }
+                    int thisWeek = (day + 3) / 7; // Monday 00:00 UTC
+                    if (thisWeek > week)
+                    {
+                        week = thisWeek;
+                        Array.Clear(weekClears, 0, Capacity);
+                        weeklyWins = 0;
+                    }
+                    if (daily && day > challengeDay)
+                    {
+                        challengeDay = day;
+                        challengeWins++;
+                        coins += config.challengeCoins;
+                    }
+                    if (week == thisWeek && !weekClears[i])
+                    {
+                        weekClears[i] = true;
+                        weeklyWins++;
+                        if (weeklyWins == config.weeklyTarget)
+                        {
+                            weeklyRewards++;
+                            coins += config.weeklyCoins;
+                        }
+                    }
+                    dailyWins++;
+                }
+                int chapter = i / config.chapterSize;
+                if ((chapters & (1 << chapter)) == 0 && (chapter + 1) * config.chapterSize <= count &&
+                    cleared.Skip(chapter * config.chapterSize).Take(config.chapterSize).All(done => done))
+                {
+                    chapters |= 1 << chapter;
+                    coins += config.chapterCoins;
+                }
+                if (!campaignReward && cleared.Take(count).All(done => done))
+                {
+                    campaignReward = true;
+                    coins += config.campaignCoins;
+                }
+            }
+            RefreshAchievements();
+        }
+
+        void Milestones(int offset, int value, params int[] thresholds)
+        {
+            for (int i = 0; i < thresholds.Length; i++)
+                if (value >= thresholds[i]) achievements |= 1L << (offset + i);
+        }
+
+        public void RefreshAchievements()
+        {
+            Milestones(0, Completed, 1, 5, 10, 25, 50, 99);
+            Milestones(6, Stars, 3, 15, 30, 75, 150, 250);
+            Milestones(12, bestScore, 500, 2000, 5000, 10000, 15000, 25000);
+            Milestones(18, stars.Count(n => n == 3), 1, 3, 10, 20, 40, 80);
+            Milestones(24, challengeWins, 1, 3, 7, 14, 30, 60);
+            Milestones(30, Enumerable.Range(0, 6).Count(i => (albumMask & (1 << i)) != 0), 2, 3, 4, 5, 6);
+            if (weeklyRewards > 0) achievements |= 1L << 35;
+        }
+    }
+}

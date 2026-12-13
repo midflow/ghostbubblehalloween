@@ -1,0 +1,178 @@
+using System;
+using System.Linq;
+using UnityEngine;
+
+public static class SpecialChecks
+{
+    static void Check(bool ok, string why)
+    {
+        if (!ok) throw new InvalidOperationException(why);
+    }
+
+    public static void Run()
+    {
+        CheckInventory();
+        CheckStage();
+        CheckChallenges();
+        var board = new BoardEngine(11);
+        var engine = new SpecialEngine(board);
+        for (int i = 0; i < board.Count; i++) board.Place(i, (i * i + i / 11) % 5 + 1);
+        int center = 60;
+        Check(engine.Targets(center, 0, SpecialKind.Pumpkin).Count == 7, "blast");
+        Check(engine.Targets(center, 0, SpecialKind.Pumpkin, SpecialKind.Pumpkin).Count == 37, "double blast");
+        Check(engine.Targets(center, 0, SpecialKind.Rocket).Count == 11, "row");
+        Check(engine.Targets(center, 0, SpecialKind.Rocket, SpecialKind.Rocket).Count == 31, "axes");
+        Check(engine.Targets(center, 0, SpecialKind.Thunder).Count == 4, "thunder");
+        Check(engine.Targets(center, 0, SpecialKind.Thunder, SpecialKind.Thunder).Count == 8, "chain");
+        Check(engine.Targets(center, 0, SpecialKind.Inferno).Count == 6, "pierce");
+        Check(engine.Targets(center, 0, SpecialKind.Rainbow).All(id => board[id] == board[center]), "color");
+        board.Remove(61);
+        board.Place(61, BoardEngine.Center);
+        board.Remove(62);
+        board.Place(62, BoardEngine.Stone);
+        Check(!engine.Targets(center, 0, SpecialKind.Rocket).Contains(63), "stone stop");
+        Check(engine.Targets(center, 0, SpecialKind.Ghost).Contains(63), "phase");
+        Check(engine.Targets(center, 0, SpecialKind.Inferno).Contains(62), "break stone");
+        int pairs = 0;
+        var empty = new SpecialEngine(new BoardEngine(11));
+        uint before = board.Fingerprint();
+        for (var a = SpecialKind.Pumpkin; a <= SpecialKind.Inferno; a++)
+        for (var b = a; b <= SpecialKind.Inferno; b++)
+        {
+            pairs++;
+            var pouch = new SpecialInventory();
+            pouch.Restore((int)b | ((int)a << 4));
+            pouch.Toggle(0);
+            pouch.Toggle(1);
+            pouch.Begin(1, false);
+            pouch.Resolve(1, true, 15, 15, 4, true);
+            Check(pouch.LastFirst == a && pouch.LastSecond == b && pouch.Save() == 0 &&
+                  pouch.LastEarned == SpecialKind.None, $"atomic consumption {a}/{b}");
+            Check(empty.Targets(center, 0, a, b).Count == 0, "empty");
+            for (int d = 0; d < 6; d++)
+            {
+                var order = engine.Targets(center, d, a, b).ToArray();
+                Check(order.Length > 0 && order.Length <= board.Count, $"bounded {a}/{b}");
+                Check(!order.Contains(61) && order.Distinct().Count() == order.Length, $"anchor {a}/{b}");
+                Check(order.SequenceEqual(engine.Targets(center, d, b, a)), $"symmetry {a}/{b}");
+            }
+        }
+        Check(before == board.Fingerprint() && pairs == 21, "immutable plan");
+        Debug.Log("SPECIAL_CHECKS passed 6 singles, 21 pairs, inventory, obstacles, objectives, checkpoint, 4 challenge rules");
+    }
+
+    static void CheckChallenges()
+    {
+#if UNITY_EDITOR
+        if (!ChallengeRun.Active)
+        {
+            int previous = PlayerPrefs.GetInt("OpenLevel", -1);
+            try
+            {
+                foreach (var mode in new[] { ChallengeMode.Rescue, ChallengeMode.Precision, ChallengeMode.Boss, ChallengeMode.Endless })
+                {
+                    ChallengeRun.Begin(mode);
+                    Check(ChallengeRun.Active && ChallengeRun.Mode == mode && !ChallengeRun.Finished &&
+                          ChallengeRun.Wave == 1 && ChallengeRun.Target > 0, "challenge launch");
+                    Check(GhostBubble.Progress.Enter(ChallengeRun.Level) == null && !GhostBubble.Progress.CanResume,
+                          "challenge cannot resume a campaign");
+                }
+            }
+            finally { ChallengeRun.End(); }
+            Check(!ChallengeRun.Active && PlayerPrefs.GetInt("OpenLevel", -1) == previous, "campaign selection preserved");
+        }
+#endif
+        var rescue = new ChallengeRules(ChallengeMode.Rescue, 1);
+        Check(rescue.Stage.Covers.Count == 3 && rescue.Goal.Amount == 3, "prisoners");
+        rescue.Stage.Break(41);
+        rescue.Stage.Remove(42);
+        Check(!rescue.Stage.Evaluate(1, 0, 0, true, false, false, false), "roof cannot replace rescue");
+        rescue.Stage.Break(43);
+        Check(rescue.Stage.Evaluate(2, 0, 0, false, false, false, false), "third rescue");
+        var precision = new ChallengeRules(ChallengeMode.Precision, 1);
+        Check(precision.Stage.Evaluate(precision.Shots, 0, 0, true, false, false, false), "final precision");
+        Check(!precision.Stage.Evaluate(precision.Shots + 1, 0, 0, true, false, false, false), "precision bound");
+        var boss = new ChallengeRules(ChallengeMode.Boss, 1);
+        var board = new BoardEngine(2);
+        board.Place(0, 1);
+        board.Place(12, 2);
+        Check(ChallengeRules.ShieldTarget(board, 3) == -1, "minimum exposed colors");
+        board.Place(13, 1);
+        board.Place(14, 7);
+        Check(ChallengeRules.ShieldTarget(board, 2) == -1 &&
+              ChallengeRules.ShieldTarget(board, 3) == 13, "boss cooldown and anchor");
+        for (int n = 0; n < 23; n++) boss.Stage.Remove(1);
+        boss.Stage.Break(31);
+        Check(!boss.Stage.Evaluate(1, 0, 0, false, false, false, false), "boss survives");
+        Check(boss.Stage.Evaluate(2, 0, 0, false, false, false, true), "combo defeats boss");
+        for (int wave = 1; wave <= 40; wave++)
+        {
+            var endless = new ChallengeRules(ChallengeMode.Endless, wave);
+            Check(endless.Shots is >= 8 and <= 15 && endless.Goal.Amount is >= 12 and <= 32 &&
+                  endless.Goal.Progress == 0, "fresh wave with capped difficulty");
+            for (int n = 0; n < endless.Goal.Amount; n++) endless.Stage.Remove(1);
+            Check(endless.Stage.Evaluate(1, 0, 0, false, false, false, false), "wave cleared");
+        }
+    }
+
+    static void CheckInventory()
+    {
+        Check(SpecialInventory.Award(5, 0, 1, false) == SpecialKind.Pumpkin, "pumpkin");
+        Check(SpecialInventory.Award(3, 6, 1, false) == SpecialKind.Rocket, "rocket");
+        Check(SpecialInventory.Award(4, 0, 3, false) == SpecialKind.Thunder, "thunder");
+        Check(SpecialInventory.Award(8, 0, 3, false) == SpecialKind.Rainbow, "rainbow");
+        Check(SpecialInventory.Award(3, 8, 1, true) == SpecialKind.Ghost, "ghost");
+        Check(SpecialInventory.Award(3, 12, 3, true) == SpecialKind.Inferno, "inferno");
+        var inventory = new SpecialInventory();
+        inventory.Begin(1, false);
+        inventory.Resolve(1, true, 5, 0, 1, false);
+        inventory.Toggle(0);
+        int data = inventory.Save();
+        inventory.Begin(2, false);
+        inventory.Toggle(0);
+        inventory.Resolve(2, false, 0, 0, 0, false);
+        Check(data == inventory.Save() && inventory.Selected(0), "miss keeps charge");
+        inventory.Begin(3, true);
+        Check(!inventory.Active && !inventory.Selected(0), "booster isolated");
+        inventory.Resolve(3, true, 0, 0, 0, false);
+        Check(inventory[0] == SpecialKind.Pumpkin, "booster keeps charge");
+        bool rejected = false;
+        try { inventory.Resolve(3, true, 8, 0, 0, false); }
+        catch (InvalidOperationException) { rejected = true; }
+        Check(rejected && inventory[1] == SpecialKind.None, "duplicate shot rejected");
+    }
+
+    static void CheckStage()
+    {
+        int Damage(int id, bool fire = false, int key = 0, bool adjacent = false) =>
+            CoverRules.Damage(id, fire, key, adjacent, 42, 3);
+        Check(Damage(11) == 21 && Damage(21) == 1 && Damage(11, true) == 1, "wax");
+        Check(Damage(20) == 20 && Damage(20, true) == 0, "stone");
+        Check(Damage(31) == 1 && Damage(41) == 1, "ice and web");
+        var ice = new StageRules("", "RescueGhosts:1");
+        ice.Break(31);
+        Check(!ice.Evaluate(1, 0, 0, false, false, false, false), "ice grants no prisoner");
+        Check(Damage(52, true) == 52 && Damage(52, false, 2) == 2, "lock");
+        Check(Damage(61) == 1 && Damage(71) is >= 1 and <= 5 && Damage(71) == Damage(71), "curse and mystery");
+        Check(Damage(81, true) == 31 && Damage(91) == 91 && Damage(101) == 101, "shield and barriers");
+        Check(Damage(91, adjacent:true) == 1 && Damage(101, adjacent:true) == 1, "adjacent counter");
+        var stage = new StageRules("1:Portal,5:Portal", "ClearBubbles:1,CollectColors:1:2,RescueGhosts:1," +
+            "CollectStars:1,BreakObstacles:1,ReachScore:10,CreateSpecials:1,ActivateCombos:1,DefeatBoss:14,PrecisionClear:2");
+        var board = new BoardEngine(1);
+        foreach (int i in new[] {0, 1, 2, 5, 6}) board.Place(i, stage.Portals.ContainsKey(i) ? 91 : 1);
+        var engine = new SpecialEngine(board, stage.Portals);
+        Check(engine.Targets(0, 0, SpecialKind.Rocket).SequenceEqual(new[] {0, 6}), "portal route");
+        stage.Remove(2);
+        stage.Break(41);
+        Check(!stage.Evaluate(1, 10, 1, false, false, true, false), "all goals required");
+        var checkpoint = new StageRules();
+        checkpoint.Goals.AddRange(stage.Goals);
+        checkpoint.Restore(stage.Save());
+        Check(checkpoint.Evaluate(2, 10, 1, true, false, false, true), "checkpoint and last shot");
+        Check(!StageRules.ValidCounters(new int[10]), "bad checkpoint");
+        bool rejected = false;
+        try { checkpoint.Evaluate(2, 10, 1, true, false, false, true); }
+        catch (InvalidOperationException) { rejected = true; }
+        Check(rejected, "duplicate objective event");
+    }
+}

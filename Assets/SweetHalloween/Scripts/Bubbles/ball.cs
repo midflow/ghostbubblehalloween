@@ -39,6 +39,7 @@ public class ball : MonoBehaviour
     {
         waxLayers = Mathf.Max(0, waxLayers - amount);
         var model = creatorBall.Instance.Board.Model;
+        if (waxLayers == 0) creatorBall.Instance.Board.Stage.Break(model[Cell]);
         model.Remove(Cell);
         model.Place(Cell, waxLayers == 0 ? (int)coveredColor : 20 + (int)coveredColor);
         if (waxLayers == 0)
@@ -211,8 +212,13 @@ public class ball : MonoBehaviour
         var body = GetComponent<Rigidbody2D>();
         body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         body.linearVelocity = direction.normalized * 15f;
+        incoming = body.linearVelocity;
         return true;
     }
+
+    Vector2 incoming;
+    int exitPortal = -1;
+    System.Collections.Generic.HashSet<int> traversed;
 
     void FixedUpdate()
     {
@@ -220,6 +226,7 @@ public class ball : MonoBehaviour
         var body = GetComponent<Rigidbody2D>();
         if (body.linearVelocity.sqrMagnitude > 0)
             body.linearVelocity = body.linearVelocity.normalized * 15f;
+        incoming = body.linearVelocity;
     }
 
     public void SetBoost( BoostType boostType )
@@ -432,6 +439,8 @@ public class ball : MonoBehaviour
     }
     void OnCollisionEnter2D( Collision2D coll )
     {
+        if (launched && setTarget && coll.collider.gameObject.layer == LayerMask.NameToLayer("Border"))
+            mainscript.Instance.BankShot = true;
         OnTriggerEnter2D( coll.collider );
     }
 
@@ -440,6 +449,21 @@ public class ball : MonoBehaviour
         if (!setTarget || !launched) return;
         if (other.TryGetComponent<ball>(out var hit) && hit.Cell >= 0)
         {
+            var board = creatorBall.Instance.Board;
+            if (hit.Cell == exitPortal) return;
+            if (!fireBall && !mainscript.Instance.Specials.Active &&
+                board.Stage.Portals.TryGetValue(hit.Cell, out int exit))
+            {
+                traversed ??= new();
+                if (traversed.Add(hit.Cell))
+                {
+                    exitPortal = exit;
+                    var body = GetComponent<Rigidbody2D>();
+                    body.position = (Vector2)creatorBall.Instance.squares[exit].transform.position + incoming.normalized * 0.65f;
+                    body.linearVelocity = incoming;
+                    return;
+                }
+            }
             if (fireBall)
             {
                 if (!fireHits.Add(hit.Cell)) return;
@@ -465,7 +489,16 @@ public class ball : MonoBehaviour
         var box = GetComponent<BoxCollider2D>();
         box.offset = Vector2.zero;
         box.size = new Vector2(0.5f, 0.5f);
-        if (fireBall) FinishMiss();
+        if (mainscript.Instance.Specials.Active)
+        {
+            var game = mainscript.Instance;
+            Vector2 local = game.Balls.InverseTransformDirection(incoming);
+            int axis = Mathf.RoundToInt(-Mathf.Atan2(local.y, local.x) * Mathf.Rad2Deg / 60f);
+            game.ImpactAxis = (axis + 6) % 6;
+            game.Impact(this, hit);
+            Destroy(gameObject);
+        }
+        else if (fireBall) FinishMiss();
         else if (GetComponent<SpriteRenderer>().sprite == boosts[0])
         {
             mainscript.Instance.Impact(this, -1);

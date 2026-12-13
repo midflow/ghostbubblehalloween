@@ -1,0 +1,169 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using GhostBubble;
+using UnityEngine;
+
+public static class ProgressChecks
+{
+    static void Check(bool condition, string label)
+    {
+        if (!condition) throw new InvalidOperationException("Progress regression " + label);
+    }
+
+    public static void Run()
+    {
+#if UNITY_EDITOR
+        TestResume();
+#endif
+        TestEconomy();
+        TestCloud();
+        string path = Path.Combine(Path.GetTempPath(), "GB-S07-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(path);
+        try
+        {
+            TestSave(path);
+            Debug.Log("PROGRESS_CHECKS passed migration, backup, corruption, resource idempotency, account isolation and simulated campaign");
+        }
+        finally
+        {
+            Directory.Delete(path, true);
+        }
+    }
+
+#if UNITY_EDITOR
+    static void TestResume()
+    {
+        LevelData.BeginAttempt(12482, 0);
+        LevelData.ShotColorIndex(5);
+        LevelData.ShotColorIndex(2);
+        int expected = LevelData.ShotColorIndex(100000);
+        LevelData.BeginAttempt(12482, 2);
+        Check(LevelData.ShotDraws == 2 && LevelData.ShotColorIndex(100000) == expected, "resumed random stream");
+        foreach (var mode in new[] { ModeGame.Vertical, ModeGame.Rounded })
+        {
+            var state = new Checkpoint
+            {
+                level = Enumerable.Range(1, LevelData.CampaignLength).First(n => LevelData.ReadMode(n) == mode),
+                cells = new int[(creatorBall.rows + 1) * BoardEngine.Width],
+                shots = 2, stage = new StageRules().Save(), primary = 2, reserve = 1
+            };
+            state.cells[0] = mode == ModeGame.Vertical ? 1 : BoardEngine.Center;
+            state.cells[1] = 22;
+            Check(Progress.ValidCheckpoint(state), "resumable " + mode);
+            state.cells[400] = 3;
+            Check(!Progress.ValidCheckpoint(state), "detached save " + mode);
+            state.cells[400] = 0;
+            state.sequence = 1;
+            Check(!Progress.ValidCheckpoint(state), "mismatched counters " + mode);
+        }
+    }
+#endif
+
+    static void TestSave(string path)
+    {
+        var source = new Dictionary<string, int>
+        {
+            { "Score1", 20010 }, { "Level.001.StarsCount", 2 }, { "Level.002.Completed", 1 }
+        };
+        var file = new ProfileStore(path, "guest");
+        int migrations = 0;
+        Profile Legacy()
+        {
+            migrations++;
+            var profile = new Profile { gems = 11, lives = 3, boosts = new[] { 1, 2, 3 } };
+            profile.Import(key => source.TryGetValue(key, out int value) ? value : 0);
+            return profile;
+        }
+        var data = file.Load(Legacy);
+        Check(data.Completed == 2 && data.Stars == 2 && data.bestScore == 20010, "legacy completion");
+        data.session = new Checkpoint { level = 4, shots = 3, score = 1234, cells = new[] { 2, 0, 3 } };
+        file.Save(data);
+        data.coins = 25;
+        file.Save(data);
+        var read = new ProfileStore(path, "guest").Load(Legacy);
+        Check(read.coins == 25 && read.gems == 11 && read.lives == 3 && read.boosts[2] == 3 && migrations == 1, "migration replay");
+        Check(read.session.score == 1234 && read.session.cells[2] == 3, "checkpoint");
+        var second = Directory.GetFiles(path, "*.b").Single();
+        File.WriteAllText(second, "corrupt");
+        File.WriteAllText(second + ".tmp", "interrupted");
+        var recovery = new ProfileStore(path, "guest");
+        var backup = recovery.Load(Legacy);
+        Check(recovery.Recovered && backup.revision == 1 && backup.gems == 11, "intact fallback");
+        recovery.Save(backup);
+        Check(backup.revision == 2 && migrations == 1, "repair");
+        string first = Directory.GetFiles(path, "*.a").Single();
+        Directory.CreateDirectory(first + ".tmp");
+        try { recovery.Save(backup); throw new Exception("Expected storage failure"); }
+        catch (Exception failure) when (failure is IOException || failure is UnauthorizedAccessException) { }
+        Check(backup.revision == 2 && recovery.Load(Legacy).revision == 2, "storage failure");
+        File.WriteAllText(first, "broken");
+        File.WriteAllText(second, "broken");
+        try { recovery.Load(Legacy); throw new Exception("Corrupt slots must not start new migration"); }
+        catch (InvalidDataException) { }
+        Check(migrations == 1, "corrupt source protected");
+        var invalid = ProfileStore.Encode(data);
+        invalid[invalid.Length - 1] ^= 1;
+        Check(ProfileStore.Decode(invalid, "guest") == null, "checksum");
+        try { ProfileStore.Decode(ProfileStore.Encode(data), "B"); throw new Exception("Account mismatch accepted"); }
+        catch (InvalidDataException) { }
+        data.schema++;
+        File.WriteAllBytes(first, ProfileStore.Encode(data));
+        try { recovery.Load(Legacy); throw new Exception("Future save accepted"); }
+        catch (NotSupportedException) { }
+        try { recovery.Save(backup); throw new Exception("Future save overwritten"); }
+        catch (InvalidOperationException) { }
+    }
+
+    static void TestEconomy()
+    {
+        var config = new Economy();
+        var profile = new Profile();
+        const int day = 20700;
+        var unlocked = new Profile();
+        unlocked.cleared[0] = unlocked.cleared[1] = true;
+        var choices = Enumerable.Range(day, 30).Select(d => unlocked.Challenge(d, 100)).Distinct().ToArray();
+        Check(choices.Length == 3 && choices.All(n => n >= 1 && n <= 3), "rotating unlocked challenges");
+        Check(profile.Claim(day, config) && !profile.Claim(day, config) && !profile.Claim(day - 1, config), "daily rollback");
+        Check(profile.Claim(day + 30, config), "missed days allowed");
+        Check(!profile.Unlock(1, config), "negative inventory");
+        for (int i = 1; i <= Profile.Capacity; i++)
+        {
+            profile.Record(i, 25000, 3, i % 6, day, Profile.Capacity, config, true);
+            int coins = profile.coins, tokens = profile.tokens;
+            profile.Record(i, 1, 0, i % 6, day, Profile.Capacity, config, true);
+            Check(profile.coins == coins && profile.tokens == tokens && profile.scores[i - 1] == 25000, "replayed reward");
+        }
+        for (int i = 1; i < 6; i++) Check(profile.Unlock(i, config) && !profile.Unlock(i, config), "ghost unlock");
+        Check(profile.campaignReward && profile.chapters == 1023 && profile.Stars == 450, "chapter milestones");
+        Check(profile.challengeWins == 1 && profile.weeklyRewards == 1, "repeat quest payout");
+        for (int i = 1; i < 60; i++)
+            profile.Record(profile.Challenge(day + i, 150), 100, 1, 0, day + i, 150, config, true);
+        Check(profile.AchievementCount == 36 && profile.albumMask == 63, "achievement coverage");
+        Check(profile.tokens == 150 - 5 * config.unlockTokens && profile.energy == config.energyCap, "balance");
+        Debug.Log($"ECONOMY_SIM 150 unique wins, 150 repeated wins, 59 daily wins, 5 unlocks, coins={profile.coins} tokens={profile.tokens}");
+    }
+
+    static void TestCloud()
+    {
+        var provider = new MemoryPlatform { Account = "A" };
+        var sync = new ProfileSync(provider);
+        var a = new Profile { owner = "A", coins = 30 };
+        Check(sync.Push(a).GetAwaiter().GetResult() == ServiceResult.Success, "first sync");
+        provider.Online = false;
+        Check(sync.Push(a).GetAwaiter().GetResult() == ServiceResult.Offline, "offline");
+        provider.Online = true;
+        a.coins = 35;
+        Check(sync.Push(a).GetAwaiter().GetResult() == ServiceResult.Conflict && sync.Conflict.coins == 30 && a.coins == 35, "balance conflict");
+        Check(provider.Write("A", "", ProfileStore.Encode(a)).Result == ServiceResult.Conflict, "stale revision");
+        provider.Account = "B";
+        Check(sync.Push(a).GetAwaiter().GetResult() == ServiceResult.AccountChanged && sync.Conflict == null, "account switch");
+        Check(provider.Read("A").Result.Item3.Length == 0 && provider.Read("B").Result.Item3.Length == 0, "cross-account leak");
+        provider.Unlock("B", "win").GetAwaiter().GetResult();
+        provider.Unlock("B", "win").GetAwaiter().GetResult();
+        provider.Submit("B", "classic", 999).GetAwaiter().GetResult();
+        provider.Submit("B", "classic", 1).GetAwaiter().GetResult();
+        Check(provider.UnlockCount == 1 && provider.Best("B", "classic") == 999, "idempotent submission");
+    }
+}
