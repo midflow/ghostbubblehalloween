@@ -47,3 +47,6 @@ ZIP compressed entry sums changed from 32,608,176 to 32,619,700 bytes. Most extr
 
 ## Next
 Prototype Pumpkin Village in S02 with one representative Vertical level, a Rounded regression scene, Boo reaction, five legible bubble silhouettes, responsive launcher, HUD and results. Compare aim precision and readability on two physical devices before bulk art. Review all 25 bridged layouts before campaign sign-off. Keep S03 pair rules as proposals.
+
+## S02–09 engineering · codex/gb-s02-village
+Base a09df5c0a984a47f750b823e516f9a0af0e05c59 passed local Run-QA in Builds/20261214-053742-69066. PR #1 remains draft. Compared all 221 retired store integration files to Git blobs before archival. ProgramChecks exit 0 in Builds/Program/edit2.log on working tree.
