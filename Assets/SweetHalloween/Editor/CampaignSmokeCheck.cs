@@ -173,6 +173,13 @@ internal static class CampaignSmokeCheck
                             var profile = GhostBubble.Progress.Current;
                             if (profile.session == null) return;
                             Require(GhostBubble.Progress.ValidCheckpoint(profile.session), "rejected live checkpoint");
+                            if (levelIndex == 7)
+                            {
+                                profile.energy = GhostBubble.Progress.MagicCost;
+                                Require(GhostBubble.Progress.PrepareSpell(0) && profile.energy == 0 &&
+                                    profile.session.effects == controller.Specials.Save(), "companion charge not checkpointed");
+                                Require(!GhostBubble.Progress.PrepareSpell(0), "companion double charge");
+                            }
                             awaitingSnapshot = false;
                             resumeExpected = profile.session;
                             profile.session = GhostBubble.ProfileStore.Decode(

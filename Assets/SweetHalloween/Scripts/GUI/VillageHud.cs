@@ -69,8 +69,14 @@ public sealed partial class VillageScreen
         });
         var bottom = Node(page,"Pouch",0,76,800,114);
         bottom.anchorMin = bottom.anchorMax = new Vector2(.5f,0);
-        Plate(bottom,0,0,348,92,Ink);
-        shots = Label(bottom,"",0,0,34,320,Gold);
+        Plate(bottom,ChallengeRun.Active ? 0 : -61,0,ChallengeRun.Active ? 348 : 213,92,Ink);
+        shots = Label(bottom,"",ChallengeRun.Active ? 0 : -8,0,30,174,Gold);
+        if (!ChallengeRun.Active)
+        {
+            ActionButton(bottom,L("Magic","Phép"),128,0,116,OpenMagic);
+            shots.rectTransform.anchoredPosition = new Vector2(-61,0);
+            shots.rectTransform.sizeDelta = new Vector2(185,58);
+        }
         for (int i=0;i<2;i++)
         {
             int slot=i;
@@ -92,6 +98,50 @@ public sealed partial class VillageScreen
         previousScore = previousTargets = inventory = -1;
         previousShots = -1;
         RefreshGame();
+    }
+
+    void OpenMagic()
+    {
+        if (ChallengeRun.Active || game.Session.Phase != ShotPhase.Ready ||
+            GamePlay.Instance.GameStatus != GameState.Playing || Grid.waitForAnim ||
+            game.creatorBall.Moving || InitScript.Instance.BoostActivated) return;
+        settings.ShowSettings(settings.gameObject);
+        Modal(L("Ghost magic","Phép thuật"));
+        var player = Progress.Current;
+        Label(dialog,L("Energy  ","Năng lượng  ")+player.energy+L("   •   Cost  ","   •   Phí  ")+Progress.MagicCost,0,285,30);
+        Label(dialog,L("First clears give energy. Tap a spell to arm it.","Thắng màn mới để nhận năng lượng. Chạm để chọn phép."),0,222,23);
+        bool space = game.Specials[1] == SpecialKind.None || game.Specials[0] == SpecialKind.None;
+        for (int i=0; i<Companions.Length; i++)
+        {
+            int index = i;
+            bool unlocked = (player.albumMask & (1 << i)) != 0;
+            var button = ActionButton(dialog,Companions[i]+" • "+Profile.Spell(i),i%2==0?-161:161,137-i/2*107,307,()=>{
+                if (Progress.PrepareSpell(index)) CloseMagic();
+                else Label(dialog,L("Cannot save yet. Try after a shot.","Chưa thể lưu. Hãy thử sau một lượt."),0,-325,22,600,Gold);
+            });
+            button.interactable = space && unlocked && player.energy >= Progress.MagicCost;
+        }
+        Label(dialog,L("Owned boosters","Trợ giúp đã có"),0,-162,26,580,Gold);
+        string[] labels = {"+5",L("Color","Màu"),L("Fire","Lửa")};
+        for (int i=0; i<3; i++)
+        {
+            var kind = (BoostType)i;
+            int count = PlayerPrefs.GetInt(kind.ToString());
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (LevelData.TestWithoutBoosts) count = 0;
+#endif
+            ActionButton(dialog,labels[i]+" × "+count,(i-1)*210,-250,193,()=>{
+                InitScript.Instance.SpendBoost(kind);
+                CloseMagic();
+            }).interactable = count > 0;
+        }
+        ActionButton(dialog,L("Back","Quay lại"),0,-405,321,CloseMagic);
+    }
+
+    void CloseMagic()
+    {
+        settings.gameObject.SetActive(false);
+        ResetPanel(ref dialog);
     }
 
     void RefreshGame()

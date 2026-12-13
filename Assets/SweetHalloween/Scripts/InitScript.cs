@@ -25,8 +25,6 @@ namespace InitScriptName
     public class InitScript : MonoBehaviour
     {
         public static InitScript Instance;
-        private int _levelNumber = 1;
-        private int _starsCount = 1;
         private bool _isShow;
         public static int openLevel;
 
@@ -80,7 +78,7 @@ namespace InitScriptName
         {
             GhostBubble.Progress.Initialize();
             Instance = this;
-            if( Application.loadedLevelName == "map" )
+            if( UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "map" )
             {
                 if( GameObject.Find( "Canvas" ).transform.Find( "MenuPlay" ).gameObject.activeSelf ) GameObject.Find( "Canvas" ).transform.Find( "MenuPlay" ).gameObject.SetActive( false );
 

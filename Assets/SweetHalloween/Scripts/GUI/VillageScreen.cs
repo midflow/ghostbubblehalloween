@@ -16,6 +16,7 @@ public sealed partial class VillageScreen : MonoBehaviour
     static readonly Color Gold = new(1f,.78f,.24f);
     static readonly Color Mint = new(.29f,.95f,.77f);
     static readonly Color Cream = new(1f,.95f,.84f);
+    static readonly string[] Companions = {"Boo","Luna","Pumpkin Jack","Ember","Frosty","Shadow"};
     static readonly string[] Chapters = {"Pumpkin Village","Moonlight Forest","Ghost Mansion","Witch's Candleworks","Stone Graveyard","Haunted Clocktower","Forbidden Library"};
     static bool Vietnamese => PlayerPrefs.GetInt("Language") == 1;
     static string L(string en, string vi) => Vietnamese ? vi : en;
@@ -298,7 +299,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         var p = Progress.Current;
         Modal(L("Ghost album","Bộ sưu tập ma"));
         Label(dialog,L("Tokens  ","Thẻ  ")+p.tokens+"     "+L("Coins  ","Xu  ")+p.coins,0,285,28);
-        string[] names = {"Boo","Luna","Pumpkin Jack","Ember","Frosty","Shadow"};
+        var names = Companions;
         for (int i=0;i<6;i++)
         {
             int index=i;

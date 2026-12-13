@@ -9,6 +9,7 @@ namespace GhostBubble
         public int dailyCoins = 20, challengeCoins = 35, weeklyCoins = 80;
         public int clearCoins = 15, starCoins = 5, chapterCoins = 100, campaignCoins = 500;
         public int unlockTokens = 4, unlockCoins = 60, weeklyTarget = 5;
+        public int magicCost = 10;
         public int chapterSize = 15, energyCap = 100;
     }
 
@@ -87,6 +88,26 @@ namespace GhostBubble
             if (day <= claimDay) return false;
             coins = checked(coins + config.dailyCoins);
             claimDay = day;
+            return true;
+        }
+
+        // Provisional QA abilities reuse the six tested casts. Never spend on a full pouch.
+        public static SpecialKind Spell(int ghost) => ghost switch
+        {
+            0 => SpecialKind.Ghost,
+            1 => SpecialKind.Rainbow,
+            2 => SpecialKind.Pumpkin,
+            3 => SpecialKind.Inferno,
+            4 => SpecialKind.Rocket,
+            5 => SpecialKind.Thunder,
+            _ => SpecialKind.None
+        };
+
+        public bool PrepareSpell(int ghost, Economy config, SpecialInventory pouch)
+        {
+            if ((uint)ghost >= 6 || (albumMask & (1 << ghost)) == 0 ||
+                config.magicCost <= 0 || energy < config.magicCost || !pouch.Grant(Spell(ghost))) return false;
+            energy -= config.magicCost;
             return true;
         }
 

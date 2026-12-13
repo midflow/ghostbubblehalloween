@@ -228,7 +228,6 @@ public class LevelData
         elemList = doc.GetElementsByTagName("tile");
         colorsDict.Clear();
         key = 0;
-        BallColor exceptedColor = BallColor.violet;
 
         for (int i = 0; i < creatorBall.rows; i++)
         {

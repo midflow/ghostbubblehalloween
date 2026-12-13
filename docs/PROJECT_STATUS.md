@@ -52,3 +52,5 @@ Prototype Pumpkin Village in S02 with one representative Vertical level, a Round
 Base a09df5c0a984a47f750b823e516f9a0af0e05c59 passed local Run-QA in Builds/20261214-053742-69066. PR #1 remains draft. Compared all 221 retired store integration files to Git blobs before archival. ProgramChecks exit 0 in Builds/Program/edit2.log on working tree.
 
 Program working tree · play3.log exit 0 includes Village safe areas, five-color fixtures for both modes and session round trips. qa1.apk installed on isolated API 35 arm64. Offline Classic win and cold Orbit resume captured. Solver estimates in CAMPAIGN_AUDIT. Challenge modes still under test.
+
+0d3a293 full local gate exit 0, Builds/20261214-062633-77139. All four practice modes logged opening shots offline on API 35. The APK audit passed. Later companion checks in Builds/Program/editMagic.log and playMagic.log passed including an armed checkpoint round trip. Fireball repair retained all three emitters and its GUID (fire.log).

@@ -18,6 +18,7 @@ public static class ProgressChecks
         TestResume();
 #endif
         TestEconomy();
+        TestMagic();
         TestCloud();
         string path = Path.Combine(Path.GetTempPath(), "GB-S07-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(path);
@@ -60,6 +61,34 @@ public static class ProgressChecks
         }
     }
 #endif
+
+    static void TestMagic()
+    {
+        var config = new Economy();
+        var profile = new Profile { energy = 100 };
+        var pouch = new SpecialInventory();
+        Check(!profile.PrepareSpell(1, config, pouch) && profile.energy == 100, "locked companion");
+        profile.albumMask = 63;
+        var spells = new HashSet<SpecialKind>();
+        for (int ghost = 0; ghost < 6; ghost++)
+        {
+            Check(profile.PrepareSpell(ghost, config, pouch), "spell grant");
+            int saved = pouch.Save();
+            pouch = new SpecialInventory();
+            pouch.Restore(saved);
+            Check(pouch.Selected(0) && spells.Add(pouch[0]), "unique spell in checkpoint");
+            pouch.Begin(ghost + 1, false);
+            Check(!profile.PrepareSpell(ghost, config, pouch), "flight lock");
+            pouch.Resolve(ghost + 1, true, 0, 0, 0, false);
+            Check(pouch.LastFirst == Profile.Spell(ghost) && pouch[0] == SpecialKind.None, "cast once");
+        }
+        Check(profile.energy == 40, "energy spent once");
+        pouch.Grant(SpecialKind.Rocket);
+        pouch.Grant(SpecialKind.Pumpkin);
+        Check(!profile.PrepareSpell(0, config, pouch) && profile.energy == 40, "full pouch");
+        profile.energy = 0;
+        Check(!profile.PrepareSpell(0, config, new SpecialInventory()), "insufficient energy");
+    }
 
     static void TestSave(string path)
     {

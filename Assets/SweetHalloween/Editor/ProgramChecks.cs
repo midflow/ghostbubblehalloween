@@ -4,6 +4,7 @@ public static class ProgramChecks
     {
         CoreChecks.Run();
         VillageImport.Check();
+        FireballCheck.Run();
         SpecialChecks.Run();
         ProgressChecks.Run();
         GhostBubble.Campaign.CampaignAudit.Run();

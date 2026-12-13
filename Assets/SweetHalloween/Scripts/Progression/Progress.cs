@@ -12,8 +12,6 @@ namespace GhostBubble
         static bool initialized, pendingResume, available;
         static int lastSequence = -1;
         static readonly Economy config = new();
-        public static Func<int> SpecialSave;
-        public static Action<int> SpecialLoad;
         public static Profile Current { get { Initialize(); return profile; } }
         public static bool SaveOk { get; private set; } = true;
         public static int Today => (int)(DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 86400);
@@ -32,8 +30,6 @@ namespace GhostBubble
             profile = null;
             SaveOk = true;
             lastSequence = -1;
-            SpecialSave = null;
-            SpecialLoad = null;
         }
 
         public static void Initialize()
@@ -135,6 +131,31 @@ namespace GhostBubble
             }
             if (Save()) return true;
             profile = ProfileStore.Decode(snapshot, profile.owner);
+            return false;
+        }
+
+        public static int MagicCost => config.magicCost;
+
+        public static bool PrepareSpell(int ghost)
+        {
+            var game = mainscript.Instance;
+            if (ChallengeRun.Active || !game || game.Session.Phase != ShotPhase.Ready ||
+                game.Specials.Pending || InitScriptName.InitScript.Instance.BoostActivated) return false;
+            int slots = game.Specials.Save();
+            int energy = Current.energy;
+            var previous = Current.session;
+            bool hadSession = available;
+            if (!Current.PrepareSpell(ghost, config, game.Specials)) return false;
+
+            // Write charge and cost in the same generation. A rejected save cannot grant a free spell.
+            Capture(true);
+            if (SaveOk && Current.session != previous)
+                return true;
+            Current.session = previous;
+            available = hadSession;
+            Current.energy = energy;
+            game.Specials.Restore(slots);
+            lastSequence = -1;
             return false;
         }
 
@@ -256,7 +277,7 @@ namespace GhostBubble
                 sequence = game.Session.Sequence, combo = game.ComboCount,
                 stage = game.creatorBall.Board.Stage.Save(),
                 pivotY = game.Balls.parent.position.y - game.BoardLayoutOffset,
-                effects = SpecialSave?.Invoke() ?? game.Specials.Save()
+                effects = game.Specials.Save()
             };
             for (int cell = 0; cell < model.Count; cell++)
             {

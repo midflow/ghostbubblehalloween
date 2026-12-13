@@ -127,8 +127,7 @@ public class creatorBall : MonoBehaviour
         game.TargetCounter1 = saved.targets;
         game.Session.RestoreSequence(saved.sequence);
         game.RestoreCombo(saved.combo);
-        if (GhostBubble.Progress.SpecialLoad != null) GhostBubble.Progress.SpecialLoad(saved.effects);
-        else game.Specials.Restore(saved.effects);
+        game.Specials.Restore(saved.effects);
         mainscript.Score = saved.score;
         LevelData.LimitAmount = saved.shots;
         openingShotIndex = saved.opening;

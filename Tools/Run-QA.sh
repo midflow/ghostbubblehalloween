@@ -36,3 +36,5 @@ run_gate campaign "${PWSH:-pwsh}" -NoProfile -File Tools/Validate-Campaign.ps1
 run_gate android "${editor[@]}" -quit -executeMethod CampaignAndroidBuild.BuildQaApk -campaignApkOutput "$out/qa.apk" -logFile "$out/android.log"
 grep -F 'CAMPAIGN_APK succeeded' "$out/android.log"
 shasum -a 256 "$out/qa.apk" | tee "$out/sha256.txt"
+build_tools="${ANDROID_BUILD_TOOLS:-${ANDROID_HOME:-$HOME/Library/Android/sdk}/build-tools/36.0.0}"
+run_gate apk_audit python3 Tools/AuditAndroid.py "$out/qa.apk" "$build_tools"

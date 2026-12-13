@@ -21,6 +21,8 @@ public sealed class VillageImport : AssetPostprocessor, IPreprocessBuildWithRepo
     {
         if (!assetPath.StartsWith(Folder, StringComparison.Ordinal)) return;
         var importer = (TextureImporter)assetImporter;
+        // Existing metadata carries stable IDs. Avoid rewriting the file on every QA import.
+        if (!importer.importSettingsMissing) return;
         importer.textureType = TextureImporterType.Sprite;
         importer.spriteImportMode = SpriteImportMode.Single;
         importer.spritePixelsPerUnit = Path.GetFileName(assetPath).StartsWith("bubble_") ? 560 :

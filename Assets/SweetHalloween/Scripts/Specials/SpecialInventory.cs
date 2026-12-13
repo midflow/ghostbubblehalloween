@@ -31,6 +31,15 @@ public sealed class SpecialInventory
             if (slots[i] == SpecialKind.None) selection &= ~(1 << i);
     }
 
+    public bool Grant(SpecialKind kind)
+    {
+        int free = Array.IndexOf(slots, SpecialKind.None);
+        if (free < 0 || Pending || kind <= SpecialKind.None || kind > SpecialKind.Inferno) return false;
+        slots[free] = kind;
+        selection = 1 << free;
+        return true;
+    }
+
     public void Toggle(int slot)
     {
         if (pending == 0 && (uint)slot < slots.Length && slots[slot] != SpecialKind.None)

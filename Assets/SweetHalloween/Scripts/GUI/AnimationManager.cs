@@ -185,14 +185,14 @@ public class AnimationManager : MonoBehaviour
         }
         if( gameObject.name == "MenuComplete" )
         {
-             Application.LoadLevel( "map" );
+             SceneManager.LoadScene("map");
         }
         if( gameObject.name == "MenuGameOver" )
         {
-            Application.LoadLevel( "map" );
+            SceneManager.LoadScene("map");
         }
 
-        if( Application.loadedLevelName == "game" )
+        if( UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "game" )
         {
             if( GamePlay.Instance.GameStatus == GameState.Pause )
             {
@@ -241,7 +241,7 @@ public class AnimationManager : MonoBehaviour
         }
         else if( gameObject.name == "PlayMain" )
         {
-            Application.LoadLevel( "map" );
+            SceneManager.LoadScene("map");
         }
     }
 

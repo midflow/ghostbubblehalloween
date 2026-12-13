@@ -80,7 +80,6 @@ public class ball : MonoBehaviour
     Vector3 forceVect;
     public bool setTarget;
     public float startTime;
-    float duration = 1.0f;
     public GameObject mesh;
     Vector2[] meshArray;
     public bool findMesh;
@@ -288,7 +287,7 @@ public class ball : MonoBehaviour
         gameObject.layer = 13;
         gameObject.tag = "Ball";
         if( gameObject.GetComponent<Rigidbody2D>() == null ) gameObject.AddComponent<Rigidbody2D>();
-        gameObject.GetComponent<Rigidbody2D>().isKinematic = false;
+        gameObject.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Dynamic;
         gameObject.GetComponent<Rigidbody2D>().gravityScale = 1;
         gameObject.GetComponent<Rigidbody2D>().constraints &= ~RigidbodyConstraints2D.FreezeRotation;
         gameObject.GetComponent<Rigidbody2D>().linearVelocity = gameObject.GetComponent<Rigidbody2D>().linearVelocity + new Vector2( Random.Range( -2, 2 ), 0 );
@@ -310,7 +309,6 @@ public class ball : MonoBehaviour
         curveY.AddKey( 0.2f, transform.position.y - 1 );
         float startTime = Time.time;
         Vector3 startPos = transform.position;
-        float speed = 0.2f;
         float distCovered = 0;
         while( distCovered < 0.6f )
         {

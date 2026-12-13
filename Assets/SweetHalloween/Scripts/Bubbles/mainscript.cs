@@ -28,7 +28,6 @@ public class mainscript : MonoBehaviour {
 	Vector2 worldPos;
 	Vector2 startPos;
 	float startTime;
-	float duration = 1.0f;
 	bool setTarget;
 	float mTouchOffsetX;
 	float mTouchOffsetY;
@@ -41,7 +40,6 @@ public class mainscript : MonoBehaviour {
 	public GameObject checkBall;
 	public GameObject newBall;
 	float waitTime = 0f;
-	int revertButterFly = 1;
     private static int score;
 
     public static int Score
@@ -174,7 +172,6 @@ public class mainscript : MonoBehaviour {
     internal float BottomLayoutOffset { get; set; }
     internal float MinimumAimY => -1.5f + BottomLayoutOffset;
     internal float BoardAnchorY => 530f / 640f * 6.7f + BoardLayoutOffset;
- 	int stageTemp;
 	public GameObject newBall2;
 
 //	public int[][] meshMatrix = new int[15][17];
@@ -352,7 +349,6 @@ public class mainscript : MonoBehaviour {
         //		if(DisplayMetricsAndroid.WidthPixels>700){
         //			hd = true;
         //		}
-        stageTemp = 1;
         RandomizeWaitTime();
         noSound = PlayerPrefs.GetInt("Sound", PlayerPrefs.GetInt("noSound") == 1 ? 0 : 1) == 0;
         //		if(PlayerPrefs.GetInt("arcade")==1){ arcadeMode = true; 		highScore = PlayerPrefs.GetInt("scoreArcade");}
