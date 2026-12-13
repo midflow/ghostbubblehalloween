@@ -1,4 +1,49 @@
-# GB-S00 + S01
-Baseline 97ab2221e0310b25476456021d41d92f7e1048d6 verified against origin/main with clean tree. Unity 6000.3.28f1 Android, IL2CPP, SDK platforms 34–37, compile 36, OpenJDK 17.0.18, Gradle 9.3.1. Base APK 1.0 (1), smoke and original PowerShell validation exited 0. Independent all-board scan found disconnected starts in 25 legacy layouts. Resolution and retest in progress. No repository workflows at import.
+# GB-S00 + GB-S01 · 2026-12-14
+**COMPLETE_WITH_BLOCKERS** · [Draft PR #1](https://github.com/midflow/ghostbubblehalloween/pull/1). Gameplay and local acceptance ran successfully. Remote CI is unavailable. No merge or production approval. S02 can start a limited prototype while content and device risks remain open.
 
-GB-S01 implementation checkpoint. Unity batch Edit Mode (CoreChecks), Play Mode (CampaignSmokeCheck with 11 live shot cases), effective 99-board PowerShell gate and Android development build exited 0. APK QA on isolated API 35 is in progress. GitHub reported zero registered repository runners and zero workflows.
+## Baseline and environment
+Fetched clean main at 97ab2221e0310b25476456021d41d92f7e1048d6. Gameplay commit 680bf416140c271992782bee1bf539384586e9f3 on codex/gb-s00-s01. Unity 6000.3.28f1 (8f082d2fe476), Android IL2CPP, API 34–37 installed, compile 36, OpenJDK 17.0.18, Gradle 9.3.1. Packages use built-in Sprite, uGUI and engine modules. No package changes. Eight scene assets, menu/map/game in build order, 46 prefabs, 145 original C# inputs, 99 XML and 55 legacy TMX files. See assets.csv for the current 663 Unity inputs.
+
+## Local evidence
+Paths relative to Builds/GB01 unless specified. Raw logs, exit files, screenshots and APKs stay outside Git. [Selected log lines](evidence/GB-S01.txt) travel with this branch.
+
+|Gate|Result and evidence|
+|---|---|
+|Original QA|PASS base.log, base.apk, base-validate.log, base-smoke.log, capture.log and before/ (15 PNGs). 37 build warnings. Original validator covered connectivity only from level 56.|
+|Source and dependencies|PASS diff check, unique asset GUIDs, manifest inventory and package lock. Rights review remains open.|
+|Compilation and Edit Mode|PASS edit4.log, seeded pure logic and 99 effective boards|
+|Play Mode|PASS play4.log. Menu, route, 99 markers, viewports, controls, retry via scene reload, pause/resume, both modes and 11 shot fixtures. Last-shot cases use controlled inputs.|
+|PowerShell 7.7.1|PASS final-validate.log. 99 unique original and effective boards, 54 Vertical, 45 Rounded. All effective boards connected. Original disconnected counts in LegacyLinks.txt column two.|
+|Android QA|PASS qa.log, qa.apk, 21 warnings. APK installed over baseline on an isolated ARM64 API 35 emulator at 720×1600 in airplane mode with no default network.|
+|Repeated local gate|PASS Builds/20261214-052103-67418/ including edit.log, play.log, campaign.stdout and android.log. Independent rebuild, 3 warnings. Only the GB01 APK was device-tested.|
+|GitHub Actions|BLOCKED. Repository API returned zero workflows, runners and branch runs. No CI was triggered. No hosted runner or system registration.|
+|Physical device, FPS, input P95, cold interactive and playable load time, long soak|NOT_RUN. No physical Android device attached.|
+|Solver, all-level playability, release licenses, cloud sync and real purchases|DEFERRED. See Master Plan.|
+
+Earlier failures retained in smoke1.log (unqualified FormattableString and obsolete AddMesh caller, corrected) and play2.log (test assumed a shallow bank crossed center). The final bank uses the actual cast, requires a cross-center path and checks attachment within one pitch. Unity cloud diagnostics logged connection failures. The batch Editor did not have a live Pipeline console. Local gate relied on process codes, compiler logs, runtime log callbacks and Android logs.
+
+## Android results
+beforeQA-*, classic*, orbit*, victory.png, final-android.log. Vertical level 1 won in three gestures, 6/6 with 22 moves left. A gesture during settings pause spent no move. Rounded level 2 accepted two gestures, rotated and resumed after HOME. No Unity runtime exception, fatal crash or ANR observed in sampled app logs. WindowManager reported visibility dispatch warnings around intentional force-stops. The first automated afterQA map tap missed the shifted marker with existing progress. Its level sample was a map snapshot and is excluded.
+
+An isolated synthetic profile added level 1 completion, two stars, score 9876 and booster quantities 3/4/2 to baseline data. legacy-confirmed.xml and qa-confirmed.xml matched byte-for-byte after upgrade including gems, lives, deadline and settings. prefs-win.xml shows 3 stars and score 24460 after play, with boosts and gems unchanged. No production user data or cross-package migration tested.
+
+|One sample each|Baseline|QA|
+|---|---:|---:|
+|Activity Manager cold launch, ms|184|202|
+|Menu PSS, KiB|131396|134150|
+|Map PSS, KiB|172454|175390|
+|Vertical PSS, KiB|180108|172789|
+|Rounded PSS, KiB|NOT_RUN|196647|
+
+These are emulator snapshots with different progress state. Activity Manager measures activity startup only. No attribution of savings or performance target claims. Removed 781 per-grid scene searches during creation and disabled those grid Update callbacks. Measure VFX, iTween and physics before introducing pooling.
+
+## Identity and artifacts
+Both APKs use com.midflow.ghostbubblehalloween 1.0 (1) and debug certificate SHA-256 24b40ae56a7e510f0b0d3f6b5f9eab29c4cdc3b8012e7460fd3ef5d636a5f2bd. No PlayerSettings or production signing changes.
+
+- base.apk · 32,652,861 bytes · SHA-256 aabd0d2f7d99eeb7ac6545e79e53a65ac90bbe5f57ceff86ea3bf89fc6164d38
+- qa.apk · 45,504,736 bytes · SHA-256 9b4edcd929dde33240e1a996d875fa157e2873ad4672bb0954b7d2ff2d340ef2
+
+ZIP compressed entry sums changed from 32,608,176 to 32,619,700 bytes. Most extra APK space is padding between entries. Compare a clean release-like build in S08. Legacy JARs, INTERNET and BILLING remain. No ads, paid services or production configuration added.
+
+## Next
+Prototype Pumpkin Village in S02 with one representative Vertical level, a Rounded regression scene, Boo reaction, five legible bubble silhouettes, responsive launcher, HUD and results. Compare aim precision and readability on two physical devices before bulk art. Review all 25 bridged layouts before campaign sign-off. Keep S03 pair rules as proposals.

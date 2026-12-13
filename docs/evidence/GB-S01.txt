@@ -1,0 +1,42 @@
+CORE_CHECKS passed hex, match, occupancy, connectivity, score, objectives, session, seed and 99 boards
+CAMPAIGN_SMOKE map zoom stays inside the artwork
+CAMPAIGN_SMOKE map: all 99 markers and the walking route 55–99 are present
+CAMPAIGN_SMOKE reserve swap and settings callbacks
+CAMPAIGN_SMOKE level=1 mode=Vertical bubbles=37
+CAMPAIGN_SMOKE Settings List: game returns to map once; map closes settings and stays open
+CAMPAIGN_SMOKE level=2 mode=Rounded bubbles=27
+CAMPAIGN_SMOKE level=48 mode=Vertical bubbles=156
+CAMPAIGN_SMOKE level=56 mode=Vertical bubbles=74
+CAMPAIGN_SMOKE level=70 mode=Vertical bubbles=94
+CAMPAIGN_SMOKE level=84 mode=Vertical bubbles=75
+CAMPAIGN_SMOKE level=99 mode=Rounded bubbles=43
+SHOT level=1 seed=1729 seq=1 color=2 aim=-0.49,3.98996353 cell=49 before=2494F510 after=BCC2C14C left=24 result=Ready
+SHOT_CHECK case=7 mode=Vertical phase=Ready score=450
+SHOT level=2 seed=1729 seq=1 color=1 aim=-1.16000009,1.80426216 cell=158 before=A00F99BE after=C023A277 left=24 result=Ready
+SHOT_CHECK case=8 mode=Rounded phase=Ready score=210
+SHOT level=1 seed=1729 seq=1 color=5 aim=-0.49,3.98996353 cell=49 before=2494F510 after=1D20EC45 left=0 result=Lose
+SHOT_CHECK case=9 mode=Vertical phase=Lose score=0
+SHOT level=1 seed=1729 seq=1 color=2 aim=-0.49,3.98996353 cell=49 before=2494F510 after=BCC2C14C left=0 result=Win
+SHOT_CHECK case=10 mode=Vertical phase=Win score=450
+BANK origin=(0.03, -3.39) wall=(3.33, -0.64) expected=(-1.61, 3.48)
+SHOT level=1 seed=1729 seq=1 color=2 aim=6.03,1.61294341 cell=46 before=2494F510 after=4D347250 left=24 result=Ready
+SHOT_CHECK case=11 mode=Vertical phase=Ready score=150
+SHOT level=1 seed=1729 seq=1 color=2 aim=-0.49,3.98996353 cell=49 before=627718E1 after=FEEB0862 left=24 result=Ready
+SHOT_CHECK case=12 mode=Vertical phase=Ready score=450
+SHOT level=27 seed=1729 seq=1 color=5 aim=0.18,1.98142624 cell=324 before=A95BB9D3 after=7E56640C left=49 result=Ready
+SHOT_CHECK case=13 mode=Vertical phase=Ready score=0
+SHOT level=56 seed=1729 seq=1 color=3 aim=0.52,1.08996332 cell=116 before=D99C9ECF after=8C4C335E left=28 result=Ready
+SHOT_CHECK case=14 mode=Vertical phase=Ready score=210
+SHOT level=70 seed=1729 seq=1 color=3 aim=1.86,3.14142656 cell=150 before=CA258D97 after=FFF758C1 left=32 result=Ready
+SHOT_CHECK case=15 mode=Vertical phase=Ready score=60
+SHOT level=1 seed=1729 seq=1 color=2 aim=-0.49,3.98996353 cell=-1 before=2494F510 after=A4ADC9F0 left=24 result=Ready
+SHOT_CHECK case=16 mode=Vertical phase=Ready score=280
+SHOT level=1 seed=1729 seq=1 color=2 aim=-0.49,3.98996353 cell=-1 before=2494F510 after=A8E0E7BB left=24 result=Ready
+SHOT_CHECK case=17 mode=Vertical phase=Ready score=50
+CAMPAIGN_SMOKE result=0
+Validated 99 unique levels, objectives, tiles, opening shots, effective connectivity for all boards, chapter distribution and map configuration.
+12-14 05:20:06.776  5068  5083 I Unity   : SHOT level=2 seed=724393 seq=1 color=1 aim=0,-0.063659966 cell=137 before=A00F99BE after=C023A277 left=24 result=Ready
+12-14 05:20:10.472  5068  5083 I Unity   : SHOT level=2 seed=724393 seq=2 color=2 aim=-1.08221519,3.80685115 cell=124 before=C023A277 after=C6E459FD left=23 result=Ready
+12-14 05:20:57.007  5307  5326 I Unity   : SHOT level=1 seed=774193 seq=1 color=2 aim=-0.1273195,5.8566947 cell=49 before=2494F510 after=BCC2C14C left=24 result=Ready
+12-14 05:21:23.006  5307  5326 I Unity   : SHOT level=1 seed=774193 seq=2 color=3 aim=0.891235948,6.493292 cell=51 before=BCC2C14C after=2E5069F4 left=23 result=Ready
+12-14 05:21:26.407  5307  5326 I Unity   : SHOT level=1 seed=774193 seq=3 color=1 aim=-0.178247139,7.104425 cell=37 before=2E5069F4 after=78ED69EF left=22 result=Win
