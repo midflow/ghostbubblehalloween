@@ -11,13 +11,19 @@ namespace GhostBubble.Campaign
         Dictionary<GameObject,int> ids;
         int hit = -2;
         Vector2 contact;
+        int specialHit = -1;
         int banks;
         void OnTriggerEnter2D(Collider2D other) => Touch(other);
         void OnCollisionEnter2D(Collision2D collision) => Touch(collision.collider);
         void Touch(Collider2D other)
         {
+            if (!ids.TryGetValue(other.gameObject, out int index))
+            {
+                if (hit == -2) banks++;
+                return;
+            }
+            specialHit = SpecialEngine.Contact(specialHit,index);
             if (hit != -2) return;
-            if (!ids.TryGetValue(other.gameObject, out int index)) { banks++; return; }
             hit = index;
             contact = transform.position;
         }
@@ -100,7 +106,7 @@ namespace GhostBubble.Campaign
                     }
                     int cell = probe.hit==-2 ? -1 : board.Nearest(probe.contact,probe.hit);
                     projectile.SetActive(false);
-                    results.Add((cell,probe.banks,probe.hit));
+                    results.Add((cell,probe.banks,probe.specialHit));
                 }
                 return results;
             }

@@ -20,7 +20,16 @@ internal static class UnityWinSearch
         return index < 0 ? fallback : Args[index+1];
     }
     public static int[] Levels => Option("-winLevels","33,41,32,38,48,53,37").Split(',').Select(int.Parse).ToArray();
-    static readonly int Strategy = int.Parse(Option("-strategy","0"));
+    static readonly int BaseStrategy = int.Parse(Option("-strategy","0"));
+    static readonly int Attempts = int.Parse(Option("-searchAttempts","1"));
+    static int attempt;
+    static int Strategy => BaseStrategy + attempt;
+    public static bool SearchAgain { get; private set; }
+    static readonly int Seed = int.Parse(Option("-campaignSeed","1729"));
+    static readonly int Fps = int.Parse(Option("-contactFps","60"));
+    static readonly bool Audit = Args.Contains("-auditContacts");
+    static readonly int Scale = Args.Contains("-contactFps") ? 1 : 2;
+    static int predicted, walls;
     const int Range = 60;
     static Vector2 Aim(GameObject obj,int degrees)
     {
@@ -92,7 +101,8 @@ internal static class UnityWinSearch
                 }
                 else value = (group.Count-1)*1.7;
                 if (mask==0) board.Remove(cell);
-                value -= (mask==0?cell:hit)/11*0.14 + banks*0.08 + swap*0.05;
+                // Prefer opening a route to the anchors over clearing a low pocket.
+                value -= (mask==0?cell:hit)/BoardEngine.Width*0.35 + banks*0.08 + swap*0.05;
                 value += margin*0.11 + (Strategy==0 ? 0 : random.NextDouble()*(1+Strategy%5));
                 if (value<=best) continue;
                 best = value;
@@ -101,7 +111,9 @@ internal static class UnityWinSearch
         }
         if (double.IsNegativeInfinity(best)) throw new InvalidOperationException("No legal candidate");
         var chosen = paths[choice.Item1+Range];
-        Debug.Log($"WIN_PLAN level={game.currentLevel} turn={Rows.Count+1} angle={choice.Item1} cell={(choice.Item3==0 ? chosen.cell : chosen.hit)} value={best:F2}");
+        predicted = choice.Item3==0 ? chosen.cell : chosen.hit;
+        walls = chosen.banks;
+        Debug.Log($"WIN_PLAN level={game.currentLevel} turn={Rows.Count+1} angle={choice.Item1} cell={predicted} value={best:F2}");
         return choice;
     }
 
@@ -114,17 +126,21 @@ internal static class UnityWinSearch
     static int budget;
     public static bool Tick(mainscript game,ref double deadline,ref int errors)
     {
+        SearchAgain = false;
+        if (Attempts < 1 || Attempts > 3 || (Verify && Attempts != 1))
+            throw new ArgumentOutOfRangeException("-searchAttempts");
         // Vertical scroll stops on the first rendered frame crossing the rail.
         // Keep the Editor frame interval independent of the cost of a ray search.
-        Time.captureDeltaTime = 1f/60f;
+        if (Fps < 15 || Fps > 240) throw new ArgumentOutOfRangeException("-contactFps");
+        Time.captureDeltaTime = 1f/Fps;
         if (GamePlay.Instance.GameStatus==GameState.PreTutorial)
         {
             UnityEngine.Object.FindFirstObjectByType<PreTutorial>().Stop();
             return false;
         }
         int id = game.currentLevel;
-        string folder = Verify ? Option("-winFolder","Tools/Campaign/UnityWins") : "Builds/WinSearch";
-        string path = $"{folder}/{id:D3}-1729.csv";
+        string folder = Verify ? Option("-winFolder","Tools/Campaign/UnityWins") : $"Builds/WinSearch/{Fps}x{Scale}";
+        string path = $"{folder}/{id:D3}-{Seed}.csv";
         string hash = game.creatorBall.Board.Model.Fingerprint().ToString("X8");
         if (pending!=null)
         {
@@ -132,6 +148,11 @@ internal static class UnityWinSearch
             if (phase is ShotPhase.Shooting or ShotPhase.Attach) return false;
             string row = $"{pending},{game.LastAttachment},{game.ReplayWallContacts},{hash},{game.TargetCounter1},{game.Specials.Save()},{(int)LevelData.LimitAmount},{phase}";
             Debug.Log($"WIN_STEP level={id} turn={Rows.Count+1} {row}");
+            if (Audit && (game.LastAttachment!=predicted || game.ReplayWallContacts!=walls))
+            {
+                Debug.Log($"CONTACT_DRIFT level={id} turn={Rows.Count+1} expected={predicted}/{walls} actual={game.LastAttachment}/{game.ReplayWallContacts}");
+                errors++;
+            }
             if (Verify && expected[Rows.Count]!=row) throw new InvalidDataException($"Expected {expected[Rows.Count]} got {row}");
             Rows.Add(row);
             if (game.Session.Sequence!=Rows.Count || LevelData.LimitAmount!=budget-Rows.Count)
@@ -141,13 +162,19 @@ internal static class UnityWinSearch
             swapped = false;
             deadline = EditorApplication.timeSinceStartup+30;
             if (phase==ShotPhase.Ready) return false;
-            Debug.Log($"WIN_RUN level={id} seed=1729 verify={Verify} strategy={Strategy} shots={Rows.Count}/{budget} result={phase}");
-            if (phase!=ShotPhase.Win || (Verify && Rows.Count!=expected.Length)) errors++;
+            Debug.Log($"WIN_RUN level={id} seed={Seed} verify={Verify} strategy={Strategy} shots={Rows.Count}/{budget} result={phase}");
+            // A different heuristic must start from the untouched level in a new session.
+            // Never retry a mismatch, timeout or verification failure.
+            SearchAgain = !Verify && phase==ShotPhase.Lose && Rows.Count==budget &&
+                errors==0 && attempt+1<Attempts;
+            if (SearchAgain) attempt++;
+            else if (phase!=ShotPhase.Win || (Verify && Rows.Count!=expected.Length)) errors++;
             else if (!Verify)
             {
                 Directory.CreateDirectory(folder);
                 File.WriteAllLines(path,Rows);
             }
+            if (!SearchAgain) attempt = 0;
             Rows.Clear();
             Seen.Clear();
             Time.captureDeltaTime = 0;
@@ -164,12 +191,13 @@ internal static class UnityWinSearch
         {
             if (Rows.Count==0)
             {
-                if (LevelData.AttemptSeed!=1729 || LevelData.mode!=ModeGame.Vertical ||
+                if (LevelData.AttemptSeed!=Seed || LevelData.mode!=ModeGame.Vertical ||
                     LevelData.LimitAmount!=(id==48?10:25) || game.Specials.Save()!=0)
                     throw new InvalidDataException($"Unexpected opening {id} seed={LevelData.AttemptSeed} shots={LevelData.LimitAmount}");
                 budget = (int)LevelData.LimitAmount;
                 if (Verify) expected = File.ReadAllLines(path);
-                Time.timeScale = 2;
+                Time.timeScale = Scale;
+                Debug.Log($"CONTACT_CASE level={id} seed={Seed} fps={Fps} scale={Scale} budget={budget}");
             }
             if (Verify)
             {
@@ -199,6 +227,16 @@ internal static class UnityWinSearch
         Debug.Log($"WIN_AIM level={id} turn={Rows.Count+1} origin={(Vector2)loaded.transform.position:F4} rail={game.TopBorder.transform.position.y:F4}");
         pending = $"{angle},{swap},{mask},{Color(loaded)},{hash}";
         Physics2D.SyncTransforms();
+        if (Audit)
+        {
+            if (Verify)
+            {
+                var probe = ShotProbe.Scan(game,loaded,new[]{Aim(loaded,angle)})[0];
+                predicted = mask==0 ? probe.cell : probe.hit;
+                walls = probe.banks;
+            }
+            Debug.Log($"CONTACT_PLAN level={id} turn={Rows.Count+1} cell={predicted} banks={walls} mask={mask}");
+        }
         if (!game.Session.Aim() || !loaded.GetComponent<ball>().TryLaunch(Aim(loaded,angle)))
             throw new InvalidOperationException("Launch failed");
         return false;

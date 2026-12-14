@@ -80,3 +80,5 @@ Second physics forecast and independent playback also passed the frozen baseline
 
 Unity winning inputs at seed 1729 passed discovery and independent replay for 33,41,32,38,48,53,37. All 87 transitions matched at fixed Editor cadence. Original budgets and replay baseline unchanged. See CAMPAIGN_AUDIT. Android and full regression follow.
 Second Unity playback matched all 87 winning transitions. Prior 153 inputs, 27 cast cases, full local QA and Android sessions passed. Device logs cover 24 shots, four victories without duplicate currency and a new Endless wave. See QA_STATUS. No GitHub checks registered for the runtime commit.
+
+Same-step Special contact fix under QA. The old probe selected 31 and 180 instead of 30 and 169. The corrected tie-break matched the 87 frozen transitions in a focused run. Final adaptive search on 41 and 32 covered three seeds at 30/60/120 simulated frames per second. 410 contacts including six losses, 18 wins, zero wrong cells or bank counts. Level 32 seed 2026 needed the third ranking in fresh sessions. No extra shots. Independent playback and build gates follow.

@@ -21,3 +21,5 @@ For the dedicated seven-board Unity replay gate run `bash Tools/ReplayParity.sh`
 Run `bash Tools/VerifyWins.sh` to verify the seven winning Unity traces separately from the original parity gate. See [search and verification](docs/CAMPAIGN_AUDIT.md#unity-winning-inputs).
 
 For the fresh GBQA session, capture phone, phone-vi, tall-vi, tall in that order on the same UTC day, then run PracticeQA.sh. Use `python3 -B Tools/TestDeviceSession.py Builds/<run>` for shot continuity, challenge transition and currency delta checks. See [QA status](docs/QA_STATUS.md) for coverage.
+
+Run the [same-step contact regression and cadence matrix](docs/CAMPAIGN_AUDIT.md#same-step-special-contacts) after changing projectile collisions, prediction or solver ranking.

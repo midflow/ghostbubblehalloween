@@ -13,6 +13,12 @@ internal static class CoreChecks
     public static void Run()
     {
         var group = new List<int>();
+        foreach (var hits in new[] { new[]{31,31,30}, new[]{180,180,169,169,169} })
+        {
+            Check(hits.Aggregate(-1,SpecialEngine.Contact)==hits.Min() &&
+                hits.Reverse().Aggregate(-1,SpecialEngine.Contact)==hits.Min() &&
+                SpecialEngine.Contact(hits.Min(),-1)==hits.Min(), "same-step special contacts");
+        }
         var board = new BoardEngine(70);
         Check(board.Neighbors(0).SequenceEqual(new[] {1, 11}), "corner wrap");
         Check(board.Neighbors(12).OrderBy(x => x).SequenceEqual(new[] {1,2,11,13,23,24}), "odd row");

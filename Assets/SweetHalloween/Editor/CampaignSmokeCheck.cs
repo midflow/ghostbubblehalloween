@@ -164,6 +164,7 @@ internal static class CampaignSmokeCheck
                 if (UnityWinSearch.Enabled)
                 {
                     if (!UnityWinSearch.Tick(controller,ref deadline,ref differences)) return;
+                    if (UnityWinSearch.SearchAgain) goto reload;
                     goto advance;
                 }
                 if (CastMatrix)
@@ -278,6 +279,7 @@ internal static class CampaignSmokeCheck
                 Finish(differences == 0 ? 0 : 1);
                 return;
             }
+        reload:
             sceneHandle = activeScene.handle;
             deadline = EditorApplication.timeSinceStartup + 30;
             PlayerPrefs.SetInt("OpenLevel", Levels[levelIndex]);

@@ -191,7 +191,7 @@ public class ball : MonoBehaviour
             }
         }
 
-        if( setTarget && launched )
+        if( setTarget && launched && !specialContact.HasValue )
             triggerEnter();
     }
 
@@ -216,11 +216,30 @@ public class ball : MonoBehaviour
     }
 
     Vector2 incoming;
+    int? specialContact;
+
+    // Flush after all callbacks of the first contacting step, before another simulation
+    // or the session deadline check, whichever comes first.
+    internal void FlushSpecialContact()
+    {
+        if (!specialContact.HasValue) return;
+        int cell = specialContact.Value;
+        specialContact = null;
+        StopBall(cell);
+    }
+
+    void ContactBoard(int cell)
+    {
+        if (!mainscript.Instance.Specials.Active) { StopBall(cell); return; }
+        specialContact = SpecialEngine.Contact(specialContact ?? -1, cell);
+        mainscript.Instance.PendingImpact = this;
+    }
     int exitPortal = -1;
     System.Collections.Generic.HashSet<int> traversed;
 
     void FixedUpdate()
     {
+        FlushSpecialContact();
         if (!setTarget || !launched) return;
         var body = GetComponent<Rigidbody2D>();
         if (body.linearVelocity.sqrMagnitude > 0)
@@ -480,10 +499,10 @@ public class ball : MonoBehaviour
                 if (--fireBallLimit <= 0) FinishMiss();
                 return;
             }
-            StopBall(hit.Cell);
+            ContactBoard(hit.Cell);
         }
         else if (other.gameObject == mainscript.Instance.TopBorder && LevelData.mode == ModeGame.Vertical)
-            StopBall(-1);
+            ContactBoard(-1);
     }
 
     System.Collections.Generic.HashSet<int> fireHits;

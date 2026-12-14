@@ -25,6 +25,7 @@ def compare(search, playback):
           f'{len(actual)-len(differences)}/{len(actual)} proposed cells matched live contacts.')
     for difference in differences:
         print(difference)
+    require(not differences, "Contact predictions diverged")
 
 
 if __name__ == '__main__':

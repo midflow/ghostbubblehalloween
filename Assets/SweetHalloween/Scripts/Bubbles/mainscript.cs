@@ -211,6 +211,7 @@ public class mainscript : MonoBehaviour {
     public int ReplayWallContacts { get; internal set; }
 #endif
     internal int ImpactAxis;
+    internal ball PendingImpact;
 
     public void ToggleSpecial(int slot)
     {
@@ -377,6 +378,8 @@ public class mainscript : MonoBehaviour {
 
         if (GamePlay.Instance.GameStatus == GameState.Playing)
         {
+            if (PendingImpact != null) PendingImpact.FlushSpecialContact();
+            PendingImpact = null;
             if (Session.Phase == ShotPhase.Lose && LevelData.LimitAmount > 0) Session.Rescue();
             if (Session.Phase == ShotPhase.Shooting && (newBall == null || Time.time >= shotDeadline))
             {

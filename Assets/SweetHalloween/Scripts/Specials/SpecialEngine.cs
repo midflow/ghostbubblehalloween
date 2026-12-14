@@ -6,6 +6,11 @@ using static SpecialKind;
 // Axes rotate clockwise in board coordinates: east, southeast, southwest, west, northwest, northeast.
 public sealed class SpecialEngine
 {
+    // Same fixed step only. Prefer an occupied cell to the ceiling, then stable cell ID.
+    // Duplicate trigger/collision callbacks and their delivery order carry no priority.
+    public static int Contact(int current, int candidate) =>
+        current < 0 ? candidate : candidate < 0 ? current : Math.Min(current, candidate);
+
     readonly BoardEngine board;
     readonly SortedSet<int> hits = new();
     readonly List<int> group = new();

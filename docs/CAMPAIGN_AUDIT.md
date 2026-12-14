@@ -76,3 +76,19 @@ At seed 1729 discovery and independent replay agreed on 87 real launches. First 
 Tools/Campaign/UnityWins CSV columns in order are degrees from vertical, swap bit, selected slot mask, color, opening hash, attached or cast cell, wall contacts, resulting hash, credited targets, packed inventory, remaining shots, phase. CheckWins cross-checks live SHOT events, actual angles, earned inventory, opening fingerprints, objective and XML budgets. The batch enters the normal launch method directly. Touch acquisition is outside this test.
 
 The planner's proposed impact cell matched 85/87 times. Two special shots selected a neighboring bubble in live play (41 turn 10 predicted 31, observed 30 and 32 turn 11 predicted 180, observed 169). Both verification processes reproduced the live values and all subsequent hashes. The raw physics estimate should not be used as an offline certificate. Compare a successful search and a separate replay with `python3 -B Tools/CheckDiscovery.py Builds/Program/discovery.log Builds/Program/wins.log`. Both logs need matching .exit files. Run `python3 -B Tools/CheckCasts.py Builds/Program/casts.log` against a separate batch with `-campaignSeed 1729 -castMatrix` to check the controlled grants. Those fixtures cannot be counted as earned wins.
+
+## Same-step Special contacts
+
+The old probe saw 31,31,30 on level 41 turn 10 and 180,180,169,169,169 on level 32 turn 11. A projectile and bubble can each have several colliders. The live scene chose 30 and 169. Callback arrival order is not a reliable tie-break across separately constructed physics scenes.
+
+For a Special, collect the first contacting fixed step only. An occupied cell takes precedence over the ceiling. The smallest stable occupied ID wins ties, independent of callback order or duplicates. Flush before another physics step or before Update resolves the session. Normal shots keep the existing contact and nearest-empty attachment path. No radius, velocity or grid changes.
+
+With the Editor closed and UNITY_EDITOR configured, use fresh directories under Builds.
+
+```bash
+bash Tools/VerifyContacts.sh Builds/ContactRegression
+bash Tools/ContactMatrix.sh Builds/ContactMatrix
+bash Tools/ReplayContacts.sh Builds/ContactMatrix
+```
+
+The first command checks the 87 frozen inputs with predictions enabled, then searches and verifies new routes in separate processes. VerifyWins.sh remains the probe-free gate. The matrix tests 41 and 32 at seeds 1729, 42 and 2026, capture steps 1/30, 1/60 and 1/120 seconds, time scale 1. These are simulated intervals. Each search may explore three distinct deterministic rankings in fresh sessions with the original budget. Only a terminal loss permits another attempt. All failed trajectories stay in the evidence and their predictions must match too. ReplayContacts reads the newly discovered routes under Builds/WinSearch before another search can overwrite them. It requires the winning steps to match exactly at the corresponding cadence. Never promote generated CSVs over UnityWins automatically.
