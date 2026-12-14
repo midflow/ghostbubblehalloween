@@ -72,7 +72,7 @@ for gate in ['source','assets','manifest','packages','edit','play','campaign','a
     checks.append(gate+' exit '+status)
 for log in ['edit.log','play.log','campaign.stdout','solver.txt']:
     checks.extend(s for s in (root/log).read_text(errors='replace').splitlines()
-                  if re.match(r'^(CORE_CHECKS|PROGRAM_CHECKS|SPECIAL_CHECKS|PROGRESS_CHECKS|CAMPAIGN_SMOKE|Validated |Campaign solver audit|VILLAGE_ART)',s))
+                  if re.match(r'^(RESUME_CHECK|CORE_CHECKS|PROGRAM_CHECKS|SPECIAL_CHECKS|PROGRESS_CHECKS|CAMPAIGN_SMOKE|Validated |Campaign solver audit|VILLAGE_ART)',s))
 put('evidence/gates.txt','\n'.join(checks),'Run-QA.sh')
 for key in sys.argv[2:]:
     if not re.fullmatch('[a-zA-Z0-9]+',key):
@@ -80,7 +80,7 @@ for key in sys.argv[2:]:
     src = Path('Builds/Program')/key
     lines = src.with_suffix('.log').read_text(errors='replace').splitlines()
     put('evidence/'+key+'.txt','exit '+src.with_suffix('.exit').read_text()+'\n'.join(
-        line for line in lines if line.startswith(('TRACE_', 'UNITY_PARITY ', 'UNITY_CAST ', 'SHOT level=', 'PROBE ', 'FORECAST '))), 'Unity Play Mode '+key)
+        line for line in lines if line.startswith(('InvalidDataException: Expected ', 'WIN_', 'TRACE_', 'UNITY_PARITY ', 'UNITY_CAST ', 'SHOT level=', 'PROBE ', 'FORECAST '))), 'Unity Play Mode '+key)
 for level in (32,38,48,53,33,37,41):
     path = Path('Builds/CampaignAudit')/f'{level:03}-effective-1729.csv'
     put('evidence/replay/model/'+path.name,path.read_bytes(),'CampaignAudit approximate geometry')
@@ -93,6 +93,24 @@ if 'forecast' in sys.argv[2:]:
     output = subprocess.check_output([sys.executable, 'Tools/CheckPhysicsReplay.py',
         'Builds/Program/forecast.log', 'Builds/Program/verify.log'],text=True)
     put('evidence/replay/check.txt',output,'revalidated during packaging')
+for key in sys.argv[2:]:
+    if not re.fullmatch(r'casts[0-9]*',key):
+        continue
+    output = subprocess.check_output([sys.executable, '-B', 'Tools/CheckCasts.py',
+        'Builds/Program/'+key+'.log'],text=True)
+    put('evidence/'+key+'-check.txt',output,'revalidated during packaging')
+if 'wins' in sys.argv[2:]:
+    for key in ('winsA','wins'):
+        if key in sys.argv[2:] and 'discovery' in sys.argv[2:]:
+            result = subprocess.check_output([sys.executable, '-B', 'Tools/CheckDiscovery.py',
+                'Builds/Program/discovery.log', 'Builds/Program/'+key+'.log'],text=True)
+            put('evidence/wins/'+key+'-discovery.txt',result,'revalidated during packaging')
+    device = subprocess.check_output([sys.executable, '-B', 'Tools/TestDeviceSession.py', str(root)],text=True)
+    put('evidence/android-session.txt',device,'revalidated during packaging')
+    output = subprocess.check_output([sys.executable, '-B', 'Tools/TestWins.py'],text=True)
+    put('evidence/wins/check.txt',output,'revalidated during packaging')
+    for path in sorted(Path('Tools/Campaign/UnityWins').glob('*-1729.csv')):
+        put('evidence/wins/'+path.name,path.read_bytes(),'Unity winning inputs at '+head)
 put('external_assets/INPUT.txt','GhostBubble_Consolidated_Handoff_v0.4.zip\n79a0eab27f53d1ee0027615613dcae084ec94ddf6184a0b281e275ca9ddf6615\nNo modified external assets. See Tools/InstallArt.py.','Owner handoff')
 put('REPORT.md',f'''# Ghost Bubble QA
 https://github.com/midflow/ghostbubblehalloween/pull/2

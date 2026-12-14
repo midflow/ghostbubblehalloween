@@ -1,4 +1,14 @@
-# QA status · Unity replay
+# Unity campaign wins and Android QA
+
+Builds/20261214-151858-12259 · runtime 5ac9e7b14cb3f11ed7e5b5c89902a0a1d404ac8d. Verified seven [winning sequences](CAMPAIGN_AUDIT.md#unity-winning-inputs) twice in separate Unity processes (87/87 transitions each), rejected 11 verifier mutations. Two live special contacts differed from planner estimates. Both observed outcomes reproduced. The original 153-shot parity test and its seven negative checks still pass. The old inputs are intentionally unchanged.
+
+- Run-QA passed with two Editor workers. First attempt Builds/20261214-151824-12072 ended with exit 132 during Mono teardown after ProgramChecks. Cause of the intermittent native failure is unresolved. All stages reran, including Edit, Play, both resume fixtures, 99 structural checks, Android build and audit. No remote CI.
+- Separate castMatrix passed 27 controlled impacts and pulse cleanup. Listening, physical haptics and full obstacle cross-product remain open.
+- QA APK 60,258,729 bytes, SHA-256 fda00940f8eb790dca07431aa9a6148ba5312e42899bcbc0b31493ff0b8955db. Offline API 35 ARM64 emulator won level 1 in three touchscreen shots at both 720×1280 and 720×1600 in EN and VI. Coin deltas 65/0/0/0. No gems. PSS snapshots 196920–200955 KiB. The seven later boards were verified in the Editor only.
+
+- Android practice sampled three shots each in Rescue, Precision, Boss and Endless. Endless advanced from level 1 to 3. Device verification rejected eight log mutations. No fatal, Unity error or ANR markers in the sampled app logs. No long-run or physical performance claim.
+
+## Historical parity checkpoint
 
 Runtime f17feb034b306a9f50127bb5572129223063cf79. Builds/20261214-140927-7314. Standard local QA passed, including 99 structural checks, 32 responsive cases, zero APK warnings and APK audit. Actual QA APK 60,258,729 bytes. SHA-256 3c3e8586e579b5f3afc393b09c09430c9e0a575efd35814c1a86f966c0939c6d. No hosted CI.
 

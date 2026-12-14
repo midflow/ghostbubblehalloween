@@ -23,3 +23,4 @@ Added two-process Unity solver replay checks for 153 frozen inputs. Vertical aim
 Pinned the independent Physics2D forecasts and added log integrity tests covering launch angles, budgets, sequence, verdicts, cells, hashes and missing shots.
 Confirmed a second full replay pair, four Android campaign captures and four practice samples on f17feb0.
 - Added Editor Physics2D search and an independent seven-win gate with 87 verified shots using only earned specials and original XML budgets.
+- Added separate checks for discovery versus live contacts, controlled cast coverage, Android replay rewards and Endless continuity. QA bundle revalidates supplied evidence.

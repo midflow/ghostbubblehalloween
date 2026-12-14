@@ -1,5 +1,7 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
-**COMPLETE_WITH_BLOCKERS for the v0.2 integration checkpoint. S02–09 remain in progress.**
+**COMPLETE_WITH_BLOCKERS · S02–09 in progress.** Seven seed-1729 wins verified twice on Unity 6000.3.28f1. Local QA and APK passed at 5ac9e7b. [Evidence and remaining limits](QA_STATUS.md) · [Next steps](NEXT_ACTION.md). No RC approval.
+
+## Historical v0.2 integration checkpoint
 
 Branch `codex/gb-s02-village`, tested runtime HEAD `9c92433fa9ddc591165b8cc58980703fe2707b78`. [Draft PR #2](https://github.com/midflow/ghostbubblehalloween/pull/2) targets the S00–01 branch. Fetch before continuing. The current documentation commit follows the build. Main, package ID, production signing, Unity packages and 99 original levels remain unchanged.
 
@@ -77,3 +79,4 @@ Runtime f17feb034b306a9f50127bb5572129223063cf79 passed 153/153 physics forecast
 Second physics forecast and independent playback also passed the frozen baseline. Negative checks rejected seven corruptions. Android four-case offline campaign and four practice samples passed. See QA_STATUS for scope. RC remains blocked by campaign win evidence and open dependencies.
 
 Unity winning inputs at seed 1729 passed discovery and independent replay for 33,41,32,38,48,53,37. All 87 transitions matched at fixed Editor cadence. Original budgets and replay baseline unchanged. See CAMPAIGN_AUDIT. Android and full regression follow.
+Second Unity playback matched all 87 winning transitions. Prior 153 inputs, 27 cast cases, full local QA and Android sessions passed. Device logs cover 24 shots, four victories without duplicate currency and a new Endless wave. See QA_STATUS. No GitHub checks registered for the runtime commit.

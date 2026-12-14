@@ -12,4 +12,4 @@ result=0
 echo "$result" > "$out.exit"
 grep '^WIN_RUN ' "$out.log" || true
 if ((result)); then exit "$result"; fi
-python3 -B Tools/CheckWins.py "$out.log"
+python3 -B Tools/TestWins.py
