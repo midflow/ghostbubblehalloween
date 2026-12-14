@@ -42,3 +42,5 @@ Confirmed a second full replay pair, four Android campaign captures and four pra
 - Android 442d2015 caught missing Menu music despite persisted toggles. Reused the scene-local Music prefab with a muted startup and added a Play Mode guard. QA stage 10 uses layout 91 for a shorter board after ten failed fixed-seed attempts on the 30-row layout 28. Both campaign XML files and all shot limits are unchanged.
 
 - Editor prediction now counts wall contacts through the end of a special impact step. Added the original Rescue 12 seed 2026 route, two additional seed suites and local product QA runners.
+
+- Runtime 3d09d184 passed local Unity and Android input gates. Recorded 165 independent challenge wins, the first Endless rotation and per-ID evidence. Physical QA, release art, campaign balance and live PGS remain open.

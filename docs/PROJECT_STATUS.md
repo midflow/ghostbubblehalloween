@@ -1,5 +1,9 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
-**COMPLETE_WITH_BLOCKERS · S02–09 in progress.** Same-input cross-cadence regression resolved at 83f2336. All 258 launches and 18 wins verified at 30, 60 and 120 simulated Hz. Local QA and APK passed on Unity 6000.3.28f1. [Evidence and remaining limits](QA_STATUS.md) · [Next steps](NEXT_ACTION.md). No RC approval.
+**COMPLETE_WITH_BLOCKERS · GB-PRODUCT-05 · S02–09 in progress.** Runtime 3d09d184 on draft PR #2. [QA](QA_STATUS.md) · [Per-ID validation](PRODUCT_COVERAGE.csv) · [Next work](NEXT_ACTION.md). No RC approval.
+
+The current build keeps the 99 original campaign IDs and separate development-only progression for 30 Rescue, 30 Precision, 15 Boss and 30 rotating Endless layouts. All have Unity wins under controlled conditions. The other 51 campaign designs remain drafts. Balance, fresh player comprehension and visual acceptance are outstanding.
+
+The shared HUD now opens a live objective brief and offers !, pause, help, companion magic and confirmed inventory spending where eligible. Album selection is stored locally. New portraits are pending. Challenge Home requires confirmation. Campaign Home requires a successful stable checkpoint. Challenge restart is separate from campaign life spending.
 
 ## Historical v0.2 integration checkpoint
 
@@ -87,17 +91,3 @@ Packaging initially stopped before archive creation because a contact filename s
 
 Cross-cadence replay on 41 and 32 now passes 258/258 fixed-input transitions, 18 wins, seeds 1729, 42 and 2026. Before the scroll fix four batch processes failed. The six reference CSVs were frozen before changing gameplay and have identical SHA-256 in both runs. Full acceptance follows.
 83f2336 passed local build gates, the 153-shot parity suite, both seven-board runs, the 27 controlled casts and the adaptive search matrix with 408 contacts. Independent replay of all 258 adaptive winning shots matched the same frozen inputs. Four Android captures and four practice samples passed after recovery of the isolated emulator. No remote CI or physical device acceptance.
-
-## PRODUCT-05 · in verification
-99 campaign originals unchanged. 30 Rescue, 30 Precision, 15 Boss and 30 repeating Endless layouts are development candidates only. No completion or balance claim. Portraits pending clearance.
-
-Runtime c745c85 passed local Editor, Play smoke, campaign, APK and audit. Retesting after removing duplicate Back dispatch and unifying audio startup.
-
-## Product-05 replay follow-up
-Fixed overlapping Editor prediction scene names after search failed on 878239b. The original fixed routes passed 258 launches. The first variable test sampled Editor wall time and was rejected. Sampling Update simulation time instead verified all six routes (86 shots). ADB detached during concurrent Editor shutdown, so run Android after batch Editors.
-
-QA runtime 442d2015 passed local gates, fixed 258 and adaptive 408. See QA_STATUS and PRODUCT_COVERAGE.csv for stage-level exceptions. Android interaction suite pending.
-
-442d2015 Android failed Menu audio source verification. The prior coverage file is historical until the replacement stage 10 and menu pass retesting.
-
-Extra seed audit found two late wall contacts on Rescue 12 at seed 2026. Editor fix verified with the original -48 degree shots in a disposable host. Repeat the complete gates on the new revision before delivery.

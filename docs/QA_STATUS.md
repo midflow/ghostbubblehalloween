@@ -1,4 +1,31 @@
-# Cross-cadence replay
+# PRODUCT-05 · 3d09d184
+
+Unity 6000.3.28f1 passed all nine local Run-QA gates. APK 63,689,135 bytes. SHA-256 03a63243a2324e5f4bfefb11cf8b1fbcb351c651e6d6b432cd54692db1f0af79. Legacy identity, player settings and release signing unchanged. No hosted CI.
+
+- 99 campaign originals passed structure. The effective model won 284/297 attempts. The distinct 51 draft levels remain outside release. The model does not establish Unity solvability.
+- Seven frozen wins, 87 shots. Forecast comparison verified 153 inputs. Fixed 30/60/120 Hz routes verified 258 launches, adaptive search checked 408 contacts including losses. Variable pacing recorded 20, 30, 60 and 120 Hz simulation steps with 86 matching shots and six wins on 41/32.
+- [Per-ID results](PRODUCT_COVERAGE.csv) cover 30 Rescue and 15 Boss stages at seeds 1729, 42 and 2026, and 30 Precision stages at fixed 1729. Independent replay verified 165 winning sequences in 809 shots. First-strategy losses remain in the evidence. Endless cleared waves 1–30 in 88 shots at 1729. No inference about indefinite play or balance.
+- Fixed two late Rainbow wall contacts in the Editor predictor. Original Rescue 12 turns 6 and 8 at −48 degrees now match cells 407 and 319 and one bank each. The earlier fixed scene name also collided during overlapping asynchronous unloads.
+- Six singles and 21 combos passed the controlled cast fixture on alternating levels 56 and 70. Funded Editor button tests covered cancel, one booster debit, locked selection rejection and Luna energy plus spell checkpoint. These do not cover every obstacle pair, tactile response or sound quality.
+
+## Android interaction checks
+
+Fresh offline API 35 emulator, 720×1280 and 720×1600 EN/VI. Four level-1 wins with coin deltas 65/0/0/0 and zero gems. Callback and shot logs confirm both help tabs, objective refresh, pause/resume, four practice modes, Endless transition and Orbit entry. Extra runs exercised Orbit input, album details, settings after restart, challenge restart cancellation and Home confirmation. Campaign Home and cold resume preserved hash BCC2C14C and 24 shots. The next shot left 23. The original missing menu music source now reports muted with volume zero when disabled. Physical listening and vibration remain unverified. Post-win emulator PSS snapshots ranged from 189831 to 202081 KiB.
+
+## Local reproduction
+
+Restore the private pack per README. Start clean with UNITY_EDITOR, PWSH and ANDROID_HOME configured. Pass the fresh Run-QA output as BASE. Keep Editor jobs separate from emulator runs because Editor shutdown restarts ADB. Probe scripts adapt only disposable Editor drivers. Initial policy discovery retains failures and the independent replay gate requires complete coverage.
+
+```bash
+bash Tools/Run-QA.sh
+bash Tools/RunProductProbes.sh "$BASE"
+bash Tools/RunProductReplay.sh "$BASE"
+bash Tools/CrossCadence.sh "$BASE/cadence"
+python3 -B Tools/VariableCadence.py "$BASE/variable"
+bash Tools/RunProductAndroid.sh "$BASE"
+```
+
+# Historical cross-cadence replay
 
 Runtime 83f23365eef254967cae93f15d14d8e16d70d778. Builds/20261214-160058-23958. All nine Run-QA stages passed locally. Android build 60,259,418 bytes, zero build warnings, SHA-256 14e2a0a6fd73ce7890426f6ccb31a45f6dde55bba4fc4bd0de378f92e8fd586a. GitHub registered zero checks on the runtime commit.
 
@@ -81,11 +108,3 @@ Visual review found the initial prototype placed score on the pumpkin. The teste
 The v0.2 Continue button opened Orbit. Tapping Swap exchanged green and blue without consuming a move. After one green shot, Pause → Save & exit and a process restart restored 210 points, 24 shots, the reserve and one Pumpkin. The next shot used seed 195806, sequence 2 and before-hash F5539904 matching the previous after-hash. See tall/orbit.log, tall/restored.log and tall/{orbit,swap,orbit-shot,saved,restored,resumed-shot}.png.
 
 Switched to Vietnamese during pause, inspected the Magic panel and returned to English. No extra shot was logged. See tall/vi-pause.png, tall/vi-magic.png, tall/english.png and tall/settings.log. The 27 device capture hashes are in screenshots.sha256. Companion spell names remain provisional English.
-
-## PRODUCT-05 · 442d2015
-
-Local Editor 6000.3.28f1 passed the 9 Run-QA gates. APK 63,689,237 bytes, SHA-256 3c003b8efaf3cafbec154c00ec63c496a4ba555cf80b88ed615cdc79c746e2a2. Fixed-input 258 launches and adaptive 408 predictions passed again after the probe scene lifetime fix. The 153 pinned comparison and the seven winning routes (87 shots) serve different purposes. The cast matrix used controlled slots on 56/70, six singles and 21 combinations. Funded Play Mode UI callbacks verified cancel, exactly one booster use, selected Luna, locked companion rejection and checkpointed energy spend.
-
-[Per-ID evidence](PRODUCT_COVERAGE.csv) distinguishes the model from Unity. Campaign 99 baseline, 51 drafts excluded. The effective model won 284/297 attempts. Practice seed 1729 independent replay verified 29 Rescue, 29 Precision and 15 Boss wins. Rescue 10 also won at 42 and 2026 (11 and 9 shots). Precision 10 on layout 28 remains unproven after ten strategies at its fixed seed. A failed search is inconclusive. Endless advanced through 30 successive waves in 94 shots at seed 1729. Balance and long-run stability remain open.
-
-Reproduce in a clean checkout with art installed, UNITY_EDITOR set and a fresh output folder under Builds. Use python3 -B for Tools/VariableCadence.py, ProbePractice.py, VerifyPractice.py, RescueSeeds.py, ProbeEndless.py and ProbeHelp.py. Run the three practice scripts in that order with the same practice-probe folder. Other scripts take separate fresh folders. The practice probes intentionally exit nonzero on incomplete coverage and retain the losses. They adapt only Editor drivers in disposable copies. Keep Unity shutdown separate from ADB capture. After TestDeviceSession.py, run ProductInteractions.sh then ModeMatrix.sh against the isolated offline emulator.
