@@ -64,3 +64,4 @@ Program working tree · play3.log exit 0 includes Village safe areas, five-color
 
 ## Visual Pack v0.2
 Owner approved the four-screen concept for integration. Local Editor v02edit.log verified 25 sprite hashes and eight reusable prefabs. The first device capture revealed score overlap on the pumpkin crest. Score placement and reward visibility were revised for the next gate. Budget sensitivity study completed under Builds/BudgetStudy, with no authored changes.
+V03 navigation overlays added. Unity QA pending. GlossySetup.Create produced Glyph.prefab but exited 132 during shutdown.

@@ -12,12 +12,18 @@ public static class GlossySetup
     {
         Directory.CreateDirectory(Root);
         AssetDatabase.Refresh();
-        foreach (string name in new[]{"Primary", "Secondary", "Capsule", "Round", "Tile", "Ribbon", "Parchment", "Label"})
+        foreach (string name in new[]{"Primary", "Secondary", "Capsule", "Round", "Tile", "Ribbon", "Parchment", "Label", "Glyph"})
         {
             GameObject go = new GameObject(name, typeof(RectTransform));
             try
             {
-                if (name == "Label")
+                if (name == "Glyph")
+                {
+                    var overlay = go.AddComponent<UnityEngine.UI.Image>();
+                    overlay.preserveAspect = true;
+                    overlay.raycastTarget = false;
+                }
+                else if (name == "Label")
                 {
                     var text = go.AddComponent<TextMeshProUGUI>();
                     text.alignment = TextAlignmentOptions.Center;

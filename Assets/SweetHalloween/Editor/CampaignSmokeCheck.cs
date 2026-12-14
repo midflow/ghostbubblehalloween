@@ -352,6 +352,12 @@ internal static class CampaignSmokeCheck
                         RequireRectInSafeArea(camera, (RectTransform)action.transform, safe, action.name);
                         Require(action.image && action.image.sprite, "Missing button face: " + action.name);
                     }
+                    var overlays = village.GetComponentsInChildren<UnityEngine.UI.Image>()
+                        .Where(i => i.name.StartsWith("glyph_")).ToArray();
+                    string required = scene == "game" ? "pause" : scene == "map" ? "arrow_right" : "play";
+                    Require(overlays.Any(i => i.name.StartsWith("glyph_"+required+"_")), "Missing glyph "+required);
+                    Require(overlays.All(i => i.sprite && i.sprite.name == i.name && !i.raycastTarget && i.preserveAspect),
+                        "Invalid glyph overlay in "+scene);
                     var texts = village.GetComponentsInChildren<TMPro.TextMeshProUGUI>();
                     Require(texts.Length >= 3 && texts.All(t=>t.font), "Missing TMP text on " + scene);
                     Require(village.GetComponentsInChildren<UnityEngine.UI.Text>().Length == 0, "Legacy Village label");

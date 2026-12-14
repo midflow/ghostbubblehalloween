@@ -201,7 +201,7 @@ public sealed partial class VillageScreen : MonoBehaviour
     static TextMeshProUGUI Caption(Transform parent) => parent.GetComponentInChildren<TextMeshProUGUI>();
 
     UiButton ActionButton(Transform parent,string caption,float x,float y,float width,Action click,
-        bool primary=false,float h=104,string skin=null)
+        bool primary=false,float h=104,string skin=null,string glyph=null,bool enabled=true)
     {
         var face = Face(skin ?? (primary ? "Primary" : "Secondary"),parent,x,y,width,h);
         var b = face.GetComponent<UiButton>();
@@ -212,7 +212,20 @@ public sealed partial class VillageScreen : MonoBehaviour
             if (SoundBase.Instance) SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot(SoundBase.Instance.click,.5f);
             click();
         });
-        Label(face.transform,caption,0,3,primary ? 54 : 36,width*.79f);
+        b.interactable = enabled;
+        float reserve = 0;
+        if (glyph != null)
+        {
+            bool single = skin == "Round";
+            float size = single ? h*.56f : Mathf.Min(width*.19f,h*.49f);
+            reserve = size + 6;
+            if (Glyph(face.transform,glyph,single ? 0 : -width*.36f+size/2,size,enabled))
+            {
+                if (single) return b;
+            }
+            else reserve = 0;
+        }
+        Label(face.transform,caption,reserve/2,3,primary ? 54 : 36,width*.79f-reserve);
         return b;
     }
 
@@ -222,13 +235,14 @@ public sealed partial class VillageScreen : MonoBehaviour
         return rect;
     }
 
-    static void PlayMark(Transform host)
+    static bool Glyph(Transform host,string id,float x,float size,bool enabled=true)
     {
-        // Temporary typographic chevron until the navigation glyph pack arrives.
-        var caption = Caption(host);
-        caption.rectTransform.anchoredPosition = new Vector2(28,4);
-        caption.rectTransform.sizeDelta = new Vector2(((RectTransform)host).rect.width*.58f,88);
-        Label(host,"›",caption.text.Length < 6 ? -78 : -148,8,73,62,Gold);
+        var sprite = Resources.Load<Sprite>("GlossyV03/glyph_"+id+(enabled ? "_normal" : "_disabled"));
+        if (!sprite) return false;
+        var image = Control("Glyph",host,x,1,size,size).GetComponent<Image>();
+        image.name = sprite.name;
+        image.sprite = sprite;
+        return true;
     }
 
     void ResetPanel(ref RectTransform panel)
@@ -266,17 +280,16 @@ public sealed partial class VillageScreen : MonoBehaviour
             home[i] = new Vector2(i%2==0 ? -267 : 267,i<2 ? 109 : -102);
             orbit[i] = Picture(hero,colors[i],home[i].x,home[i].y,i<2 ? 153 : 173).rectTransform;
         }
-        var play = ActionButton(page,L("Play","Chơi"),0,0,520,()=>Go("map"),true,170);
+        var play = ActionButton(page,L("Play","Chơi"),0,0,520,()=>Go("map"),true,170,glyph:"play");
         Band((RectTransform)play.transform,.648f);
-        PlayMark(play.transform);
         bool resume = Progress.CanResume;
         if (resume)
             Band((RectTransform)ActionButton(page,L("Resume","Chơi tiếp"),-175,0,333,()=>Progress.Resume(),false,124).transform,.773f);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        Band((RectTransform)ActionButton(page,L("Modes","Chế độ"),resume ? 175 : 0,0,resume ? 333 : 412,Modes,false,124).transform,.773f);
+        Band((RectTransform)ActionButton(page,L("Modes","Chế độ"),resume ? 175 : 0,0,resume ? 333 : 412,Modes,false,124,glyph:"gamepad").transform,.773f);
 #endif
-        Band((RectTransform)ActionButton(page,L("Settings","Cài đặt"),-174,0,336,Settings,false,116).transform,.893f);
-        Band((RectTransform)ActionButton(page,L("Collection","Bộ sưu tập"),174,0,336,Collection,false,116).transform,.893f);
+        Band((RectTransform)ActionButton(page,L("Settings","Cài đặt"),-174,0,336,Settings,false,116,glyph:"settings").transform,.893f);
+        Band((RectTransform)ActionButton(page,L("Collection","Bộ sưu tập"),174,0,336,Collection,false,116,glyph:"book").transform,.893f);
     }
 
     void Modes()
@@ -322,8 +335,8 @@ public sealed partial class VillageScreen : MonoBehaviour
         Label(progress,L("Chapter ","Chương ")+(chapter+1),-129,0,32,234);
         Picture(progress,"star_gold",14,0,50);
         Label(progress,earned+" / "+(3*total),140,0,32,195);
-        ActionButton(progress,"‹",-328,0,102,()=>{chapter--; Build();},false,102,"Round").interactable = chapter>0;
-        ActionButton(progress,"›",328,0,102,()=>{chapter++; Build();},false,102,"Round").interactable = chapter<6;
+        ActionButton(progress,"Previous chapter",-328,0,102,()=>{chapter--; Build();},false,102,"Round","arrow_left",chapter>0);
+        ActionButton(progress,"Next chapter",328,0,102,()=>{chapter++; Build();},false,102,"Round","arrow_right",chapter<6);
         for (int i=0;i<total;i++)
         {
             int n = first+i;
@@ -350,9 +363,9 @@ public sealed partial class VillageScreen : MonoBehaviour
         }
         ScaleArt();
         var nav = Band(Node(page,"Navigation",0,0,797,109),.839f);
-        ActionButton(nav,L("Home","Trang chủ"),-253,0,235,()=>Go("menu"));
-        ActionButton(nav,L("Daily","Hằng ngày"),0,0,243,Daily);
-        ActionButton(nav,L("Collection","Bộ sưu tập"),253,0,247,Collection);
+        ActionButton(nav,L("Home","Trang chủ"),-253,0,235,()=>Go("menu"),glyph:"home");
+        ActionButton(nav,L("Daily","Hằng ngày"),0,0,243,Daily,glyph:"calendar");
+        ActionButton(nav,L("Collection","Bộ sưu tập"),253,0,247,Collection,glyph:"book");
         var counters = Band(Node(page,"Resources",0,0,787,90),.937f);
         for (int i=0;i<3;i++)
         {

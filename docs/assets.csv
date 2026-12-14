@@ -105,13 +105,13 @@ Assets/SweetHalloween/Audio/scoring.ogg,4a97f8080481c774aac1d2397d922c12,4417,og
 Assets/SweetHalloween/Audio/swishe_banner.mp3,83fc2ee5ba6f42a49adbad716eb2ba6f,2506,mp3,,AudioImporter,,,,,SweetHalloween/Audio,repository,unverified
 Assets/SweetHalloween/Audio/swishe_banner_02.mp3,4b32a873f368c8140a782efbbd7d1243,2506,mp3,,AudioImporter,,,,,SweetHalloween/Audio,repository,unverified
 Assets/SweetHalloween/Editor/CampaignAndroidBuild.cs,52238d6739cf6cd459e6330f112e35a3,3906,cs,,,,,,,SweetHalloween/Editor,repository,unverified
-Assets/SweetHalloween/Editor/CampaignSmokeCheck.cs,8307fd5a1b42408438a1bed3e87587a4,40958,cs,,,,,,,SweetHalloween/Editor,repository,unverified
+Assets/SweetHalloween/Editor/CampaignSmokeCheck.cs,8307fd5a1b42408438a1bed3e87587a4,41533,cs,,,,,,,SweetHalloween/Editor,repository,unverified
 Assets/SweetHalloween/Editor/CampaignTools/CampaignAudit.cs,0fa72df79a39a4abeb300d698b894e53,7517,cs,,,,,,,SweetHalloween/Editor/CampaignTools,repository,unverified
 Assets/SweetHalloween/Editor/CampaignTools/CampaignSolver.cs,7de12294827404ca9a520ed8d3fc532b,19753,cs,,,,,,,SweetHalloween/Editor/CampaignTools,repository,unverified
 Assets/SweetHalloween/Editor/CampaignTools/CampaignWindow.cs,17f63305e43444af1b04f85013194469,11573,cs,,,,,,,SweetHalloween/Editor/CampaignTools,repository,unverified
 Assets/SweetHalloween/Editor/CoreChecks.cs,a3419e055083e4f838390093d59f57f2,4080,cs,,,,,,,SweetHalloween/Editor,repository,unverified
 Assets/SweetHalloween/Editor/FireballCheck.cs,84f190345f4a44e27971d5493d143418,1064,cs,,,,,,,SweetHalloween/Editor,repository,unverified
-Assets/SweetHalloween/Editor/GlossySetup.cs,94e7c2060b8f246a0aa7e073d665d48e,2743,cs,,,,,,,SweetHalloween/Editor,repository,unverified
+Assets/SweetHalloween/Editor/GlossySetup.cs,94e7c2060b8f246a0aa7e073d665d48e,3007,cs,,,,,,,SweetHalloween/Editor,repository,unverified
 Assets/SweetHalloween/Editor/ProgramChecks.cs,72586d46b2e0a425fbbaf5a3ee85cf8f,330,cs,,,,,,,SweetHalloween/Editor,repository,unverified
 Assets/SweetHalloween/Editor/ProgressChecks.cs,ffe069363fc2488b8533afd051174220,9907,cs,,,,,,,SweetHalloween/Editor,repository,unverified
 Assets/SweetHalloween/Editor/SpecialChecks.cs,7aeefc643c56d4015bf39090772b5816,9735,cs,,,,,,,SweetHalloween/Editor,repository,unverified
@@ -170,6 +170,7 @@ Assets/SweetHalloween/Prefabs/SoundBase.prefab,c8003baa1f5c64645a6884376b315d2a,
 Assets/SweetHalloween/Prefabs/grass.prefab,88fe9e9faf77acf4291cf5c8bae1dc25,3862,prefab,,NativeFormatImporter,,,,,SweetHalloween/Prefabs,repository,unverified
 Assets/SweetHalloween/Resources/4.txt,c513723c34f1f8c45a1ff9ed23a0b93c,16134,txt,,TextScriptImporter,,,,,SweetHalloween/Resources,repository,unverified
 Assets/SweetHalloween/Resources/GlossyControls/Capsule.prefab,fd2958ba0d8484de987a37e13d2e1aa0,8284,prefab,,PrefabImporter,,,,,SweetHalloween/Resources/GlossyControls,repository,unverified
+Assets/SweetHalloween/Resources/GlossyControls/Glyph.prefab,d694324b9119e4ac69d3501b41f9df44,8268,prefab,,PrefabImporter,,,,,SweetHalloween/Resources/GlossyControls,repository,unverified
 Assets/SweetHalloween/Resources/GlossyControls/Label.prefab,64c2d93c17c944db9ad3fc10747b9098,13676,prefab,,PrefabImporter,,,,,SweetHalloween/Resources/GlossyControls,repository,unverified
 Assets/SweetHalloween/Resources/GlossyControls/Parchment.prefab,7d221ca70a34e4f3c812e2f57a258463,8284,prefab,,PrefabImporter,,,,,SweetHalloween/Resources/GlossyControls,repository,unverified
 Assets/SweetHalloween/Resources/GlossyControls/Primary.prefab,925106086f43b4a73b519f7e23038aef,14304,prefab,,PrefabImporter,,,,,SweetHalloween/Resources/GlossyControls,repository,unverified
@@ -202,6 +203,40 @@ Assets/SweetHalloween/Resources/GlossyV02/special_pumpkin_bomb.png,70fa5b8a3034d
 Assets/SweetHalloween/Resources/GlossyV02/special_witch_rocket.png,377ee34b2a77046289cc96bb62a756b7,165982,png,448x448,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
 Assets/SweetHalloween/Resources/GlossyV02/star_empty.png,d0620a87d09c4149b969a91e5faeee88,67379,png,264x247,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
 Assets/SweetHalloween/Resources/GlossyV02/star_gold.png,4d0872d8505549bfb2789b76e4d586ad,59146,png,262x245,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_arrow_left_disabled.png,b58324e48269475998c946fa688b6f52,3500,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_arrow_left_normal.png,7eee8ef7b1484c4cbd0dfa3786c355a4,3131,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_arrow_right_disabled.png,804fbdb4f4c14a8faa3c9786af5292ab,3433,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_arrow_right_normal.png,64e3cdb37b4048c387a58c4b98fc7777,3147,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_book_disabled.png,90c3fa18382e4913bbce0273db470a93,5987,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_book_normal.png,80fd3cc988244d9cb641a3f14617cab4,5528,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_calendar_disabled.png,a4e8fd940e634575b3e9ef4ef1b45235,4361,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_calendar_normal.png,1e16ed500d4842a59be5895d065bff11,4041,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_check_disabled.png,377eadf4cfa542128e3ec8f5d97e7ff6,3651,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_check_normal.png,bb2f2f28817b43ffaf4155c29a65a169,3425,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_close_disabled.png,a2291e6d773a4f41a7de6a3ce88b664e,2733,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_close_normal.png,064f49c88e254c7cbf1976b91a571462,2491,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_gamepad_disabled.png,9e22ec7aa6244c17a017c5f86c023268,6876,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_gamepad_normal.png,8372ea2134884e5b92d8209e020f2df8,6259,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_home_disabled.png,3d434719cbbb4658a7764811ad7d662a,3340,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_home_normal.png,978b06a4deeb4a258ae737ebb8f3c24a,3094,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_life_disabled.png,6921acf540c4463d8744d077abfa4f00,4341,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_life_normal.png,ead680844f07432db264178b6068f97f,4054,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_pause_disabled.png,721a9d0640bc4569b5f84ad4ea05f8a4,1348,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_pause_normal.png,56e6277254ca42e080ff23e342d7df63,1299,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_play_disabled.png,c4aef371a603422ca3e68965fb3283b3,2657,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_play_normal.png,6c99ec11d5a147d29fdae3bf47786846,2474,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_plus_disabled.png,444973dcd1d94d958abc93645bb9f31b,1830,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_plus_normal.png,e3a0565b337d4e4dbdbda669f29e750d,1672,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_retry_disabled.png,3548c9d6b9b34b3686f4f6022db0aafe,5715,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_retry_normal.png,e72d3c1f1eba4cf8a4d1a238a46afd8e,5296,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_settings_disabled.png,72b86e4130344dde97b62b29b25a0987,9771,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_settings_normal.png,55eb7a394dce4970ac870cab772763d6,8984,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_sound_disabled.png,2cf1e8e684424807b6181020b450edc5,4739,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_sound_normal.png,450c4fd92958468b93922694e63e723a,4427,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_sound_off_disabled.png,6f7dd965be87448e9efd150832b69058,2448,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_sound_off_normal.png,8323f8085ca74268b260d0cff9b80677,2358,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_swap_disabled.png,4ed76ccf1fef4a3abcba9804f130c999,2838,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_swap_normal.png,acb1fb8ed83a4b32b661810988e4fdc9,2666,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
 Assets/SweetHalloween/Resources/LegacyLinks.txt,38222c355745246549c64225bdac16a5,904,txt,,TextScriptImporter,,,,,SweetHalloween/Resources,repository,unverified
 Assets/SweetHalloween/Resources/Levels/1.tmx,416c936711e89d24b8d776d65bc1c261,16173,tmx,,DefaultImporter,,,,,SweetHalloween/Resources/Levels,repository,unverified
 Assets/SweetHalloween/Resources/Levels/1.txt,c22d03c64e9dafb4faf1902a9acdcc0d,17024,txt,,TextScriptImporter,,,,,SweetHalloween/Resources/Levels,repository,unverified
@@ -422,8 +457,8 @@ Assets/SweetHalloween/Scripts/GUI/Slot.cs,579fe8ba9a9972d41ba64b91d257962a,221,c
 Assets/SweetHalloween/Scripts/GUI/SoundParticle.cs,9a5ec48a395dcf94eb330f716d3a7849,448,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/Tutorial.cs,3b69126a936fd4e42956caa4696a8ade,1363,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/VillageArt.cs,4cb105a0a1e904288bd830ccae2117ad,830,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
-Assets/SweetHalloween/Scripts/GUI/VillageHud.cs,b19d500d6414944abafbdfdf988288b3,16064,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
-Assets/SweetHalloween/Scripts/GUI/VillageScreen.cs,3b8af72cbcb694b778d7f37b0f862d97,20213,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
+Assets/SweetHalloween/Scripts/GUI/VillageHud.cs,b19d500d6414944abafbdfdf988288b3,16108,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
+Assets/SweetHalloween/Scripts/GUI/VillageScreen.cs,3b8af72cbcb694b778d7f37b0f862d97,20781,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/InitScript.cs,0c358c77e98a956459c2d5fec25ed717,11226,cs,,MonoImporter,,,,,SweetHalloween/Scripts,repository,unverified
 Assets/SweetHalloween/Scripts/OfflinePlatform.cs,4fc5ef0525e3c4a45b8235778945fbee,1839,cs,,,,,,,SweetHalloween/Scripts,repository,unverified
 Assets/SweetHalloween/Scripts/Progression/LocalPlatform.cs,d8e596f1efa94188baec8fd5ac6fc449,6001,cs,,,,,,,SweetHalloween/Scripts/Progression,repository,unverified

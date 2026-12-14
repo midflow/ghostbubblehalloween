@@ -26,3 +26,4 @@ The supplied 16 UI components are candidates. Retain them for QA while productio
 |V18 score cups, V19 bonus creature|Replace legacy score labels and moving bonus art|384×256 3:2, 384×384 1:1|Center, transparent, idle and hit|P1 pot and bug scoring|
 |V20 type family|Latin and Vietnamese UI and numerals|Scalable OTF or TTF, ratio and pivot inapplicable|SDF alpha, bold and extra bold|P1 font grant and mobile legibility|
 |V21 earned slot, V22 combo badge|Separate gameplay charges from legacy consumables|512×256 2:1, 256×256 1:1|Center, transparent, empty, selected, full|P1 S03–06 and U05|
+V06 glyph candidates integrated locally. Logo, backgrounds, portrait Victory panel and remaining 3D art stay provisional pending review and clearance.

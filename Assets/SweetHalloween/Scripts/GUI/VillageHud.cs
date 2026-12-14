@@ -33,7 +33,8 @@ public sealed partial class VillageScreen
             var old = swap.GetComponentInChildren<UnityEngine.UI.Text>(true);
             if (old) old.enabled = false;
             Face("Capsule",swap,146,0,151,69).raycastTarget = true;
-            Label(swap,L("Swap","Đổi"),146,2,24,103);
+            if (!Glyph(swap,"swap",146,47))
+                Label(swap,L("Swap","Đổi"),146,2,24,103);
         }
         foreach (var pot in cam.GetComponentsInChildren<Pot>())
         {
@@ -96,18 +97,17 @@ public sealed partial class VillageScreen
         score = Label(top,"",0,0,40,220);
         Face("Capsule",top,194,0,176,82);
         objective = Label(top,"",194,1,32,131,Mint);
-        var pause = ActionButton(top,"II",337,0,102,()=>{
+        ActionButton(top,L("Pause","Tạm dừng"),337,0,102,()=>{
             if (GamePlay.Instance.GameStatus != GameState.Playing) return;
             settings.ShowSettings(settings.gameObject);
             Settings();
-        },false,102,"Round");
-        Caption(pause.transform).fontSizeMax = 43;
+        },false,102,"Round","pause");
         var bottom = Node(page,"Pouch",0,78,800,114);
         bottom.anchorMin = bottom.anchorMax = new Vector2(.5f,0);
         Face("Capsule",bottom,-257,0,265,103);
         shots = Label(bottom,"",-257,1,30,191,Gold);
         if (!ChallengeRun.Active)
-            ActionButton(bottom,"+",331,0,114,OpenMagic,false,114,"Round");
+            ActionButton(bottom,"+",331,0,114,OpenMagic,false,114,"Round","plus");
         for (int i=0;i<2;i++)
         {
             int slot=i;
@@ -233,8 +233,8 @@ public sealed partial class VillageScreen
             Modal(ChallengeRun.Won ? L("Victory!","Chiến thắng!") : L("Run over","Kết thúc"));
             Picture(dialog,"character_boo_happy",0,171,285);
             Label(dialog,L("Score  ","Điểm  ")+points,0,-34,40);
-            ActionButton(dialog,L("Retry","Chơi lại"),0,-190,451,()=>StartMode(ChallengeRun.Mode),true);
-            ActionButton(dialog,L("Home","Trang chủ"),0,-338,451,()=>Go("menu"));
+            ActionButton(dialog,L("Retry","Chơi lại"),0,-190,451,()=>StartMode(ChallengeRun.Mode),true,glyph:"retry");
+            ActionButton(dialog,L("Home","Trang chủ"),0,-338,451,()=>Go("menu"),glyph:"home");
             return;
         }
         bool won = win.gameObject.activeInHierarchy;
@@ -249,7 +249,7 @@ public sealed partial class VillageScreen
                 offer.GetComponent<AnimationManager>().Play();
                 ResetPanel(ref dialog);
             },true).interactable = InitScript.Gems >= AnimationManager.RescuePrice;
-        ActionButton(dialog,L("Retry","Chơi lại"),0,-260,490,()=>Launch(game.currentLevel));
+        ActionButton(dialog,L("Retry","Chơi lại"),0,-260,490,()=>Launch(game.currentLevel),glyph:"retry");
         ActionButton(dialog,L("Map","Bản đồ"),0,-385,396,()=>Go("map"));
     }
 
@@ -295,12 +295,11 @@ public sealed partial class VillageScreen
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         Debug.Log($"VILLAGE_VICTORY level={game.currentLevel} score={points} stars={stars} coins={coins} gems={gems}");
 #endif
-        var next = ActionButton(dialog,L("Continue","Tiếp tục"),0,-425,535,()=>{
+        ActionButton(dialog,L("Continue","Tiếp tục"),0,-425,535,()=>{
             if (game.currentLevel < LevelData.CampaignLength) Launch(game.currentLevel+1);
             else Go("map");
-        },true,147);
-        PlayMark(next.transform);
+        },true,147,glyph:"play");
         ActionButton(dialog,L("Map","Bản đồ"),-151,-553,268,()=>Go("map"));
-        ActionButton(dialog,L("Retry","Chơi lại"),151,-553,268,()=>Launch(game.currentLevel));
+        ActionButton(dialog,L("Retry","Chơi lại"),151,-553,268,()=>Launch(game.currentLevel),glyph:"retry");
     }
 }
