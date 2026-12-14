@@ -52,6 +52,16 @@ public class creatorBall : MonoBehaviour
         else Restore(checkpoint);
         if( LevelData.mode == ModeGame.Vertical || LevelData.mode == ModeGame.Animals )
         {
+            var art = VillageArt.Load("anchor_rail");
+            if (art)
+            {
+                var rail = new GameObject("Anchor decoration").AddComponent<SpriteRenderer>();
+                rail.sprite = art;
+                rail.transform.position = (squares[0].transform.position + squares[10].transform.position)*.5f + Vector3.up*.39f;
+                rail.transform.localScale = Vector3.one*(7.35f/art.bounds.size.x);
+                rail.transform.SetParent(squares[0].transform,true);
+                rail.sortingOrder = -1;
+            }
             if (checkpoint == null) MoveLevelUp();
             else GamePlay.Instance.GameStatus = GameState.Playing;
         }

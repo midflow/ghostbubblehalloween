@@ -15,3 +15,4 @@
 Added v0.3 navigation overlays to reusable glossy controls and Play Mode validation.
 Added Unity trace comparison, 27 live cast checks and daily target protection for offline sync.
 Verified two offline Android replays and bounded ADB reconnect before QA gestures.
+Integrated v0.4 art, protected internal packs from release builds, calibrated vertical projection and added QA bundle verification.

@@ -40,6 +40,7 @@ public sealed partial class VillageScreen
         {
             if (!pot.label) continue;
             pot.label.enabled = false;
+            Picture(pot.label.transform,"score_cup_pumpkin",0,26,153);
             pot.Caption = Label(pot.label.transform,"",0,0,43,140,Gold);
         }
         var back = GameObject.Find("Background").GetComponent<SpriteRenderer>();
@@ -52,7 +53,7 @@ public sealed partial class VillageScreen
         night.transform.position = new Vector3(cam.transform.position.x,cam.transform.position.y,back.transform.position.z);
         night.sortingLayerID = back.sortingLayerID;
         night.sortingOrder = back.sortingOrder;
-        night.sprite = VillageArt.Load("Night");
+        night.sprite = VillageArt.Load("gameplay_pumpkin_village");
         var shooter = new GameObject("Pumpkin launcher").AddComponent<SpriteRenderer>();
         shooter.sprite = VillageArt.Load("shooter_pumpkin");
         shooter.sortingLayerID = 1133925485;
@@ -218,8 +219,8 @@ public sealed partial class VillageScreen
                 slots[i].interactable = kind != SpecialKind.None;
                 slots[i].image.sprite = VillageArt.Load(game.Specials.Selected(i) ? "button_primary_orange" : "button_secondary_purple");
                 quantities[i].text = kind == SpecialKind.None ? "" : "1";
-                icons[i].enabled = kind is SpecialKind.Pumpkin or SpecialKind.Rocket;
-                if (icons[i].enabled) icons[i].sprite = VillageArt.Load(kind==SpecialKind.Pumpkin?"special_pumpkin_bomb":"special_witch_rocket");
+                icons[i].enabled = kind != SpecialKind.None;
+                if (icons[i].enabled) icons[i].sprite = VillageArt.Load(VillageArt.Special(kind));
                 var label = Caption(slots[i].transform);
                 label.text = icons[i].enabled ? "" : kind == SpecialKind.None ? L("Empty","Trống") : kind.ToString();
                 label.fontSizeMax = 26;

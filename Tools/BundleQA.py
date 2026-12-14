@@ -1,0 +1,92 @@
+"""Bundle private QA evidence from an isolated Android run. Never export raw logs."""
+import datetime
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import zipfile
+
+root = Path(sys.argv[1])
+runtime = (root / 'source.txt').read_text().strip()
+if not re.fullmatch('[0-9a-f]{40}', runtime):
+    raise ValueError("Dirty or unknown QA source")
+head = subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip()
+subprocess.run(['git','diff','--exit-code',runtime,head,'--','Assets','Packages','ProjectSettings'],check=True)
+clock = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)))
+name = f'GhostBubble_QA_{runtime[:8]}_{clock:%Y%m%d-%H%M}.zip'
+entries = {}
+def put(path, data, source):
+    if isinstance(data, str):
+        if any(token in data for token in ['/Users/', '/home/', 'password=', 'Bearer ']):
+            raise ValueError(path)
+        data = data.encode()
+    if path in entries or not data:
+        raise ValueError(path)
+    entries[path] = (data, source)
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+apk = (root/'qa.apk').read_bytes()
+if digest(apk) != (root/'sha256.txt').read_text().split()[0]:
+    raise ValueError('APK differs from build')
+put('build/qa.apk',apk,runtime)
+for case in ('phone','tall','phone-vi','tall-vi'):
+    folder = root/case
+    if (root/(case+'.exit')).read_text().strip() != '0':
+        raise ValueError(case)
+    for shot in ['menu','chapter','hud','pause','armed','victory','orbit']:
+        data = (folder/(shot+'.png')).read_bytes()
+        if not data.startswith(b'\x89PNG\r\n\x1a\n'):
+            raise ValueError(shot)
+        put('screenshots/'+case.replace('-vi','/vi')+'/'+shot+'.png',data,'Android GBQA API 35 '+case)
+    logs = (folder/'device.log').read_text(errors='replace').splitlines()
+    events = [line[line.index(tag):] for line in logs for tag in ('SHOT level=', 'VILLAGE_VICTORY level=') if tag in line]
+    events += [s.strip() for s in (folder/'memory.txt').read_text().splitlines() if 'TOTAL PSS:' in s]
+    put('evidence/'+case+'.txt','\n'.join(events),'filtered logcat and dumpsys')
+checks = []
+for gate in ['source','assets','manifest','packages','edit','play','campaign','android','apk_audit']:
+    status = (root/(gate+'.exit')).read_text().strip()
+    if status != '0':
+        raise ValueError(gate)
+    checks.append(gate+' exit '+status)
+for log in ['edit.log','play.log','campaign.stdout','solver.txt']:
+    checks.extend(s for s in (root/log).read_text(errors='replace').splitlines()
+                  if re.match(r'^(CORE_CHECKS|PROGRAM_CHECKS|SPECIAL_CHECKS|PROGRESS_CHECKS|CAMPAIGN_SMOKE|Validated |Campaign solver audit|VILLAGE_ART)',s))
+put('evidence/gates.txt','\n'.join(checks),'Run-QA.sh')
+for key in sys.argv[2:]:
+    if not re.fullmatch('[a-zA-Z0-9]+',key):
+        raise ValueError(key)
+    src = Path('Builds/Program')/key
+    lines = src.with_suffix('.log').read_text(errors='replace').splitlines()
+    put('evidence/'+key+'.txt','exit '+src.with_suffix('.exit').read_text()+'\n'.join(
+        line for line in lines if line.startswith(('TRACE_', 'UNITY_PARITY ', 'UNITY_CAST ', 'SHOT level='))), 'Unity Play Mode '+key)
+for level in (32,38,48,53,33,37,41):
+    path = Path('Builds/CampaignAudit')/f'{level:03}-effective-1729.csv'
+    put('evidence/replay/'+path.name,path.read_bytes(),'CampaignAudit seed 1729')
+put('external_assets/INPUT.txt','GhostBubble_Consolidated_Handoff_v0.4.zip\n79a0eab27f53d1ee0027615613dcae084ec94ddf6184a0b281e275ca9ddf6615\nNo modified external assets. See Tools/InstallArt.py.','Owner handoff')
+put('REPORT.md',f'''# Ghost Bubble QA
+https://github.com/midflow/ghostbubblehalloween/pull/2
+
+Runtime {runtime}
+Delivery {head}
+APK {len(apk)} bytes
+SHA-256 {digest(apk)}
+
+'''+(root/'report.md').read_text(),'QA review')
+catalog = [{'path':path,'bytes':len(data),'sha256':digest(data),'source':source} for path,(data,source) in entries.items()]
+put('ARTIFACTS.json',json.dumps(dict(runtime=runtime,head=head,files=catalog),indent=2),'payload inventory excluding indices')
+put('SHA256SUMS.txt',''.join(digest(data)+'  '+key+'\n' for key,(data,_) in entries.items()),'all entries except this index')
+out = Path('Builds')/name
+with zipfile.ZipFile(out,'x',compression=zipfile.ZIP_DEFLATED) as z:
+    for key,(data,_) in entries.items():
+        z.writestr(key,data)
+with zipfile.ZipFile(out) as z:
+    if z.testzip() or set(z.namelist()) != set(entries):
+        raise ValueError('Archive integrity')
+    for key,(data,_) in entries.items():
+        if digest(z.read(key)) != digest(data):
+            raise ValueError(key)
+print(out,out.stat().st_size,digest(out.read_bytes()))

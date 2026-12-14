@@ -45,6 +45,10 @@ namespace GhostBubble.Campaign
                 throw new InvalidDataException("Expected rejected input.");
             }
 
+            // Captured row-zero Y minus launcher Y on level 32, before and after shot 1.
+            if (Math.Abs(CampaignSolver.VerticalHeight(351, 0) - 23.3485) > .001 ||
+                Math.Abs(CampaignSolver.VerticalHeight(351, 1) - 21.4100) > .001)
+                throw new InvalidDataException("Portrait projection drift");
             foreach (int id in new[] {100, 104})
             {
                 var d = Load(id);

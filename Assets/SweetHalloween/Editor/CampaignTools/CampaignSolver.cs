@@ -230,13 +230,26 @@ namespace GhostBubble.Campaign
         static double Y(int i) => -.58 * (i / 11);
         static double Sq(double x) => x * x;
 
+        // Reference portrait measurements from -compareTrace. In the first turn MoveLevelUp
+        // uses the board offset. Later turns use the launcher offset and a lower clearance.
+        internal static double VerticalHeight(int bottom, int moves)
+        {
+            double depth = -Y(bottom);
+            return moves == 0 && depth > Top - (5.3685 - 2.5)
+                ? depth + 5.3685 : Math.Max(Top, depth + 3.43);
+        }
+
         // Follow the first intersection along each segment, reflecting once per wall.
         int Cast(int degrees, out int banks)
         {
-            double x = 0, y = 0, dx = Math.Sin(degrees * Rad), dy = Math.Cos(degrees * Rad);
+            double x = draft.Orbit ? 0 : .03, y = 0, dx = Math.Sin(degrees * Rad), dy = Math.Cos(degrees * Rad);
             for (banks = 0; banks <= 2; banks++)
             {
-                double side = dx == 0 ? double.PositiveInfinity : (Math.Sign(dx) * Wall - x) / dx;
+                // The moving circle sweeps against 0.5-wide settled boxes. Reserve shots
+                // use the smaller radius once the initial launcher animation has settled.
+                double radius = draft.Orbit ? Radius : Moves == 0 ? .52 : .40;
+                double wall = draft.Orbit ? Wall : 3.605 - (radius - .25);
+                double side = dx == 0 ? double.PositiveInfinity : (Math.Sign(dx) * wall - x) / dx;
                 double cap = dy > 0 ? (ys[0] - y) / dy : -y / dy;
                 if (draft.Orbit && dy > 0) cap = (Top - y) / dy;
                 double travel = Math.Min(side, cap);
@@ -244,7 +257,7 @@ namespace GhostBubble.Campaign
                 foreach (int i in live)
                 {
                     double u = xs[i] - x, v = ys[i] - y;
-                    double chord = Sq(Radius) - Sq(u * dy - v * dx);
+                    double chord = Sq(radius) - Sq(u * dy - v * dx);
                     if (chord < 0) continue;
                     double distance = u * dx + v * dy - Math.Sqrt(chord);
                     if (distance < 0 || distance >= travel) continue;
@@ -275,11 +288,11 @@ namespace GhostBubble.Campaign
         void Candidates()
         {
             int center = Array.IndexOf(draft.tiles, 7);
-            double height = Math.Max(Top, -Y(live[live.Count - 1]) + 4);
+            double height = VerticalHeight(live[live.Count - 1],Moves);
             double cos = Math.Cos(rotation), sin = Math.Sin(rotation);
             for (int i = 0; i < Board.Count; i++)
             {
-                if (!draft.Orbit) { xs[i] = X(i); ys[i] = height + Y(i); }
+                if (!draft.Orbit) { xs[i] = X(i) - .33; ys[i] = height + Y(i); }
                 else
                 {
                     double u = X(i) - X(center), v = Y(i) - Y(center);

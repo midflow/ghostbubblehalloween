@@ -39,6 +39,15 @@ trap 'device shell wm size reset' EXIT
 device shell am start -W -n "$pkg/com.unity3d.player.UnityPlayerActivity" > "$out/launch.txt"
 sleep 8
 pid=$(device shell pidof "$pkg" | tr -d '\r')
+if [[ "${3:-}" == switch ]]; then
+    device shell input tap 205 "$((height*893/1000))"
+    sleep 1
+    device shell input tap 360 "$((height/2+166))"
+    sleep 1
+    shot settings
+    device shell input tap 360 "$((height/2+270))"
+    sleep 1
+fi
 shot menu
 device shell input tap 360 "$((height*648/1000))"
 sleep 3
@@ -65,6 +74,11 @@ done
 sleep 13
 shot victory
 device shell dumpsys meminfo "$pkg" > "$out/memory.txt"
+if [[ "${4:-}" == orbit ]]; then
+    device shell input tap 360 "$((height/2+378))"
+    sleep 5
+    shot orbit
+fi
 device logcat -d --pid="$pid" > "$out/device.log"
 grep 'SHOT level=1' "$out/device.log"
 grep -q 'SHOT level=1 .*result=Win' "$out/device.log"

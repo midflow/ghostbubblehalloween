@@ -11,6 +11,7 @@ public class butterfly : MonoBehaviour {
 	public int revertButterFly;
 	// Use this for initialization
 	void Start () {
+        VillageArt.ReplaceCreature(transform);
 		isPaused = Camera.main.GetComponent<mainscript>().isPaused;
 		arcadeMode = Camera.main.GetComponent<mainscript>().arcadeMode;
 		if(revertButterFly == 1){

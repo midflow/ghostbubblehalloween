@@ -325,6 +325,10 @@ public class ball : MonoBehaviour
     {
         var board = creatorBall.Instance.Board;
         int cell = board.Nearest(transform.position, hit);
+#if UNITY_EDITOR
+        if (Application.isBatchMode)
+            Debug.Log($"TRACE_CONTACT hit={hit} impact={transform.position:F4} cell={cell}");
+#endif
         if (cell < 0)
         {
             FinishMiss();

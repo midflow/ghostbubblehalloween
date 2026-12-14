@@ -711,6 +711,14 @@ internal static class CampaignSmokeCheck
         if ((int)loaded.GetComponent<ColorBallScript>().mainColor != int.Parse(row[2])) return End("color");
         float angle = int.Parse(row[0])*Mathf.Deg2Rad;
         Vector2 aim = (Vector2)loaded.transform.position + 8*new Vector2(Mathf.Sin(angle),Mathf.Cos(angle));
+        Physics2D.SyncTransforms();
+        Vector2 origin = loaded.transform.position;
+        DrawLine.Predict(loaded,(aim-origin).normalized);
+        var squares = game.creatorBall.squares;
+        var board = game.creatorBall.Board.Model;
+        int bottom = Enumerable.Range(0,board.Count).Last(i => board[i]!=0);
+        var cell = squares[bottom].GetComponent<Grid>().Busy;
+        Debug.Log($"TRACE_GEOMETRY level={id} turn={turn+1} origin={origin:F4} zero={squares[0].transform.position:F4} bottom={bottom}@{cell.transform.position:F4} radii={loaded.GetComponent<CircleCollider2D>().radius*loaded.transform.lossyScale.x:F4}+{cell.GetComponent<CircleCollider2D>().radius*cell.transform.lossyScale.x:F4} path={DrawLine.waypoints[1]:F4}/{DrawLine.waypoints[2]:F4}");
         Require(game.Session.Aim() && loaded.GetComponent<ball>().TryLaunch(aim), "Replay launch");
         inFlight = true;
         return false;

@@ -32,6 +32,8 @@ with open('docs/assets.csv', 'w', newline='') as output:
         origin, license_status = 'repository', 'unverified'
         if path.parent.name == 'GlossyV02':
             origin, license_status = 'Visual Pack v0.2', 'internal evaluation'
+        elif path.parent.name == 'GlossyV04':
+            origin, license_status = 'Consolidated v0.4', 'internal evaluation'
         elif path.parent.name == 'GlossyV03':
             origin, license_status = 'Visual Pack v0.3', 'internal evaluation'
         elif path.parts[1] == 'TextMesh Pro':

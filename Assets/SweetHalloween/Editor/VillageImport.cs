@@ -17,8 +17,12 @@ public sealed class VillageImport : AssetPostprocessor, IPreprocessBuildWithRepo
             Check();
             return;
         }
-        if (Directory.Exists(Folder) && Directory.GetFiles(Folder, "*.png").Length > 0)
-            throw new BuildFailedException("Visual Pack v0.2 is restricted to internal development builds. Replace the pack before release.");
+        foreach (var pack in new[]{"GlossyV02","GlossyV03","GlossyV04"})
+        {
+            var path = "Assets/SweetHalloween/Resources/" + pack;
+            if (Directory.Exists(path) && Directory.GetFiles(path, "*.png").Length > 0)
+                throw new BuildFailedException(pack + " is restricted to internal development builds.");
+        }
     }
 
     void OnPreprocessTexture()
@@ -54,12 +58,26 @@ public sealed class VillageImport : AssetPostprocessor, IPreprocessBuildWithRepo
     [Serializable] class Entry { public string file, sha256; public int[] canvas_px, visible_bbox_px; }
     public static void Check()
     {
-        var pack = JsonUtility.FromJson<Pack>(File.ReadAllText("docs/VisualPack/manifest.json"));
-        if (pack.assets.Length != 25) throw new Exception("Missing art");
+        ValidatePack("docs/VisualPack/manifest.json",Folder,25);
+        ValidatePack("docs/VisualPack/v04.json","Assets/SweetHalloween/Resources/GlossyV04/",22);
+        foreach (string name in new[]{"Primary","Secondary","Capsule","Round","Tile","Ribbon","Parchment","Label"})
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/SweetHalloween/Resources/GlossyControls/"+name+".prefab");
+            if (!prefab || (name=="Label" ? !prefab.GetComponent<TMPro.TextMeshProUGUI>() :
+                !prefab.GetComponent<UnityEngine.UI.Image>().sprite))
+                throw new Exception("Broken Glossy prefab " + name);
+        }
+        Debug.Log("VILLAGE_ART verified 47 sprite hashes, pivots, texture dimensions and grid fit");
+    }
+
+    static void ValidatePack(string manifest,string folder,int count)
+    {
+        var pack = JsonUtility.FromJson<Pack>(File.ReadAllText(manifest));
+        if (pack.assets.Length != count) throw new Exception("Missing art");
         using var digest = SHA256.Create();
         foreach (var entry in pack.assets)
         {
-            string path = Folder + Path.GetFileName(entry.file);
+            string path = folder + Path.GetFileName(entry.file);
             string hash = BitConverter.ToString(digest.ComputeHash(File.ReadAllBytes(path))).Replace("-", "").ToLowerInvariant();
             var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
             if (hash != entry.sha256 || sprite == null || sprite.texture.width != entry.canvas_px[0] ||
@@ -70,19 +88,11 @@ public sealed class VillageImport : AssetPostprocessor, IPreprocessBuildWithRepo
             if (importer.textureShape != TextureImporterShape.Texture2D || !importer.sRGBTexture ||
                 !importer.alphaIsTransparency || importer.spriteImportMode != SpriteImportMode.Single)
                 throw new Exception("Texture settings " + path);
-            if (entry.file.Contains("bubble_"))
+            if (folder == Folder && entry.file.Contains("bubble_"))
             {
                 float diameter = (entry.visible_bbox_px[2] - entry.visible_bbox_px[0]) / sprite.pixelsPerUnit;
                 if (diameter < .65f || diameter > .67f) throw new Exception("Grid fit " + path);
             }
         }
-        foreach (string name in new[]{"Primary","Secondary","Capsule","Round","Tile","Ribbon","Parchment","Label"})
-        {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/SweetHalloween/Resources/GlossyControls/"+name+".prefab");
-            if (!prefab || (name=="Label" ? !prefab.GetComponent<TMPro.TextMeshProUGUI>() :
-                !prefab.GetComponent<UnityEngine.UI.Image>().sprite))
-                throw new Exception("Broken Glossy prefab " + name);
-        }
-        Debug.Log("VILLAGE_ART verified 25 sprite hashes, pivots, texture dimensions and grid fit");
     }
 }

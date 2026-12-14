@@ -20,14 +20,11 @@ public sealed partial class VillageScreen : MonoBehaviour
     static bool Vietnamese => PlayerPrefs.GetInt("Language") == 1;
     static string L(string en, string vi) => Vietnamese ? vi : en;
     static bool Reduced => PlayerPrefs.GetInt("ReducedMotion") == 1;
-    RectTransform root, page, dialog, mascot;
+    RectTransform root, page, dialog;
     static TMP_FontAsset font;
     static Material shadow;
     readonly System.Collections.Generic.List<RectTransform> tiles = new();
     RectTransform hero;
-    readonly RectTransform[] orbit = new RectTransform[4];
-    readonly Vector2[] home = new Vector2[4];
-    readonly string[] colors = {"bubble_green_leaf","bubble_purple_star","bubble_blue_moon","bubble_red_heart"};
     int initialCoins, initialGems;
     TextMeshProUGUI lives;
     int previousLives;
@@ -37,7 +34,6 @@ public sealed partial class VillageScreen : MonoBehaviour
     mainscript game;
     AnimationManager settings;
     int chapter;
-    float mascotY;
     bool loading;
     string scene;
     Image background;
@@ -52,7 +48,7 @@ public sealed partial class VillageScreen : MonoBehaviour
     static void Install(Scene scene, LoadSceneMode mode)
     {
         if ((scene.name is "menu" or "map" or "game") && VillageArt.Load("shooter_pumpkin") &&
-            VillageArt.Load("Night") && VillageArt.Load("button_primary_orange"))
+            VillageArt.Load("logo_ghost_bubble") && VillageArt.Load("button_primary_orange"))
             GameObject.Find("Canvas").AddComponent<VillageScreen>();
     }
 
@@ -89,7 +85,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         }
         else
         {
-            background = Picture(root, "Night",0,0,900);
+            background = Picture(root, "menu_pumpkin_village",0,0,900);
             background.raycastTarget = true;
         }
         Layout(Screen.safeArea, new Vector2(Screen.width,Screen.height));
@@ -129,7 +125,7 @@ public sealed partial class VillageScreen : MonoBehaviour
     void ScaleArt()
     {
         float factor = root.rect.height / 1400f;
-        if (hero) hero.localScale = Vector3.one * Mathf.Clamp(factor,.96f,1.10f);
+        if (hero) hero.localScale = Vector3.one * Mathf.Min(.99f,factor*1.12f);
         foreach (var tile in tiles)
             tile.localScale = Vector3.one * Mathf.Clamp(factor,.94f,1.24f);
     }
@@ -264,22 +260,8 @@ public sealed partial class VillageScreen : MonoBehaviour
         if (game) { Hud(); return; }
         if (scene == "map") { Map(); return; }
 
-        var lockup = Band(Node(page,"Title",0,0,740,310),.152f);
-        Label(lockup,"GHOST",0,99,88);
-        var title = Label(lockup,"BUBBLE",0,2,124,730,Gold);
-        title.enableVertexGradient = true;
-        title.color = Color.white;
-        title.colorGradient = new VertexGradient(Cream,Cream,new Color(1,.48f,.035f),new Color(1,.48f,.035f));
-        Label(lockup,"—  H A L L O W E E N  —",0,-93,31,665);
-        hero = Band(Node(page,"Boo and bubbles",0,0,780,420),.411f);
+        hero = Band(Picture(page,"logo_ghost_bubble",0,0,742).rectTransform,.306f);
         ScaleArt();
-        mascotY = 0;
-        mascot = Picture(hero,"character_boo_happy",0,0,415).rectTransform;
-        for (int i=0;i<4;i++)
-        {
-            home[i] = new Vector2(i%2==0 ? -267 : 267,i<2 ? 109 : -102);
-            orbit[i] = Picture(hero,colors[i],home[i].x,home[i].y,i<2 ? 153 : 173).rectTransform;
-        }
         var play = ActionButton(page,L("Play","Chơi"),0,0,520,()=>Go("map"),true,170,glyph:"play");
         Band((RectTransform)play.transform,.648f);
         bool resume = Progress.CanResume;
@@ -354,9 +336,10 @@ public sealed partial class VillageScreen : MonoBehaviour
             {
                 number.rectTransform.anchoredPosition = new Vector2(-39,41);
                 number.fontSizeMax = 27;
-                tile.image.sprite = VillageArt.Load("level_tile_locked");
+                tile.image.sprite = VillageArt.Load("level_tile_locked_purple");
                 continue;
             }
+            if (!complete) tile.image.sprite = VillageArt.Load("level_tile_available_purple");
             int stars = Stars(n);
             for (int j=0;j<3;j++)
                 Picture(tile.transform,j<stars?"star_gold":"star_empty",(j-1)*36,-32,37);
@@ -443,7 +426,7 @@ public sealed partial class VillageScreen : MonoBehaviour
             string key = keys[i];
             bool on = PlayerPrefs.GetInt(key,i<3 ? 1:0)==1;
             string suffix = i==4 ? "" : on ? L("   On","   Bật") : L("   Off","   Tắt");
-            ActionButton(dialog,names[i]+suffix,0,267-114*i,550,()=>{
+            var row = ActionButton(dialog,names[i],0,267-114*i,550,()=>{
                 PlayerPrefs.SetInt(key,on ? 0 : 1);
                 PlayerPrefs.Save();
                 if (key=="Music" && GameObject.Find("Music") is GameObject player) player.GetComponent<AudioSource>().volume = on ? 0 : 1;
@@ -451,6 +434,14 @@ public sealed partial class VillageScreen : MonoBehaviour
                 Progress.Save();
                 Settings();
             });
+            if (i < 4)
+            {
+                var title = Caption(row.transform);
+                title.alignment = TextAlignmentOptions.MidlineLeft;
+                title.rectTransform.sizeDelta = new Vector2(295,65);
+                title.rectTransform.anchoredPosition = new Vector2(-57,3);
+                Label(row.transform,suffix.Trim(),153,3,34,105,on ? Mint : Cream);
+            }
         }
         ActionButton(dialog,game ? L("Resume","Tiếp tục") : L("Done","Xong"),0,-307,509,()=>{
             if (game) settings.gameObject.SetActive(false);
@@ -476,12 +467,9 @@ public sealed partial class VillageScreen : MonoBehaviour
     void LateUpdate()
     {
         if (loading) return;
-        if (mascot && !Reduced) mascot.anchoredPosition = new Vector2(mascot.anchoredPosition.x,mascotY+Mathf.Sin(Time.unscaledTime*2f)*10f);
+        if (hero) hero.anchoredPosition = Vector2.up * (Reduced ? 0 : 7*Mathf.Sin(Time.unscaledTime*2f));
         if (lives && previousLives != InitScript.Lifes)
             lives.text = (previousLives = InitScript.Lifes)+" / "+InitScript.CapOfLife;
-        if (mascot && !Reduced)
-            for (int i=0;i<4;i++)
-                orbit[i].anchoredPosition = home[i] + Vector2.up * (8*Mathf.Sin(Time.unscaledTime*1.6f+i));
         if (game) RefreshGame();
     }
 }
