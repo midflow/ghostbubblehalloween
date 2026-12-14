@@ -1,0 +1,58 @@
+"""Exercise 30 real Endless waves in a fresh Editor host. Keep losses visible."""
+import re,sys
+from pathlib import Path
+from ProbePractice import prepare,inject,require
+from VerifyPractice import execute
+
+def run(out):
+    host = prepare(out)
+    base = host/'Assets/SweetHalloween'
+    ids = re.findall(r'^        \((\d+),',(base/'Scripts/Specials/ChallengeRules.cs').read_text(),re.M)
+    smoke = base/'Editor/CampaignSmokeCheck.cs'
+    driver = base/'Editor/UnityWinSearch.cs'
+    inject(driver,'    static int budget;', '''    public static void Advanced()
+    {
+        Rows.Clear();
+        Seen.Clear();
+        pending = null;
+        swapped = false;
+        plan = null;
+    }
+    static int budget;''')
+    # A successful Endless shot enqueues the next game scene immediately.
+    # Observe the actual wave transition before trying to access the old controller.
+    inject(smoke,'                var controller = mainscript.Instance;\n                if (activeScene.handle', '''                if (ChallengeRun.Wave == levelIndex + 2)
+                {
+                    Debug.Log($"WAVE_ADVANCE stage={levelIndex+1} next={ChallengeRun.Wave}");
+                    UnityWinSearch.Advanced();
+                    deadline = EditorApplication.timeSinceStartup + 30;
+                    if (++levelIndex == Levels.Length) Finish(differences==0 ? 0 : 1);
+                    return;
+                }
+                var controller = mainscript.Instance;
+                if (activeScene.handle''')
+    path = out/'Endless.log'
+    rc = execute(host,path,'Endless',ids,['-seekWins'])
+    lines = path.read_text(errors='replace').splitlines()
+    evidence = [s for s in lines if s.startswith(('CONTACT_','SHOT level=','WAVE_ADVANCE ','PRACTICE ','CAMPAIGN_SMOKE result='))]
+    path.with_suffix('.txt').write_text('\n'.join(evidence)+'\n')
+    count = wins = turns = 0
+    for event in evidence:
+        if event.startswith('SHOT '):
+            turns += 1
+            fields = dict(v.split('=',1) for v in event.split()[1:])
+            require(fields['level']==ids[count] and int(fields['seq'])==turns and
+                    int(fields['left'])==max(8,15-count//2)-turns,'Wave or budget changed')
+            if fields['result']!='Ready':
+                count += 1
+                turns = 0
+                if fields['result']=='Win':
+                    wins += 1
+                    require(f'WAVE_ADVANCE stage={count} next={count+1}' in evidence,'Missing wave advance')
+    summary = f'Endless seed 1729, {wins}/30 wins, {count} terminals, editor exit {rc}'
+    print(summary)
+    (out/'summary.txt').write_text(summary+'\n')
+    return rc==0 and count==wins==30
+
+if __name__=='__main__':
+    sys.exit(0 if run(Path(sys.argv[1]).resolve()) else 1)

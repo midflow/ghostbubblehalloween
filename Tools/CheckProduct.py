@@ -37,5 +37,25 @@ def check(root):
     ordered((folder/'resume.txt').read_text(),'label=Resume','GB_BRIEF mode=None level=1 opening=True shots=24')
     print('Album and selection callbacks, mute state, persisted settings, Home and resume')
 
+def matrix(path):
+    text = path.read_text(errors='replace')
+    vi = path.stem.endswith('-vi')
+    if any(err in text for err in ('E Unity','FATAL EXCEPTION','ANR in ')) or text.count('SHOT level=') != 4:
+        raise ValueError(path)
+    events = ['vi='+str(vi)]
+    for mode in ('Rescue','Precision','Boss','Endless'):
+        limit = 12 if mode=='Precision' else 15
+        events.extend([f'GB_BRIEF mode={mode} level=1 opening=True shots={limit}',
+                       'SHOT level=1',f'left={limit-1} result=Ready',
+                       f'GB_BRIEF mode={mode} level=1 opening=False shots={limit-1}',
+                       'label='+('Chơi lại' if vi else 'Restart')+' paused=True',
+                       'label='+('Hủy' if vi else 'Cancel')+' paused=True'])
+        events.extend(['label='+('Trang chủ' if vi else 'Home')+' paused=True']*2)
+    ordered(text,*events)
+    print(path.stem, 'four live shots, updated counters, restart cancellation and confirmed Home')
+
 if __name__ == '__main__':
-    check(Path(sys.argv[1]))
+    if sys.argv[1]=='--matrix':
+        matrix(Path(sys.argv[2]))
+    else:
+        check(Path(sys.argv[1]))

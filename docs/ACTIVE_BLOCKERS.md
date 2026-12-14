@@ -5,3 +5,5 @@
 - Android emulator available. Physical low and mid-range devices, 16 KB runtime and a signed in-place production upgrade remain unverified.
 - No finalized app identity or test PGS configuration. Keep offline and simulated platform paths. No production OAuth, listing, key changes, billing or uploads.
 - Original key recovery only affects release Plan B. A remains default. No cross-package save transfer promised.
+
+- PRODUCT-05 keeps challenge content in QA. Precision 10 lacks a verified winning route. Rescue 10 still needs a 1729 solution. No candidate balance acceptance.

@@ -36,3 +36,5 @@ Confirmed a second full replay pair, four Android campaign captures and four pra
 - Unified legacy audio startup, removed duplicate Back handling during layout and instrumented QA interactions.
 
 - Isolated asynchronous prediction scenes, added back-to-back probe and variable pacing regressions, challenge-only restart and settings-only writes.
+
+- PRODUCT-05 added per-stage coverage, isolated challenge discovery and replay, variable cadence, funded callback and Android interaction checks.

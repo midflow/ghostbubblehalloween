@@ -1,0 +1,256 @@
+mode,id,xml,budget,scope,model1729,model42,model2026,unity,seed,shots,balance,runtime
+Classic,1,1,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,2,2,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,3,3,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,4,4,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,5,5,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,6,6,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,7,7,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,8,8,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,9,9,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,10,10,30,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,11,11,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,12,12,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,13,13,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,14,14,30,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,15,15,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,16,16,15,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,17,17,15,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,18,18,15,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,19,19,30,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,20,20,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,21,21,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,22,22,50,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,23,23,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,24,24,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,25,25,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,26,26,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,27,27,50,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,28,28,50,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,29,29,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,30,30,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,31,31,10,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,32,32,25,baseline,BUDGET,BUDGET,BUDGET,pinned,1729,22,pending,442d2015
+Classic,33,33,25,baseline,MODEL_WIN,MODEL_WIN,BUDGET,pinned,1729,9,pending,442d2015
+Classic,34,34,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,35,35,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,36,36,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,37,37,25,baseline,BUDGET,MODEL_WIN,MODEL_WIN,pinned,1729,4,pending,442d2015
+Classic,38,38,25,baseline,BUDGET,BUDGET,BUDGET,pinned,1729,23,pending,442d2015
+Orbit,39,39,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,40,40,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,41,41,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,pinned,1729,14,pending,442d2015
+Classic,42,42,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,43,43,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,44,44,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,45,45,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,46,46,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,47,47,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,48,48,10,baseline,BUDGET,MODEL_WIN,BUDGET,pinned,1729,4,pending,442d2015
+Orbit,49,49,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,50,50,10,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,51,51,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,52,52,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,53,53,25,baseline,BUDGET,BUDGET,BUDGET,pinned,1729,11,pending,442d2015
+Orbit,54,54,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,55,55,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,56,56,29,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,57,57,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,58,58,29,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,59,59,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,60,60,29,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,61,61,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,62,62,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,63,63,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,64,64,29,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,65,65,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,66,66,29,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,67,67,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,68,68,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,69,69,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,70,70,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,71,71,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,72,72,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,73,73,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,74,74,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,75,75,28,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,76,76,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,77,77,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,78,78,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,79,79,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,80,80,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,81,81,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,82,82,37,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,83,83,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,84,84,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,85,85,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,86,86,38,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,87,87,38,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,88,88,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,89,89,38,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,90,90,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,91,91,42,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,92,92,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,93,93,38,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,94,94,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,95,95,38,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,96,96,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,97,97,38,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,98,98,27,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,99,99,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,100,100,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,101,101,11,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,102,102,10,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,103,103,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,104,104,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,105,105,10,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,106,106,11,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,107,107,10,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,108,108,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,109,109,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,110,110,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,111,111,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,112,112,14,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,113,113,15,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,114,114,16,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,115,115,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,116,116,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,117,117,11,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,118,118,18,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,119,119,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,120,120,14,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,121,121,14,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,122,122,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,123,123,15,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,124,124,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,125,125,11,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,126,126,14,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,127,127,14,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,128,128,11,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,129,129,16,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,130,130,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,131,131,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,132,132,15,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,133,133,10,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,134,134,11,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,135,135,10,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,136,136,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,137,137,16,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,138,138,17,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,139,139,17,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,140,140,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,141,141,19,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,142,142,15,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,143,143,15,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,144,144,25,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,145,145,16,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,146,146,17,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,147,147,21,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,148,148,19,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Orbit,149,149,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Classic,150,150,29,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,NOT_RUN,,,pending,442d2015
+Rescue,1,1,15,QA,,,,replayed,1729,4,pending,442d2015
+Rescue,2,3,15,QA,,,,replayed,1729,3,pending,442d2015
+Rescue,3,7,15,QA,,,,replayed,1729,3,pending,442d2015
+Rescue,4,6,15,QA,,,,replayed,1729,4,pending,442d2015
+Rescue,5,8,15,QA,,,,replayed,1729,3,pending,442d2015
+Rescue,6,4,15,QA,,,,replayed,1729,4,pending,442d2015
+Rescue,7,10,15,QA,,,,replayed,1729,6,pending,442d2015
+Rescue,8,11,15,QA,,,,replayed,1729,3,pending,442d2015
+Rescue,9,27,15,QA,,,,replayed,1729,5,pending,442d2015
+Rescue,10,28,15,QA,,,,replayed,2026/42,9/11,pending,442d2015
+Rescue,11,37,15,QA,,,,replayed,1729,4,pending,442d2015
+Rescue,12,42,15,QA,,,,replayed,1729,5,pending,442d2015
+Rescue,13,48,15,QA,,,,replayed,1729,3,pending,442d2015
+Rescue,14,56,15,QA,,,,replayed,1729,5,pending,442d2015
+Rescue,15,58,15,QA,,,,replayed,1729,4,pending,442d2015
+Rescue,16,60,15,QA,,,,replayed,1729,5,pending,442d2015
+Rescue,17,62,15,QA,,,,replayed,1729,3,pending,442d2015
+Rescue,18,64,15,QA,,,,replayed,1729,3,pending,442d2015
+Rescue,19,66,15,QA,,,,replayed,1729,6,pending,442d2015
+Rescue,20,68,15,QA,,,,replayed,1729,3,pending,442d2015
+Rescue,21,70,15,QA,,,,replayed,1729,4,pending,442d2015
+Rescue,22,72,15,QA,,,,replayed,1729,8,pending,442d2015
+Rescue,23,74,15,QA,,,,replayed,1729,6,pending,442d2015
+Rescue,24,76,15,QA,,,,replayed,1729,10,pending,442d2015
+Rescue,25,78,15,QA,,,,replayed,1729,5,pending,442d2015
+Rescue,26,80,15,QA,,,,replayed,1729,5,pending,442d2015
+Rescue,27,82,15,QA,,,,replayed,1729,5,pending,442d2015
+Rescue,28,84,15,QA,,,,replayed,1729,3,pending,442d2015
+Rescue,29,86,15,QA,,,,replayed,1729,13,pending,442d2015
+Rescue,30,87,15,QA,,,,replayed,1729,9,pending,442d2015
+Precision,1,1,12,QA,,,,replayed,1729,2,pending,442d2015
+Precision,2,3,12,QA,,,,replayed,1729,3,pending,442d2015
+Precision,3,7,12,QA,,,,replayed,1729,3,pending,442d2015
+Precision,4,6,12,QA,,,,replayed,1729,3,pending,442d2015
+Precision,5,8,12,QA,,,,replayed,1729,2,pending,442d2015
+Precision,6,4,12,QA,,,,replayed,1729,4,pending,442d2015
+Precision,7,10,12,QA,,,,replayed,1729,2,pending,442d2015
+Precision,8,11,12,QA,,,,replayed,1729,2,pending,442d2015
+Precision,9,27,12,QA,,,,replayed,1729,7,pending,442d2015
+Precision,10,28,12,QA,,,,UNPROVEN,,,pending,442d2015
+Precision,11,37,12,QA,,,,replayed,1729,4,pending,442d2015
+Precision,12,42,12,QA,,,,replayed,1729,11,pending,442d2015
+Precision,13,48,12,QA,,,,replayed,1729,4,pending,442d2015
+Precision,14,56,12,QA,,,,replayed,1729,4,pending,442d2015
+Precision,15,58,12,QA,,,,replayed,1729,3,pending,442d2015
+Precision,16,60,12,QA,,,,replayed,1729,4,pending,442d2015
+Precision,17,62,12,QA,,,,replayed,1729,4,pending,442d2015
+Precision,18,64,12,QA,,,,replayed,1729,3,pending,442d2015
+Precision,19,66,12,QA,,,,replayed,1729,5,pending,442d2015
+Precision,20,68,12,QA,,,,replayed,1729,2,pending,442d2015
+Precision,21,70,12,QA,,,,replayed,1729,5,pending,442d2015
+Precision,22,72,12,QA,,,,replayed,1729,8,pending,442d2015
+Precision,23,74,12,QA,,,,replayed,1729,6,pending,442d2015
+Precision,24,76,12,QA,,,,replayed,1729,8,pending,442d2015
+Precision,25,78,12,QA,,,,replayed,1729,3,pending,442d2015
+Precision,26,80,12,QA,,,,replayed,1729,7,pending,442d2015
+Precision,27,82,12,QA,,,,replayed,1729,4,pending,442d2015
+Precision,28,84,12,QA,,,,replayed,1729,4,pending,442d2015
+Precision,29,86,12,QA,,,,replayed,1729,8,pending,442d2015
+Precision,30,87,12,QA,,,,replayed,1729,12,pending,442d2015
+Boss,1,1,15,QA,,,,replayed,1729,5,pending,442d2015
+Boss,2,3,15,QA,,,,replayed,1729,3,pending,442d2015
+Boss,3,7,15,QA,,,,replayed,1729,3,pending,442d2015
+Boss,4,6,15,QA,,,,replayed,1729,3,pending,442d2015
+Boss,5,8,15,QA,,,,replayed,1729,2,pending,442d2015
+Boss,6,4,15,QA,,,,replayed,1729,2,pending,442d2015
+Boss,7,10,15,QA,,,,replayed,1729,2,pending,442d2015
+Boss,8,11,15,QA,,,,replayed,1729,3,pending,442d2015
+Boss,9,27,15,QA,,,,replayed,1729,4,pending,442d2015
+Boss,10,28,15,QA,,,,replayed,1729,9,pending,442d2015
+Boss,11,37,15,QA,,,,replayed,1729,2,pending,442d2015
+Boss,12,42,15,QA,,,,replayed,1729,2,pending,442d2015
+Boss,13,48,15,QA,,,,replayed,1729,2,pending,442d2015
+Boss,14,56,15,QA,,,,replayed,1729,3,pending,442d2015
+Boss,15,58,15,QA,,,,replayed,1729,2,pending,442d2015
+Endless,1,1,15,QA,,,,live wave,1729,2,pending,442d2015
+Endless,2,3,15,QA,,,,live wave,1729,2,pending,442d2015
+Endless,3,7,14,QA,,,,live wave,1729,1,pending,442d2015
+Endless,4,6,14,QA,,,,live wave,1729,3,pending,442d2015
+Endless,5,8,13,QA,,,,live wave,1729,2,pending,442d2015
+Endless,6,4,13,QA,,,,live wave,1729,2,pending,442d2015
+Endless,7,10,12,QA,,,,live wave,1729,2,pending,442d2015
+Endless,8,11,12,QA,,,,live wave,1729,2,pending,442d2015
+Endless,9,27,11,QA,,,,live wave,1729,4,pending,442d2015
+Endless,10,28,11,QA,,,,live wave,1729,9,pending,442d2015
+Endless,11,37,10,QA,,,,live wave,1729,1,pending,442d2015
+Endless,12,42,10,QA,,,,live wave,1729,2,pending,442d2015
+Endless,13,48,9,QA,,,,live wave,1729,1,pending,442d2015
+Endless,14,56,9,QA,,,,live wave,1729,3,pending,442d2015
+Endless,15,58,8,QA,,,,live wave,1729,2,pending,442d2015
+Endless,16,60,8,QA,,,,live wave,1729,3,pending,442d2015
+Endless,17,62,8,QA,,,,live wave,1729,3,pending,442d2015
+Endless,18,64,8,QA,,,,live wave,1729,3,pending,442d2015
+Endless,19,66,8,QA,,,,live wave,1729,5,pending,442d2015
+Endless,20,68,8,QA,,,,live wave,1729,3,pending,442d2015
+Endless,21,70,8,QA,,,,live wave,1729,3,pending,442d2015
+Endless,22,72,8,QA,,,,live wave,1729,3,pending,442d2015
+Endless,23,74,8,QA,,,,live wave,1729,3,pending,442d2015
+Endless,24,76,8,QA,,,,live wave,1729,5,pending,442d2015
+Endless,25,78,8,QA,,,,live wave,1729,2,pending,442d2015
+Endless,26,80,8,QA,,,,live wave,1729,4,pending,442d2015
+Endless,27,82,8,QA,,,,live wave,1729,4,pending,442d2015
+Endless,28,84,8,QA,,,,live wave,1729,3,pending,442d2015
+Endless,29,86,8,QA,,,,live wave,1729,6,pending,442d2015
+Endless,30,87,8,QA,,,,live wave,1729,6,pending,442d2015

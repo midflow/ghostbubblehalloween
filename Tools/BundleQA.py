@@ -72,6 +72,30 @@ if 'product' in sys.argv[2:]:
         put('evidence/variable/'+log.stem+'.txt','\n'.join(s for s in lines if s.startswith(('PACING ','CONTACT_', 'WIN_', 'SHOT level=', 'CAMPAIGN_SMOKE result='))),'filtered Editor replay')
     result = subprocess.check_output([sys.executable,'-B','Tools/CheckProduct.py',root],text=True)
     put('evidence/product.txt',result,'Android callback verification')
+    for case in ('phone-vi','tall-vi','tall'):
+        log = root/'modes'/(case+'.log')
+        check = subprocess.check_output([sys.executable,'-B','Tools/CheckProduct.py','--matrix',log],text=True)
+        events = [m[1] for line in log.read_text(errors='replace').splitlines()
+                  if (m:=re.search(r'Unity *: ((?:GB_(?:TAP|BRIEF|OPTIONS) |SHOT level=).*)',line))]
+        put('evidence/modes/'+case+'.txt',check+'\n'.join(events),'Android mode matrix')
+        for mode in ('Precision','Rescue','Boss','Endless'):
+            for state in (['stages'] if mode!='Endless' else [])+['start','info','restart','leave']:
+                key = f'{case}-{mode}-{state}.png'
+                data = (root/'modes'/key).read_bytes()
+                if struct.unpack('>II',data[16:24]) != (720,1600 if case.startswith('tall') else 1280):
+                    raise ValueError(key)
+                put('screenshots/'+case.replace('-vi','/vi')+'/modes/'+mode+'-'+state+'.png',data,'Android mode matrix')
+    for directory in ('practice-probe','practice-probe/verification','practice-probe/rescue-seeds','endless'):
+        folder = root/directory
+        if not (folder/'summary.txt').is_file():
+            raise ValueError(directory)
+        for file in [*folder.glob('*.txt'),*folder.glob('*.exit'),*folder.glob('*/*.csv')]:
+            put('evidence/'+directory+'/'+str(file.relative_to(folder)),file.read_text(),'Unity challenge probe including failed searches')
+    if (root/'funded/help.exit').read_text().strip()!='0':
+        raise ValueError('Help fixture failed')
+    put('evidence/help.txt',(root/'funded/help.txt').read_text(),'controlled Editor UI callbacks')
+    put('evidence/coverage.csv',Path('docs/PRODUCT_COVERAGE.csv').read_text(),'ProductCoverage.py')
+    put('evidence/campaign-model.csv',Path('Builds/CampaignAudit/audit.csv').read_text(),'CampaignAudit, approximate model')
     path = root/'interactions'
     for name in ('album','locked','companion','selection','muted','persisted','back','paused-settings','home','restored','continued'):
         image = (path/(name+'.png')).read_bytes()
