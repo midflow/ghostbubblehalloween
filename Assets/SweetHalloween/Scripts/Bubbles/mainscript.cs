@@ -195,8 +195,7 @@ public class mainscript : MonoBehaviour {
 			//SwitchLianaBoost();
 			//arcadeMode = true;
 		}
-        GameObject.Find( "Music" ).GetComponent<AudioSource>().volume = PlayerPrefs.GetInt( "Music" );
-        SoundBase.Instance.GetComponent<AudioSource>().volume = PlayerPrefs.GetInt( "Sound" );
+        VillageScreen.ApplyAudio();
 
         creatorBall = GameObject.Find("Creator").GetComponent<creatorBall>();
 

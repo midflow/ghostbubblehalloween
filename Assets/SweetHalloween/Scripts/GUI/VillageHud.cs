@@ -156,7 +156,8 @@ public sealed partial class VillageScreen
     {
         if (!Freeze()) return;
         introduced = true;
-        string title = ChallengeRun.Active ? goalTitle.text+" "+ChallengeRun.Wave : L("Level ","Màn ")+game.currentLevel;
+        string title = ChallengeRun.Active ? goalTitle.text+" "+ChallengeRun.Wave :
+            (LevelData.mode == ModeGame.Rounded ? L("Orbit ","Quỹ đạo ") : L("Classic ","Cổ điển "))+game.currentLevel;
         Modal(title);
         backAction = CloseMagic;
         string targets = goalTitle.text+"  "+objective.text;
@@ -290,6 +291,10 @@ public sealed partial class VillageScreen
                 label.rectTransform.sizeDelta = new Vector2(123,50);
             }
         }
+        // Replace the old animated tutorial with a single gate. Stop releases its game-state lock.
+        if (!introduced && !Application.isBatchMode && tutorial.isActiveAndEnabled &&
+            GamePlay.Instance.GameStatus == GameState.PreTutorial && !game.creatorBall.Moving)
+            tutorial.Stop();
         if (!introduced && !Application.isBatchMode && !tutorial.isActiveAndEnabled &&
             game.Session.Phase == ShotPhase.Ready && !game.creatorBall.Moving && !Grid.waitForAnim)
             Brief(true);

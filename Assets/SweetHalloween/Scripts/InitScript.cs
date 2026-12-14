@@ -99,8 +99,7 @@ namespace InitScriptName
                 PlayerPrefs.Save();
             }
 
-            GameObject.Find( "Music" ).GetComponent<AudioSource>().volume = PlayerPrefs.GetInt( "Music" );
-            SoundBase.Instance.GetComponent<AudioSource>().volume = PlayerPrefs.GetInt( "Sound" );
+            VillageScreen.ApplyAudio();
 
             InitializeLives();
             ReloadBoosts();

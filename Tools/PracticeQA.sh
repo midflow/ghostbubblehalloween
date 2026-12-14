@@ -29,6 +29,11 @@ for mode in Rescue Precision Boss Endless; do
     for x in 350 430 346; do
         device shell input swipe 360 830 "$x" 300 360
         sleep 3
+        if [[ "$mode" == Endless && "$x" == 430 ]]; then
+            device logcat -d --pid="$pid" | grep -F 'GB_BRIEF mode=Endless level=3 opening=True' > "$out/next-wave.txt"
+            device shell input tap 360 910
+            sleep 1
+        fi
     done
     device exec-out screencap -p > "$out/$mode-after.png"
     device logcat -d --pid="$pid" > "$out/$mode.log"

@@ -90,3 +90,5 @@ Cross-cadence replay on 41 and 32 now passes 258/258 fixed-input transitions, 18
 
 ## PRODUCT-05 · in verification
 99 campaign originals unchanged. 30 Rescue, 30 Precision, 15 Boss and 30 repeating Endless layouts are development candidates only. No completion or balance claim. Portraits pending clearance.
+
+Runtime c745c85 passed local Editor, Play smoke, campaign, APK and audit. Retesting after removing duplicate Back dispatch and unifying audio startup.

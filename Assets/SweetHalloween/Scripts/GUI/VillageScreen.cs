@@ -126,7 +126,6 @@ public sealed partial class VillageScreen : MonoBehaviour
     void ScaleArt()
     {
         float factor = root.rect.height / 1400f;
-        if (Input.GetKeyDown(KeyCode.Escape)) { HandleBack(); return; }
         if (hero) hero.localScale = Vector3.one * Mathf.Min(.99f,factor*1.12f);
         foreach (var tile in tiles)
             tile.localScale = Vector3.one * Mathf.Clamp(factor,.94f,1.24f);
@@ -208,6 +207,9 @@ public sealed partial class VillageScreen : MonoBehaviour
             if (loading) return;
             DrawLine.CancelAim();
             if (SoundBase.Instance) SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot(SoundBase.Instance.click,.5f);
+#if DEVELOPMENT_BUILD
+            Debug.Log($"GB_TAP scene={scene} label={caption} paused={Time.timeScale==0}");
+#endif
             click();
         });
         b.interactable = enabled;
@@ -447,7 +449,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         for (int i=0;i<keys.Length;i++)
         {
             string key = keys[i];
-            bool on = PlayerPrefs.GetInt(key,i<3 ? 1:0)==1;
+            bool on = key == "Sound" ? InitScript.sound : PlayerPrefs.GetInt(key,i<3 ? 1:0)==1;
             string suffix = i==4 ? (Vietnamese ? "VI" : "EN") : on ? L("   On","   Bật") : L("   Off","   Tắt");
             var row = ActionButton(dialog,names[i],0,267-114*i,550,()=>{
                 PlayerPrefs.SetInt(key,on ? 0 : 1);
@@ -456,7 +458,6 @@ public sealed partial class VillageScreen : MonoBehaviour
                 if (!ChallengeRun.Active) Progress.Save();
                 Settings();
             });
-            if (i < keys.Length)
             {
                 var title = Caption(row.transform);
                 title.alignment = TextAlignmentOptions.MidlineLeft;
@@ -483,7 +484,6 @@ public sealed partial class VillageScreen : MonoBehaviour
                 ActionButton(dialog,L("Cancel","Hủy"),0,-225,450,PauseMenu,true);
                 return;
             }
-            if (!ChallengeRun.Active)
             {
                 var old = Progress.Current.session;
                 Progress.Capture(true);
@@ -493,6 +493,9 @@ public sealed partial class VillageScreen : MonoBehaviour
                     return;
                 }
             }
+#if DEVELOPMENT_BUILD
+            Debug.Log($"GB_HOME level={game.currentLevel} sequence={game.Session.Sequence} left={LevelData.LimitAmount}");
+#endif
             settings.gameObject.SetActive(false);
             Go("menu");
         });
@@ -506,7 +509,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         Build();
     }
 
-    static void ApplyAudio()
+    public static void ApplyAudio()
     {
         InitScript.music = PlayerPrefs.GetInt("Music",1)!=0;
         InitScript.sound = PlayerPrefs.GetInt("Sound",PlayerPrefs.GetInt("noSound")==1 ? 0 : 1)!=0;
@@ -517,6 +520,10 @@ public sealed partial class VillageScreen : MonoBehaviour
             src.mute = !(music ? InitScript.music : InitScript.sound);
             if (music || (SoundBase.Instance && src.gameObject == SoundBase.Instance.gameObject))
                 src.volume = src.mute ? 0 : 1;
+#if DEVELOPMENT_BUILD
+            if (music || (SoundBase.Instance && src.gameObject == SoundBase.Instance.gameObject))
+                Debug.Log($"GB_OUTPUT music={music} muted={src.mute} volume={src.volume} playing={src.isPlaying}");
+#endif
         }
 #if DEVELOPMENT_BUILD
         Debug.Log($"GB_OPTIONS music={InitScript.music} sound={InitScript.sound} haptic={PlayerPrefs.GetInt("Haptic",1)} reduced={Reduced} vi={Vietnamese}");

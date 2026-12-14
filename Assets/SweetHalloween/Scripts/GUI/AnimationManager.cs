@@ -359,6 +359,7 @@ public class AnimationManager : MonoBehaviour
             off.SetActive(!enabled);
         PlayerPrefs.SetInt(preference, enabled ? 1 : 0);
         PlayerPrefs.Save();
+        VillageScreen.ApplyAudio();
         return enabled;
     }
 

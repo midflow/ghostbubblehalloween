@@ -32,3 +32,5 @@ Confirmed a second full replay pair, four Android campaign captures and four pra
 
 ## PRODUCT-05 · QA only
 - Added distinct challenge layout checks, isolated stage unlocks, live briefing, pause navigation, companion selection and confirmed inventory actions.
+
+- Unified legacy audio startup, removed duplicate Back handling during layout and instrumented QA interactions.
