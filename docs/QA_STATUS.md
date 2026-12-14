@@ -1,4 +1,21 @@
-# PRODUCT-05 · 3d09d184
+# PRODUCT-06 · b2352569 · internal QA
+
+All nine local gates passed on Unity 6000.3.28f1. Development APK 63,703,617 bytes, SHA-256 5bd7d21bf3b23387a19204af15ef1996fdc72fde7fef1d8a1e3a830fe4610816. The non-development guard rejected GlossyV02. A Git-only build without graphics passed compilation, debug flag, four QA marker checks and static ARM64/16 KB checks. No device run of that incomplete UI.
+
+- [Coverage](PRODUCT_COVERAGE.csv) records 150 wins in 967 Unity shots, seed 1729. The isolated host used original budgets and no inventory boosters. After 51 drift cases the search waited for settled Orbit rotation. Reused level 38's pin. Model budget misses on 32, 37, 38, 48 and 53 remain distinct from Unity outcomes. No human balance signoff.
+- Original seven pins (87 launches), 153 forecast inputs, 408 adaptive contacts, 258 fixed and 86 variable pacing shots passed. Controlled live impact and pulse cleanup checked for 27 casts. Both geometry resume tests passed.
+- First searches missed Precision 12/29 and Rescue 10. Verified 165 challenge wins in 823 launches including additional Boss and Rescue seeds. Two Endless rotations reached wave 61. Funded Editor fixtures checked cancelled and confirmed inventory use, companion selection and spell cost.
+- Offline API 35 emulator, both aspects and languages. Four campaign wins paid 65/0/0/0 coins and zero gems. Cold resume matched board, seed and turn. All 16 challenge interactions passed shot, info, music output toggle, restart cancellation and confirmed Home. PSS 197758–203966 KiB. Stage digits remain small. No physical audio, haptic or frame-rate claim.
+
+For a clean run add the commands below before starting the emulator in the reproduction sequence. Both destinations must be fresh. Keep the art guard enabled.
+
+```bash
+python3 -B Tools/VerifyJourney.py "$BASE/journey" Tools/Campaign/JourneyInputs
+bash Tools/SourceOnlyQA.sh "$BASE"
+python3 -B Tools/ProductCoverage.py "$BASE" docs/PRODUCT_COVERAGE.csv
+```
+
+# Historical PRODUCT-05 · 3d09d184
 
 Unity 6000.3.28f1 passed all nine local Run-QA gates. APK 63,689,135 bytes. SHA-256 03a63243a2324e5f4bfefb11cf8b1fbcb351c651e6d6b432cd54692db1f0af79. Legacy identity, player settings and release signing unchanged. No hosted CI.
 

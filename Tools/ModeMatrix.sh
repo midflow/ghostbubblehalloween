@@ -8,16 +8,16 @@ pkg=com.midflow.ghostbubblehalloween
 trap 'device shell wm size reset' EXIT
 tap() { device shell input tap "$1" "$2"; sleep "${3:-0.65}"; }
 shot() { device exec-out screencap -p > "$out/$caseName-$mode-$1.png"; }
-for caseName in phone-vi tall-vi tall; do
+for caseName in phone phone-vi tall-vi tall; do
     height=1600
-    if [[ "$caseName" == phone-vi ]]; then height=1280; fi
+    if [[ "$caseName" == phone* ]]; then height=1280; fi
     mid=$((height/2))
     device shell am force-stop "$pkg"
     device shell wm size "720x$height"
     device shell am start -W -n "$pkg/com.unity3d.player.UnityPlayerActivity" >/dev/null
     sleep 7
     pid=$(device shell pidof "$pkg" | tr -d '\r')
-    if [[ "$caseName" != tall-vi ]]; then
+    if [[ "$caseName" == phone-vi || "$caseName" == tall ]]; then
         tap 205 "$((height*893/1000))"
         tap 360 "$((mid+166))"
         tap 360 "$((mid+270))"
@@ -40,6 +40,11 @@ for caseName in phone-vi tall-vi tall; do
         shot info
         tap 360 "$((mid+270))"
         tap 654 61
+        tap 360 "$((mid-169))"
+        tap 360 "$((mid-239))"
+        shot settings
+        tap 360 "$((mid-239))"
+        tap 360 "$((mid+270))"
         tap 360 "$((mid+90))"
         shot restart
         tap 360 "$((mid+192))"

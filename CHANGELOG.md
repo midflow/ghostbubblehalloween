@@ -46,3 +46,5 @@ Confirmed a second full replay pair, four Android campaign captures and four pra
 - Runtime 3d09d184 passed local Unity and Android input gates. Recorded 165 independent challenge wins, the first Endless rotation and per-ID evidence. Physical QA, release art, campaign balance and live PGS remain open.
 
 - PRODUCT-06 adds mode records, one-time first clears, migration and UI, plus isolated campaign and 60-wave probes.
+
+- PRODUCT-06 runtime b2352569 verified 150 frozen routes and 16 Android challenge interactions. Preserved the internal-art guard. Added separate source-only build diagnostics. RC remains blocked.

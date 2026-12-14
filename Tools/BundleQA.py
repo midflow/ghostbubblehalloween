@@ -33,7 +33,49 @@ def digest(data):
 apk = (root/'qa.apk').read_bytes()
 if digest(apk) != (root/'sha256.txt').read_text().split()[0]:
     raise ValueError('APK differs from build')
-put('build/qa.apk',apk,runtime)
+local = (root/'local.apk').is_file()
+journey = (root/'journey').is_dir()
+if journey:
+    from VerifyJourney import verify
+    for gate in ('journey','device-run','regress','probes','jitter','cadence-run'):
+        if (root/(gate+'.exit')).read_text().strip()!='0':
+            raise ValueError(gate)
+    verify(root/'journey',Path('Tools/Campaign/JourneyInputs'))
+    for path in [*(root/'journey').glob('proof*.txt'),root/'journey/results.csv']:
+        put('evidence/journey/'+path.name,path.read_text(),'Unity independent route replay '+runtime)
+    discovery = root/'discovery'
+    for path in [*discovery.glob('results.csv'),*discovery.glob('seek*.txt')]:
+        put('evidence/discovery/'+path.name,path.read_text(),'initial search before Orbit settle fix')
+if local:
+    for gate in ('offline','offline-audit'):
+        if (root/(gate+'.exit')).read_text().strip()!='0':
+            raise ValueError(gate)
+    put('evidence/development.txt',f'{len(apk)} bytes SHA256 {digest(apk)}','Android development interactions')
+    apk=(root/'local.apk').read_bytes()
+    device=(root/'local-device.txt').read_text()
+    if f'Non-development metadata checked {len(apk)} {digest(apk)}' not in device or 'Success' not in device:
+        raise ValueError('Local APK does not match installed binary')
+    for path in [root/'offline-audit.txt',root/'local-device.txt',root/'local-check/start.txt']:
+        put('evidence/local/'+path.name,path.read_text(),'non-development Android QA')
+    for shot in ('menu','settings','resume','after'):
+        data=(root/f'local-check/{shot}.png').read_bytes()
+        if struct.unpack('>II',data[16:24])!=(720,1600):
+            raise ValueError(shot)
+        put('screenshots/tall/local/'+shot+'.png',data,'non-development Android upgrade')
+    put('build/local.apk',apk,runtime)
+else:
+    put('build/qa.apk',apk,runtime)
+    if journey:
+        guard=[s for s in (root/'guard.log').read_text(errors='replace').splitlines()
+               if s.startswith('BuildFailedException: Glossy')]
+        if not guard or (root/'offline.exit').read_text().strip()!='1':
+            raise ValueError('Missing build refusal evidence')
+        put('evidence/guard.txt','exit 1\n'+'\n'.join(guard),'internal art protection')
+        for gate in ('stripped','stripped-audit','stripped-check'):
+            if (root/(gate+'.exit')).read_text().strip()!='0':
+                raise ValueError(gate)
+        for gate in ('stripped-audit','stripped-check'):
+            put('evidence/'+gate+'.txt',(root/(gate+'.txt')).read_text(),'source-only build without external graphics')
 for filename in ['handoff.txt', 'campaign.stdout', 'apk_audit.stdout', 'solver.txt']:
     put('evidence/'+filename, (root/filename).read_text(), 'filtered QA outputs')
 for case in ('phone','tall','phone-vi','tall-vi'):
@@ -72,14 +114,14 @@ if 'product' in sys.argv[2:]:
         put('evidence/variable/'+log.stem+'.txt','\n'.join(s for s in lines if s.startswith(('PACING ','CONTACT_', 'WIN_', 'SHOT level=', 'CAMPAIGN_SMOKE result='))),'filtered Editor replay')
     result = subprocess.check_output([sys.executable,'-B','Tools/CheckProduct.py',root],text=True)
     put('evidence/product.txt',result,'Android callback verification')
-    for case in ('phone-vi','tall-vi','tall'):
+    for case in ('phone','phone-vi','tall-vi','tall'):
         log = root/'modes'/(case+'.log')
         check = subprocess.check_output([sys.executable,'-B','Tools/CheckProduct.py','--matrix',log],text=True)
         events = [m[1] for line in log.read_text(errors='replace').splitlines()
-                  if (m:=re.search(r'Unity *: ((?:GB_(?:TAP|BRIEF|OPTIONS) |SHOT level=).*)',line))]
+                  if (m:=re.search(r'Unity *: ((?:GB_(?:TAP|BRIEF|OUTPUT|OPTIONS) |SHOT level=).*)',line))]
         put('evidence/modes/'+case+'.txt',check+'\n'.join(events),'Android mode matrix')
         for mode in ('Precision','Rescue','Boss','Endless'):
-            for state in (['stages'] if mode!='Endless' else [])+['start','info','restart','leave']:
+            for state in (['stages'] if mode!='Endless' else [])+['start','info','settings','restart','leave']:
                 key = f'{case}-{mode}-{state}.png'
                 data = (root/'modes'/key).read_bytes()
                 if struct.unpack('>II',data[16:24]) != (720,1600 if case.startswith('tall') else 1280):
@@ -229,6 +271,22 @@ APK {len(apk)} bytes
 SHA-256 {digest(apk)}
 
 '''+(root/'report.md').read_text(),'QA review')
+if journey:
+    # All input captures checked above. Preserve distinct states and all event traces.
+    selected = {
+        'phone': 'menu chapter brief hud victory orbit boosters armed',
+        'phone/interactions': 'album locked companion persisted back paused-settings restored continued',
+        'phone/vi': 'info settings',
+        'tall': 'magic pause',
+        'tall/vi': 'menu hud victory',
+        'phone/modes': 'Precision-stages Precision-info Rescue-start Boss-restart Endless-leave',
+        'tall/vi/modes': 'Rescue-info Boss-start Precision-settings Endless-info',
+        'tall/local': 'menu settings resume after' if local else '',
+    }
+    keep={f'screenshots/{directory}/{name}.png' for directory,names in selected.items() for name in names.split()}
+    if keep-entries.keys():
+        raise ValueError(keep-entries.keys())
+    entries={k:v for k,v in entries.items() if not k.startswith('screenshots/') or k in keep}
 catalog = [{'path':path,'bytes':len(data),'sha256':digest(data),'source':source} for path,(data,source) in entries.items()]
 put('ARTIFACTS.json',json.dumps(dict(runtime=runtime,head=head,files=catalog),indent=2),'payload inventory excluding indices')
 put('SHA256SUMS.txt',''.join(digest(data)+'  '+key+'\n' for key,(data,_) in entries.items()),'all entries except this index')

@@ -48,11 +48,15 @@ def matrix(path):
         events.extend([f'GB_BRIEF mode={mode} level=1 opening=True shots={limit}',
                        'SHOT level=1',f'left={limit-1} result=Ready',
                        f'GB_BRIEF mode={mode} level=1 opening=False shots={limit-1}',
+                       'label='+('Cài đặt' if vi else 'Settings')+' paused=True',
+                       'label='+('Nhạc' if vi else 'Music')+' paused=True','GB_OUTPUT music=True muted=True volume=0','GB_OPTIONS music=False',
+                       'label='+('Nhạc' if vi else 'Music')+' paused=True','GB_OUTPUT music=True muted=False volume=1','GB_OPTIONS music=True',
+                       'label='+('Xong' if vi else 'Done')+' paused=True',
                        'label='+('Chơi lại' if vi else 'Restart')+' paused=True',
                        'label='+('Hủy' if vi else 'Cancel')+' paused=True'])
         events.extend(['label='+('Trang chủ' if vi else 'Home')+' paused=True']*2)
     ordered(text,*events)
-    print(path.stem, 'four live shots, updated counters, restart cancellation and confirmed Home')
+    print(path.stem, 'four live shots, updated counters, mute/restore, restart cancellation and confirmed Home')
 
 if __name__ == '__main__':
     if sys.argv[1]=='--matrix':

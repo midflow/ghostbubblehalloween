@@ -16,6 +16,10 @@ def generate(root, dest):
             require(row['layout']==('effective' if key<=99 else 'candidate'),'layout')
             model.setdefault(key,{})[row['seed']] = row
     require(len(model)==150,'campaign IDs')
+    from VerifyJourney import verify
+    verify(root/'journey',Path('Tools/Campaign/JourneyInputs'))
+    with (root/'journey/results.csv').open() as f:
+        journey={int(row['id']):int(row['shots']) for row in csv.DictReader(f)}
     result = []
     pinned = (root/'contacts/regression/pinned.log').read_text(errors='replace')
     for level in range(1,151):
@@ -24,7 +28,7 @@ def generate(root, dest):
         proof = re.search(rf'^WIN_RUN level={level} seed=1729 verify=True strategy=0 shots=(\d+)/\d+ result=Win$',pinned,re.M)
         result.append(['Classic' if entry['mode']=='0' else 'Orbit',level,level,entry['limit'],
                        'baseline' if level<=99 else 'draft',*[rows[k]['status'] for k in ('1729','42','2026')],
-                       'pinned' if proof else 'NOT_RUN','1729' if proof else '',proof[1] if proof else ''])
+                       'journey+pin' if proof else 'journey','1729',journey[level]])
     directory = root/'practice-probe'
     for mode in ('Rescue','Precision','Boss','Endless'):
         folder = directory/'verification'

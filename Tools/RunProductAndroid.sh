@@ -46,5 +46,8 @@ python3 -B Tools/TestDeviceSession.py "$base"
 bash Tools/ProductInteractions.sh "$base/interactions" | tee "$base/interactions-check.txt"
 python3 -B Tools/CheckProduct.py "$base"
 bash Tools/ModeMatrix.sh "$base/modes"
+if [[ -f "$base/local.apk" ]]; then
+    bash Tools/LocalQA.sh "$base" | tee "$base/local-device.txt"
+fi
 deviceqa emu kill
 wait "$pid"
