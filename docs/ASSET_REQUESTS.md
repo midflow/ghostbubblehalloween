@@ -1,4 +1,7 @@
 # Art batches · v1.3
+
+v0.4 supersedes earlier requests for the combined logo, two village backdrops, six specials, cup, blue bonus, rail and two chapter faces at candidate quality. Still provisional pending rights and device review. Request a continuous shallow rail without a painted collision line, separate foreground lanterns, high-resolution chapter layers and a clean portrait result panel. Keep existing dynamic stars and the complete matched five-color set until replacements arrive.
+
 Deliver separate sRGB PNG layers with straight alpha, centered pivot (0.5, 0.5) unless specified. Include source, commercial grant and attribution. Keep text live. IDs separated by commas denote distinct assets sharing the same spec.
 
 |IDs and names|Use|Pixels and ratio|Alpha and states|Priority and dependency|

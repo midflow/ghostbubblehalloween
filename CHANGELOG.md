@@ -17,3 +17,4 @@ Added Unity trace comparison, 27 live cast checks and daily target protection fo
 Verified two offline Android replays and bounded ADB reconnect before QA gestures.
 Integrated v0.4 art, protected internal packs from release builds, calibrated vertical projection and added QA bundle verification.
 Fixed rail overlap in the small portrait capture and mapped the blue bonus creature to Bug without changing other multiplier states. Build logging now measures the APK file.
+Added reproducibility and audio data checks, Android practice smoke, and verified private bundle inventory.

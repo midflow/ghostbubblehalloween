@@ -1,4 +1,24 @@
-# QA status · Visual Pack v0.3
+# QA status · Consolidated v0.4
+
+Runtime b7ab0f13d7e314b50c1e46275e2ecb81ad103b28. Evidence directory Builds/20261214-113714-99133. Local Run-QA passed with 32 layout cases, 99 structural checks, zero APK build warnings and successful alignment audit. QA APK measured 60,259,204 bytes, SHA-256 e7217a50fc44876c6f51cde832047557835cd6c35dbe533492a10c6473334094. No GitHub CI configured. Standalone import probe exited 132 during shutdown before the subsequent successful full checks.
+
+- Private input passed all pinned hashes. A disposable installation recovered the same 81 PNGs twice and rejected corrupt input and local conflicts. All 16 audio files passed PCM checks. Listening remains open.
+- Android API 35 offline 720×1280 and 720×1600 in EN and VI. Four level 1 wins, three shots each, one Victory event per run. First clear +65 coins. Three replays +0. Captured Orbit on Continue. Measured emulator PSS 202658–204918 KB.
+- Android practice, three shots each. Rescue 2/3, Precision 5/6, Boss 23/36. Endless advanced from level 1 to 3 and accepted a shot on wave two. Full completion NOT_RUN.
+- Play Mode casts04 exited 0 for 27 distinct cases. This covers inventory, effects and cleanup on 56/70, not the full obstacle matrix.
+- Solver model 284/297 effective wins and 153/153 staged. Runtime parity FAILED at seed 1729. Two independent runs agreed on first divergent turn and cell.
+
+|Level|Turn|Solver|Unity|After hash equal|
+|---|---|---|---|---|
+|32|2|337|359|No|
+|38|2|242|253|Yes|
+|48|5|205|193|No|
+|53|6|245|256|No|
+|33|1|179|167|Yes|
+|37|4|256|268|Yes|
+|41|1|254|243|No|
+
+## Previous QA · Visual Pack v0.3
 
 Runtime be689768c520badd7c87c9aa1d189a6b23765e31. Local evidence in Builds/20261214-104735-88418. No GitHub workflow configured. All Run-QA.sh stages exited 0 including 32 layout checks, 99 structural validations, build and APK audit. SHA-256 85087f08cc71b1b03a3b1ddd83e5fa00ced49bb30f25c36e1236751bdb8b031b. The separate replay comparison failed on seven boards. See PROJECT_STATUS for first differences.
 

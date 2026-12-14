@@ -16,3 +16,16 @@ For the QA APK run `python3 Tools/AuditAndroid.py path/to/qa.apk "$ANDROID_HOME/
 
 ## Visual capture
 Use only the isolated GBQA API 35 emulator on emulator-5582 with 720 px width and 320 dpi. Set ANDROID_HOME, install the development APK, dismiss the system immersive hint and enable airplane mode. Run `bash Tools/CaptureVisualQA.sh Builds/phone 1280`, then use a fresh folder with height 1600. The script plays real turns and spends a QA life. It asserts screenshot dimensions, one victory, three shots and the Pumpkin + Rainbow cast. Compare first clear against a repeat in the same profile. Inspect the rendered frames, including the star states, objective, reward deltas, panel crest, launcher, button edges and safe area. The script does not grade art. Unity batch checks cover the eight safe-area profiles and restore both campaign modes.
+
+### Consolidated QA
+
+Run Tools/CheckHandoff.py with the private v0.4 ZIP after installation. It checks deterministic reinstallation and audio file integrity. Use Tools/Run-QA.sh and the separate diagnostics described in CAMPAIGN_AUDIT. On a fresh isolated GBQA with English defaults, run Tools/CaptureVisualQA.sh with each output subdirectory and arguments below, in order. The switch action toggles the persisted language.
+
+| Directory | Height | Language action | Final navigation |
+| --- | --- | --- | --- |
+| phone | 1280 | keep | orbit |
+| phone-vi | 1280 | switch | orbit |
+| tall-vi | 1600 | keep | orbit |
+| tall | 1600 | switch | orbit |
+
+Preserve each numeric exit code beside the directory with suffix .exit. Run Tools/PracticeQA.sh with a fresh practice directory. Inspect captures to verify the actual locale and mode before reporting. For a private handoff put sanitized report.md and handoff.txt in the evidence root. Run Tools/BundleQA.py with the root and the batch log stems from Builds/Program. Keep ZIPs outside Git.

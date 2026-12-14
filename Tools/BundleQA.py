@@ -1,6 +1,7 @@
 """Bundle private QA evidence from an isolated Android run. Never export raw logs."""
 import datetime
 import hashlib
+import struct
 import json
 from pathlib import Path
 import re
@@ -33,19 +34,36 @@ apk = (root/'qa.apk').read_bytes()
 if digest(apk) != (root/'sha256.txt').read_text().split()[0]:
     raise ValueError('APK differs from build')
 put('build/qa.apk',apk,runtime)
+for filename in ['handoff.txt', 'campaign.stdout', 'apk_audit.stdout', 'solver.txt']:
+    put('evidence/'+filename, (root/filename).read_text(), 'filtered QA outputs')
 for case in ('phone','tall','phone-vi','tall-vi'):
     folder = root/case
     if (root/(case+'.exit')).read_text().strip() != '0':
         raise ValueError(case)
     for shot in ['menu','chapter','hud','pause','armed','victory','orbit']:
         data = (folder/(shot+'.png')).read_bytes()
-        if not data.startswith(b'\x89PNG\r\n\x1a\n'):
+        expected_size = (720,1600 if case.startswith('tall') else 1280)
+        if not data.startswith(b'\x89PNG\r\n\x1a\n') or struct.unpack('>II',data[16:24]) != expected_size:
             raise ValueError(shot)
         put('screenshots/'+case.replace('-vi','/vi')+'/'+shot+'.png',data,'Android GBQA API 35 '+case)
+    if (folder/'settings.png').exists():
+        put('screenshots/'+case.replace('-vi','/vi')+'/settings.png',(folder/'settings.png').read_bytes(),'Android GBQA API 35 '+case)
     logs = (folder/'device.log').read_text(errors='replace').splitlines()
     events = [line[line.index(tag):] for line in logs for tag in ('SHOT level=', 'VILLAGE_VICTORY level=') if tag in line]
     events += [s.strip() for s in (folder/'memory.txt').read_text().splitlines() if 'TOTAL PSS:' in s]
     put('evidence/'+case+'.txt','\n'.join(events),'filtered logcat and dumpsys')
+practice = root/'practice'
+if (root/'practice.exit').read_text().strip() != '0':
+    raise ValueError('Practice capture incomplete')
+for mode in ('Rescue','Precision','Boss','Endless'):
+    for suffix in ('.png','-after.png'):
+        image = practice/(mode+suffix)
+        put('screenshots/phone/practice/'+image.name,image.read_bytes(),'GBQA API 35 practice')
+    events = [line[line.index('SHOT level='):] for line in (practice/(mode+'.log')).read_text(errors='replace').splitlines()
+              if 'SHOT level=' in line]
+    if len(events) != 3:
+        raise ValueError('Expected 3 practice shots for '+mode)
+    put('evidence/practice/'+mode+'.txt','\n'.join(events),'filtered Android practice')
 checks = []
 for gate in ['source','assets','manifest','packages','edit','play','campaign','android','apk_audit']:
     status = (root/(gate+'.exit')).read_text().strip()

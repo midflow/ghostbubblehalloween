@@ -1,7 +1,7 @@
 # Continue v1.3 · S02–09
-Branch `codex/gb-s02-village`, runtime HEAD `be689768c520badd7c87c9aa1d189a6b23765e31`. Resolve later handoff-only commits with `git rev-parse HEAD`. APK and logs under `Builds/20261214-104735-88418/`. See [QA status](QA_STATUS.md), [backlog](EXECUTION_BACKLOG.md) and [dependencies](ACTIVE_BLOCKERS.md).
 
-1. Restore local art and TMP per README. Check branch, fetch main and preserve all owner edits.
-2. Compare phone and tall renders against the approved concept. Retain the corrected crest clearance. Title, typography, navigation icons, gold completed tile, retained sky, scoring cups and bonus art remain provisional. Validate localized overflow and accessibility before scaling up.
-3. Work independently on Unity replay parity at 32, 38, 48, 53 then 33, 37 and 41, custom objective checkpoints, challenge completion and long-run testing. Keep 100–150 staged. Do not change authored budgets based solely on search results.
-4. Repeat the gate on any runtime revision. Keep PR #2 stacked on #1 while main remains at 97ab222. No production actions.
+Runtime b7ab0f13d7e314b50c1e46275e2ecb81ad103b28 on codex/gb-s02-village. See QA_STATUS for evidence. Fetch main and check owner edits first. Restore via the single v0.4 ZIP and TMP instructions in README.
+
+1. Pin a reference viewport and preserve original inputs before solver changes. Re-run CampaignSmokeCheck.Run -compareTrace using the same angle, swap and seed. Compare TRACE_GEOMETRY and TRACE_CONTACT with the model. The current solver still approximates circle-vs-box contact, bank and fixed step. Recompute all traces separately. Keep budgets and 100–150 unchanged.
+2. Check full challenge completion, inventory persistence across background and interrupted reward writes. Continue audio auditions and obstacle interaction coverage independently of art clearance.
+3. Repeat local QA and controlled Android captures on both aspect ratios after changes. Keep PR #2 stacked. No production changes.
