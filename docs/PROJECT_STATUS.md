@@ -1,5 +1,5 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
-**COMPLETE_WITH_BLOCKERS · S02–09 in progress.** Seven seed-1729 wins verified twice on Unity 6000.3.28f1. Local QA and APK passed at 5ac9e7b. [Evidence and remaining limits](QA_STATUS.md) · [Next steps](NEXT_ACTION.md). No RC approval.
+**COMPLETE_WITH_BLOCKERS · S02–09 in progress.** Special contact regression resolved at fb94b20. Seven frozen routes and 18 board/seed/cadence wins replayed. Local QA and APK passed on Unity 6000.3.28f1. [Evidence and remaining limits](QA_STATUS.md) · [Next steps](NEXT_ACTION.md). No RC approval.
 
 ## Historical v0.2 integration checkpoint
 
@@ -82,3 +82,4 @@ Unity winning inputs at seed 1729 passed discovery and independent replay for 33
 Second Unity playback matched all 87 winning transitions. Prior 153 inputs, 27 cast cases, full local QA and Android sessions passed. Device logs cover 24 shots, four victories without duplicate currency and a new Endless wave. See QA_STATUS. No GitHub checks registered for the runtime commit.
 
 Same-step Special contact fix under QA. The old probe selected 31 and 180 instead of 30 and 169. The corrected tie-break matched the 87 frozen transitions in a focused run. Final adaptive search on 41 and 32 covered three seeds at 30/60/120 simulated frames per second. 410 contacts including six losses, 18 wins, zero wrong cells or bank counts. Level 32 seed 2026 needed the third ranking in fresh sessions. No extra shots. Independent playback and build gates follow.
+fb94b20 passed the full local gate, 153-shot parity, 87 pinned winning inputs, 133 new search predictions and 83 winning replay steps. Independent matrix playback passed 260/260. Controlled 27-cast regression and Android 24-shot session passed including Endless wave transition. No physical device certification. See QA_STATUS.

@@ -2,8 +2,7 @@
 # Isolated GBQA only. Run after campaign capture, with level 1 completed.
 set -euo pipefail
 out=${1:?fresh output path}
-device() { "$ANDROID_HOME/platform-tools/adb" -s emulator-5582 "$@"; }
-[[ "$(device shell getprop ro.boot.qemu.avd_name | tr -d '\r')" == GBQA ]] || exit 2
+source "$(dirname "$0")/GBQADevice.sh"
 mkdir "$out"
 pkg=com.midflow.ghostbubblehalloween
 device shell wm size 720x1280

@@ -1,4 +1,14 @@
-# Unity campaign wins and Android QA
+# Special contacts and cadence matrix
+
+Runtime fb94b20d7090226435ff2c851a434b1a18bc85cf. Builds/20261214-153519-17560. Full local Run-QA exited 0 including 99 structural boards and both resume modes. APK 60,257,985 bytes, SHA-256 0101f3013d6cd7fb06a8e46a0802a971fd6f35fcec5a9268a4438f104f6fb6ae. No remote checks registered.
+
+- [Contact regression](CAMPAIGN_AUDIT.md#same-step-special-contacts) passed 87 frozen predictions, 133 fresh search shots and 83 independent winning shots. Probe-free VerifyWins also passed all 87 frozen shots. Nine contact mutations rejected, including both original errors and three corruptions in unsuccessful attempts.
+- All 18 cases on 41 and 32 solved within original budgets. All 410 predictions matched. Independent replay reproduced 260 winning steps. Different cadence can produce different plans. Level 32 seed 2026 needed three strategies and used 24/25 at 120 Hz. No level balance change.
+- Android 35 offline emulator level 1, 720×1280 and 720×1600 EN/VI. Four wins with Pumpkin + Rainbow. Coin deltas 65/0/0/0 and no gem credit. Victory PSS 200333–202089 KiB. The solver matrix ran only in Unity Editor.
+
+- Previous parity passed 153 frozen inputs. Controlled casts passed six singles and 21 pairs on 56/70. The 24-shot Android session includes three practice shots per mode and an Endless wave transition. Eight log mutations were rejected.
+
+## Previous Unity campaign wins and Android QA
 
 Builds/20261214-151858-12259 · runtime 5ac9e7b14cb3f11ed7e5b5c89902a0a1d404ac8d. Verified seven [winning sequences](CAMPAIGN_AUDIT.md#unity-winning-inputs) twice in separate Unity processes (87/87 transitions each), rejected 11 verifier mutations. Two live special contacts differed from planner estimates. Both observed outcomes reproduced. The original 153-shot parity test and its seven negative checks still pass. The old inputs are intentionally unchanged.
 

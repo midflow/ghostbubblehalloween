@@ -75,6 +75,8 @@ for log in ['edit.log','play.log','campaign.stdout','solver.txt']:
                   if re.match(r'^(RESUME_CHECK|CORE_CHECKS|PROGRAM_CHECKS|SPECIAL_CHECKS|PROGRESS_CHECKS|CAMPAIGN_SMOKE|Validated |Campaign solver audit|VILLAGE_ART)',s))
 put('evidence/gates.txt','\n'.join(checks),'Run-QA.sh')
 for key in sys.argv[2:]:
+    if key == 'contacts':
+        continue
     if not re.fullmatch('[a-zA-Z0-9]+',key):
         raise ValueError(key)
     src = Path('Builds/Program')/key
@@ -111,6 +113,35 @@ if 'wins' in sys.argv[2:]:
     put('evidence/wins/check.txt',output,'revalidated during packaging')
     for path in sorted(Path('Tools/Campaign/UnityWins').glob('*-1729.csv')):
         put('evidence/wins/'+path.name,path.read_bytes(),'Unity winning inputs at '+head)
+if 'contacts' in sys.argv[2:]:
+    # Re-run all evidence checks against raw logs. Never copy raw Editor output.
+    folder = root/'contacts'
+    regression = folder/'regression'
+    matrix = folder/'matrix'
+    commands = [
+        ['Tools/CheckContacts.py', '--pinned', regression/'pinned.log'],
+        ['Tools/TestContacts.py', regression/'pinned.log', matrix/'s2026f30.log'],
+        ['Tools/CheckContacts.py', regression/'search.log', regression/'playback.log'],
+        ['Tools/CheckContacts.py', '--replay', matrix],
+    ]
+    summary = ''.join(subprocess.check_output([sys.executable,'-B',*args],text=True) for args in commands)
+    put('evidence/contacts/results.txt',summary,'revalidated during packaging')
+    for src in sorted(folder.rglob('*.log')):
+        lines = src.read_text(errors='replace').splitlines()
+        events = [line for line in lines if line.startswith(('CONTACT_', 'WIN_', 'SHOT level=', 'CAMPAIGN_SMOKE result='))]
+        code = src.with_suffix('.exit').read_text().strip()
+        if code != '0' or not events:
+            raise ValueError(src)
+        name = src.relative_to(folder).with_suffix('.txt').as_posix()
+        put('evidence/contacts/'+name,'exit '+code+'\n'+'\n'.join(events),'filtered Unity Play Mode '+runtime)
+        if src.parent.name == 'playback' or src.name == 'playback.log':
+            traces = {}
+            for line in events:
+                if line.startswith('WIN_STEP '):
+                    _,level,turn,row = line.split()
+                    traces.setdefault(level.split('=')[1],[]).append(row)
+            for level, rows in traces.items():
+                put('evidence/contacts/routes/'+src.stem+'-'+level+'.csv','\n'.join(rows)+'\n','verified '+name)
 put('external_assets/INPUT.txt','GhostBubble_Consolidated_Handoff_v0.4.zip\n79a0eab27f53d1ee0027615613dcae084ec94ddf6184a0b281e275ca9ddf6615\nNo modified external assets. See Tools/InstallArt.py.','Owner handoff')
 put('REPORT.md',f'''# Ghost Bubble QA
 https://github.com/midflow/ghostbubblehalloween/pull/2

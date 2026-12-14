@@ -18,6 +18,6 @@ run_contact() {
 run_contact pinned -verifyWins -auditContacts
 python3 -B Tools/CheckContacts.py --pinned "$out/pinned.log"
 python3 -B Tools/TestContacts.py "$out/pinned.log"
-run_contact search -seekWins -auditContacts
+run_contact search -seekWins -auditContacts -searchAttempts 3
 run_contact playback -verifyWins -auditContacts -winFolder Builds/WinSearch/60x2
 python3 -B Tools/CheckContacts.py "$out/search.log" "$out/playback.log"

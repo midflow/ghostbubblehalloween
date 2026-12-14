@@ -4,22 +4,7 @@ set -euo pipefail
 : "${ANDROID_HOME:?Set Android SDK path}"
 out=${1:?Supply a fresh output directory}
 height=${2:?Use 1280 or 1600}
-adb="$ANDROID_HOME/platform-tools/adb"
-device() {
-    # Unity can restart ADB during batch shutdown. Wait for the isolated target
-    # before issuing input. Never retry a gesture that might have been delivered.
-    local attempt
-    for attempt in {1..12}; do
-        if [[ "$("$adb" -s emulator-5582 get-state)" == device ]]; then
-            "$adb" -s emulator-5582 "$@"
-            return
-        fi
-        sleep 1
-    done
-    echo "GBQA did not reconnect" >&2
-    return 1
-}
-[[ "$(device shell getprop ro.boot.qemu.avd_name | tr -d '\r')" == GBQA ]] || exit 2
+source "$(dirname "$0")/GBQADevice.sh"
 [[ "$height" == 1280 || "$height" == 1600 ]] || exit 2
 mkdir "$out"
 pkg=com.midflow.ghostbubblehalloween

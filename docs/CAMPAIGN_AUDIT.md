@@ -92,3 +92,15 @@ bash Tools/ReplayContacts.sh Builds/ContactMatrix
 ```
 
 The first command checks the 87 frozen inputs with predictions enabled, then searches and verifies new routes in separate processes. VerifyWins.sh remains the probe-free gate. The matrix tests 41 and 32 at seeds 1729, 42 and 2026, capture steps 1/30, 1/60 and 1/120 seconds, time scale 1. These are simulated intervals. Each search may explore three distinct deterministic rankings in fresh sessions with the original budget. Only a terminal loss permits another attempt. All failed trajectories stay in the evidence and their predictions must match too. ReplayContacts reads the newly discovered routes under Builds/WinSearch before another search can overwrite them. It requires the winning steps to match exactly at the corresponding cadence. Never promote generated CSVs over UnityWins automatically.
+
+The new seven-board search uses the same three-ranking bound. Its 133 transitions include two 25-shot losses on 38. The remaining 83 shots replayed independently. CheckContacts validates losses before extracting winning sequences. The historical 85/87 result above predates this change. The original two errors now cause the audit to fail.
+
+|Seed|41 shots at 30 / 60 / 120 Hz|32 shots at 30 / 60 / 120 Hz|
+|---|---|---|
+|1729|18 / 18 / 18|14 / 14 / 14|
+|42|6 / 6 / 8|12 / 12 / 12|
+|2026|15 / 15 / 15|21 / 18 / 24|
+
+All 410 search predictions matched the observed cells and wall counts. Six losses occurred on 32/2026 before the third ranking won at each cadence. All 260 winning inputs then matched independently. Three of six board/seed combinations used different routes across cadences. For example, on 41/1729 turn 6, the rail was at 6.2769, 6.2488 and 6.2773. The corresponding selected angles were 29°, 27° and 29°. Each landed at 65. This comparison includes independently chosen inputs. It does not measure replay of a single input stream across different rates.
+
+For a combined QA bundle, use the clean Run-QA output directory as the parent of contacts/ and place the VerifyContacts output in contacts/regression and both matrix outputs in contacts/matrix. After device capture and the existing replay and casts gates, include the contacts argument in BundleQA.py. The bundler checks raw contact logs locally and exports selected events, replay CSVs and verdicts. The original pins remain in Git.

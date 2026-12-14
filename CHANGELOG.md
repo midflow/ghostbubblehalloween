@@ -25,3 +25,4 @@ Confirmed a second full replay pair, four Android campaign captures and four pra
 - Added Editor Physics2D search and an independent seven-win gate with 87 verified shots using only earned specials and original XML budgets.
 - Added separate checks for discovery versus live contacts, controlled cast coverage, Android replay rewards and Endless continuity. QA bundle revalidates supplied evidence.
 - Resolve simultaneous Special contacts by stable occupied cell ID in both Unity and the solver. Added strict contact checks, cadence and seed sweeps, and bounded alternate searches with fresh budgets and full loss traces.
+- Replayed all 18 winning cadence cases independently. Export per-shot evidence and winning routes, validate failed branches and share the bounded GBQA reconnection check across Android captures.

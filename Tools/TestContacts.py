@@ -27,3 +27,31 @@ with tempfile.TemporaryDirectory(dir='Builds') as temp:
             continue
         raise AssertionError(new)
 print('Rejected both historical contact errors, wrong banks, seed, cadence and missing prediction.')
+
+
+def check_failed_attempts(source):
+    # A later win must never conceal a bad contact or a new board in an earlier branch.
+    lines = source.read_text(errors='replace').splitlines()
+    check(source,2026,30,attempts=3)
+    first = lines.index('CONTACT_CASE level=32 seed=2026 fps=30 scale=1 budget=25')
+    end = next(i for i in range(first,len(lines)) if lines[i].startswith('WIN_RUN ') and lines[i].endswith('result=Lose'))
+    with tempfile.TemporaryDirectory(dir='Builds') as temp:
+        test = Path(temp)/'matrix.log'
+        test.with_suffix('.exit').write_text('0')
+        for prefix, marker, value in [('CONTACT_PLAN ', 'cell=', 'cell=99'),
+                                      ('WIN_RUN ', 'shots=25/25', 'shots=25/26'),
+                                      ('WIN_STEP ', 'turn=1 ', 'turn=9 ')]:
+            index = next(i for i in range(first,end+1) if lines[i].startswith(prefix))
+            changed = lines.copy()
+            changed[index] = changed[index].replace(marker,value,1)
+            test.write_text('\n'.join(changed))
+            try:
+                check(test,2026,30,attempts=3)
+            except ValueError:
+                continue
+            raise AssertionError(marker)
+    print('Rejected corrupted prediction, budget and turn on an unsuccessful search attempt.')
+
+
+if len(sys.argv)==3:
+    check_failed_attempts(Path(sys.argv[2]))

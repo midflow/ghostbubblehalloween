@@ -57,27 +57,40 @@ def check(log, seed, fps, levels=(41,32), scale=1, verify=False, attempts=1):
     return steps
 
 
+def winning_steps(steps):
+    winners = []
+    attempt = []
+    for step in steps:
+        attempt.append(step)
+        if step.endswith(',Win'):
+            winners.extend(attempt)
+            attempt = []
+        elif step.endswith(',Lose'):
+            attempt = []
+    return winners
+
+
 def matrix(folder, replay=False):
     replayed = 0
     count = 0
     for seed in (1729,42,2026):
+        routes = {41: [], 32: []}
         for fps in (30,60,120):
             steps = check(folder/f's{seed}f{fps}.log',seed,fps,attempts=3)
             print(f'seed={seed} fps={fps} verified {len(steps)} contacts across 41 and 32')
             count += len(steps)
             if replay:
                 observed = check(folder/'playback'/f's{seed}f{fps}.log',seed,fps,verify=True)
-                winners = []
-                attempt = []
-                for step in steps:
-                    attempt.append(step)
-                    if step.endswith(',Win'):
-                        winners.extend(attempt)
-                        attempt = []
-                    elif step.endswith(',Lose'):
-                        attempt = []
+                winners = winning_steps(steps)
                 require(observed==winners, f'{seed}/{fps} playback drift')
                 replayed += len(observed)
+                for level, runs in routes.items():
+                    runs.append([s for s in observed if s.startswith(f'WIN_STEP level={level} ')])
+        if replay:
+            for level, runs in routes.items():
+                first = next((n for n, rows in enumerate(zip(*runs),1) if len(set(rows))>1), None)
+                print(f'seed={seed} level={level} winning lengths at 30/60/120 Hz: '
+                      f'{[len(r) for r in runs]}, first differing step: {first}')
     if replay:
         print(f'{replayed} independently replayed winning shots.')
     print(f'{count} contacts including unsuccessful attempts, 18 wins, no contact or wall-count drift.')
@@ -94,6 +107,6 @@ if __name__ == '__main__':
     elif len(sys.argv)==2:
         matrix(Path(sys.argv[1]))
     else:
-        a,b = (check(Path(p),1729,60,LEVELS,2,verify) for p,verify in zip(sys.argv[1:3],(False,True)))
-        require(a==b, 'Discovery and independent replay differ')
-        print(f'{len(a)} matching predictions and independently replayed shots.')
+        a,b = (check(Path(p),1729,60,LEVELS,2,verify,1 if verify else 3) for p,verify in zip(sys.argv[1:3],(False,True)))
+        require(winning_steps(a)==b, 'Discovery and independent replay differ')
+        print(f'{len(a)} matching discovery predictions and {len(b)} independently replayed winning shots.')
