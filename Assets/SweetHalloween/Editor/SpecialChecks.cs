@@ -82,6 +82,23 @@ public static class SpecialChecks
             Check(!ChallengeRun.Active && PlayerPrefs.GetInt("OpenLevel", -1) == previous, "campaign selection preserved");
         }
 #endif
+        foreach (var mode in new[] { ChallengeMode.Rescue, ChallengeMode.Precision, ChallengeMode.Boss, ChallengeMode.Endless })
+        {
+            var boards = new System.Collections.Generic.HashSet<string>();
+            int count = mode == ChallengeMode.Boss ? 15 : 30;
+            Check(ChallengeRules.Count(mode) == count, "stage count");
+            for (int stage = 1; stage <= count; stage++)
+            {
+                var rules = new ChallengeRules(mode, stage);
+                var xml = new System.Xml.XmlDocument();
+                xml.LoadXml(Resources.Load<TextAsset>("Levels/"+rules.Level).text);
+                var cells = xml.GetElementsByTagName("tile").Cast<System.Xml.XmlElement>()
+                    .Select(t=>int.Parse(t.GetAttribute("gid"))).ToArray();
+                Check(boards.Add(string.Join(",",cells)), "duplicate stage");
+                Check(rules.Stage.Covers.Keys.All(id=>cells[id] is >= 1 and <= 5), "invalid cover");
+                Check(cells.Count(v=>v is >= 1 and <= 5) >= 32, "insufficient colors");
+            }
+        }
         var rescue = new ChallengeRules(ChallengeMode.Rescue, 1);
         Check(rescue.Stage.Covers.Count == 3 && rescue.Goal.Amount == 3, "prisoners");
         rescue.Stage.Break(41);

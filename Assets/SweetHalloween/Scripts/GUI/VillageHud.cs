@@ -80,7 +80,13 @@ public sealed partial class VillageScreen
         bool classic = LevelData.mode != ModeGame.Rounded;
         var goalFace = Face("Capsule",top,-255,0,276,102);
         Picture(top,classic && !ChallengeRun.Active ? "star_gold" : "character_boo_happy",-334,0,65);
-        string goal = ChallengeRun.Active ? ChallengeRun.Mode.ToString() :
+        string goal = ChallengeRun.Active ? ChallengeRun.Mode switch
+        {
+            ChallengeMode.Rescue => L("Rescue","Cứu ma"),
+            ChallengeMode.Precision => L("Precision","Chính xác"),
+            ChallengeMode.Boss => L("Boss","Trùm"),
+            _ => L("Endless","Vô tận")
+        } :
             classic ? L("Stars","Thu sao") : L("Rescue","Cứu Boo");
         goalTitle = Label(top,goal,-224,2,30,142,Gold);
         var goals = game.creatorBall.Board.Stage.Goals;
@@ -98,11 +104,8 @@ public sealed partial class VillageScreen
         score = Label(top,"",0,0,40,220);
         Face("Capsule",top,194,0,176,82);
         objective = Label(top,"",194,1,32,131,Mint);
-        ActionButton(top,L("Pause","Tạm dừng"),337,0,102,()=>{
-            if (GamePlay.Instance.GameStatus != GameState.Playing) return;
-            settings.ShowSettings(settings.gameObject);
-            Settings();
-        },false,102,"Round","pause");
+        ActionButton(top,L("Pause","Tạm dừng"),337,0,102,PauseGame,false,102,"Round","pause");
+        ActionButton(top,"!",337,-109,96,()=>Brief(false),false,96,"Round");
         var bottom = Node(page,"Pouch",0,78,800,114);
         bottom.anchorMin = bottom.anchorMax = new Vector2(.5f,0);
         Face("Capsule",bottom,-257,0,265,103);
@@ -118,14 +121,7 @@ public sealed partial class VillageScreen
         }
         hint = Node(page,"Aim tip",0,219,760,151);
         Face("Capsule",hint,0,0,791,166).raycastTarget = true;
-        string tip = ChallengeRun.Mode switch
-        {
-            ChallengeMode.Boss => L("Deal 36 damage. A shield appears every third shot.","Gây 36 sát thương. Khiên xuất hiện mỗi 3 lượt."),
-            ChallengeMode.Endless => L("Clear the quota to advance to the next wave.","Đạt mục tiêu để sang đợt mới."),
-            ChallengeMode.Rescue => L("Break three webs to free the ghosts.","Phá ba mạng nhện để cứu ma."),
-            ChallengeMode.Precision => L("Collect 6 stars in 12 shots.","Thu 6 sao trong 12 lượt."),
-            _ => PreTutorial.TipFor(game.currentLevel)
-        };
+        string tip = Mechanic();
         Label(hint,tip,-67,0,27,525,Cream,109).textWrappingMode = TextWrappingModes.Normal;
         ActionButton(hint,"OK",286,0,137,()=>tutorial.Stop(),true);
         previousScore = previousTargets = inventory = -1;
@@ -133,42 +129,109 @@ public sealed partial class VillageScreen
         RefreshGame();
     }
 
+    bool introduced;
+    bool Freeze()
+    {
+        if (dialog || !settings || GamePlay.Instance.GameStatus != GameState.Playing) return false;
+        settings.ShowSettings(settings.gameObject);
+        return true;
+    }
+
+    void PauseGame()
+    {
+        if (Freeze()) PauseMenu();
+    }
+
+    string Mechanic() => ChallengeRun.Mode switch
+    {
+        ChallengeMode.Boss => L("Next shield in ","Khiên mới sau ")+(3-game.Session.Sequence%3)+L(" shots. Deal damage by clearing bubbles."," lượt. Xóa bóng để gây sát thương."),
+        ChallengeMode.Endless => L("Clear the quota to advance to the next wave.","Đạt mục tiêu để sang đợt mới."),
+        ChallengeMode.Rescue => L("Break webs to free the ghosts.","Phá mạng nhện để cứu ma."),
+        ChallengeMode.Precision => L("Collect six stars within the shot limit.","Thu sáu sao trong giới hạn lượt."),
+        _ => LevelData.mode == ModeGame.Rounded ? L("Free Boo from the rotating board.","Giải cứu Boo khỏi bàn xoay.") :
+            L("Match three bubbles and collect six stars.","Ghép ba bóng và thu sáu sao.")
+    };
+
+    void Brief(bool opening)
+    {
+        if (!Freeze()) return;
+        introduced = true;
+        string title = ChallengeRun.Active ? goalTitle.text+" "+ChallengeRun.Wave : L("Level ","Màn ")+game.currentLevel;
+        Modal(title);
+        backAction = CloseMagic;
+        string targets = goalTitle.text+"  "+objective.text;
+        var goals = game.creatorBall.Board.Stage.Goals;
+        if (!ChallengeRun.Active && goals.Count > 0)
+        {
+            targets = "";
+            foreach (var goal in goals) targets += GoalName(goal)+"  "+goal.Progress+"/"+goal.Amount+"\n";
+        }
+        Label(dialog,targets,0,205,33,605,Gold,190).textWrappingMode = TextWrappingModes.Normal;
+        Label(dialog,shots.text,0,51,36);
+        Label(dialog,Mechanic(),0,-97,29,584,Cream,185).textWrappingMode = TextWrappingModes.Normal;
+        ActionButton(dialog,opening ? L("Start","Bắt đầu") : L("Continue","Tiếp tục"),0,-307,510,CloseMagic,true);
+#if DEVELOPMENT_BUILD
+        Debug.Log($"GB_BRIEF mode={ChallengeRun.Mode} level={game.currentLevel} opening={opening} shots={LevelData.LimitAmount}");
+#endif
+    }
+
     void OpenMagic()
     {
-        if (ChallengeRun.Active || game.Session.Phase != ShotPhase.Ready ||
-            GamePlay.Instance.GameStatus != GameState.Playing || Grid.waitForAnim ||
-            game.creatorBall.Moving || InitScript.Instance.BoostActivated) return;
-        settings.ShowSettings(settings.gameObject);
-        Modal(L("Ghost magic","Phép thuật"));
-        var player = Progress.Current;
-        Label(dialog,L("Energy  ","Năng lượng  ")+player.energy+L("   •   Cost  ","   •   Phí  ")+Progress.MagicCost,0,285,30);
-        Label(dialog,L("First clears give energy. Tap a spell to arm it.","Thắng màn mới để nhận năng lượng. Chạm để chọn phép."),0,222,23);
-        bool space = game.Specials[1] == SpecialKind.None || game.Specials[0] == SpecialKind.None;
-        for (int i=0; i<Companions.Length; i++)
+        if (ChallengeRun.Active || !Freeze()) return;
+        Help(true);
+    }
+
+    void Help(bool magic)
+    {
+        Modal(L("Help","Trợ giúp"));
+        backAction = CloseMagic;
+        ActionButton(dialog,L("Ghost Magic","Phép thuật"),-152,265,291,()=>Help(true),magic);
+        ActionButton(dialog,L("Boosters","Trợ lực"),152,265,291,()=>Help(false),!magic);
+        bool ready = game.Session.Phase == ShotPhase.Ready && !Grid.waitForAnim && !game.creatorBall.Moving &&
+            !InitScript.Instance.BoostActivated && !game.Specials.Pending;
+        var status = Label(dialog,ready ? "" : L("Finish the current shot first","Hãy hoàn tất lượt bắn trước"),0,-311,24,622,Gold);
+        if (magic)
         {
-            int index = i;
-            bool unlocked = (player.albumMask & (1 << i)) != 0;
-            var button = ActionButton(dialog,Companions[i]+" • "+Profile.Spell(i),i%2==0?-161:161,137-i/2*107,307,()=>{
-                if (Progress.PrepareSpell(index)) CloseMagic();
-                else Label(dialog,L("Cannot save yet. Try after a shot.","Chưa thể lưu. Hãy thử sau một lượt."),0,-325,22,600,Gold);
-            });
-            button.interactable = space && unlocked && player.energy >= Progress.MagicCost;
+            int id = Progress.Companion;
+            bool space = game.Specials[1] == SpecialKind.None || game.Specials[0] == SpecialKind.None;
+            int cost = Progress.MagicCost;
+            int energy = Progress.Current.energy;
+            Label(dialog,Companions[id]+" • "+Ability(id),0,135,28,612);
+            Label(dialog,L("Energy  ","Năng lượng  ")+energy+L("   Cost  ","   Phí  ")+cost,0,44,29,585,Mint);
+            Label(dialog,L("Earn energy on first clears. Choose a companion in the album.","Thắng màn mới để lấy năng lượng. Chọn ma trong bộ sưu tập."),0,-65,25,570,Cream,121).textWrappingMode = TextWrappingModes.Normal;
+            if (ready && (!space || energy < cost)) status.text = !space ? L("Pouch full","Túi đầy") : L("Need more energy","Thiếu năng lượng");
+            ActionButton(dialog,L("Confirm spell","Xác nhận phép"),0,-205,504,()=>{
+                if (Progress.PrepareSpell(id)) CloseMagic();
+                else status.text = L("Cannot save yet","Chưa thể lưu");
+            },true).interactable = ready && space && energy >= cost;
         }
-        Label(dialog,L("Owned boosters","Trợ giúp đã có"),0,-162,26,580,Gold);
-        string[] labels = {"+5",L("Color","Màu"),L("Fire","Lửa")};
-        for (int i=0; i<3; i++)
+        else
         {
-            var kind = (BoostType)i;
-            int count = PlayerPrefs.GetInt(kind.ToString());
+            string[] names = { L("Add five shots","Thêm năm lượt"),L("Color ball","Bóng màu"),L("Fire ball","Bóng lửa") };
+            if (ready) status.text = L("Zero means none in inventory","Số 0 nghĩa là đã hết");
+            for (int i=0;i<3;i++)
+            {
+                var kind = (BoostType)i;
+                int count = PlayerPrefs.GetInt(kind.ToString());
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (LevelData.TestWithoutBoosts) count = 0;
+                if (LevelData.TestWithoutBoosts) count = 0;
 #endif
-            ActionButton(dialog,labels[i]+" × "+count,(i-1)*210,-250,193,()=>{
-                InitScript.Instance.SpendBoost(kind);
-                CloseMagic();
-            }).interactable = count > 0;
+                string name = names[i];
+                ActionButton(dialog,name+" × "+count,0,110-i*140,527,()=>{
+                    Modal(name);
+                    backAction = ()=>Help(false);
+                    Label(dialog,L("Use one from inventory?","Dùng một vật phẩm?"),0,120,29);
+                    ActionButton(dialog,L("Confirm","Xác nhận"),0,-45,462,()=>{
+                        int before = PlayerPrefs.GetInt(kind.ToString());
+                        InitScript.Instance.SpendBoost(kind);
+                        if (before > 0 && PlayerPrefs.GetInt(kind.ToString()) == before-1) CloseMagic();
+                        else Help(false);
+                    },true);
+                    ActionButton(dialog,L("Cancel","Hủy"),0,-214,390,backAction);
+                }).interactable = ready && count > 0;
+            }
         }
-        ActionButton(dialog,L("Back","Quay lại"),0,-405,321,CloseMagic);
+        ActionButton(dialog,L("Back","Quay lại"),0,-418,321,CloseMagic);
     }
 
     void CloseMagic()
@@ -227,6 +290,9 @@ public sealed partial class VillageScreen
                 label.rectTransform.sizeDelta = new Vector2(123,50);
             }
         }
+        if (!introduced && !Application.isBatchMode && !tutorial.isActiveAndEnabled &&
+            game.Session.Phase == ShotPhase.Ready && !game.creatorBall.Moving && !Grid.waitForAnim)
+            Brief(true);
         if (dialog) return;
         if (ChallengeRun.Active)
         {
@@ -234,7 +300,9 @@ public sealed partial class VillageScreen
             Modal(ChallengeRun.Won ? L("Victory!","Chiến thắng!") : L("Run over","Kết thúc"));
             Picture(dialog,"character_boo_happy",0,171,285);
             Label(dialog,L("Score  ","Điểm  ")+points,0,-34,40);
-            ActionButton(dialog,L("Retry","Chơi lại"),0,-190,451,()=>StartMode(ChallengeRun.Mode),true,glyph:"retry");
+            if (ChallengeRun.Won && ChallengeRun.Wave < ChallengeRun.Unlocked(ChallengeRun.Mode))
+                ActionButton(dialog,L("Next","Tiếp theo"),0,179,410,()=>StartMode(ChallengeRun.Mode,ChallengeRun.Wave+1),true);
+            ActionButton(dialog,L("Retry","Chơi lại"),0,-190,451,()=>StartMode(ChallengeRun.Mode,ChallengeRun.Mode == ChallengeMode.Endless ? 1 : ChallengeRun.Wave),true,glyph:"retry");
             ActionButton(dialog,L("Home","Trang chủ"),0,-338,451,()=>Go("menu"),glyph:"home");
             return;
         }

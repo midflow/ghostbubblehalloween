@@ -4,7 +4,46 @@ public enum ChallengeMode { None, Rescue, Precision, Boss, Endless }
 
 public sealed class ChallengeRules
 {
-    static readonly int[] waves = { 1, 3, 7, 6, 8, 4, 10 };
+    // QA catalogue. Each row binds the original XML ID to three occupied cells.
+    static readonly (int level, int a, int b, int c)[] layouts =
+    {
+        (1, 12, 19, 27),
+        (3, 11, 33, 44),
+        (7, 9, 29, 40),
+        (6, 12, 36, 48),
+        (8, 15, 46, 61),
+        (4, 17, 52, 70),
+        (10, 19, 61, 90),
+        (11, 12, 50, 75),
+        (27, 146, 251, 303),
+        (28, 67, 206, 270),
+        (37, 79, 166, 211),
+        (42, 143, 319, 407),
+        (48, 46, 134, 195),
+        (56, 15, 58, 84),
+        (58, 13, 58, 80),
+        (60, 13, 51, 72),
+        (62, 12, 36, 50),
+        (64, 12, 40, 69),
+        (66, 10, 49, 71),
+        (68, 8, 29, 49),
+        (70, 18, 74, 113),
+        (72, 19, 71, 104),
+        (74, 19, 94, 125),
+        (76, 20, 78, 104),
+        (78, 16, 60, 86),
+        (80, 23, 80, 119),
+        (82, 14, 52, 80),
+        (84, 15, 84, 107),
+        (86, 29, 105, 157),
+        (87, 26, 85, 144)
+    };
+    public static int Count(ChallengeMode mode) => mode switch
+    {
+        ChallengeMode.Boss => 15,
+        ChallengeMode.Rescue or ChallengeMode.Precision or ChallengeMode.Endless => layouts.Length,
+        _ => 0
+    };
     public readonly ChallengeMode Mode;
     public readonly int Wave, Level, Shots;
     public readonly StageRules Stage;
@@ -27,16 +66,17 @@ public sealed class ChallengeRules
 
     public ChallengeRules(ChallengeMode mode, int wave)
     {
-        if (wave < 1 || (mode != ChallengeMode.Endless && wave != 1))
+        if (wave < 1 || (mode != ChallengeMode.Endless && wave > Count(mode)))
             throw new ArgumentOutOfRangeException(nameof(wave));
         Mode = mode;
         Wave = wave;
-        Level = 1;
+        var layout = layouts[(wave-1)%layouts.Length];
+        Level = layout.level;
         switch (mode)
         {
             case ChallengeMode.Rescue:
                 Shots = 15;
-                Stage = new StageRules("12:Web,27:Web,19:Web", "RescueGhosts:3");
+                Stage = new StageRules($"{layout.a}:Web,{layout.c}:Web,{layout.b}:Web", "RescueGhosts:3");
                 break;
             case ChallengeMode.Precision:
                 Shots = 12;
@@ -44,10 +84,9 @@ public sealed class ChallengeRules
                 break;
             case ChallengeMode.Boss:
                 Shots = 15;
-                Stage = new StageRules("12:Shield,19:Shield,27:Frozen", "DefeatBoss:36");
+                Stage = new StageRules($"{layout.a}:Shield,{layout.b}:Shield,{layout.c}:Frozen", "DefeatBoss:36");
                 break;
             case ChallengeMode.Endless:
-                Level = waves[(wave - 1) % waves.Length];
                 Shots = Math.Max(8, 15 - (wave - 1) / 2);
                 Stage = new StageRules("", "ClearBubbles:" + (12 + Math.Min(20, wave - 1)));
                 break;

@@ -17,7 +17,14 @@ for mode in Rescue Precision Boss Endless; do
     device shell input tap 490 989
     sleep 1
     device shell input tap 360 "$((420+125*index))"
+    if [[ "$mode" != Endless ]]; then
+        sleep 1
+        device shell input tap 360 716
+    fi
     sleep 5
+    device exec-out screencap -p > "$out/$mode-brief.png"
+    device shell input tap 360 910
+    sleep 1
     device exec-out screencap -p > "$out/$mode.png"
     for x in 350 430 346; do
         device shell input swipe 360 830 "$x" 300 360

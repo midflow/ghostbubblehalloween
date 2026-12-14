@@ -29,3 +29,6 @@ Confirmed a second full replay pair, four Android campaign captures and four pra
 - Isolated the archive filename from individual contact evidence filenames during packaging.
 - Precompute the vertical scroll endpoint from the legacy 30 Hz curve. Added a frozen cross-cadence gate for 41 and 32, three seeds and 30/60/120 Hz, with filtered QA evidence.
 - Cross-check full runtime event streams and earned awards across cadences. Verify pre-fix and post-fix input hashes in the QA bundle. Support the absolute evidence paths printed by Run-QA in replay scripts.
+
+## PRODUCT-05 · QA only
+- Added distinct challenge layout checks, isolated stage unlocks, live briefing, pause navigation, companion selection and confirmed inventory actions.

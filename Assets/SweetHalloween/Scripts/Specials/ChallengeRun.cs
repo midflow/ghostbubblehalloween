@@ -32,11 +32,14 @@ public static class ChallengeRun
         if (mode == LoadSceneMode.Single && scene.name != "game") End();
     }
 
-    public static void Begin(ChallengeMode mode)
+    static string Key(ChallengeMode mode) => "Practice.v1."+mode;
+    public static int Unlocked(ChallengeMode mode) => Mathf.Clamp(PlayerPrefs.GetInt(Key(mode),1),1,ChallengeRules.Count(mode));
+
+    public static void Begin(ChallengeMode mode, int stage = 1)
     {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         End();
-        rules = new ChallengeRules(mode, 1);
+        rules = new ChallengeRules(mode, stage);
         SceneManager.sceneLoaded += SceneChanged;
 #else
         throw new InvalidOperationException("Challenges require a QA build");
@@ -59,6 +62,11 @@ public static class ChallengeRun
             rules = new ChallengeRules(Mode, Wave + 1);
             SceneManager.LoadSceneAsync("game");
             return;
+        }
+        if (won && !Application.isBatchMode && Wave == Unlocked(Mode) && Wave < ChallengeRules.Count(Mode))
+        {
+            PlayerPrefs.SetInt(Key(Mode),Wave+1);
+            PlayerPrefs.Save();
         }
         Won = won;
         Finished = true;

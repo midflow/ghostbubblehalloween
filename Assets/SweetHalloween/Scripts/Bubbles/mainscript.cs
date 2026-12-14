@@ -370,12 +370,6 @@ public class mainscript : MonoBehaviour {
 			GetComponent<AudioSource>().volume = 0;
 		if(!noSound)
 			GetComponent<AudioSource>().volume = 0.5f;
-        if (Input.GetKeyDown(KeyCode.Escape))
-        {
-            Application.Quit();
-            //			GameObject.Find("PauseButton").GetComponent<clickButton>().OnMouseDown();
-        }
-
         if (GamePlay.Instance.GameStatus == GameState.Playing)
         {
             if (PendingImpact != null) PendingImpact.FlushSpecialContact();

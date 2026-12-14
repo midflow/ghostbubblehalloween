@@ -134,6 +134,25 @@ namespace GhostBubble
             return false;
         }
 
+        public static int UnlockTokens => config.unlockTokens;
+        public static int UnlockCoins => config.unlockCoins;
+        public static int Companion
+        {
+            get
+            {
+                int id = PlayerPrefs.GetInt("Village.Companion");
+                return Owns(id) ? id : 0;
+            }
+        }
+        public static bool Owns(int id) => (uint)id < 6 && (Current.albumMask & (1 << id)) != 0;
+        public static bool Select(int id)
+        {
+            if (!Owns(id)) return false;
+            PlayerPrefs.SetInt("Village.Companion", id);
+            PlayerPrefs.Save();
+            return true;
+        }
+
         public static int MagicCost => config.magicCost;
 
         public static bool PrepareSpell(int ghost)

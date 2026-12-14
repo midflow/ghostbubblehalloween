@@ -54,6 +54,7 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     void Start()
     {
+        ApplyAudio();
         scene = gameObject.scene.name;
         cam = Camera.main;
         canvas = GetComponent<Canvas>();
@@ -125,6 +126,7 @@ public sealed partial class VillageScreen : MonoBehaviour
     void ScaleArt()
     {
         float factor = root.rect.height / 1400f;
+        if (Input.GetKeyDown(KeyCode.Escape)) { HandleBack(); return; }
         if (hero) hero.localScale = Vector3.one * Mathf.Min(.99f,factor*1.12f);
         foreach (var tile in tiles)
             tile.localScale = Vector3.one * Mathf.Clamp(factor,.94f,1.24f);
@@ -277,18 +279,36 @@ public sealed partial class VillageScreen : MonoBehaviour
     void Modes()
     {
         Modal(L("Practice","Luyện tập"));
-        string[] names = { "Ghost Rescue", "Precision Puzzle", "Boss Battle", "Endless Survival" };
+        string[] names = { L("Ghost Rescue","Cứu ma"), L("Precision Puzzle","Chính xác"), L("Boss Battle","Đấu trùm"), L("Endless Survival","Vô tận") };
         for (int i=0;i<names.Length;i++)
         {
             var mode = (ChallengeMode)(i+1);
-            ActionButton(dialog,names[i],0,244-139*i,540,()=>StartMode(mode));
+            string title = names[i];
+            string count = mode == ChallengeMode.Endless ? "∞" : ChallengeRun.Unlocked(mode)+"/"+ChallengeRules.Count(mode);
+            ActionButton(dialog,title+" • "+count,0,244-139*i,540,()=>{
+                if (mode == ChallengeMode.Endless) StartMode(mode);
+                else ChooseStage(mode,title,ChallengeRun.Unlocked(mode));
+            });
         }
         ActionButton(dialog,L("Back","Quay lại"),0,-375,316,Build);
     }
 
-    void StartMode(ChallengeMode mode)
+    void ChooseStage(ChallengeMode mode,string title,int stage)
     {
-        ChallengeRun.Begin(mode);
+        Modal(title);
+        backAction = Modes;
+        int max = ChallengeRun.Unlocked(mode);
+        Label(dialog,L("QA stages • Win to unlock","Màn thử • Thắng để mở khóa"),0,224,29,560,Gold);
+        Label(dialog,stage+" / "+ChallengeRules.Count(mode),0,86,42);
+        ActionButton(dialog,"<",-222,86,105,()=>ChooseStage(mode,title,stage-1),enabled:stage>1);
+        ActionButton(dialog,">",222,86,105,()=>ChooseStage(mode,title,stage+1),enabled:stage<max);
+        ActionButton(dialog,L("Play","Chơi"),0,-87,500,()=>StartMode(mode,stage),true,glyph:"play");
+        ActionButton(dialog,L("Back","Quay lại"),0,-287,388,Modes);
+    }
+
+    void StartMode(ChallengeMode mode,int stage=1)
+    {
+        ChallengeRun.Begin(mode,stage);
         Go("game");
     }
 
@@ -381,6 +401,7 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     void Modal(string title)
     {
+        backAction = null;
         ResetPanel(ref dialog);
         dialog = Node(root,"Dialog",0,0,720,1100);
         Dim(dialog);
@@ -408,9 +429,10 @@ public sealed partial class VillageScreen : MonoBehaviour
         {
             int index=i;
             bool unlocked = (p.albumMask & (1<<i)) != 0;
-            ActionButton(dialog,names[i]+(unlocked ? "  +" : ""),i%2==0?-154:154,164-i/2*117,283,()=>{Progress.Unlock(index);Collection();},unlocked).interactable = !unlocked;
+            string state = i == Progress.Companion ? L("Active","Đã chọn") : unlocked ? L("Owned","Đã có") : L("Locked","Khóa");
+            ActionButton(dialog,names[i]+" • "+state,i%2==0?-154:154,164-i/2*117,296,()=>Detail(index),i == Progress.Companion);
         }
-        Label(dialog,L("Unlock • 4 tokens + 60 coins","Mở khóa • 4 thẻ + 60 xu"),0,-139,24,604,Gold);
+        Label(dialog,UnlockCost(),0,-139,24,604,Gold);
         Label(dialog,L("Achievements  ","Thành tích  ")+p.AchievementCount+" / 36",0,-193,28);
         Label(dialog,L("Best score  ","Kỷ lục  ")+p.bestScore,0,-258,28);
         ActionButton(dialog,L("Back","Quay lại"),0,-385,308,Build);
@@ -418,23 +440,23 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     void Settings()
     {
-        Modal(game ? L("Paused","Tạm dừng") : L("Settings","Cài đặt"));
+        Modal(L("Settings","Cài đặt"));
+        backAction = game ? PauseMenu : Build;
         string[] keys = {"Music","Sound","Haptic","ReducedMotion","Language"};
         string[] names = {L("Music","Nhạc"),L("Sound","Âm thanh"),L("Haptic","Rung"),L("Reduced motion","Giảm chuyển động"),"English / Tiếng Việt"};
         for (int i=0;i<keys.Length;i++)
         {
             string key = keys[i];
             bool on = PlayerPrefs.GetInt(key,i<3 ? 1:0)==1;
-            string suffix = i==4 ? "" : on ? L("   On","   Bật") : L("   Off","   Tắt");
+            string suffix = i==4 ? (Vietnamese ? "VI" : "EN") : on ? L("   On","   Bật") : L("   Off","   Tắt");
             var row = ActionButton(dialog,names[i],0,267-114*i,550,()=>{
                 PlayerPrefs.SetInt(key,on ? 0 : 1);
                 PlayerPrefs.Save();
-                if (key=="Music" && GameObject.Find("Music") is GameObject player) player.GetComponent<AudioSource>().volume = on ? 0 : 1;
-                if (key=="Sound") SoundBase.Instance.GetComponent<AudioSource>().volume = on ? 0 : 1;
-                Progress.Save();
+                ApplyAudio();
+                if (!ChallengeRun.Active) Progress.Save();
                 Settings();
             });
-            if (i < 4)
+            if (i < keys.Length)
             {
                 var title = Caption(row.transform);
                 title.alignment = TextAlignmentOptions.MidlineLeft;
@@ -443,11 +465,24 @@ public sealed partial class VillageScreen : MonoBehaviour
                 Label(row.transform,suffix.Trim(),153,3,34,105,on ? Mint : Cream);
             }
         }
-        ActionButton(dialog,game ? L("Resume","Tiếp tục") : L("Done","Xong"),0,-307,509,()=>{
-            if (game) settings.gameObject.SetActive(false);
-            Build();
-        },true);
-        if (game) ActionButton(dialog,ChallengeRun.Active ? L("Exit","Thoát") : L("Save & exit","Lưu và thoát"),0,-425,398,()=>{
+        ActionButton(dialog,L("Done","Xong"),0,-307,509,backAction,true);
+    }
+
+    void PauseMenu()
+    {
+        Modal(L("Paused","Tạm dừng"));
+        backAction = ResumeGame;
+        ActionButton(dialog,L("Settings","Cài đặt"),0,188,509,Settings,glyph:"settings");
+        ActionButton(dialog,ChallengeRun.Active ? L("Home","Trang chủ") : L("Save & Home","Lưu về trang chủ"),0,45,509,()=>{
+            if (ChallengeRun.Active)
+            {
+                Modal(L("Leave run?","Bỏ lượt chơi?"));
+                backAction = PauseMenu;
+                Label(dialog,L("Run progress will be lost.","Tiến trình lượt này sẽ mất."),0,120,30);
+                ActionButton(dialog,L("Home","Trang chủ"),0,-50,450,()=>Go("menu"));
+                ActionButton(dialog,L("Cancel","Hủy"),0,-225,450,PauseMenu,true);
+                return;
+            }
             if (!ChallengeRun.Active)
             {
                 var old = Progress.Current.session;
@@ -461,12 +496,82 @@ public sealed partial class VillageScreen : MonoBehaviour
             settings.gameObject.SetActive(false);
             Go("menu");
         });
-        else Label(dialog,L("Offline   •   Saves on this device","Ngoại tuyến   •   Lưu trên thiết bị"),0,-424,24);
+        ActionButton(dialog,L("Resume","Tiếp tục"),0,-307,509,ResumeGame,true);
+    }
+
+    System.Action backAction;
+    void ResumeGame()
+    {
+        settings.gameObject.SetActive(false);
+        Build();
+    }
+
+    static void ApplyAudio()
+    {
+        InitScript.music = PlayerPrefs.GetInt("Music",1)!=0;
+        InitScript.sound = PlayerPrefs.GetInt("Sound",PlayerPrefs.GetInt("noSound")==1 ? 0 : 1)!=0;
+        if (mainscript.Instance) mainscript.Instance.noSound = !InitScript.sound;
+        foreach (var src in FindObjectsByType<AudioSource>(FindObjectsInactive.Include,FindObjectsSortMode.None))
+        {
+            bool music = src.name == "Music";
+            src.mute = !(music ? InitScript.music : InitScript.sound);
+            if (music || (SoundBase.Instance && src.gameObject == SoundBase.Instance.gameObject))
+                src.volume = src.mute ? 0 : 1;
+        }
+#if DEVELOPMENT_BUILD
+        Debug.Log($"GB_OPTIONS music={InitScript.music} sound={InitScript.sound} haptic={PlayerPrefs.GetInt("Haptic",1)} reduced={Reduced} vi={Vietnamese}");
+#endif
+    }
+
+    void OnApplicationPause(bool paused)
+    {
+        if (!paused && canvas) ApplyAudio();
+    }
+
+    string UnlockCost() => L("Unlock • ","Mở khóa • ")+Progress.UnlockTokens+L(" tokens + "," thẻ + ")+Progress.UnlockCoins+L(" coins"," xu");
+
+    void Detail(int id)
+    {
+        Modal(Companions[id]);
+        backAction = Collection;
+        Picture(dialog,VillageArt.Special(Profile.Spell(id)),0,205,176);
+        Label(dialog,Ability(id),0,48,30,610);
+        bool owned = Progress.Owns(id);
+        bool enough = Progress.Current.tokens >= Progress.UnlockTokens && Progress.Current.coins >= Progress.UnlockCoins;
+        Label(dialog,owned ? L("Magic energy • ","Năng lượng • ")+Progress.MagicCost : UnlockCost(),0,-40,27,620,Gold);
+        var status = Label(dialog,owned || enough ? "" : L("Earn more tokens and coins","Cần thêm thẻ hoặc xu"),0,-117,24);
+        ActionButton(dialog,owned ? L("Select","Chọn") : L("Confirm unlock","Xác nhận mở khóa"),0,-221,506,()=>{
+            if (!Progress.Owns(id) && !Progress.Unlock(id)) { status.text = L("Unlock failed","Mở khóa thất bại"); return; }
+            if (Progress.Select(id)) Collection();
+        },true).interactable = owned || enough;
+        ActionButton(dialog,L("Back","Quay lại"),0,-370,350,Collection);
+    }
+
+    string Ability(int id) => id switch
+    {
+        0 => L("Ghost • phase through bubbles","Ma • xuyên bóng"),
+        1 => L("Rainbow • clear one color","Cầu vồng • xóa một màu"),
+        2 => L("Pumpkin • blast nearby bubbles","Bí ngô • nổ vùng lân cận"),
+        3 => L("Inferno • burn a path","Lửa • đốt xuyên đường bắn"),
+        4 => L("Rocket • clear a line","Tên lửa • quét một hàng"),
+        _ => L("Thunder • chain lightning","Sấm • sét liên hoàn")
+    };
+
+    void HandleBack()
+    {
+        if (dialog)
+        {
+            if (backAction != null) backAction();
+            else if (!game) Build();
+        }
+        else if (game) PauseGame();
+        else if (scene == "map") Go("menu");
     }
 
     void LateUpdate()
     {
         if (loading) return;
+        if (Input.GetKeyDown(KeyCode.Escape)) { HandleBack(); return; }
         if (hero) hero.anchoredPosition = Vector2.up * (Reduced ? 0 : 7*Mathf.Sin(Time.unscaledTime*2f));
         if (lives && previousLives != InitScript.Lifes)
             lives.text = (previousLives = InitScript.Lifes)+" / "+InitScript.CapOfLife;
