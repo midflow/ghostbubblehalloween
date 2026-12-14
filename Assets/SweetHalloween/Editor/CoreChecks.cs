@@ -12,6 +12,14 @@ internal static class CoreChecks
 
     public static void Run()
     {
+        Check(creatorBall.ScrollLimit(-.2f,-3f)==0f && creatorBall.ScrollLimit(0f,-.5f)==0f,
+            "rail at stop must not drift");
+        Check(creatorBall.ScrollLimit(-.2f,1f)==1f && creatorBall.ScrollLimit(3f,-1f)==1f,
+            "upward and short scrolls");
+        Check(Mathf.Abs(14.9629f-9.28f*creatorBall.ScrollLimit(14.9629f-6.28f,-9.28f)-6.2769f)<.0001f,
+            "41 legacy settled rail");
+        Check(Mathf.Abs(15.5429f-12.18f*creatorBall.ScrollLimit(15.5429f-6.28f,-12.18f)-6.1254f)<.0001f,
+            "32 legacy settled rail");
         var group = new List<int>();
         foreach (var hits in new[] { new[]{31,31,30}, new[]{180,180,169,169,169} })
         {

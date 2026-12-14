@@ -191,6 +191,27 @@ public class creatorBall : MonoBehaviour
         StartCoroutine( MoveUpDownCor() );
     }
 
+    // Preserve the settled positions of the original 30 Hz curve. Its first
+    // speed increment preceded the t=0 sample. Rendering only interpolates
+    // up to the precomputed endpoint, never deciding which step stops play.
+    const float ScrollHz = 30f;
+    static float ScrollFraction(float seconds) =>
+        Mathf.Clamp01(seconds / (.5f + (seconds + 1f / ScrollHz) / 1.5f));
+
+    public static float ScrollLimit(float railAboveStop, float displacement)
+    {
+        if (displacement >= 0f) return 1f;
+        if (railAboveStop <= 0f) return 0f;
+        if (railAboveStop >= -displacement) return 1f;
+        // The curve reaches 1 at 1.5 seconds plus two reference ticks.
+        for (int tick = 1; tick <= 47; tick++)
+        {
+            float fraction = ScrollFraction(tick / ScrollHz);
+            if (railAboveStop + displacement * fraction <= 0f) return fraction;
+        }
+        return 1f;
+    }
+
     IEnumerator MoveUpDownCor( bool inGameCheck = false )
     {
         Moving = true;
@@ -241,20 +262,16 @@ public class creatorBall : MonoBehaviour
             float startTime = Time.time;
             Vector3 startPos = Meshes.transform.position;
             float startLayoutOffset = game.BoardLayoutOffset;
-            float speed = 0.5f;
-            float distCovered = 0;
-            while( distCovered < 1 )
+            float limit = inGameCheck
+                ? ScrollLimit(game.TopBorder.transform.position.y - (5.5f + startLayoutOffset), targetY)
+                : 1f;
+            float progress = 0f;
+            while (progress < limit)
             {
-           //                     print( table.Count );
-                speed += Time.deltaTime / 1.5f;
-                distCovered = ( Time.time - startTime ) / speed;
+                progress = Mathf.Min(limit, ScrollFraction(Time.time - startTime));
                 Vector3 layoutDelta = Vector3.up * (game.BoardLayoutOffset - startLayoutOffset);
-                Meshes.transform.position = Vector3.Lerp(startPos, targetPos, distCovered) + layoutDelta;
+                Meshes.transform.position = Vector3.Lerp(startPos, targetPos, progress) + layoutDelta;
                 yield return null;
-                if( startPos.y > targetPos.y )
-                {
-                    if( game.TopBorder.transform.position.y <= 5.5f + game.BoardLayoutOffset && inGameCheck ) break;
-                }
             }
         }
 

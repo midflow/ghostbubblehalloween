@@ -75,7 +75,7 @@ for log in ['edit.log','play.log','campaign.stdout','solver.txt']:
                   if re.match(r'^(RESUME_CHECK|CORE_CHECKS|PROGRAM_CHECKS|SPECIAL_CHECKS|PROGRESS_CHECKS|CAMPAIGN_SMOKE|Validated |Campaign solver audit|VILLAGE_ART)',s))
 put('evidence/gates.txt','\n'.join(checks),'Run-QA.sh')
 for key in sys.argv[2:]:
-    if key == 'contacts':
+    if key in ('contacts','cadence'):
         continue
     if not re.fullmatch('[a-zA-Z0-9]+',key):
         raise ValueError(key)
@@ -113,6 +113,29 @@ if 'wins' in sys.argv[2:]:
     put('evidence/wins/check.txt',output,'revalidated during packaging')
     for path in sorted(Path('Tools/Campaign/UnityWins').glob('*-1729.csv')):
         put('evidence/wins/'+path.name,path.read_bytes(),'Unity winning inputs at '+head)
+if 'cadence' in sys.argv[2:]:
+    folder = root/'cadence'
+    output = subprocess.check_output([sys.executable,'-B','Tools/TestCadence.py',folder], text=True)
+    put('evidence/cadence/results.txt',output,'frozen route checks at packaging')
+    for path in sorted(Path('Tools/Campaign/CadenceInputs').glob('*.csv')):
+        put('evidence/cadence/inputs/'+path.name,path.read_bytes(),'frozen 30 Hz route at '+head)
+    for seed in (1729,42,2026):
+        for fps in (30,60,120):
+            src = folder/f's{seed}f{fps}.log'
+            events = [line for line in src.read_text(errors='replace').splitlines()
+                      if line.startswith(('CONTACT_', 'WIN_', 'SHOT level=', 'CAMPAIGN_SMOKE result='))]
+            put('evidence/cadence/'+src.stem+'.txt','exit '+src.with_suffix('.exit').read_text()+
+                '\n'.join(events),'filtered fixed-input replay '+runtime)
+    baseline = folder/'before'
+    if baseline.exists():
+        ref = (baseline/'source.txt').read_text().strip()
+        if not re.fullmatch('[0-9a-f]{40}',ref):
+            raise ValueError('Unknown pre-fix revision')
+        for src in sorted(baseline.glob('s*f*.log')):
+            events = [line for line in src.read_text(errors='replace').splitlines()
+                      if line.startswith(('WIN_AIM ', 'WIN_STEP ', 'WIN_RUN ', 'InvalidDataException: Expected '))]
+            put('evidence/cadence/before/'+src.stem+'.txt','exit '+src.with_suffix('.exit').read_text()+
+                '\n'.join(events),'pre-fix replay '+ref)
 if 'contacts' in sys.argv[2:]:
     # Re-run all evidence checks against raw logs. Never copy raw Editor output.
     folder = root/'contacts'

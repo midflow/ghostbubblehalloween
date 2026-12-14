@@ -27,3 +27,4 @@ Confirmed a second full replay pair, four Android campaign captures and four pra
 - Resolve simultaneous Special contacts by stable occupied cell ID in both Unity and the solver. Added strict contact checks, cadence and seed sweeps, and bounded alternate searches with fresh budgets and full loss traces.
 - Replayed all 18 winning cadence cases independently. Export per-shot evidence and winning routes, validate failed branches and share the bounded GBQA reconnection check across Android captures.
 - Isolated the archive filename from individual contact evidence filenames during packaging.
+- Precompute the vertical scroll endpoint from the legacy 30 Hz curve. Added a frozen cross-cadence gate for 41 and 32, three seeds and 30/60/120 Hz, with filtered QA evidence.
