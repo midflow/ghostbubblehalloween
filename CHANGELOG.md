@@ -34,3 +34,5 @@ Confirmed a second full replay pair, four Android campaign captures and four pra
 - Added distinct challenge layout checks, isolated stage unlocks, live briefing, pause navigation, companion selection and confirmed inventory actions.
 
 - Unified legacy audio startup, removed duplicate Back handling during layout and instrumented QA interactions.
+
+- Isolated asynchronous prediction scenes, added back-to-back probe and variable pacing regressions, challenge-only restart and settings-only writes.

@@ -88,23 +88,28 @@ namespace GhostBubble
             }
         }
 
-        public static bool Save()
+        public static bool Save() => !ChallengeRun.Active && WriteProfile(false);
+        public static bool SaveSettings() => WriteProfile(true);
+
+        static bool WriteProfile(bool settingsOnly)
         {
-            if (ChallengeRun.Active) return false;
             Initialize();
             if (Isolated) return true;
             if (store == null) return false;
             try
             {
-                profile.gems = PlayerPrefs.GetInt("Gems", 5);
-                profile.lives = PlayerPrefs.GetInt("Lifes", 5);
-                long.TryParse(PlayerPrefs.GetString("NextLifeUtc"), out profile.lifeDeadline);
+                if (!settingsOnly)
+                {
+                    profile.gems = PlayerPrefs.GetInt("Gems", 5);
+                    profile.lives = PlayerPrefs.GetInt("Lifes", 5);
+                    long.TryParse(PlayerPrefs.GetString("NextLifeUtc"), out profile.lifeDeadline);
+                    for (int i = 0; i < 3; i++) profile.boosts[i] = Math.Max(0, PlayerPrefs.GetInt(BoostKeys[i]));
+                }
                 profile.music = PlayerPrefs.GetInt("Music", 1);
                 profile.sound = PlayerPrefs.GetInt("Sound", 1);
                 profile.haptic = PlayerPrefs.GetInt("Haptic", 1);
                 profile.reduced = PlayerPrefs.GetInt("ReducedMotion");
                 profile.language = PlayerPrefs.GetInt("Language");
-                for (int i = 0; i < 3; i++) profile.boosts[i] = Math.Max(0, PlayerPrefs.GetInt(BoostKeys[i]));
                 store.Save(profile);
                 SaveOk = true;
                 return true;

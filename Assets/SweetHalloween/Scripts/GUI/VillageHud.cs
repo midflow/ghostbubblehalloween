@@ -303,9 +303,10 @@ public sealed partial class VillageScreen
         {
             if (!ChallengeRun.Finished) return;
             Modal(ChallengeRun.Won ? L("Victory!","Chiến thắng!") : L("Run over","Kết thúc"));
-            Picture(dialog,"character_boo_happy",0,171,285);
+            bool next = ChallengeRun.Won && ChallengeRun.Wave < ChallengeRun.Unlocked(ChallengeRun.Mode);
+            if (!next) Picture(dialog,"character_boo_happy",0,171,285);
             Label(dialog,L("Score  ","Điểm  ")+points,0,-34,40);
-            if (ChallengeRun.Won && ChallengeRun.Wave < ChallengeRun.Unlocked(ChallengeRun.Mode))
+            if (next)
                 ActionButton(dialog,L("Next","Tiếp theo"),0,179,410,()=>StartMode(ChallengeRun.Mode,ChallengeRun.Wave+1),true);
             ActionButton(dialog,L("Retry","Chơi lại"),0,-190,451,()=>StartMode(ChallengeRun.Mode,ChallengeRun.Mode == ChallengeMode.Endless ? 1 : ChallengeRun.Wave),true,glyph:"retry");
             ActionButton(dialog,L("Home","Trang chủ"),0,-338,451,()=>Go("menu"),glyph:"home");

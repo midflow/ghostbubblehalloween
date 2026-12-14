@@ -26,6 +26,8 @@ internal static class UnityWinSearch
     static int Strategy => BaseStrategy + attempt;
     public static bool SearchAgain { get; private set; }
     static readonly int Seed = int.Parse(Option("-campaignSeed","1729"));
+    static readonly bool Variable = Args.Contains("-variableCadence");
+    static readonly int[] Pattern = {30,120,60,20,120,60};
     static readonly int Fps = int.Parse(Option("-contactFps","60"));
     static readonly bool Audit = Args.Contains("-auditContacts");
     static readonly int Scale = Args.Contains("-contactFps") ? 1 : 2;
@@ -132,7 +134,10 @@ internal static class UnityWinSearch
         // Vertical scroll stops on the first rendered frame crossing the rail.
         // Keep the Editor frame interval independent of the cost of a ray search.
         if (Fps < 15 || Fps > 240) throw new ArgumentOutOfRangeException("-contactFps");
-        Time.captureDeltaTime = 1f/Fps;
+        if (Variable && (!Verify || Scale != 1)) throw new InvalidOperationException("Use fixed inputs and unit time scale");
+        Time.captureDeltaTime = 1f/(Variable ? Pattern[Time.frameCount%Pattern.Length] : Fps);
+        if (Variable && !game.TryGetComponent<CadenceRecorder>(out _))
+            game.gameObject.AddComponent<CadenceRecorder>();
         if (GamePlay.Instance.GameStatus==GameState.PreTutorial)
         {
             UnityEngine.Object.FindFirstObjectByType<PreTutorial>().Stop();
@@ -194,6 +199,14 @@ internal static class UnityWinSearch
                 if (LevelData.AttemptSeed!=Seed || LevelData.mode!=ModeGame.Vertical ||
                     LevelData.LimitAmount!=(id==48?10:25) || game.Specials.Save()!=0)
                     throw new InvalidDataException($"Unexpected opening {id} seed={LevelData.AttemptSeed} shots={LevelData.LimitAmount}");
+                if (Audit)
+                {
+                    // Two scans before the first async unload completes must not share a scene.
+                    var aim = Aim(loaded,0);
+                    var first = ShotProbe.Predict(game,loaded,aim);
+                    if (first != ShotProbe.Predict(game,loaded,aim))
+                        throw new InvalidDataException("Unstable consecutive prediction");
+                }
                 budget = (int)LevelData.LimitAmount;
                 if (Verify) expected = File.ReadAllLines(path);
                 Time.timeScale = Scale;

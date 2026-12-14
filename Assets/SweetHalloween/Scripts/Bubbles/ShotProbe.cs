@@ -5,9 +5,20 @@ using System.Collections.Generic;
 
 namespace GhostBubble.Campaign
 {
+    // Sample the simulation clock in Play Mode, not EditorApplication.update wall time.
+    public sealed class CadenceRecorder : MonoBehaviour
+    {
+        void Update()
+        {
+            Debug.Log($"PACING frame={Time.frameCount} actual={Time.deltaTime:R}");
+        }
+    }
+
     // Predict in a separate physics world. Copy shapes, never gameplay scripts or their events.
     public sealed class ShotProbe : MonoBehaviour
     {
+        // UnloadSceneAsync can leave the previous world registered until a later frame.
+        static long nextWorld;
         Dictionary<GameObject,int> ids;
         int hit = -2;
         Vector2 contact;
@@ -69,7 +80,7 @@ namespace GhostBubble.Campaign
         public static List<(int cell,int banks,int hit)> Scan(mainscript game,GameObject loaded,IEnumerable<Vector2> aims)
         {
             var results = new List<(int,int,int)>();
-            var scene = SceneManager.CreateScene("Shot prediction",new CreateSceneParameters(LocalPhysicsMode.Physics2D));
+            var scene = SceneManager.CreateScene($"Shot prediction {++nextWorld}",new CreateSceneParameters(LocalPhysicsMode.Physics2D));
             try
             {
                 var physics = scene.GetPhysicsScene2D();

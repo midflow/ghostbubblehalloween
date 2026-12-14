@@ -92,3 +92,6 @@ Cross-cadence replay on 41 and 32 now passes 258/258 fixed-input transitions, 18
 99 campaign originals unchanged. 30 Rescue, 30 Precision, 15 Boss and 30 repeating Endless layouts are development candidates only. No completion or balance claim. Portraits pending clearance.
 
 Runtime c745c85 passed local Editor, Play smoke, campaign, APK and audit. Retesting after removing duplicate Back dispatch and unifying audio startup.
+
+## Product-05 replay follow-up
+Fixed overlapping Editor prediction scene names after search failed on 878239b. The original fixed routes passed 258 launches. The first variable test sampled Editor wall time and was rejected. Sampling Update simulation time instead verified all six routes (86 shots). ADB detached during concurrent Editor shutdown, so run Android after batch Editors.

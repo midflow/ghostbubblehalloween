@@ -455,7 +455,7 @@ public sealed partial class VillageScreen : MonoBehaviour
                 PlayerPrefs.SetInt(key,on ? 0 : 1);
                 PlayerPrefs.Save();
                 ApplyAudio();
-                if (!ChallengeRun.Active) Progress.Save();
+                Progress.SaveSettings();
                 Settings();
             });
             {
@@ -499,6 +499,17 @@ public sealed partial class VillageScreen : MonoBehaviour
             settings.gameObject.SetActive(false);
             Go("menu");
         });
+        if (ChallengeRun.Active)
+            ActionButton(dialog,L("Restart","Chơi lại"),0,-100,509,()=>{
+                Modal(L("Restart?","Chơi lại?"));
+                backAction = PauseMenu;
+                Label(dialog,L("Discard this run?","Bỏ tiến trình lượt này?"),0,124,29);
+                ActionButton(dialog,L("Restart","Chơi lại"),0,-48,446,()=>{
+                    settings.gameObject.SetActive(false);
+                    StartMode(ChallengeRun.Mode,ChallengeRun.Mode == ChallengeMode.Endless ? 1 : ChallengeRun.Wave);
+                });
+                ActionButton(dialog,L("Cancel","Hủy"),0,-217,410,PauseMenu,true);
+            },glyph:"retry");
         ActionButton(dialog,L("Resume","Tiếp tục"),0,-307,509,ResumeGame,true);
     }
 

@@ -40,7 +40,7 @@ for case in ('phone','tall','phone-vi','tall-vi'):
     folder = root/case
     if (root/(case+'.exit')).read_text().strip() != '0':
         raise ValueError(case)
-    for shot in ['menu','chapter','hud','pause','armed','victory','orbit']:
+    for shot in ['menu','chapter','brief','hud','info','magic','boosters','pause','armed','victory','orbit']:
         data = (folder/(shot+'.png')).read_bytes()
         expected_size = (720,1600 if case.startswith('tall') else 1280)
         if not data.startswith(b'\x89PNG\r\n\x1a\n') or struct.unpack('>II',data[16:24]) != expected_size:
@@ -49,14 +49,14 @@ for case in ('phone','tall','phone-vi','tall-vi'):
     if (folder/'settings.png').exists():
         put('screenshots/'+case.replace('-vi','/vi')+'/settings.png',(folder/'settings.png').read_bytes(),'Android GBQA API 35 '+case)
     logs = (folder/'device.log').read_text(errors='replace').splitlines()
-    events = [line[line.index(tag):] for line in logs for tag in ('SHOT level=', 'VILLAGE_VICTORY level=') if tag in line]
+    events = [line[line.index(tag):] for line in logs for tag in ('SHOT level=', 'VILLAGE_VICTORY level=', 'GB_TAP ', 'GB_BRIEF ', 'GB_OUTPUT ', 'GB_OPTIONS ') if tag in line]
     events += [s.strip() for s in (folder/'memory.txt').read_text().splitlines() if 'TOTAL PSS:' in s]
     put('evidence/'+case+'.txt','\n'.join(events),'filtered logcat and dumpsys')
 practice = root/'practice'
 if (root/'practice.exit').read_text().strip() != '0':
     raise ValueError('Practice capture incomplete')
 for mode in ('Rescue','Precision','Boss','Endless'):
-    for suffix in ('.png','-after.png'):
+    for suffix in ('.png','-after.png','-brief.png'):
         image = practice/(mode+suffix)
         put('screenshots/phone/practice/'+image.name,image.read_bytes(),'GBQA API 35 practice')
     events = [line[line.index('SHOT level='):] for line in (practice/(mode+'.log')).read_text(errors='replace').splitlines()
@@ -64,6 +64,25 @@ for mode in ('Rescue','Precision','Boss','Endless'):
     if len(events) != 3:
         raise ValueError('Expected 3 practice shots for '+mode)
     put('evidence/practice/'+mode+'.txt','\n'.join(events),'filtered Android practice')
+if 'product' in sys.argv[2:]:
+    result = subprocess.check_output([sys.executable,'-B','Tools/VariableCadence.py',root/'variable','--verify'],text=True)
+    put('evidence/variable/check.txt',result,'live Update delta samples and frozen route verification')
+    for log in (root/'variable').glob('jitter-*.log'):
+        lines = log.read_text(errors='replace').splitlines()
+        put('evidence/variable/'+log.stem+'.txt','\n'.join(s for s in lines if s.startswith(('PACING ','CONTACT_', 'WIN_', 'SHOT level=', 'CAMPAIGN_SMOKE result='))),'filtered Editor replay')
+    result = subprocess.check_output([sys.executable,'-B','Tools/CheckProduct.py',root],text=True)
+    put('evidence/product.txt',result,'Android callback verification')
+    path = root/'interactions'
+    for name in ('album','locked','companion','selection','muted','persisted','back','paused-settings','home','restored','continued'):
+        image = (path/(name+'.png')).read_bytes()
+        if image[:8] != b'\x89PNG\r\n\x1a\n' or struct.unpack('>II',image[16:24]) != (720,1280):
+            raise ValueError(name)
+        put('screenshots/phone/interactions/'+name+'.png',image,'GBQA Android input')
+    for name in ('toggles','cold','home','resume'):
+        lines = (path/(name+'.log')).read_text(errors='replace').splitlines()
+        rows = [m[1] for line in lines if (m:=re.search(r'Unity *: ((?:GB_(?:TAP|BRIEF|OUTPUT|HOME|OPTIONS) |SHOT level=).*)',line))]
+        put('evidence/interactions/'+name+'.txt','\n'.join(rows),'filtered Android events')
+    put('evidence/interactions/check.txt',(root/'interactions-check.txt').read_text(),'ProductInteractions.sh')
 checks = []
 for gate in ['source','assets','manifest','packages','edit','play','campaign','android','apk_audit']:
     status = (root/(gate+'.exit')).read_text().strip()
@@ -75,7 +94,7 @@ for log in ['edit.log','play.log','campaign.stdout','solver.txt']:
                   if re.match(r'^(RESUME_CHECK|CORE_CHECKS|PROGRAM_CHECKS|SPECIAL_CHECKS|PROGRESS_CHECKS|CAMPAIGN_SMOKE|Validated |Campaign solver audit|VILLAGE_ART)',s))
 put('evidence/gates.txt','\n'.join(checks),'Run-QA.sh')
 for key in sys.argv[2:]:
-    if key in ('contacts','cadence'):
+    if key in ('contacts','cadence','product'):
         continue
     if not re.fullmatch('[a-zA-Z0-9]+',key):
         raise ValueError(key)
