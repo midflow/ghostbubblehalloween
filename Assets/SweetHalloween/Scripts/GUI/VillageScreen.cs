@@ -280,13 +280,13 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     void Modes()
     {
-        Modal(L("Practice","Luyện tập"));
+        Modal(L("Modes","Chế độ"));
         string[] names = { L("Ghost Rescue","Cứu ma"), L("Precision Puzzle","Chính xác"), L("Boss Battle","Đấu trùm"), L("Endless Survival","Vô tận") };
         for (int i=0;i<names.Length;i++)
         {
             var mode = (ChallengeMode)(i+1);
             string title = names[i];
-            string count = mode == ChallengeMode.Endless ? "∞" : ChallengeRun.Unlocked(mode)+"/"+ChallengeRules.Count(mode);
+            string count = mode == ChallengeMode.Endless ? "∞ • "+Progress.Current.endlessWave : ChallengeRun.Unlocked(mode)+"/"+ChallengeRules.Count(mode);
             ActionButton(dialog,title+" • "+count,0,244-139*i,540,()=>{
                 if (mode == ChallengeMode.Endless) StartMode(mode);
                 else ChooseStage(mode,title,ChallengeRun.Unlocked(mode));
@@ -300,12 +300,26 @@ public sealed partial class VillageScreen : MonoBehaviour
         Modal(title);
         backAction = Modes;
         int max = ChallengeRun.Unlocked(mode);
-        Label(dialog,L("QA stages • Win to unlock","Màn thử • Thắng để mở khóa"),0,224,29,560,Gold);
-        Label(dialog,stage+" / "+ChallengeRules.Count(mode),0,86,42);
-        ActionButton(dialog,"<",-222,86,105,()=>ChooseStage(mode,title,stage-1),enabled:stage>1);
-        ActionButton(dialog,">",222,86,105,()=>ChooseStage(mode,title,stage+1),enabled:stage<max);
-        ActionButton(dialog,L("Play","Chơi"),0,-87,500,()=>StartMode(mode,stage),true,glyph:"play");
-        ActionButton(dialog,L("Back","Quay lại"),0,-287,388,Modes);
+        int offset = (stage-1)/10*10;
+        int count = ChallengeRules.Count(mode);
+        var profile = Progress.Current;
+        int key = Profile.Slot(mode,stage);
+        Label(dialog,L("Best  ","Kỷ lục  ")+profile.modeScores[key]+L("     Stars  ","     Sao  ")+profile.modeStars[key]+"/3",0,290,27,536,Gold);
+        for (int n=0;n<10 && offset+n<count;n++)
+        {
+            int id=offset+n+1;
+            int stars=profile.modeStars[Profile.Slot(mode,id)];
+            var tile=ActionButton(dialog,id.ToString(),(n%5-2)*115,178-n/5*112,106,
+                ()=>ChooseStage(mode,title,id),id==stage,103,enabled:id<=max);
+            if (stars>0)
+                for (int j=0;j<stars;j++) Picture(tile.transform,"star_gold",(j-(stars-1)*.5f)*22,-33,24);
+        }
+        ActionButton(dialog,L("Play ","Chơi ")+stage,0,-87,490,()=>StartMode(mode,stage),true,glyph:"play");
+        ActionButton(dialog,"‹",-225,-228,102,()=>ChooseStage(mode,title,offset),enabled:offset>0);
+        Label(dialog,(offset+1)+" – "+Math.Min(offset+10,count)+" / "+count,0,-228,30,300);
+        ActionButton(dialog,"›",225,-228,102,()=>ChooseStage(mode,title,offset+11),enabled:offset+10<max);
+        Label(dialog,L("Win to unlock the next stage","Thắng để mở màn kế tiếp"),0,-316,23,555,Gold);
+        ActionButton(dialog,L("Back","Quay lại"),0,-410,350,Modes);
     }
 
     void StartMode(ChallengeMode mode,int stage=1)
@@ -401,12 +415,25 @@ public sealed partial class VillageScreen : MonoBehaviour
         Go("game");
     }
 
+    static Sprite frame;
     void Modal(string title)
     {
         backAction = null;
         ResetPanel(ref dialog);
         dialog = Node(root,"Dialog",0,0,720,1100);
         Dim(dialog);
+        var art = VillageArt.Load("panel_purple_witch");
+        if (art)
+        {
+            if (!frame)
+                frame = Sprite.Create(art.texture,art.rect,new Vector2(.5f,.5f),100f,0,
+                    SpriteMeshType.FullRect,new Vector4(52,50,50,112));
+            var body = Node(dialog,"Witch frame",0,0,788,1160).gameObject.AddComponent<Image>();
+            body.sprite = frame;
+            body.type = Image.Type.Sliced;
+            body.pixelsPerUnitMultiplier = .52f;
+            body.raycastTarget = true;
+        }
         Face("Ribbon",dialog,0,423,646,280);
         Label(dialog,title,0,458,43,388,Gold);
     }
@@ -432,7 +459,12 @@ public sealed partial class VillageScreen : MonoBehaviour
             int index=i;
             bool unlocked = (p.albumMask & (1<<i)) != 0;
             string state = i == Progress.Companion ? L("Active","Đã chọn") : unlocked ? L("Owned","Đã có") : L("Locked","Khóa");
-            ActionButton(dialog,names[i]+" • "+state,i%2==0?-154:154,164-i/2*117,296,()=>Detail(index),i == Progress.Companion);
+            var entry = ActionButton(dialog,names[i]+" • "+state,i%2==0?-154:154,164-i/2*117,296,()=>Detail(index),i == Progress.Companion);
+            Picture(entry.transform,i==0 ? "character_boo_happy" : VillageArt.Special(Profile.Spell(i)),-101,0,54);
+            var caption = Caption(entry.transform);
+            caption.rectTransform.anchoredPosition = new Vector2(25,3);
+            caption.rectTransform.sizeDelta = new Vector2(183,68);
+            caption.textWrappingMode = TextWrappingModes.Normal;
         }
         Label(dialog,UnlockCost(),0,-139,24,604,Gold);
         Label(dialog,L("Achievements  ","Thành tích  ")+p.AchievementCount+" / 36",0,-193,28);

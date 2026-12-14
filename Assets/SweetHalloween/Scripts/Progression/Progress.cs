@@ -48,6 +48,7 @@ namespace GhostBubble
                 store = new ProfileStore(Application.persistentDataPath, "guest");
                 profile = store.Load(() => new Profile());
                 profile.Import(key => PlayerPrefs.GetInt(key));
+                profile.MigrateModes(key=>PlayerPrefs.GetInt(key,1));
                 if (profile.revision > 0) RestoreMissingKeys();
                 available = ValidCheckpoint(profile.session);
                 if (!available) profile.session = null;
@@ -89,6 +90,21 @@ namespace GhostBubble
         }
 
         public static bool Save() => !ChallengeRun.Active && WriteProfile(false);
+        public static bool RecordMode(ChallengeRules rules,int score,int rating)
+        {
+            if (!ChallengeRun.Active || !initialized || Isolated || store==null || rules.Mode!=ChallengeRun.Mode ||
+                rules.Wave!=ChallengeRun.Wave) return false;
+            var snapshot = ProfileStore.Encode(profile);
+            try
+            {
+                profile.FinishMode(rules.Mode,rules.Wave,score,rating,config);
+                if (WriteProfile(true)) return true;
+            }
+            catch (Exception ex) { Debug.LogWarning("Mode record rejected: "+ex.Message); }
+            profile = ProfileStore.Decode(snapshot,profile.owner);
+            return false;
+        }
+
         public static bool SaveSettings() => WriteProfile(true);
 
         static bool WriteProfile(bool settingsOnly)
@@ -296,7 +312,8 @@ namespace GhostBubble
                 primary = (int)first.GetComponent<ColorBallScript>().mainColor,
                 reserve = (int)second.GetComponent<ColorBallScript>().mainColor,
                 targets = game.TargetCounter1, cells = new int[model.Count],
-                rotation = game.Balls.parent.eulerAngles.z, seed = LevelData.AttemptSeed,
+                rotation = LevelData.mode == ModeGame.Rounded && LockLevelRounded.Instance
+                    ? LockLevelRounded.Instance.Destination : game.Balls.parent.eulerAngles.z, seed = LevelData.AttemptSeed,
                 cursor = LevelData.ShotDraws, opening = game.creatorBall.OpeningIndex,
                 sequence = game.Session.Sequence, combo = game.ComboCount,
                 stage = game.creatorBall.Board.Stage.Save(),

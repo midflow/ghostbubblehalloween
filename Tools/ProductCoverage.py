@@ -30,10 +30,10 @@ def generate(root, dest):
         folder = directory/'verification'
         if mode=='Endless':
             text = (root/'endless/Endless.txt').read_text()
-            require(text.count('WAVE_ADVANCE ')==30 and 'CAMPAIGN_SMOKE result=0' in text,'missing wave')
+            require(text.count('WAVE_ADVANCE ')==60 and 'CAMPAIGN_SMOKE result=0' in text,'missing wave')
             stages = re.findall(r'^CONTACT_CASE level=(\d+) .*?budget=(\d+).*?^SHOT level=\d+ seed=1729 seq=(\d+) [^\n]*result=Win',text,re.M|re.S)
-            require(len(stages)==30,'endless results')
-            for i,(level,budget,shots) in enumerate(stages,1):
+            require(len(stages)==60,'endless results')
+            for i,(level,budget,shots) in enumerate(stages[:30],1):
                 result.append([mode,i,level,budget,'QA','','','','live wave',1729,shots])
             continue
         logs = [folder/(mode+'-replay.txt')]

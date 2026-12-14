@@ -192,6 +192,10 @@ internal static class UnityWinSearch
             Time.timeScale = 1;
             return true;
         }
+        // A static probe cannot predict a moving Orbit. Wait for the same
+        // stopping criterion as LockLevelRounded.Update before sampling.
+        if (LevelData.mode==ModeGame.Rounded &&
+            (!LockLevelRounded.Instance || !LockLevelRounded.Instance.Settled)) return false;
         var launcher = game.boxCatapult.GetComponent<Grid>();
         var loaded = launcher.Busy;
         var reserve = game.boxSecond.GetComponent<Grid>().Busy;

@@ -91,3 +91,6 @@ Packaging initially stopped before archive creation because a contact filename s
 
 Cross-cadence replay on 41 and 32 now passes 258/258 fixed-input transitions, 18 wins, seeds 1729, 42 and 2026. Before the scroll fix four batch processes failed. The six reference CSVs were frozen before changing gameplay and have identical SHA-256 in both runs. Full acceptance follows.
 83f2336 passed local build gates, the 153-shot parity suite, both seven-board runs, the 27 controlled casts and the adaptive search matrix with 408 contacts. Independent replay of all 258 adaptive winning shots matched the same frozen inputs. Four Android captures and four practice samples passed after recovery of the isolated emulator. No remote CI or physical device acceptance.
+
+## PRODUCT-06 · integration under verification
+The candidate catalogue stays outside release. Added disposable no-inventory campaign runs, settled Orbit probes, profile-backed stage unlocks, first-clear rewards and records, stage grids, framed dialogs, Rescue prisoner markers, precision pars and Boss health phases. Development guard remains until commercial content validation. Focused Edit Mode passed the initial profile checks. Final gameplay and Android gates pending.

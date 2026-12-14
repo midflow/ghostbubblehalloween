@@ -17,6 +17,18 @@ public static class ProgressChecks
 #if UNITY_EDITOR
         TestResume();
 #endif
+        var account = new Profile();
+        account.MigrateModes(key=>key=="Practice.v1.Rescue" ? 12 : 0);
+        Check(account.modeOpen.SequenceEqual(new[]{12,1,1}),"legacy unlock");
+        var config = new Economy();
+        account.FinishMode(ChallengeMode.Rescue,12,900,1,config);
+        account.FinishMode(ChallengeMode.Rescue,12,800,3,config);
+        account.FinishMode(ChallengeMode.Boss,1,25,0,config);
+        account.FinishMode(ChallengeMode.Endless,35,4700,1,config);
+        var restored = ProfileStore.Decode(ProfileStore.Encode(account),"guest");
+        Check(restored.modeOpen.SequenceEqual(new[]{13,1,1}) && restored.coins==config.clearCoins &&
+            restored.modeStars[11]==3 && restored.modeScores[11]==900 && restored.modeScores[60]==25 &&
+            restored.endlessWave==35 && restored.Completed==0 && restored.Stars==0,"mode isolation and idempotence");
         TestEconomy();
         TestMagic();
         TestCloud();

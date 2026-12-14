@@ -49,11 +49,19 @@ public sealed class ChallengeRules
     public readonly StageRules Stage;
     public StageGoal Goal => Stage.Goals[0];
 
-    // Every third shot the boss protects the next exposed front-line cell.
+    // Par is a medal threshold, never extra ammunition.
+    static readonly int[] par = {
+        6,5,6,5,7,6,4,5,9,9, 9,11,8,6,8,8,9,7,10,7, 6,9,8,10,7,9,7,8,10,12
+    };
+    static readonly int[] health = {36,36,38,38,40,40,42,42,44,44,46,46,48,50,52};
+    public int Par => Mode==ChallengeMode.Precision ? par[Wave-1] : Shots;
+    public bool Enraged => Mode==ChallengeMode.Boss && Goal.Progress*2>=Goal.Amount;
+    public int ShieldPeriod => Enraged ? 2 : 3;
+    // Shield pulses accelerate below half health.
     // Avoid the final two playable colors so there is always a counter-move.
-    public static int ShieldTarget(BoardEngine board, int sequence)
+    public static int ShieldTarget(BoardEngine board, int sequence,int period=3)
     {
-        if (sequence <= 0 || sequence % 3 != 0) return -1;
+        if (sequence <= 0 || sequence % period != 0) return -1;
         int exposed = 0, target = -1;
         for (int id = board.Count - 1; id >= 0; id--)
         {
@@ -84,7 +92,7 @@ public sealed class ChallengeRules
                 break;
             case ChallengeMode.Boss:
                 Shots = 15;
-                Stage = new StageRules($"{layout.a}:Shield,{layout.b}:Shield,{layout.c}:Frozen", "DefeatBoss:36");
+                Stage = new StageRules($"{layout.a}:Shield,{layout.b}:Shield,{layout.c}:Frozen", "DefeatBoss:"+health[wave-1]);
                 break;
             case ChallengeMode.Endless:
                 Shots = Math.Max(8, 15 - (wave - 1) / 2);

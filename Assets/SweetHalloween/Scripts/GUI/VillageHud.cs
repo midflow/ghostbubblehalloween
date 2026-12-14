@@ -144,10 +144,10 @@ public sealed partial class VillageScreen
 
     string Mechanic() => ChallengeRun.Mode switch
     {
-        ChallengeMode.Boss => L("Next shield in ","Khiên mới sau ")+(3-game.Session.Sequence%3)+L(" shots. Deal damage by clearing bubbles."," lượt. Xóa bóng để gây sát thương."),
+        ChallengeMode.Boss => (ChallengeRun.Enraged ? L("Rage • ","Cuồng nộ • ") : "")+L("Next shield in ","Khiên mới sau ")+(ChallengeRun.ShieldPeriod-game.Session.Sequence%ChallengeRun.ShieldPeriod)+L(" shots. Break shields or chain spells."," lượt. Phá khiên hoặc ghép phép."),
         ChallengeMode.Endless => L("Clear the quota to advance to the next wave.","Đạt mục tiêu để sang đợt mới."),
         ChallengeMode.Rescue => L("Break webs to free the ghosts.","Phá mạng nhện để cứu ma."),
-        ChallengeMode.Precision => L("Collect six stars within the shot limit.","Thu sáu sao trong giới hạn lượt."),
+        ChallengeMode.Precision => L("Collect six stars. Three-star par: ","Thu sáu sao. Mốc ba sao: ")+ChallengeRun.Par+L(" shots."," lượt."),
         _ => LevelData.mode == ModeGame.Rounded ? L("Free Boo from the rotating board.","Giải cứu Boo khỏi bàn xoay.") :
             L("Match three bubbles and collect six stars.","Ghép ba bóng và thu sáu sao.")
     };
@@ -197,7 +197,8 @@ public sealed partial class VillageScreen
             bool space = game.Specials[1] == SpecialKind.None || game.Specials[0] == SpecialKind.None;
             int cost = Progress.MagicCost;
             int energy = Progress.Current.energy;
-            Label(dialog,Companions[id]+" • "+Ability(id),0,135,28,612);
+            Picture(dialog,VillageArt.Special(Profile.Spell(id)),-248,135,83);
+            Label(dialog,Companions[id]+" • "+Ability(id),41,135,27,471);
             Label(dialog,L("Energy  ","Năng lượng  ")+energy+L("   Cost  ","   Phí  ")+cost,0,44,29,585,Mint);
             Label(dialog,L("Earn energy on first clears. Choose a companion in the album.","Thắng màn mới để lấy năng lượng. Chọn ma trong bộ sưu tập."),0,-65,25,570,Cream,121).textWrappingMode = TextWrappingModes.Normal;
             if (ready && (!space || energy < cost)) status.text = !space ? L("Pouch full","Túi đầy") : L("Need more energy","Thiếu năng lượng");
@@ -305,7 +306,12 @@ public sealed partial class VillageScreen
             Modal(ChallengeRun.Won ? L("Victory!","Chiến thắng!") : L("Run over","Kết thúc"));
             bool next = ChallengeRun.Won && ChallengeRun.Wave < ChallengeRun.Unlocked(ChallengeRun.Mode);
             if (!next) Picture(dialog,"character_boo_happy",0,171,285);
-            Label(dialog,L("Score  ","Điểm  ")+points,0,-34,40);
+            Label(dialog,L("Score  ","Điểm  ")+points,0,-25,40);
+            string record = ChallengeRun.Mode==ChallengeMode.Endless ?
+                L("Best  ","Kỷ lục  ")+Progress.Current.endlessScore :
+                L("Stars  ","Sao  ")+Progress.Current.modeStars[Profile.Slot(ChallengeRun.Mode,ChallengeRun.Wave)]+"/3";
+            if (ChallengeRun.Award>0) record += "   +"+ChallengeRun.Award+L(" coins"," xu");
+            Label(dialog,ChallengeRun.RecordFailed ? L("Record not saved","Chưa lưu kỷ lục") : record,0,-98,26,586,Gold);
             if (next)
                 ActionButton(dialog,L("Next","Tiếp theo"),0,179,410,()=>StartMode(ChallengeRun.Mode,ChallengeRun.Wave+1),true);
             ActionButton(dialog,L("Retry","Chơi lại"),0,-190,451,()=>StartMode(ChallengeRun.Mode,ChallengeRun.Mode == ChallengeMode.Endless ? 1 : ChallengeRun.Wave),true,glyph:"retry");

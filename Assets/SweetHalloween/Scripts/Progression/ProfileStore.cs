@@ -48,6 +48,13 @@ namespace GhostBubble
                 if (value == null) return null;
                 if (value.schema > 2) throw new NotSupportedException("A newer save schema exists");
                 if (value.owner != owner) throw new InvalidDataException("Profile owner mismatch");
+                // JsonUtility may leave missing fields null for pre-mode schema 2.
+                if (!json.Contains("\"modeScores\"") && !json.Contains("\"modeStars\"") && !json.Contains("\"modeOpen\""))
+                {
+                    value.modeScores = new int[75];
+                    value.modeStars = new int[75];
+                    value.modeOpen = new[] {1,1,1};
+                }
                 if (value.session?.level == 0) value.session = null;
                 return value.Valid(owner) ? value : null;
             }

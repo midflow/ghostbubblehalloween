@@ -8,6 +8,8 @@ public class LockLevelRounded : MonoBehaviour {
     Vector3 ballPos;
     float angle;
     Quaternion newRot;
+    public bool Settled => transform.rotation == newRot;
+    public float Destination => newRot.eulerAngles.z;
 	// Use this for initialization
 	void Start () {
         Instance = this;

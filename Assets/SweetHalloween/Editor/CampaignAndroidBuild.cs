@@ -44,13 +44,14 @@ internal static class CampaignAndroidBuild
         if (!output.EndsWith(".apk", StringComparison.OrdinalIgnoreCase) || File.Exists(output))
             throw new BuildFailedException("Provide a new .apk output path for the campaign build.");
 
+        bool development = Array.IndexOf(arguments,"-localReleaseQA")<0;
         var options = new BuildPlayerOptions
         {
             scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray(),
             locationPathName = output,
             target = BuildTarget.Android,
-            options = BuildOptions.Development,
-            extraScriptingDefines = new[] { "GHOST_BUBBLE_CAMPAIGN_QA" }
+            options = development ? BuildOptions.Development : BuildOptions.None,
+            extraScriptingDefines = development ? new[] { "GHOST_BUBBLE_CAMPAIGN_QA" } : Array.Empty<string>()
         };
 
         bool wasBundle = EditorUserBuildSettings.buildAppBundle;

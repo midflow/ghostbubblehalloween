@@ -44,3 +44,5 @@ Confirmed a second full replay pair, four Android campaign captures and four pra
 - Editor prediction now counts wall contacts through the end of a special impact step. Added the original Rescue 12 seed 2026 route, two additional seed suites and local product QA runners.
 
 - Runtime 3d09d184 passed local Unity and Android input gates. Recorded 165 independent challenge wins, the first Endless rotation and per-ID evidence. Physical QA, release art, campaign balance and live PGS remain open.
+
+- PRODUCT-06 adds mode records, one-time first clears, migration and UI, plus isolated campaign and 60-wave probes.

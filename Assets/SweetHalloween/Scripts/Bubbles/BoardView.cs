@@ -154,7 +154,7 @@ public sealed class BoardView
 
     public void BossResponse(int sequence)
     {
-        int target = ChallengeRules.ShieldTarget(Model, sequence);
+        int target = ChallengeRules.ShieldTarget(Model, sequence, ChallengeRun.ShieldPeriod);
         if (target >= 0) Replace(target, CoverRules.Encode(CoverKind.Shield, Model[target]));
     }
 

@@ -33,6 +33,57 @@ namespace GhostBubble
         public string owner = "guest";
         public long revision, savedUtc, achievements, lifeDeadline;
         public int coins, tokens, energy, bestScore, gems, lives;
+        // Fixed offsets prevent newly added modes from shifting saved IDs.
+        public int[] modeScores = new int[75], modeStars = new int[75], modeOpen = new[] {1,1,1};
+        public int endlessWave, endlessScore;
+
+        public static int Slot(ChallengeMode mode,int stage)
+        {
+            if (mode is not (ChallengeMode.Rescue or ChallengeMode.Precision or ChallengeMode.Boss) ||
+                stage < 1 || stage > ChallengeRules.Count(mode)) throw new ArgumentOutOfRangeException(nameof(stage));
+            return ((int)mode-1)*30+stage-1;
+        }
+
+        public void MigrateModes(Func<string,int> legacy)
+        {
+            for (int i=0;i<3;i++)
+            {
+                var mode = (ChallengeMode)(i+1);
+                modeOpen[i] = Math.Clamp(Math.Max(modeOpen[i],legacy("Practice.v1."+mode)),1,ChallengeRules.Count(mode));
+            }
+        }
+
+        public void MergeRecords(Profile other)
+        {
+            for (int i=0;i<75;i++)
+            {
+                modeScores[i] = Math.Max(modeScores[i],other.modeScores[i]);
+                modeStars[i] = Math.Max(modeStars[i],other.modeStars[i]);
+            }
+            for (int i=0;i<3;i++) modeOpen[i] = Math.Max(modeOpen[i],other.modeOpen[i]);
+            endlessWave = Math.Max(endlessWave,other.endlessWave);
+            endlessScore = Math.Max(endlessScore,other.endlessScore);
+        }
+
+        public void FinishMode(ChallengeMode mode,int stage,int points,int rating,Economy economy)
+        {
+            if (points<0 || stage<1 || rating<0 || rating>3) throw new ArgumentOutOfRangeException();
+            if (mode==ChallengeMode.Endless)
+            {
+                endlessWave = Math.Max(endlessWave,stage);
+                endlessScore = Math.Max(endlessScore,points);
+                return;
+            }
+            int index = Slot(mode,stage);
+            int key = (int)mode-1;
+            if (stage>modeOpen[key]) throw new InvalidOperationException("Locked stage");
+            modeScores[index] = Math.Max(modeScores[index],points);
+            if (rating==0) return;
+            if (modeStars[index]==0) coins = checked(coins+economy.clearCoins);
+            modeStars[index] = Math.Max(modeStars[index],rating);
+            modeOpen[key] = Math.Max(modeOpen[key],Math.Min(stage+1,ChallengeRules.Count(mode)));
+        }
+
         public int albumMask = 1, chapters;
         public bool campaignReward;
         public int dailyLevel, dailyLevelDay = -1;
@@ -49,6 +100,10 @@ namespace GhostBubble
         public int AchievementCount => Enumerable.Range(0, 36).Count(i => (achievements & (1L << i)) != 0);
 
         public bool Valid(string account) =>
+            modeScores?.Length == 75 && modeStars?.Length == 75 && modeOpen?.Length == 3 &&
+            modeOpen[0] is >=1 and <=30 && modeOpen[1] is >=1 and <=30 && modeOpen[2] is >=1 and <=15 &&
+            endlessWave>=0 && endlessScore>=0 && Array.TrueForAll(modeScores,v=>v>=0) &&
+            Array.TrueForAll(modeStars,v=>v is >=0 and <=3) &&
             owner == account && !string.IsNullOrEmpty(owner) && schema == 2 && revision >= 0 &&
             coins >= 0 && tokens >= 0 && energy >= 0 && lives >= 0 && gems >= 0 &&
             cleared?.Length == Capacity && stars?.Length == Capacity && scores?.Length == Capacity &&

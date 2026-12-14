@@ -1,4 +1,4 @@
-"""Exercise 30 real Endless waves in a fresh Editor host. Keep losses visible."""
+"""Exercise 60 real Endless waves in a fresh Editor host. Keep losses visible."""
 import re,sys
 from pathlib import Path
 from ProbePractice import prepare,inject,require
@@ -8,6 +8,7 @@ def run(out):
     host = prepare(out)
     base = host/'Assets/SweetHalloween'
     ids = re.findall(r'^        \((\d+),',(base/'Scripts/Specials/ChallengeRules.cs').read_text(),re.M)
+    ids *= 2
     smoke = base/'Editor/CampaignSmokeCheck.cs'
     driver = base/'Editor/UnityWinSearch.cs'
     inject(driver,'    static int budget;', '''    public static void Advanced()
@@ -49,10 +50,10 @@ def run(out):
                 if fields['result']=='Win':
                     wins += 1
                     require(f'WAVE_ADVANCE stage={count} next={count+1}' in evidence,'Missing wave advance')
-    summary = f'Endless seed 1729, {wins}/30 wins, {count} terminals, editor exit {rc}'
+    summary = f'Endless seed 1729, {wins}/60 wins, {count} terminals, editor exit {rc}'
     print(summary)
     (out/'summary.txt').write_text(summary+'\n')
-    return rc==0 and count==wins==30
+    return rc==0 and count==wins==60
 
 if __name__=='__main__':
     sys.exit(0 if run(Path(sys.argv[1]).resolve()) else 1)

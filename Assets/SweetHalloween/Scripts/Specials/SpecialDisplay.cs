@@ -51,6 +51,22 @@ public static class SpecialDisplay
             CoverKind.Barrier => ("<>", new Color(0.79f, 0.41f, 0.24f)),
             _ => ("", Color.white)
         };
+        if (ChallengeRun.Mode==ChallengeMode.Rescue && CoverRules.Kind(tile)==CoverKind.Web)
+        {
+            var ghost = VillageArt.Load("character_boo_happy");
+            if (!ghost) return;
+            var icon = mark ? mark.GetComponentInChildren<SpriteRenderer>(true) : null;
+            if (!icon)
+            {
+                icon = new GameObject("Prisoner").AddComponent<SpriteRenderer>();
+                icon.transform.SetParent(label.transform,false);
+            }
+            icon.sprite = ghost;
+            icon.sortingLayerID = sprite.sortingLayerID;
+            icon.sortingOrder = sprite.sortingOrder+3;
+            icon.transform.localScale = Vector3.one*(.49f/ghost.bounds.size.x);
+            label.text = "";
+        }
     }
 
     static readonly Color[] colors =

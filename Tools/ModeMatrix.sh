@@ -28,7 +28,7 @@ for caseName in phone-vi tall-vi tall; do
         tap 360 "$((mid-220+125*index))"
         if [[ "$mode" != Endless ]]; then
             shot stages
-            tap 160 "$((mid-78))"
+            tap 155 "$((mid-160))"
             tap 360 "$((mid+76))"
         fi
         sleep 4

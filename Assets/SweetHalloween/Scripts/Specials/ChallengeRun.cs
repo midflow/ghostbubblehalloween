@@ -10,6 +10,9 @@ public static class ChallengeRun
     public static bool Active => rules != null;
     public static ChallengeMode Mode => rules?.Mode ?? ChallengeMode.None;
     public static int Wave => rules?.Wave ?? 0;
+    public static int Par => rules.Par;
+    public static int ShieldPeriod => rules.ShieldPeriod;
+    public static bool Enraged => rules.Enraged;
     public static int Level => rules.Level;
     public static int TotalScore => carriedScore + mainscript.Score;
     public static bool Finished { get; private set; }
@@ -32,13 +35,18 @@ public static class ChallengeRun
         if (mode == LoadSceneMode.Single && scene.name != "game") End();
     }
 
-    static string Key(ChallengeMode mode) => "Practice.v1."+mode;
-    public static int Unlocked(ChallengeMode mode) => Mathf.Clamp(PlayerPrefs.GetInt(Key(mode),1),1,ChallengeRules.Count(mode));
+    public static bool RecordFailed { get; private set; }
+    public static int Award { get; private set; }
+    public static int Unlocked(ChallengeMode mode) => mode==ChallengeMode.Endless ? 1 :
+        GhostBubble.Progress.Current.modeOpen[(int)mode-1];
 
     public static void Begin(ChallengeMode mode, int stage = 1)
     {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (!Application.isBatchMode && stage>Unlocked(mode)) throw new InvalidOperationException("Locked stage");
         End();
+        RecordFailed = false;
+        Award = 0;
         rules = new ChallengeRules(mode, stage);
         SceneManager.sceneLoaded += SceneChanged;
 #else
@@ -55,6 +63,17 @@ public static class ChallengeRun
     internal static void Resolve(bool won)
     {
         GamePlay.Instance.GameStatus = GameState.WaitForPopup;
+        if (Finished) return;
+        if (!Application.isBatchMode)
+        {
+            int coins = GhostBubble.Progress.Current.coins;
+            int rating = won ? 1 + (LevelData.LimitAmount >= rules.Shots*.2f ? 1 : 0)
+                + (LevelData.LimitAmount >= rules.Shots*.4f ? 1 : 0) : 0;
+            if (won && Mode==ChallengeMode.Precision)
+                rating = mainscript.Instance.Session.Sequence<=Par ? 3 : mainscript.Instance.Session.Sequence<=Par+2 ? 2 : 1;
+            RecordFailed = !GhostBubble.Progress.RecordMode(rules,TotalScore,rating);
+            Award = GhostBubble.Progress.Current.coins-coins;
+        }
         if (won && Mode == ChallengeMode.Endless)
         {
             carriedScore = TotalScore;
@@ -62,11 +81,6 @@ public static class ChallengeRun
             rules = new ChallengeRules(Mode, Wave + 1);
             SceneManager.LoadSceneAsync("game");
             return;
-        }
-        if (won && !Application.isBatchMode && Wave == Unlocked(Mode) && Wave < ChallengeRules.Count(Mode))
-        {
-            PlayerPrefs.SetInt(Key(Mode),Wave+1);
-            PlayerPrefs.Save();
         }
         Won = won;
         Finished = true;
