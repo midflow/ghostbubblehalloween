@@ -1,4 +1,10 @@
-# QA status · Visual Pack v0.2
+# QA status · Visual Pack v0.3
+
+Runtime be689768c520badd7c87c9aa1d189a6b23765e31. Local evidence in Builds/20261214-104735-88418. No GitHub workflow configured. All Run-QA.sh stages exited 0 including 32 layout checks, 99 structural validations, build and APK audit. SHA-256 85087f08cc71b1b03a3b1ddd83e5fa00ced49bb30f25c36e1236751bdb8b031b. The separate replay comparison failed on seven boards. See PROJECT_STATUS for first differences.
+
+Earlier v0.3 captures in Builds/20261214-104310-87062 lost ADB before Victory. Use only the new capture directories for full runs. The script now checks connectivity before sending a gesture without resending it. No audio recording, haptic verification, physical-device performance certification or production account testing.
+
+## Previous QA · Visual Pack v0.2
 Runtime commit 9c92433fa9ddc591165b8cc58980703fe2707b78 on codex/gb-s02-village. Evidence root `Builds/20261214-100438-82839/`. All nine Run-QA.sh processes exited 0. See source.txt, *.exit, edit.log, play.log, campaign.stdout, solver.txt, android.log, apk_audit.stdout and sha256.txt. Run the local art and TMP preparation in README first.
 
 - Editor verified all 25 PNG digests and imports, eight prefab references, hex rules, six powers, 21 combinations, four challenge rules, offline migration and profile conflicts. The installer was independently exercised twice and refused a modified fixture.
