@@ -42,7 +42,8 @@ def rate(full,limited,apply=False):
         scores=sorted(paired)
         one=min(int(stage['star1']),scores[0])
         three=max(one+20,scores[4]//10*10)
-        two=max(one+10,min(three-10,scores[1]//10*10))
+        # Preserve a visible gap even when all six runs score equally.
+        two=max(one+10,min((one+three)//20*10,scores[1]//10*10))
         losses=constrained.count('Loss')
         near=sum(x!='Loss' and int(stage['budget'])-int(x)<=1 for x in constrained)
         difficulty='Hard' if losses>=2 or (losses==1 and near==2) else 'Standard'

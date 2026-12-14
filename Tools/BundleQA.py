@@ -62,9 +62,9 @@ if local:
         if struct.unpack('>II',data[16:24])!=(720,1600):
             raise ValueError(shot)
         put('screenshots/tall/local/'+shot+'.png',data,'non-development Android upgrade')
-    put('build/local.apk',apk,runtime)
+    apk_kind='non-development'
 else:
-    put('build/qa.apk',apk,runtime)
+    apk_kind='development'
     if journey:
         guard=[s for s in (root/'guard.log').read_text(errors='replace').splitlines()
                if s.startswith('BuildFailedException: Glossy')]
@@ -262,12 +262,23 @@ if 'contacts' in sys.argv[2:]:
             for level, rows in traces.items():
                 put('evidence/contacts/routes/'+src.stem+'-'+level+'.csv','\n'.join(rows)+'\n','verified '+name)
 put('external_assets/INPUT.txt','GhostBubble_Consolidated_Handoff_v0.4.zip\n79a0eab27f53d1ee0027615613dcae084ec94ddf6184a0b281e275ca9ddf6615\nNo modified external assets. See Tools/InstallArt.py.','Owner handoff')
+apk_name=archive_name[:-4]+'.apk'
+external=dict(path=apk_name,bytes=len(apk),sha256=digest(apk),source=runtime,kind=apk_kind)
+if (root/'calibration').exists():
+    from CheckBalance import check as check_balance
+    put('evidence/balance-check.txt',check_balance(root/'calibration'),'independent route check')
+    for file in (root/'calibration').rglob('*'):
+        if file.is_file() and file.suffix in ('.csv','.txt','.exit'):
+            put('evidence/calibration/'+file.relative_to(root/'calibration').as_posix(),
+                file.read_text(),'filtered Play Mode observations and holdout checks')
+    put('evidence/draft-balance.csv',Path('docs/DRAFT_BALANCE.csv').read_text(),'paired scores and limited policy')
+    put('evidence/layouts.txt',Path('Assets/SweetHalloween/Resources/ModeBoards.txt').read_text(),'mode data at '+runtime)
 put('REPORT.md',f'''# Ghost Bubble QA
 https://github.com/midflow/ghostbubblehalloween/pull/2
 
 Runtime {runtime}
 Delivery {head}
-APK {len(apk)} bytes
+Separate {apk_kind} APK {apk_name} · {len(apk)} bytes
 SHA-256 {digest(apk)}
 
 '''+(root/'report.md').read_text(),'QA review')
@@ -279,6 +290,7 @@ if journey:
         'phone/vi': 'info settings',
         'tall': 'magic pause',
         'tall/vi': 'menu hud victory',
+        'phone/practice': 'Rescue Precision Boss Endless',
         'phone/modes': 'Precision-stages Precision-info Rescue-start Boss-restart Endless-leave',
         'tall/vi/modes': 'Rescue-info Boss-start Precision-settings Endless-info',
         'tall/local': 'menu settings resume after' if local else '',
@@ -287,8 +299,11 @@ if journey:
     if keep-entries.keys():
         raise ValueError(keep-entries.keys())
     entries={k:v for k,v in entries.items() if not k.startswith('screenshots/') or k in keep}
+for original,label in [('overlay/phone/chapter.png','fullscreen-tutorial'),('early-wave/practice/Endless-after.png','early-wave')]:
+    if (root/original).is_file():
+        put('evidence/failures/'+label+'.png',(root/original).read_bytes(),'initial Android automation failure')
 catalog = [{'path':path,'bytes':len(data),'sha256':digest(data),'source':source} for path,(data,source) in entries.items()]
-put('ARTIFACTS.json',json.dumps(dict(runtime=runtime,head=head,files=catalog),indent=2),'payload inventory excluding indices')
+put('ARTIFACTS.json',json.dumps(dict(runtime=runtime,head=head,files=catalog,separate_apk=external),indent=2),'payload inventory excluding indices')
 put('SHA256SUMS.txt',''.join(digest(data)+'  '+key+'\n' for key,(data,_) in entries.items()),'all entries except this index')
 out = Path('Builds')/archive_name
 with zipfile.ZipFile(out,'x',compression=zipfile.ZIP_DEFLATED) as z:
@@ -300,4 +315,10 @@ with zipfile.ZipFile(out) as z:
     for key,(data,_) in entries.items():
         if digest(z.read(key)) != digest(data):
             raise ValueError(key)
+artifact=out.with_name(apk_name)
+with artifact.open('xb') as stream:
+    stream.write(apk)
+if artifact.stat().st_size!=external['bytes'] or digest(artifact.read_bytes())!=external['sha256']:
+    raise ValueError('External APK mismatch')
+print(artifact,len(apk),digest(apk))
 print(out,out.stat().st_size,digest(out.read_bytes()))

@@ -4,7 +4,7 @@ from pathlib import Path
 from CampaignJourney import prepare, inject, require
 from VerifyPractice import execute
 
-def run(root, limited=False):
+def run(root, limited=False, holdout=False):
     prepare(root)
     host=root/'host'
     inject(host/'Assets/SweetHalloween/Editor/UnityWinSearch.cs','Debug.Log($"WIN_RUN level=', '''Debug.Log($"DRAFT_SCORE level={id} score={mainscript.Score}");
@@ -18,8 +18,8 @@ def run(root, limited=False):
     ids=[int(s['id']) for s in stages]
     require(ids==list(range(100,151)),'draft IDs')
     results=[]
-    for seed in (1729,42,2026):
-        for strategy in ((8,) if limited else (0,4)):
+    for seed in ((1337,314159) if holdout else (1729,42,2026)):
+        for strategy in ((8,) if limited else (2,) if holdout else (0,4)):
             routes=root/f'{seed}-{strategy}'
             routes.mkdir()
             wins=[]
@@ -59,4 +59,4 @@ def run(root, limited=False):
             print(seed,strategy,len(wins),'verified',flush=True)
 
 if __name__=='__main__':
-    run(Path(sys.argv[1]).resolve(),'--limited' in sys.argv)
+    run(Path(sys.argv[1]).resolve(),'--limited' in sys.argv,'--holdout' in sys.argv)

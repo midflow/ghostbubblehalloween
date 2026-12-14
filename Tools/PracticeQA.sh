@@ -27,7 +27,7 @@ for mode in Rescue Precision Boss Endless; do
     sleep 1
     device exec-out screencap -p > "$out/$mode.png"
     aims=(350 430 346)
-    if [[ "$mode" == Endless ]]; then aims=(350 200 346); fi
+    if [[ "$mode" == Endless ]]; then aims=(100 200 346); fi
     for x in "${aims[@]}"; do
         device shell input swipe 360 830 "$x" 300 360
         sleep 3
@@ -41,6 +41,6 @@ for mode in Rescue Precision Boss Endless; do
     device logcat -d --pid="$pid" > "$out/$mode.log"
     if grep -E 'E Unity|ANR in |FATAL EXCEPTION' "$out/$mode.log"; then exit 1; fi
     grep 'SHOT level=' "$out/$mode.log"
-    [[ "$(grep -c 'SHOT level=' "$out/$mode.log")" == 3 ]]
+    [[ "$(grep -c 'SHOT level=' "$out/$mode.log")" == 3 ]] || exit 1
     index=$((index+1))
 done

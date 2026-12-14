@@ -56,8 +56,10 @@ def generate(root, dest):
     require(len(result)==255 and len({(r[0],r[1]) for r in result})==255,'incomplete catalogue')
     with dest.open('w',newline='') as stream:
         writer = csv.writer(stream,lineterminator='\n')
-        writer.writerow(['mode','id','xml','budget','scope','model1729','model42','model2026','unity','seed','shots','balance','runtime'])
-        writer.writerows([*row,'pending',source[:8]] for row in result)
+        writer.writerow(['mode','id','routeId','budget','scope','model1729','model42','model2026','unity','seed','shots','balance','runtime'])
+        for row in result:
+            review='solver calibrated, player pending' if row[4]=='draft' and (root/'calibration/holdout/balance.csv').exists() else 'player pending'
+            writer.writerow([*row,review,source[:8]])
 
 if __name__=='__main__':
     generate(Path(sys.argv[1]),Path(sys.argv[2]))

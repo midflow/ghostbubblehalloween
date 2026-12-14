@@ -1,4 +1,13 @@
-# PRODUCT-06 · b2352569 · internal QA
+# PRODUCT-07 · 9139b93c · internal QA
+
+Unity 6000.3.28f1 passed all nine local gates. Separate development APK 63,714,551 bytes, SHA-256 de3beb0bfb06111475967bb3a906241cad23742159adb83976e2807a48403ba3. One build warning. Source-only compilation and static 16 KB audit passed. The distribution guard still blocks private art.
+
+- 105 mode silhouettes passed global challenge uniqueness and anchor checks. Replay confirmed 165 wins in 665 shots, plus 60 Endless waves. Rescue 12 retains its historical XML collision fixture in the isolated test host.
+- [Draft evidence](DRAFT_BALANCE.csv) covers 306/306 full-policy wins, 111/153 limited-policy wins and 102/102 additional wins after calibration. Terminal scores varied in 171/306 calibration pairs. Paired lower scores for held-out seeds gave 10 one-star, 43 two-star and 49 three-star wins. The final two-star adjustments affect staged TSV data only. Isolated ProgramChecks passed after adjustment.
+- 150 campaign replays at seed 1729, 967 shots. Original pins, 408 contacts, 258 fixed and 86 variable shots, 27 casts and both board resume checks passed.
+- API 35 emulator in English and Vietnamese at 720×1280 and 720×1600 passed 16 challenge interaction cases, cold resume and campaign reward replay (65/0/0/0 coins). The first run encountered Android fullscreen guidance. The earlier Endless script missed a shot across an early wave transition. Both failures were retained and corrected. Physical acceptance remains open.
+
+# Historical PRODUCT-06 · b2352569 · internal QA
 
 All nine local gates passed on Unity 6000.3.28f1. Development APK 63,703,617 bytes, SHA-256 5bd7d21bf3b23387a19204af15ef1996fdc72fde7fef1d8a1e3a830fe4610816. The non-development guard rejected GlossyV02. A Git-only build without graphics passed compilation, debug flag, four QA marker checks and static ARM64/16 KB checks. No device run of that incomplete UI.
 

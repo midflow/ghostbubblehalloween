@@ -34,7 +34,10 @@ for caseName in phone phone-vi tall-vi tall; do
         sleep 4
         shot start
         tap 360 "$((mid+270))"
-        device shell input swipe 360 "$((height-450))" 350 300 360
+        x=350
+        # The center cluster can clear wave one immediately. Keep this shot non-terminal.
+        if [[ "$mode" == Endless ]]; then x=100; fi
+        device shell input swipe 360 "$((height-450))" "$x" 300 360
         sleep 3
         tap 654 157
         shot info

@@ -26,10 +26,10 @@ deviceqa shell cmd connectivity airplane-mode enable
 deviceqa shell svc wifi disable
 deviceqa shell cmd connectivity airplane-mode | grep -x enabled
 deviceqa install "$base/qa.apk"
-deviceqa shell am start -W -n com.midflow.ghostbubblehalloween/com.unity3d.player.UnityPlayerActivity
-sleep 8
 source Tools/GBQADevice.sh
-device shell input tap 600 382
+# Only this disposable emulator. Confirm the Android fullscreen tutorial before UI taps.
+device shell settings put secure immersive_mode_confirmations confirmed
+test "$(device shell settings get secure immersive_mode_confirmations | tr -d '\r')" = confirmed
 for entry in phone phone-vi tall-vi tall; do
     height=1280; case "$entry" in tall*) height=1600;; esac
     mode=keep; case "$entry" in phone-vi|tall) mode=switch;; esac
