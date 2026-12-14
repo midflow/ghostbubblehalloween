@@ -37,7 +37,7 @@ def generate(root, dest):
                 result.append([mode,i,level,budget,'QA','','','','live wave',1729,shots])
             continue
         logs = [folder/(mode+'-replay.txt')]
-        if mode=='Rescue': logs.extend(sorted((directory/'rescue-seeds').glob('replay-*.txt')))
+        if mode in ('Rescue','Boss'): logs.extend(sorted((directory/'extra-seeds').glob(mode+'-*-replay.txt')))
         proofs = {}
         for path in logs:
             text = path.read_text()

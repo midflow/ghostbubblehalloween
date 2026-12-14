@@ -23,13 +23,16 @@ namespace GhostBubble.Campaign
         int hit = -2;
         Vector2 contact;
         int specialHit = -1;
-        int banks;
+        int banks, specialBanks;
         void OnTriggerEnter2D(Collider2D other) => Touch(other);
         void OnCollisionEnter2D(Collision2D collision) => Touch(collision.collider);
         void Touch(Collider2D other)
         {
             if (!ids.TryGetValue(other.gameObject, out int index))
             {
+                // Normal shots stop immediately. A special stays live through all
+                // contacts in the final physics step until FlushSpecialContact.
+                specialBanks++;
                 if (hit == -2) banks++;
                 return;
             }
@@ -77,9 +80,9 @@ namespace GhostBubble.Campaign
             return (prediction.cell,prediction.banks);
         }
 
-        public static List<(int cell,int banks,int hit)> Scan(mainscript game,GameObject loaded,IEnumerable<Vector2> aims)
+        public static List<(int cell,int banks,int hit,int specialBanks)> Scan(mainscript game,GameObject loaded,IEnumerable<Vector2> aims)
         {
-            var results = new List<(int,int,int)>();
+            var results = new List<(int,int,int,int)>();
             var scene = SceneManager.CreateScene($"Shot prediction {++nextWorld}",new CreateSceneParameters(LocalPhysicsMode.Physics2D));
             try
             {
@@ -117,7 +120,7 @@ namespace GhostBubble.Campaign
                     }
                     int cell = probe.hit==-2 ? -1 : board.Nearest(probe.contact,probe.hit);
                     projectile.SetActive(false);
-                    results.Add((cell,probe.banks,probe.specialHit));
+                    results.Add((cell,probe.banks,probe.specialHit,probe.specialBanks));
                 }
                 return results;
             }

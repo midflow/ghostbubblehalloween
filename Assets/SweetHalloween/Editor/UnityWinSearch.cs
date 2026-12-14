@@ -61,11 +61,17 @@ internal static class UnityWinSearch
         (int,int,int) choice = default;
         for (int n=0;n<paths.Count;n++)
         {
-            var (cell,banks,hit) = paths[n];
+            var (cell,banks,hit,_) = paths[n];
             int angle = n-Range;
+            // Preserve the geometric aim margin. Late special callbacks are audit data.
+            bool Same(int index)
+            {
+                var path = paths[index];
+                return path.cell==cell && path.banks==banks && path.hit==hit;
+            }
             int margin = 0;
             while (margin<5 && n>margin && n+margin+1<paths.Count &&
-                paths[n-margin-1]==paths[n] && paths[n+margin+1]==paths[n]) margin++;
+                Same(n-margin-1) && Same(n+margin+1)) margin++;
             int direction = (6+Mathf.RoundToInt(((banks%2==0?angle:-angle)-90)/60f))%6;
             for (int action=0;action<=4;action++)
             {
@@ -114,7 +120,7 @@ internal static class UnityWinSearch
         if (double.IsNegativeInfinity(best)) throw new InvalidOperationException("No legal candidate");
         var chosen = paths[choice.Item1+Range];
         predicted = choice.Item3==0 ? chosen.cell : chosen.hit;
-        walls = chosen.banks;
+        walls = choice.Item3==0 ? chosen.banks : chosen.specialBanks;
         Debug.Log($"WIN_PLAN level={game.currentLevel} turn={Rows.Count+1} angle={choice.Item1} cell={predicted} value={best:F2}");
         return choice;
     }
@@ -246,7 +252,7 @@ internal static class UnityWinSearch
             {
                 var probe = ShotProbe.Scan(game,loaded,new[]{Aim(loaded,angle)})[0];
                 predicted = mask==0 ? probe.cell : probe.hit;
-                walls = probe.banks;
+                walls = mask==0 ? probe.banks : probe.specialBanks;
             }
             Debug.Log($"CONTACT_PLAN level={id} turn={Rows.Count+1} cell={predicted} banks={walls} mask={mask}");
         }

@@ -99,3 +99,5 @@ Fixed overlapping Editor prediction scene names after search failed on 878239b. 
 QA runtime 442d2015 passed local gates, fixed 258 and adaptive 408. See QA_STATUS and PRODUCT_COVERAGE.csv for stage-level exceptions. Android interaction suite pending.
 
 442d2015 Android failed Menu audio source verification. The prior coverage file is historical until the replacement stage 10 and menu pass retesting.
+
+Extra seed audit found two late wall contacts on Rescue 12 at seed 2026. Editor fix verified with the original -48 degree shots in a disposable host. Repeat the complete gates on the new revision before delivery.

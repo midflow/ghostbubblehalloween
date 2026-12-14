@@ -1,0 +1,50 @@
+#!/bin/bash
+set -euo pipefail
+base=${1:?QA run}
+# Requires the locally installed API 35 Google APIs arm64 image.
+: "${ANDROID_HOME:?Set ANDROID_HOME to the installed SDK}"
+base=$(cd "$base" && pwd)
+[[ "$base" == "$PWD"/Builds/* ]] || exit 2
+(cd "$base" && test "$(shasum -a 256 qa.apk | cut -d ' ' -f 1)" = "$(cut -d ' ' -f 1 sha256.txt)")
+export ANDROID_AVD_HOME="$base/avds"
+mkdir -p "$ANDROID_AVD_HOME"
+mkdir "$ANDROID_AVD_HOME/GBQA.avd"
+printf 'path=%s/GBQA.avd\ntarget=android-35\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/GBQA.ini"
+printf 'abi.type=arm64-v8a\nhw.cpu.arch=arm64\nhw.ramSize=3072\nhw.lcd.width=720\nhw.lcd.height=1600\nhw.lcd.density=320\nimage.sysdir.1=system-images/android-35/google_apis/arm64-v8a/\ntag.id=google_apis\nhw.gpu.enabled=yes\n' > "$ANDROID_AVD_HOME/GBQA.avd/config.ini"
+adb="$ANDROID_HOME/platform-tools/adb"
+if "$adb" devices | grep -q emulator-5582; then exit 2; fi
+"$ANDROID_HOME/emulator/emulator" -avd GBQA -port 5582 -no-window -no-audio -no-snapshot -gpu swiftshader > "$base/emu.log" 2>&1 &
+pid=$!
+deviceqa() { "$adb" -s emulator-5582 "$@"; }
+for n in {1..100}; do
+    kill -0 "$pid"
+    if [[ "$(deviceqa shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
+    sleep 1
+done
+test "$(deviceqa shell getprop ro.boot.qemu.avd_name | tr -d '\r')" = GBQA
+deviceqa shell cmd connectivity airplane-mode enable
+deviceqa shell svc wifi disable
+deviceqa shell cmd connectivity airplane-mode | grep -x enabled
+deviceqa install "$base/qa.apk"
+deviceqa shell am start -W -n com.midflow.ghostbubblehalloween/com.unity3d.player.UnityPlayerActivity
+sleep 8
+source Tools/GBQADevice.sh
+device shell input tap 600 382
+for entry in phone phone-vi tall-vi tall; do
+    height=1280; case "$entry" in tall*) height=1600;; esac
+    mode=keep; case "$entry" in phone-vi|tall) mode=switch;; esac
+    out="$base/$entry"; result=0
+    bash Tools/CaptureVisualQA.sh "$out" "$height" "$mode" orbit > "$out.log" 2>&1 || result=$?
+    echo "$result" > "$out.exit"; echo "$entry $result"; tail -1 "$out.log"
+    if [ "$result" != 0 ]; then exit "$result"; fi
+done
+result=0
+bash Tools/PracticeQA.sh "$base/practice" > "$base/practice.log" 2>&1 || result=$?
+echo "$result" > "$base/practice.exit"
+if [ "$result" != 0 ]; then exit "$result"; fi
+python3 -B Tools/TestDeviceSession.py "$base"
+bash Tools/ProductInteractions.sh "$base/interactions" | tee "$base/interactions-check.txt"
+python3 -B Tools/CheckProduct.py "$base"
+bash Tools/ModeMatrix.sh "$base/modes"
+deviceqa emu kill
+wait "$pid"

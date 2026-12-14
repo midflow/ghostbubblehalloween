@@ -85,12 +85,16 @@ if 'product' in sys.argv[2:]:
                 if struct.unpack('>II',data[16:24]) != (720,1600 if case.startswith('tall') else 1280):
                     raise ValueError(key)
                 put('screenshots/'+case.replace('-vi','/vi')+'/modes/'+mode+'-'+state+'.png',data,'Android mode matrix')
-    for directory in ('practice-probe','practice-probe/verification','practice-probe/rescue-seeds','endless'):
+    for directory in ('practice-probe','practice-probe/verification','practice-probe/rescue-seeds','practice-probe/extra-seeds','endless'):
         folder = root/directory
         if not (folder/'summary.txt').is_file():
             raise ValueError(directory)
         for file in [*folder.glob('*.txt'),*folder.glob('*.exit'),*folder.glob('*/*.csv')]:
             put('evidence/'+directory+'/'+str(file.relative_to(folder)),file.read_text(),'Unity challenge probe including failed searches')
+    pinned = root/'practice-probe/rainbow/pinned'
+    if pinned.with_suffix('.exit').read_text().strip()!='0':
+        raise ValueError('Rescue contact replay failed')
+    put('evidence/practice-probe/rainbow.txt',pinned.with_suffix('.txt').read_text(),'pinned -48 degree replay')
     if (root/'funded/help.exit').read_text().strip()!='0':
         raise ValueError('Help fixture failed')
     put('evidence/help.txt',(root/'funded/help.txt').read_text(),'controlled Editor UI callbacks')
