@@ -1,4 +1,13 @@
-# QA status · Consolidated v0.4
+# QA status · Unity replay
+
+Runtime f17feb034b306a9f50127bb5572129223063cf79. Builds/20261214-140927-7314. Standard local QA passed, including 99 structural checks, 32 responsive cases, zero APK warnings and APK audit. Actual QA APK 60,258,729 bytes. SHA-256 3c3e8586e579b5f3afc393b09c09430c9e0a575efd35814c1a86f966c0939c6d. No hosted CI.
+
+- Before the new predictor, -compareTrace exited 1 on all seven levels. The original geometric diagnostic is intentionally retained. The fast model remains approximate.
+- Two complete runs of Tools/ReplayParity.sh passed, each with 153 forecasted inputs and 153 independent shots, 60 swaps, 49 side contacts. Second run also matched the frozen baseline. Seven negative log tests passed. Both runs use settled animations and seed 1729 on the Editor reference viewport. [Detailed outcomes](CAMPAIGN_AUDIT.md#physics-backed-replay).
+- No wins in the seven tested sequences. In particular 33 and 41 were still Ready. This supersedes the prior replay status for physics-backed forecasts only. Campaign clearance is still open.
+
+Android API 35 offline passed EN/VI at 720×1280 and 720×1600, including Pause, Continue to Orbit, and exactly one Victory event per campaign run. First win credited 65 coins and three replays credited zero. PSS snapshots 202372–205188 KB on emulator. Practice three-shot samples reached Rescue Victory 3/3, Precision 5/6, Boss 22/36 and Endless wave 2. No physical-device certification.
+## Historical QA · Consolidated v0.4
 
 Runtime b7ab0f13d7e314b50c1e46275e2ecb81ad103b28. Evidence directory Builds/20261214-113714-99133. Local Run-QA passed with 32 layout cases, 99 structural checks, zero APK build warnings and successful alignment audit. QA APK measured 60,259,204 bytes, SHA-256 e7217a50fc44876c6f51cde832047557835cd6c35dbe533492a10c6473334094. No GitHub CI configured. Standalone import probe exited 132 during shutdown before the subsequent successful full checks.
 
