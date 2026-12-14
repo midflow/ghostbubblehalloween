@@ -20,3 +20,4 @@ Fixed rail overlap in the small portrait capture and mapped the blue bonus creat
 Added reproducibility and audio data checks, Android practice smoke, and verified private bundle inventory.
 
 Added two-process Unity solver replay checks for 153 frozen inputs. Vertical aim previews now end at the ceiling. Existing collision and reward decisions are preserved.
+Pinned the independent Physics2D forecasts and added log integrity tests covering launch angles, budgets, sequence, verdicts, cells, hashes and missing shots.

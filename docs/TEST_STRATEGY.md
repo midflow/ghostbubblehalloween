@@ -29,3 +29,7 @@ Run Tools/CheckHandoff.py with the private v0.4 ZIP after installation. It check
 | tall | 1600 | switch | orbit |
 
 Preserve each numeric exit code beside the directory with suffix .exit. Run Tools/PracticeQA.sh with a fresh practice directory. Inspect captures to verify the actual locale and mode before reporting. For a private handoff put sanitized report.md and handoff.txt in the evidence root. Run Tools/BundleQA.py with the root and the batch log stems from Builds/Program. Keep ZIPs outside Git.
+
+### Replay regression
+
+Run Tools/ReplayParity.sh as described in CAMPAIGN_AUDIT. The verifier reconstructs actual angles from the logged launch origin and aim, compares remaining shots against LMT in the original XML, and checks two fresh Editor logs against the pinned PhysicsBaseline. Run python3 -B Tools/TestPhysicsReplay.py on the resulting logs to test tamper detection without changing original evidence. Keep transient forecasts and log files in Builds. Preserve the seven input CSVs and both successful Editor runs before making any simulation changes.

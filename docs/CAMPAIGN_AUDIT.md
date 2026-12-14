@@ -50,3 +50,17 @@ Use `UNITY_EDITOR=/path/to/Unity bash Tools/ReplayParity.sh` from a dedicated ch
 3. A result of Ready at the end of an input sequence is an incomplete attempt. A prediction that matches a loss is still a loss. Neither is completion evidence. Pop score excludes moving bonus objects and pot scores. Exact score parity is outside this test.
 
 The fast standalone Cast still estimates collision and projection. Its model results, including apparent wins, are proposals. The original -compareTrace diagnostic remains available to measure its errors. Physics-backed certification requires an actual Unity scene and does not certify different viewports, arbitrary animation timing, other seeds, portals, live rotations or complex objectives. Only the QA Editor runs the probe. No runtime colliders are resized.
+
+The first successful independent replay on f17feb0 is pinned in Tools/Campaign/PhysicsBaseline. Future runs compare every forecast row against this separate baseline, even if both new Editors agree. A drift requires reviewing the first changed transition, never an automatic baseline refresh. The CSV banks column counts side-wall contacts only. Target rail attachment is terminal for a shot. The legacy reward flag is kept separate.
+
+|Level|Shots|Swaps|Side contacts|Model result|Unity result|
+|---|---:|---:|---:|---|---|
+|32|25|14|6|Lose|Lose|
+|38|25|6|8|Lose|Lose|
+|48|10|5|3|Lose|Lose|
+|53|25|12|4|Lose|Lose|
+|33|21|8|9|Win|Ready|
+|37|25|9|9|Lose|Lose|
+|41|22|6|10|Win|Ready|
+
+The launch animation changes a projectile's collision scale. The QA player waits until that animation finishes on each shot. No animation is skipped or forced. In the original test, level 32 started with radius near 0.27, compared with 0.15 after settling. The original layer check also reflected the aim line off the vertical top border. The corrected preview stops there, as the launcher does.
