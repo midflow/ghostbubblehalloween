@@ -3,13 +3,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${UNITY_EDITOR:?Set UNITY_EDITOR to Unity 6000.3.28f1}"
 out=${1:?New output directory under Builds}
+# Run-QA prints an absolute path. Keep relative paths rooted at the project too.
+if [[ "$out" != /* ]]; then out="$PWD/$out"; fi
 mkdir "$out"
 git rev-parse HEAD > "$out/source.txt"
 shasum -a 256 Tools/Campaign/CadenceInputs/*.csv > "$out/inputs.sha256"
 failed=0
 for seed in 1729 42 2026; do
     for fps in 30 60 120; do
-        path="$PWD/$out/s${seed}f${fps}"
+        path="$out/s${seed}f${fps}"
         status=0
         "$UNITY_EDITOR" -batchmode -projectPath "$PWD" -buildTarget Android \
             -executeMethod CampaignSmokeCheck.Run -verifyWins -auditContacts \

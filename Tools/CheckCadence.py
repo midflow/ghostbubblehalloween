@@ -21,6 +21,7 @@ def run(folder):
             for turn, row in enumerate(rows, 1):
                 expected.append(f'WIN_STEP level={level} turn={turn} {row}')
         reference = None
+        reference_events = None
         for fps in (30, 60, 120):
             path = folder/f's{seed}f{fps}.log'
             observed = check(path,seed,fps,verify=True)
@@ -40,6 +41,11 @@ def run(folder):
             for frame, coords, baseline in zip(frames,geometry,reference):
                 require(all(abs(a-b) < .00011 for a,b in zip(coords,baseline)),
                         f'{path} level {frame[1]} turn {frame[2]} geometry {coords} vs {baseline}')
+            # Include actual cast names and earned inventory, not just slot counts.
+            events = [s for s in lines if s.startswith(('WIN_AIM ', 'CONTACT_PLAN ', 'SHOT level=', 'WIN_STEP '))]
+            if reference_events is None:
+                reference_events = events
+            require(events == reference_events, f'{path} changed runtime events across cadences')
             total += len(expected)
             print(f'seed={seed} fps={fps} matched {len(expected)} frozen inputs, contacts and outcomes')
     return f'{total} shots, six unique routes, 18 wins with unchanged budgets.'

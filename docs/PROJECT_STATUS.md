@@ -1,5 +1,5 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
-**COMPLETE_WITH_BLOCKERS · S02–09 in progress.** Special contact regression resolved at fb94b20. Seven frozen routes and 18 board/seed/cadence wins replayed. Local QA and APK passed on Unity 6000.3.28f1. [Evidence and remaining limits](QA_STATUS.md) · [Next steps](NEXT_ACTION.md). No RC approval.
+**COMPLETE_WITH_BLOCKERS · S02–09 in progress.** Same-input cross-cadence regression resolved at 83f2336. All 258 launches and 18 wins verified at 30, 60 and 120 simulated Hz. Local QA and APK passed on Unity 6000.3.28f1. [Evidence and remaining limits](QA_STATUS.md) · [Next steps](NEXT_ACTION.md). No RC approval.
 
 ## Historical v0.2 integration checkpoint
 
@@ -86,3 +86,4 @@ fb94b20 passed the full local gate, 153-shot parity, 87 pinned winning inputs, 1
 Packaging initially stopped before archive creation because a contact filename shadowed the ZIP name. Separated the two names. Runtime and captured evidence unchanged.
 
 Cross-cadence replay on 41 and 32 now passes 258/258 fixed-input transitions, 18 wins, seeds 1729, 42 and 2026. Before the scroll fix four batch processes failed. The six reference CSVs were frozen before changing gameplay and have identical SHA-256 in both runs. Full acceptance follows.
+83f2336 passed local build gates, the 153-shot parity suite, both seven-board runs, the 27 controlled casts and the adaptive search matrix with 408 contacts. Independent replay of all 258 adaptive winning shots matched the same frozen inputs. Four Android captures and four practice samples passed after recovery of the isolated emulator. No remote CI or physical device acceptance.

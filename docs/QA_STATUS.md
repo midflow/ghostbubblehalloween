@@ -1,4 +1,15 @@
-# Special contacts and cadence matrix
+# Cross-cadence replay
+
+Runtime 83f23365eef254967cae93f15d14d8e16d70d778. Builds/20261214-160058-23958. All nine Run-QA stages passed locally. Android build 60,259,418 bytes, zero build warnings, SHA-256 14e2a0a6fd73ce7890426f6ccb31a45f6dde55bba4fc4bd0de378f92e8fd586a. GitHub registered zero checks on the runtime commit.
+
+- [Frozen inputs](CAMPAIGN_AUDIT.md#cross-cadence-replay) matched 258/258 launches and all 18 wins. The checker rejected nine mutations. Before the fix four processes stopped at a divergent transition. No changes to XML, original pins, geometry, signing, or player preferences.
+- In separate discovery runs all six routes were identical across cadences. All 408 search contacts matched including six unsuccessful attempts on 32 seed 2026. All 258 winning steps replayed independently. The earlier matrix that reported three different plans is historical.
+- The 153-shot forecast and playback, 87 previously pinned shots, fresh seven-level search (133 shots, 83 winning steps) and all 27 controlled cast checks passed. These are separate gates.
+- Run Unity batches before device capture to avoid ADB daemon restarts during input. Absolute and repository-relative output arguments now work for the four replay launchers.
+
+- Offline Android 35 ARM64 emulator passed EN/VI at 720×1280 and 720×1600. The tall EN run was repeated after an ADB interruption with the same emulator data and verified installed APK digest. Victory PSS 197722–200394 KiB. Across 24 sampled shots, four level 1 victories gave coin deltas 65/0/0/0 and no gems. Rescue, Precision, Boss and Endless each covered three shots, including an Endless wave change.
+
+## Previous Special contacts and cadence matrix
 
 Runtime fb94b20d7090226435ff2c851a434b1a18bc85cf. Builds/20261214-153519-17560. Full local Run-QA exited 0 including 99 structural boards and both resume modes. APK 60,257,985 bytes, SHA-256 0101f3013d6cd7fb06a8e46a0802a971fd6f35fcec5a9268a4438f104f6fb6ae. No remote checks registered.
 

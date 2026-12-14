@@ -26,6 +26,7 @@ with tempfile.TemporaryDirectory(dir='Builds') as tmp:
         ('seq=9 color=2 aim=', 'seq=9 color=2 aim=9'),
         ('fps=60 scale=1', 'fps=30 scale=1'),
         ('left=16 result=', 'left=17 result='),
+        ('earned=Inferno', 'earned=None'),
         ('WIN_AIM level=41', 'WIN_PLAN level=41'),
     ]:
         changed = original.replace(marker,replacement,1)
@@ -38,4 +39,4 @@ with tempfile.TemporaryDirectory(dir='Builds') as tmp:
         except ValueError:
             continue
         raise AssertionError('Accepted '+marker)
-print('Rejected changed rail, origin, swap, contact, angle, cadence, budget and replanning.')
+print('Rejected changed rail, origin, swap, contact, angle, cadence, budget, award and replanning.')

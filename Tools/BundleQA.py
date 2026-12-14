@@ -117,7 +117,12 @@ if 'cadence' in sys.argv[2:]:
     folder = root/'cadence'
     output = subprocess.check_output([sys.executable,'-B','Tools/TestCadence.py',folder], text=True)
     put('evidence/cadence/results.txt',output,'frozen route checks at packaging')
-    for path in sorted(Path('Tools/Campaign/CadenceInputs').glob('*.csv')):
+    inputs = sorted(Path('Tools/Campaign/CadenceInputs').glob('*.csv'))
+    frozen = ''.join(digest(path.read_bytes())+'  '+path.as_posix()+'\n' for path in inputs)
+    if len(inputs) != 6 or frozen != (folder/'inputs.sha256').read_text():
+        raise ValueError('Changed cadence inputs')
+    put('evidence/cadence/inputs.sha256',frozen,'fixture paths relative to repository root')
+    for path in inputs:
         put('evidence/cadence/inputs/'+path.name,path.read_bytes(),'frozen 30 Hz route at '+head)
     for seed in (1729,42,2026):
         for fps in (30,60,120):
@@ -128,6 +133,8 @@ if 'cadence' in sys.argv[2:]:
                 '\n'.join(events),'filtered fixed-input replay '+runtime)
     baseline = folder/'before'
     if baseline.exists():
+        if (baseline/'inputs.sha256').read_text() != frozen:
+            raise ValueError('Different pre-fix and post-fix cadence inputs')
         ref = (baseline/'source.txt').read_text().strip()
         if not re.fullmatch('[0-9a-f]{40}',ref):
             raise ValueError('Unknown pre-fix revision')

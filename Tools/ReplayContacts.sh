@@ -4,11 +4,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${UNITY_EDITOR:?Set UNITY_EDITOR to Unity 6000.3.28f1}"
 out=${1:?Contact matrix directory}
+# Run-QA prints an absolute path. Keep relative paths rooted at the project too.
+if [[ "$out" != /* ]]; then out="$PWD/$out"; fi
 python3 -B Tools/CheckContacts.py "$out"
 mkdir "$out/playback"
 for seed in 1729 42 2026; do
     for fps in 30 60 120; do
-        path="$PWD/$out/playback/s${seed}f${fps}"
+        path="$out/playback/s${seed}f${fps}"
         result=0
         "$UNITY_EDITOR" -batchmode -projectPath "$PWD" -buildTarget Android \
             -executeMethod CampaignSmokeCheck.Run -verifyWins -auditContacts \

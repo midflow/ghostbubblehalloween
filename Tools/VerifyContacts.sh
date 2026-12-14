@@ -4,9 +4,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${UNITY_EDITOR:?Set UNITY_EDITOR to Unity 6000.3.28f1}"
 out=${1:?Fresh directory under Builds}
+# Run-QA prints an absolute path. Keep relative paths rooted at the project too.
+if [[ "$out" != /* ]]; then out="$PWD/$out"; fi
 mkdir "$out"
 run_contact() {
-    local log="$PWD/$out/$1" result=0
+    local log="$out/$1" result=0
     shift
     "$UNITY_EDITOR" -batchmode -projectPath "$PWD" -buildTarget Android \
         -executeMethod CampaignSmokeCheck.Run -campaignSeed 1729 "$@" \
