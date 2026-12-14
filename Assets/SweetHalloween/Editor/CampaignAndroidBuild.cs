@@ -66,7 +66,7 @@ internal static class CampaignAndroidBuild
             BuildSummary summary = BuildPipeline.BuildPlayer(options).summary;
             if (summary.result != BuildResult.Succeeded || summary.totalErrors != 0 || !File.Exists(output))
                 throw new BuildFailedException($"Campaign APK build {summary.result} with {summary.totalErrors} errors.");
-            Debug.Log($"CAMPAIGN_APK succeeded: {summary.totalSize} bytes, {summary.totalWarnings} warnings, {output}");
+            Debug.Log($"CAMPAIGN_APK succeeded: {new FileInfo(output).Length} bytes, {summary.totalWarnings} warnings, {output}");
         }
         finally
         {

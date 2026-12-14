@@ -53,12 +53,13 @@ public class creatorBall : MonoBehaviour
         if( LevelData.mode == ModeGame.Vertical || LevelData.mode == ModeGame.Animals )
         {
             var art = VillageArt.Load("anchor_rail");
-            if (art)
+            // Repeat at native aspect so the center jewel stays below the status bar.
+            for (int group = -1; art && group <= 1; group++)
             {
                 var rail = new GameObject("Anchor decoration").AddComponent<SpriteRenderer>();
                 rail.sprite = art;
-                rail.transform.position = (squares[0].transform.position + squares[10].transform.position)*.5f + Vector3.up*.39f;
-                rail.transform.localScale = Vector3.one*(7.35f/art.bounds.size.x);
+                rail.transform.position = (squares[0].transform.position + squares[10].transform.position)*.5f + Vector3.up*.39f + Vector3.right*(group*2.4f);
+                rail.transform.localScale = Vector3.one*(2.36f/art.bounds.size.x);
                 rail.transform.SetParent(squares[0].transform,true);
                 rail.sortingOrder = -1;
             }

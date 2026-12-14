@@ -7,7 +7,6 @@ public class bonus : MonoBehaviour {
 	float timed;
 	// Use this for initialization
 	void Start () {
-        VillageArt.ReplaceCreature(transform);
 		StartCoroutine( flyUp());
 		timed = Time.time;
 		if(name.Contains("bonus_score")) transform.position = new Vector3(transform.position.x, Random.Range(-2, 5),-10f);

@@ -77,10 +77,26 @@ public class Bug : MonoBehaviour {
         Destroy( gameObject );
     }
 
+    SpriteRenderer blueVisual;
     public void ChangeColor( int i )
     {
         color = i;
-        GetComponent<SpriteRenderer>().sprite = textures[i];
+        var original = GetComponent<SpriteRenderer>();
+        original.sprite = textures[i];
+        // The other colors carry distinct multipliers and retain their own art.
+        if (i == 0 && !blueVisual)
+        {
+            var sprite = VillageArt.Load("bonus_creature_blue");
+            if (!sprite) return;
+            blueVisual = new GameObject("Blue bonus").AddComponent<SpriteRenderer>();
+            blueVisual.transform.SetParent(transform,false);
+            blueVisual.sprite = sprite;
+            blueVisual.sortingLayerID = original.sortingLayerID;
+            blueVisual.sortingOrder = original.sortingOrder;
+            blueVisual.transform.localScale = Vector3.one * (textures[0].bounds.size.x / sprite.bounds.size.x);
+        }
+        original.forceRenderingOff = i == 0 && blueVisual;
+        if (blueVisual) blueVisual.enabled = i == 0;
     }
 
     void OnCollisionEnter2D( Collision2D col )

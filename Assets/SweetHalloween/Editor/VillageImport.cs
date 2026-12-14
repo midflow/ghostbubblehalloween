@@ -60,6 +60,13 @@ public sealed class VillageImport : AssetPostprocessor, IPreprocessBuildWithRepo
     {
         ValidatePack("docs/VisualPack/manifest.json",Folder,25);
         ValidatePack("docs/VisualPack/v04.json","Assets/SweetHalloween/Resources/GlossyV04/",22);
+        var icons = new System.Collections.Generic.HashSet<Sprite>();
+        foreach (SpecialKind kind in Enum.GetValues(typeof(SpecialKind)))
+        {
+            if (kind == SpecialKind.None) continue;
+            var icon = VillageArt.Load(VillageArt.Special(kind));
+            if (!icon || !icons.Add(icon)) throw new Exception("Invalid special mapping " + kind);
+        }
         foreach (string name in new[]{"Primary","Secondary","Capsule","Round","Tile","Ribbon","Parchment","Label"})
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/SweetHalloween/Resources/GlossyControls/"+name+".prefab");

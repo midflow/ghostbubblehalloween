@@ -27,22 +27,6 @@ public static class VillageArt
         return sprite;
     }
 
-    // Keep the collider and animated parent untouched, including any mirrored motion.
-    public static void ReplaceCreature(Transform parent)
-    {
-        var source = parent.GetComponentInChildren<SpriteRenderer>();
-        var art = Load("bonus_creature_blue");
-        if (!source || !art) return;
-        var visual = new GameObject("Bonus creature").AddComponent<SpriteRenderer>();
-        visual.sprite = art;
-        visual.sortingLayerID = source.sortingLayerID;
-        visual.sortingOrder = source.sortingOrder;
-        visual.transform.position = source.bounds.center;
-        visual.transform.localScale = Vector3.one * (.67f / art.bounds.size.x);
-        visual.transform.SetParent(parent,true);
-        source.forceRenderingOff = true;
-    }
-
     public static Sprite Bubble(BallColor color) => color switch
     {
         BallColor.blue => Load("bubble_blue_moon"),
