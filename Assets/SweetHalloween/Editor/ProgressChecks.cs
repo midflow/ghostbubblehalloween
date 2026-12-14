@@ -186,6 +186,20 @@ public static class ProgressChecks
         a.coins = 35;
         Check(sync.Push(a).GetAwaiter().GetResult() == ServiceResult.Conflict && sync.Conflict.coins == 30 && a.coins == 35, "balance conflict");
         Check(provider.Write("A", "", ProfileStore.Encode(a)).Result == ServiceResult.Conflict, "stale revision");
+        a.coins = 30;
+        a.Challenge(20700, 99);
+        Check(sync.Push(a).Result == ServiceResult.Success, "pin daily target");
+        var stale = new Profile { owner = "A", coins = 30 };
+        var pinned = provider.Read("A").Result;
+        Check(sync.Push(stale).Result == ServiceResult.Conflict && sync.Conflict.dailyLevelDay == 20700,
+            "stale device dropped daily target");
+        stale.dailyLevelDay = 20700;
+        stale.dailyLevel = 2;
+        Check(sync.Push(stale).Result == ServiceResult.Conflict && provider.Read("A").Result.Item2 == pinned.Item2,
+            "same-day target conflict advanced remote revision");
+        Check(provider.Write("A", pinned.Item2, new byte[] { 1, 2, 3 }).Result == ServiceResult.Success &&
+            sync.Push(a).Result == ServiceResult.Failed && sync.Conflict == null &&
+            provider.Read("A").Result.Item3.Length == 3, "corrupt remote overwritten");
         provider.Account = "B";
         Check(sync.Push(a).GetAwaiter().GetResult() == ServiceResult.AccountChanged && sync.Conflict == null, "account switch");
         Check(provider.Read("A").Result.Item3.Length == 0 && provider.Read("B").Result.Item3.Length == 0, "cross-account leak");

@@ -65,3 +65,5 @@ Program working tree · play3.log exit 0 includes Village safe areas, five-color
 ## Visual Pack v0.2
 Owner approved the four-screen concept for integration. Local Editor v02edit.log verified 25 sprite hashes and eight reusable prefabs. The first device capture revealed score overlap on the pumpkin crest. Score placement and reward visibility were revised for the next gate. Budget sensitivity study completed under Builds/BudgetStudy, with no authored changes.
 V03 navigation overlays added. Unity QA pending. GlossySetup.Create produced Glyph.prefab but exited 132 during shutdown.
+
+5e93686 passed local QA and APK audit in Builds/20261214-104310-87062. Play Mode extension Builds/Program/casts.log returned 0 for 27 casts. Builds/Program/parity2.log returned 1 at seed 1729. First differing cells (model → Unity) were 32 t2 300→312, 38 t1 314→325, 48 t2 104→146, 53 t1 336→315, 33 t1 213→320, 37 t2 199→187, 41 t1 254→243. Only 53 and 37 retained matching post-turn fingerprints at divergence. No budget changes. Added offline sync regression for conflicting daily targets and damaged cloud data.

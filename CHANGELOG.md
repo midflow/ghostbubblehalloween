@@ -13,3 +13,4 @@
 - Adopted Visual Pack v0.2 individual sprites and TMP controls on home, chapter grid, in-game status and results. Added Android touch capture and eight-seed budget study. Reference sheets stay outside Unity.
 - Verified offline v0.2 Android navigation and first-clear versus repeat rewards at 720×1280 and 720×1600. Retained QA captures outside Git.
 Added v0.3 navigation overlays to reusable glossy controls and Play Mode validation.
+Added Unity trace comparison, 27 live cast checks and daily target protection for offline sync.

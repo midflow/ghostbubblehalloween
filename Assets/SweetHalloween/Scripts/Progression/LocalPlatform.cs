@@ -84,7 +84,9 @@ namespace GhostBubble
                 {
                     var other = ProfileStore.Decode(remote.data, id);
                     if (other == null) return ServiceResult.Failed;
-                    if (!SameWallet(local, other)) { Conflict = other; return ServiceResult.Conflict; }
+                    // A stale device must not replace a pinned daily target, even with equal balances.
+                    if (!SameWallet(local, other) || other.dailyLevelDay > local.dailyLevelDay ||
+                        (other.dailyLevelDay == local.dailyLevelDay && other.dailyLevel != local.dailyLevel)) { Conflict = other; return ServiceResult.Conflict; }
                     var merged = ProfileStore.Decode(payload, id);
                     for (int i = 0; i < Profile.Capacity; i++)
                     {
@@ -99,7 +101,7 @@ namespace GhostBubble
                     payload = ProfileStore.Encode(merged);
                 }
                 var result = await provider.Write(id, remote.revision, payload);
-                return request == generation ? result : ServiceResult.AccountChanged;
+                return request == generation && local.owner == id ? result : ServiceResult.AccountChanged;
             }
             catch (Exception e) when (e is IOException || e is InvalidDataException || e is NotSupportedException)
             {

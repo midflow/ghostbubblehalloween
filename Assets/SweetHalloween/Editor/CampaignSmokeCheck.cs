@@ -14,9 +14,14 @@ using Object = UnityEngine.Object;
 internal static class CampaignSmokeCheck
 {
     private const string SessionKey = "GhostBubbleCampaignSmoke";
-    private static readonly int[] Levels = { 1, 2, 48, 56, 70, 84, 99, 1, 2, 1, 1, 1, 1, 27, 56, 70, 1, 1 };
+    static readonly bool CompareTrace = Environment.GetCommandLineArgs().Contains("-compareTrace");
+    static readonly bool CastMatrix = Environment.GetCommandLineArgs().Contains("-castMatrix");
+    private static readonly int[] Levels = CastMatrix ? Cases().Select((_,i)=>i%2==0 ? 56 : 70).ToArray() : CompareTrace
+        ? new[] {32,38,48,53,33,37,41}
+        : new[] { 1, 2, 48, 56, 70, 84, 99, 1, 2, 1, 1, 1, 1, 27, 56, 70, 1, 1 };
     private static readonly string[] IntegerPreferences =
     {
+        "ReducedMotion",
         "OpenLevel", "Lauched", "Lifes", "Gems", "Music", "Sound",
         "FiveBallsBoost", "ColorBallBoost", "FireBallBoost",
         "Level.001.Completed", "Level.001.StarsCount", "Score1"
@@ -156,6 +161,16 @@ internal static class CampaignSmokeCheck
                     return;
 
                 int level = controller.currentLevel;
+                if (CastMatrix)
+                {
+                    if (!CheckCast(controller)) return;
+                    goto advance;
+                }
+                if (CompareTrace)
+                {
+                    if (!Replay(controller)) return;
+                    goto advance;
+                }
                 if (levelIndex >= 7)
                 {
                     if (resumeExpected != null)
@@ -255,7 +270,7 @@ internal static class CampaignSmokeCheck
             levelIndex++;
             if (levelIndex == Levels.Length)
             {
-                Finish(0);
+                Finish(differences == 0 ? 0 : 1);
                 return;
             }
             sceneHandle = activeScene.handle;
@@ -637,6 +652,125 @@ internal static class CampaignSmokeCheck
         }
         Debug.Log($"RESUME_CHECK mode={LevelData.mode} level={expected.level} sequence={expected.sequence} board={board.Model.Fingerprint():X8}");
         resumeExpected = null;
+        return true;
+    }
+
+    // Compare the first divergent transition, never feed a mismatched board into the next turn.
+    static string[] trace;
+    static int turn, differences;
+    static bool inFlight, swapped;
+    static bool Replay(mainscript game)
+    {
+        if (GamePlay.Instance.GameStatus == GameState.PreTutorial)
+        {
+            Object.FindFirstObjectByType<PreTutorial>().Stop();
+            return false;
+        }
+        int id = game.currentLevel;
+        string hash = game.creatorBall.Board.Model.Fingerprint().ToString("X8");
+        if (trace == null)
+        {
+            Require(LevelData.AttemptSeed == 1729, "Run with -campaignSeed 1729");
+            trace = System.IO.File.ReadAllLines($"Builds/CampaignAudit/{id:D3}-effective-1729.csv");
+            Require(trace.Length > 0, "Empty trace");
+        }
+        string[] row = trace[turn].Split(',');
+        bool End(string reason)
+        {
+            if (reason != "equal") differences++;
+            Debug.Log($"UNITY_PARITY level={id} turn={turn+1} result={reason} expected={trace[turn]} hash={hash} cell={game.LastAttachment} phase={game.Session.Phase}");
+            trace = null;
+            turn = 0;
+            inFlight = swapped = false;
+            return true;
+        }
+        if (inFlight)
+        {
+            if (game.Session.Phase is ShotPhase.Shooting or ShotPhase.Attach) return false;
+            if (game.LastAttachment != int.Parse(row[3]) || hash != row[6] ||
+                game.Session.Phase.ToString() != row[8]) return End("resolution");
+            if (turn+1 == trace.Length) return End("equal");
+            turn++;
+            inFlight = swapped = false;
+            deadline = EditorApplication.timeSinceStartup + 30;
+            return false;
+        }
+        var launcher = game.boxCatapult.GetComponent<Grid>();
+        if (GamePlay.Instance.GameStatus != GameState.Playing || game.creatorBall.Moving ||
+            Grid.waitForAnim || mainscript.StopControl || !launcher.Busy || !launcher.Busy.GetComponent<ball>().newBall ||
+            !game.boxSecond.GetComponent<Grid>().Busy) return false;
+        if (hash != row[5]) return End("board");
+        if (row[1] == "1" && !swapped)
+        {
+            var previous = launcher.Busy;
+            GameObject.Find("Swap reserve bubble").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            swapped = previous != launcher.Busy;
+            return false;
+        }
+        var loaded = launcher.Busy;
+        if ((int)loaded.GetComponent<ColorBallScript>().mainColor != int.Parse(row[2])) return End("color");
+        float angle = int.Parse(row[0])*Mathf.Deg2Rad;
+        Vector2 aim = (Vector2)loaded.transform.position + 8*new Vector2(Mathf.Sin(angle),Mathf.Cos(angle));
+        Require(game.Session.Aim() && loaded.GetComponent<ball>().TryLaunch(aim), "Replay launch");
+        inFlight = true;
+        return false;
+    }
+
+    static IEnumerable<(SpecialKind first, SpecialKind second)> Cases()
+    {
+        for (int i=1; i<=6; i++)
+        {
+            yield return ((SpecialKind)i, SpecialKind.None);
+            for (int j=i; j<=6; j++) yield return ((SpecialKind)i,(SpecialKind)j);
+        }
+    }
+
+    static float castAt;
+    static bool pulse;
+    static bool CheckCast(mainscript game)
+    {
+        var (first,second) = Cases().ElementAt(levelIndex);
+        if (GamePlay.Instance.GameStatus == GameState.PreTutorial)
+        {
+            Object.FindFirstObjectByType<PreTutorial>().Stop();
+            return false;
+        }
+        if (launchedIndex != levelIndex)
+        {
+            var loaded = game.boxCatapult.GetComponent<Grid>().Busy;
+            if (GamePlay.Instance.GameStatus != GameState.Playing || !loaded || game.creatorBall.Moving ||
+                !loaded.GetComponent<ball>().newBall || Grid.waitForAnim || mainscript.StopControl) return false;
+            PlayerPrefs.SetInt("ReducedMotion",0);
+            PlayerPrefs.SetInt("Sound",1);
+            game.Specials.Restore(0);
+            Require(game.Specials.Grant(first), "First grant");
+            if (second != SpecialKind.None)
+            {
+                Require(game.Specials.Grant(second), "Second grant");
+                game.ToggleSpecial(0);
+            }
+            int target = Array.FindLastIndex(LevelData.map, tile => LevelData.IsWaxTile(tile) || tile == 20);
+            Require(target >= 0, "No obstacle");
+            initialShots = LevelData.LimitAmount;
+            initialBoard = game.creatorBall.Board.Model.Fingerprint();
+            Require(game.Session.Aim() && loaded.GetComponent<ball>().TryLaunch(game.creatorBall.squares[target].transform.position),
+                "Cast launch");
+            launchedIndex = levelIndex;
+            castAt = -1;
+            pulse = false;
+            return false;
+        }
+        if (game.Session.Phase is ShotPhase.Shooting or ShotPhase.Attach) return false;
+        if (castAt < 0) castAt = Time.time;
+        var trails = game.GetComponentsInChildren<LineRenderer>();
+        pulse |= trails.Any(t => t.name == "Special trail" && t.loop && t.widthMultiplier > 0);
+        if (Time.time - castAt < .8f) return false;
+        Require(pulse && !trails.Any(t=>t.name=="Special trail"), "Pulse or cleanup "+first+"+"+second);
+        Require(game.Session.Sequence == 1 && LevelData.LimitAmount == initialShots-1 &&
+            game.LastAttachment >= 0 && game.creatorBall.Board.Model.Fingerprint()!=initialBoard &&
+            game.Specials.LastFirst == first && game.Specials.LastSecond == second &&
+            !game.Specials.Pending && game.Specials.Save()==0, "Cast resolution "+first+"+"+second);
+        Debug.Log($"UNITY_CAST level={game.currentLevel} pair={first}+{second} target={game.LastAttachment} pulse=clean");
         return true;
     }
 

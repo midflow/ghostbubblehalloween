@@ -35,3 +35,8 @@ After the normal audit, set UNITY_SCRIPTING to the Editor Contents/Resources/Scr
 |53|25|31–48|0|
 
 Prioritize opening and reachability reviews for 32, 38 and 53. These ranges describe the search and do not establish minimum solutions or justify changing the live budgets.
+
+Run CampaignSmokeCheck.Run in a dedicated batch Editor without -quit, adding -campaignSeed 1729 and one of the following flags. Run normal QA separately.
+
+* `-compareTrace` requires fresh CampaignAudit CSVs. It drives the actual launcher and swap callback until the first unequal color, cell, board hash or phase per level. It exits nonzero for any mismatch. It does not compare score or bank count.
+* `-castMatrix` runs all singles and unordered pairs on alternating obstacle boards 56 and 70. It checks single consumption, board change, pulse and cleanup. Aiming at an obstacle does not guarantee that the shot hit that obstacle. Audio, haptics and all cover combinations need separate validation.
