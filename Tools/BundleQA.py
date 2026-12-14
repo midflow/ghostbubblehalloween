@@ -16,7 +16,7 @@ if not re.fullmatch('[0-9a-f]{40}', runtime):
 head = subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip()
 subprocess.run(['git','diff','--exit-code',runtime,head,'--','Assets','Packages','ProjectSettings'],check=True)
 clock = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)))
-name = f'GhostBubble_QA_{runtime[:8]}_{clock:%Y%m%d-%H%M}.zip'
+archive_name = f'GhostBubble_QA_{runtime[:8]}_{clock:%Y%m%d-%H%M}.zip'
 entries = {}
 def put(path, data, source):
     if isinstance(data, str):
@@ -155,7 +155,7 @@ SHA-256 {digest(apk)}
 catalog = [{'path':path,'bytes':len(data),'sha256':digest(data),'source':source} for path,(data,source) in entries.items()]
 put('ARTIFACTS.json',json.dumps(dict(runtime=runtime,head=head,files=catalog),indent=2),'payload inventory excluding indices')
 put('SHA256SUMS.txt',''.join(digest(data)+'  '+key+'\n' for key,(data,_) in entries.items()),'all entries except this index')
-out = Path('Builds')/name
+out = Path('Builds')/archive_name
 with zipfile.ZipFile(out,'x',compression=zipfile.ZIP_DEFLATED) as z:
     for key,(data,_) in entries.items():
         z.writestr(key,data)
