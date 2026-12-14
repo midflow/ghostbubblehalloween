@@ -7,7 +7,7 @@ public static class VillageArt
     public static Sprite Load(string id)
     {
         if (!cache.TryGetValue(id, out var sprite) || sprite == null)
-            cache[id] = sprite = Resources.Load<Sprite>("Village/" + id);
+            cache[id] = sprite = Resources.Load<Sprite>((id == "Night" ? "Village/" : "GlossyV02/") + id);
         return sprite;
     }
 

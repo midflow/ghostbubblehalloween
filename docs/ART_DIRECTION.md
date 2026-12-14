@@ -1,5 +1,5 @@
 # Premium Glossy 3D Halloween
-Use translucent, saturated jewel bubbles, rounded volumes and glossy highlights. Art Starter v0.1 is the official visual reference for internal evaluation only. Warm pumpkin key light from upper left, cool violet rim, soft contact shadows. Reserve amber highlights for interactable surfaces. Dark indigo silhouettes recede behind the board. Keep particles and high-frequency detail away from aim lanes. Boo reads as friendly through broad eye shapes, a rounded silhouette and anticipatory reactions.
+Use translucent, saturated jewel bubbles, rounded volumes and glossy highlights. Visual Pack v0.2 and its approved four-screen concept is the official visual reference for internal evaluation only. Warm pumpkin key light from upper left, cool violet rim, soft contact shadows. Reserve amber highlights for interactable surfaces. Dark indigo silhouettes recede behind the board. Keep particles and high-frequency detail away from aim lanes. Boo reads as friendly through broad eye shapes, a rounded silhouette and anticipatory reactions.
 
 Prototype five bubble interiors (moon, leaf, heart, star, sun) with different luminance and silhouette. Compare at actual phone size in grayscale, color deficiency simulations and motion. Check launcher and board colors together. Reduced motion substitutes a short highlight for shake and travel.
 

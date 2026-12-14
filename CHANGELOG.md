@@ -10,3 +10,4 @@
 - Integrated replaceable Village sprites, HUD, campaign navigation and four QA challenges. Added special pairs, covers, goals, profile migration and checkpoint continuation.
 - Added campaign workshop, seeded solver and 51 isolated candidates. Added Village and continuation checks to QA.
 - Wired six provisional companion casts and the legacy booster inventory. Checkpoint the charge with its energy cost. Repaired missing scripts in the legacy fire effect, updated obsolete runtime calls and added APK manifest, ARM64 and alignment checks.
+- Adopted Visual Pack v0.2 individual sprites and TMP controls on home, chapter grid, in-game status and results. Added Android touch capture and eight-seed budget study. Reference sheets stay outside Unity.

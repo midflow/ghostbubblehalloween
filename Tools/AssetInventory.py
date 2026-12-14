@@ -30,7 +30,11 @@ with open('docs/assets.csv', 'w', newline='') as output:
         importer = re.search(r'^(\w+Importer):', meta, re.M)
         usage = '/'.join(path.parts[1:-1])
         origin, license_status = 'repository', 'unverified'
-        if path.parent.name == 'Village':
+        if path.parent.name == 'GlossyV02':
+            origin, license_status = 'Visual Pack v0.2', 'internal evaluation'
+        elif path.parts[1] == 'TextMesh Pro':
+            origin, license_status = 'Unity uGUI TMP Essential Resources', 'see bundled notices'
+        elif path.parent.name == 'Village':
             if path.name == 'Night.png':
                 origin, license_status = 'generated for Village', 'prototype'
             elif fmt in ('txt', 'ttf'):

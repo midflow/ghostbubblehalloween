@@ -8,13 +8,17 @@ using UnityEditor.Build.Reporting;
 
 public sealed class VillageImport : AssetPostprocessor, IPreprocessBuildWithReport
 {
-    const string Folder = "Assets/SweetHalloween/Resources/Village/";
+    const string Folder = "Assets/SweetHalloween/Resources/GlossyV02/";
     public int callbackOrder => 0;
     public void OnPreprocessBuild(BuildReport report)
     {
-        if ((report.summary.options & BuildOptions.Development) == 0 &&
-            Array.Exists(Directory.GetFiles(Folder, "*.png"), p => Path.GetFileName(p) != "Night.png"))
-            throw new BuildFailedException("Art Starter v0.1 is restricted to internal development builds. Replace the pack before release.");
+        if ((report.summary.options & BuildOptions.Development) != 0)
+        {
+            Check();
+            return;
+        }
+        if (Directory.Exists(Folder) && Directory.GetFiles(Folder, "*.png").Length > 0)
+            throw new BuildFailedException("Visual Pack v0.2 is restricted to internal development builds. Replace the pack before release.");
     }
 
     void OnPreprocessTexture()
@@ -22,8 +26,9 @@ public sealed class VillageImport : AssetPostprocessor, IPreprocessBuildWithRepo
         if (!assetPath.StartsWith(Folder, StringComparison.Ordinal)) return;
         var importer = (TextureImporter)assetImporter;
         // Existing metadata carries stable IDs. Avoid rewriting the file on every QA import.
-        if (!importer.importSettingsMissing) return;
+        if (importer.textureType == TextureImporterType.Sprite && importer.textureShape == TextureImporterShape.Texture2D && !importer.importSettingsMissing) return;
         importer.textureType = TextureImporterType.Sprite;
+        importer.textureShape = TextureImporterShape.Texture2D;
         importer.spriteImportMode = SpriteImportMode.Single;
         importer.spritePixelsPerUnit = Path.GetFileName(assetPath).StartsWith("bubble_") ? 560 :
             assetPath.EndsWith("character_boo_happy.png") ? 590 : 100;
@@ -39,6 +44,9 @@ public sealed class VillageImport : AssetPostprocessor, IPreprocessBuildWithRepo
         importer.ReadTextureSettings(settings);
         settings.spriteAlignment = (int)SpriteAlignment.Center;
         settings.spriteMeshType = SpriteMeshType.FullRect;
+        string name = Path.GetFileName(assetPath);
+        if (name.StartsWith("button_") || name.StartsWith("hud_capsule_"))
+            settings.spriteBorder = new Vector4(90,0,90,0);
         importer.SetTextureSettings(settings);
     }
 
@@ -46,8 +54,8 @@ public sealed class VillageImport : AssetPostprocessor, IPreprocessBuildWithRepo
     [Serializable] class Entry { public string file, sha256; public int[] canvas_px, visible_bbox_px; }
     public static void Check()
     {
-        var pack = JsonUtility.FromJson<Pack>(File.ReadAllText("docs/ArtStarter/manifest.json"));
-        if (pack.assets.Length != 9) throw new Exception("Missing art");
+        var pack = JsonUtility.FromJson<Pack>(File.ReadAllText("docs/VisualPack/manifest.json"));
+        if (pack.assets.Length != 25) throw new Exception("Missing art");
         using var digest = SHA256.Create();
         foreach (var entry in pack.assets)
         {
@@ -58,12 +66,23 @@ public sealed class VillageImport : AssetPostprocessor, IPreprocessBuildWithRepo
                 sprite.texture.height != entry.canvas_px[1] || sprite.pivot != sprite.rect.size / 2 ||
                 sprite.texture.isReadable || sprite.texture.mipmapCount != 1 || sprite.texture.filterMode != FilterMode.Bilinear)
                 throw new Exception("Invalid sprite " + path);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (importer.textureShape != TextureImporterShape.Texture2D || !importer.sRGBTexture ||
+                !importer.alphaIsTransparency || importer.spriteImportMode != SpriteImportMode.Single)
+                throw new Exception("Texture settings " + path);
             if (entry.file.Contains("bubble_"))
             {
                 float diameter = (entry.visible_bbox_px[2] - entry.visible_bbox_px[0]) / sprite.pixelsPerUnit;
                 if (diameter < .65f || diameter > .67f) throw new Exception("Grid fit " + path);
             }
         }
-        Debug.Log("VILLAGE_ART verified 9 sprite hashes, pivots, texture dimensions and grid fit");
+        foreach (string name in new[]{"Primary","Secondary","Capsule","Round","Tile","Ribbon","Parchment","Label"})
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/SweetHalloween/Resources/GlossyControls/"+name+".prefab");
+            if (!prefab || (name=="Label" ? !prefab.GetComponent<TMPro.TextMeshProUGUI>() :
+                !prefab.GetComponent<UnityEngine.UI.Image>().sprite))
+                throw new Exception("Broken Glossy prefab " + name);
+        }
+        Debug.Log("VILLAGE_ART verified 25 sprite hashes, pivots, texture dimensions and grid fit");
     }
 }

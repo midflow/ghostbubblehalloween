@@ -1,3 +1,4 @@
+using TMPro;
 using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -11,8 +12,6 @@ using UiButton = UnityEngine.UI.Button;
 [DefaultExecutionOrder(200)]
 public sealed partial class VillageScreen : MonoBehaviour
 {
-    static readonly Color Ink = new(.105f,.055f,.24f,.96f);
-    static readonly Color Plum = new(.32f,.15f,.58f);
     static readonly Color Gold = new(1f,.78f,.24f);
     static readonly Color Mint = new(.29f,.95f,.77f);
     static readonly Color Cream = new(1f,.95f,.84f);
@@ -22,7 +21,16 @@ public sealed partial class VillageScreen : MonoBehaviour
     static string L(string en, string vi) => Vietnamese ? vi : en;
     static bool Reduced => PlayerPrefs.GetInt("ReducedMotion") == 1;
     RectTransform root, page, dialog, mascot;
-    Font font;
+    static TMP_FontAsset font;
+    static Material shadow;
+    readonly System.Collections.Generic.List<RectTransform> tiles = new();
+    RectTransform hero;
+    readonly RectTransform[] orbit = new RectTransform[4];
+    readonly Vector2[] home = new Vector2[4];
+    readonly string[] colors = {"bubble_green_leaf","bubble_purple_star","bubble_blue_moon","bubble_red_heart"};
+    int initialCoins, initialGems;
+    TextMeshProUGUI lives;
+    int previousLives;
     SpriteRenderer night;
     Canvas canvas;
     Camera cam;
@@ -43,8 +51,8 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     static void Install(Scene scene, LoadSceneMode mode)
     {
-        if (scene.name is "menu" or "map" or "game")
-            if (VillageArt.Load("shooter_pumpkin") != null && VillageArt.Load("Night") != null)
+        if ((scene.name is "menu" or "map" or "game") && VillageArt.Load("shooter_pumpkin") &&
+            VillageArt.Load("Night") && VillageArt.Load("button_primary_orange"))
             GameObject.Find("Canvas").AddComponent<VillageScreen>();
     }
 
@@ -53,7 +61,18 @@ public sealed partial class VillageScreen : MonoBehaviour
         scene = gameObject.scene.name;
         cam = Camera.main;
         canvas = GetComponent<Canvas>();
-        font = Resources.Load<Font>("Village/BeVietnamPro-ExtraBold");
+        if (!font)
+        {
+            font = TMP_FontAsset.CreateFontAsset(Resources.Load<Font>("Village/BeVietnamPro-ExtraBold"));
+            shadow = new Material(font.material);
+            shadow.SetColor(ShaderUtilities.ID_OutlineColor, new Color(.16f,.025f,.24f));
+            shadow.SetFloat(ShaderUtilities.ID_OutlineWidth,.18f);
+            shadow.EnableKeyword("OUTLINE_ON");
+            shadow.EnableKeyword("UNDERLAY_ON");
+            shadow.SetColor(ShaderUtilities.ID_UnderlayColor,new Color(.11f,.015f,.19f,.9f));
+            shadow.SetFloat(ShaderUtilities.ID_UnderlayOffsetY,-.65f);
+            shadow.SetFloat(ShaderUtilities.ID_UnderlayDilate,.22f);
+        }
         settings = transform.Find("MenuSettings")?.GetComponent<AnimationManager>();
         foreach (Transform child in transform)
         {
@@ -64,6 +83,8 @@ public sealed partial class VillageScreen : MonoBehaviour
         if (scene == "game")
         {
             game = mainscript.Instance;
+            initialCoins = Progress.Current.coins;
+            initialGems = InitScript.Gems;
             InstallStage();
         }
         else
@@ -89,6 +110,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         float scale = canvas.scaleFactor;
         root.anchoredPosition = (safe.center - screen/2) / scale;
         root.sizeDelta = new Vector2(800,safe.height/scale);
+        ScaleArt();
         if (background)
         {
             float ratio = background.sprite.rect.width / background.sprite.rect.height;
@@ -102,6 +124,14 @@ public sealed partial class VillageScreen : MonoBehaviour
             float cover = 2 * cam.orthographicSize * Mathf.Max(cam.aspect/size.x,1/size.y);
             night.transform.localScale = Vector3.one * cover;
         }
+    }
+
+    void ScaleArt()
+    {
+        float factor = root.rect.height / 1400f;
+        if (hero) hero.localScale = Vector3.one * Mathf.Clamp(factor,.96f,1.10f);
+        foreach (var tile in tiles)
+            tile.localScale = Vector3.one * Mathf.Clamp(factor,.94f,1.24f);
     }
 
     static RectTransform Node(Transform parent, string id, float x, float y, float width, float height)
@@ -123,48 +153,82 @@ public sealed partial class VillageScreen : MonoBehaviour
         return img;
     }
 
-    Image Plate(Transform parent,float x,float y,float w,float h,Color color)
+    static RectTransform Control(string type,Transform parent,float x,float y,float width,float height)
     {
-        var img = Node(parent,"Plate",x,y,w,h).gameObject.AddComponent<Image>();
-        img.color = color;
-        img.raycastTarget = false;
-        return img;
+        var prefab = Resources.Load<GameObject>("GlossyControls/" + type);
+        var rect = (RectTransform)Instantiate(prefab,parent,false).transform;
+        rect.name = type;
+        rect.sizeDelta = new Vector2(width,height);
+        rect.anchoredPosition = new Vector2(x,y);
+        return rect;
     }
 
-    Text Label(Transform parent,string value,float x,float y,int size,float width=660,Color? color=null,float height=0)
+    // Only the narrow uniform middle of buttons and capsules may extend horizontally.
+    static Image Face(string type,Transform parent,float x,float y,float w,float h)
     {
-        var label = Node(parent,"Label",x,y,width,height>0 ? height : size*1.65f).gameObject.AddComponent<Text>();
+        var image = Control(type,parent,x,y,w,h).GetComponent<Image>();
+        var sprite = image.sprite;
+        if (sprite.border.x > 0 && w / h > sprite.rect.width / sprite.rect.height)
+        {
+            image.preserveAspect = false;
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = sprite.rect.height/h;
+        }
+        return image;
+    }
+
+    static void Dim(Transform parent)
+    {
+        var shade = Node(parent,"Dim gameplay",0,0,4096,4096).gameObject.AddComponent<Image>();
+        shade.color = new Color(.025f,.009f,.082f,.75f);
+        shade.raycastTarget = true;
+    }
+
+    static TextMeshProUGUI Label(Transform parent,string value,float x,float y,int size,float width=660,
+        Color? color=null,float height=0,bool outlined=true)
+    {
+        var label = Control("Label",parent,x,y,width,height>0 ? height : size*1.55f).GetComponent<TextMeshProUGUI>();
         label.font = font;
-        label.alignment = TextAnchor.MiddleCenter;
+        if (outlined) label.fontSharedMaterial = shadow;
+        label.fontSizeMin = Mathf.Min(15,size);
+        label.fontSizeMax = size;
         label.fontSize = size;
-        label.resizeTextForBestFit = true;
-        label.resizeTextMinSize = Mathf.Min(20,size);
-        label.resizeTextMaxSize = size;
         label.text = value;
         label.color = color ?? Cream;
-        label.raycastTarget = false;
-        var shadow = label.gameObject.AddComponent<Shadow>();
-        shadow.effectColor = new Color(.08f,.02f,.18f,.8f);
-        shadow.effectDistance = new Vector2(0,-Mathf.Max(2,size/18));
         return label;
     }
 
-    UiButton ActionButton(Transform parent,string caption,float x,float y,float width,Action click,bool primary=false,float h=94)
+    static TextMeshProUGUI Caption(Transform parent) => parent.GetComponentInChildren<TextMeshProUGUI>();
+
+    UiButton ActionButton(Transform parent,string caption,float x,float y,float width,Action click,
+        bool primary=false,float h=104,string skin=null)
     {
-        var host = Node(parent,caption,x,y,width,h);
-        Plate(host,0,-6,width,h,primary ? new Color(.55f,.16f,.06f) : Ink);
-        var face = Plate(host,0,0,width,h,primary ? new Color(.99f,.48f,.09f) : Plum);
-        face.raycastTarget = true;
-        var b = host.gameObject.AddComponent<UiButton>();
-        b.targetGraphic = face;
+        var face = Face(skin ?? (primary ? "Primary" : "Secondary"),parent,x,y,width,h);
+        var b = face.GetComponent<UiButton>();
+        face.name = caption;
         b.onClick.AddListener(() => {
             if (loading) return;
             DrawLine.CancelAim();
             if (SoundBase.Instance) SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot(SoundBase.Instance.click,.5f);
             click();
         });
-        Label(host,caption,0,2,primary ? 38 : 29,width-18);
+        Label(face.transform,caption,0,3,primary ? 54 : 36,width*.79f);
         return b;
+    }
+
+    static RectTransform Band(RectTransform rect,float fromTop)
+    {
+        rect.anchorMin = rect.anchorMax = new Vector2(.5f,1-fromTop);
+        return rect;
+    }
+
+    static void PlayMark(Transform host)
+    {
+        // Temporary typographic chevron until the navigation glyph pack arrives.
+        var caption = Caption(host);
+        caption.rectTransform.anchoredPosition = new Vector2(28,4);
+        caption.rectTransform.sizeDelta = new Vector2(((RectTransform)host).rect.width*.58f,88);
+        Label(host,"›",caption.text.Length < 6 ? -78 : -148,8,73,62,Gold);
     }
 
     void ResetPanel(ref RectTransform panel)
@@ -177,28 +241,42 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     void Build()
     {
+        tiles.Clear();
         ResetPanel(ref page);
         ResetPanel(ref dialog);
-        page = Node(root,"Page",0,0,800,1280);
+        page = Node(root,"Page",0,0,0,0);
+        page.anchorMin = Vector2.zero;
+        page.anchorMax = Vector2.one;
         if (game) { Hud(); return; }
         if (scene == "map") { Map(); return; }
-        Label(page,"GHOST",0,434,118,760);
-        Label(page,"BUBBLE",0,310,148,770,Gold);
-        Label(page,"H A L L O W E E N",0,197,37,700);
-        mascotY = -10;
-        mascot = Picture(page,"character_boo_happy",0,mascotY,354).rectTransform;
-        Picture(page,"bubble_green_leaf",-225,90,113);
-        Picture(page,"bubble_red_heart",224,-80,143);
-        Picture(page,"bubble_blue_moon",-212,-123,154);
-        Picture(page,"bubble_purple_star",224,97,105);
-        ActionButton(page,L("Play","Chơi"),0,-277,456,()=>Go("map"),true,117);
-        if (Progress.CanResume)
-            ActionButton(page,L("Resume","Chơi tiếp"),-112,-413,353,()=>Progress.Resume());
-        #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        ActionButton(page,L("Modes","Chế độ"),Progress.CanResume ? 262 : 0,-413,Progress.CanResume ? 184 : 378,Modes);
+
+        var lockup = Band(Node(page,"Title",0,0,740,310),.152f);
+        Label(lockup,"GHOST",0,99,88);
+        var title = Label(lockup,"BUBBLE",0,2,124,730,Gold);
+        title.enableVertexGradient = true;
+        title.color = Color.white;
+        title.colorGradient = new VertexGradient(Cream,Cream,new Color(1,.48f,.035f),new Color(1,.48f,.035f));
+        Label(lockup,"—  H A L L O W E E N  —",0,-93,31,665);
+        hero = Band(Node(page,"Boo and bubbles",0,0,780,420),.411f);
+        ScaleArt();
+        mascotY = 0;
+        mascot = Picture(hero,"character_boo_happy",0,0,415).rectTransform;
+        for (int i=0;i<4;i++)
+        {
+            home[i] = new Vector2(i%2==0 ? -267 : 267,i<2 ? 109 : -102);
+            orbit[i] = Picture(hero,colors[i],home[i].x,home[i].y,i<2 ? 153 : 173).rectTransform;
+        }
+        var play = ActionButton(page,L("Play","Chơi"),0,0,520,()=>Go("map"),true,170);
+        Band((RectTransform)play.transform,.648f);
+        PlayMark(play.transform);
+        bool resume = Progress.CanResume;
+        if (resume)
+            Band((RectTransform)ActionButton(page,L("Resume","Chơi tiếp"),-175,0,333,()=>Progress.Resume(),false,124).transform,.773f);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        Band((RectTransform)ActionButton(page,L("Modes","Chế độ"),resume ? 175 : 0,0,resume ? 333 : 412,Modes,false,124).transform,.773f);
 #endif
-        ActionButton(page,L("Settings","Cài đặt"),-163,-554,305,Settings);
-        ActionButton(page,L("Collection","Bộ sưu tập"),163,-554,305,Collection);
+        Band((RectTransform)ActionButton(page,L("Settings","Cài đặt"),-174,0,336,Settings,false,116).transform,.893f);
+        Band((RectTransform)ActionButton(page,L("Collection","Bộ sưu tập"),174,0,336,Collection,false,116).transform,.893f);
     }
 
     void Modes()
@@ -224,8 +302,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         if (loading) return;
         loading = true;
         Time.timeScale = 1;
-        var shade = Plate(root,0,0,4000,4000,Ink);
-        shade.raycastTarget = true;
+        Dim(root);
         Picture(root,"character_boo_happy",0,80,240);
         Label(root,L("Loading…","Đang tải…"),0,-100,38);
         SceneManager.LoadSceneAsync(next);
@@ -234,29 +311,62 @@ public sealed partial class VillageScreen : MonoBehaviour
     void Map()
     {
         var profile = Progress.Current;
-        Label(page,Chapters[chapter],0,510,60,725,Gold);
-        Label(page,L("Chapter ","Chương ")+(chapter+1)+"     •     "+profile.Stars+L(" stars"," sao"),0,430,31);
         int first = chapter*15+1;
-        for (int i=0;i<15 && first+i<=LevelData.CampaignLength;i++)
+        int total = Mathf.Min(15,LevelData.CampaignLength-first+1);
+        var banner = Band(Node(page,"Chapter",0,0,752,176),.077f);
+        Face("Capsule",banner,0,0,618,124);
+        Label(banner,Chapters[chapter],0,3,47,493,Gold);
+        var progress = Band(Node(page,"Progress",0,0,772,96),.157f);
+        int earned = 0;
+        for (int i=0;i<total;i++) earned += Stars(first+i);
+        Label(progress,L("Chapter ","Chương ")+(chapter+1),-129,0,32,234);
+        Picture(progress,"star_gold",14,0,50);
+        Label(progress,earned+" / "+(3*total),140,0,32,195);
+        ActionButton(progress,"‹",-328,0,102,()=>{chapter--; Build();},false,102,"Round").interactable = chapter>0;
+        ActionButton(progress,"›",328,0,102,()=>{chapter++; Build();},false,102,"Round").interactable = chapter<6;
+        for (int i=0;i<total;i++)
         {
             int n = first+i;
-            int row = i/3;
-            int col = row%2==0 ? i%3 : 2-i%3;
-            float x = (col-1)*202 + 35*Mathf.Sin(row*1.6f);
-            float y = 304-row*145;
             bool complete = PlayerPrefsMapProgressManager.IsCompleted(n);
             bool active = n==1 || complete || PlayerPrefsMapProgressManager.IsCompleted(n-1);
-            var b = ActionButton(page,n.ToString(),x,y,126,()=>Launch(n),active && !complete,104);
-            b.interactable = active;
-            if (complete) Label(b.transform,new string('*',PlayerPrefs.GetInt($"Level.{n:000}.StarsCount")),0,-38,26,114,Gold);
+            var tile = ActionButton(page,n.ToString(),(i%3-1)*209,0,151,()=>Launch(n),false,151,"Tile");
+            Band((RectTransform)tile.transform,.253f+i/3*.119f);
+            tiles.Add((RectTransform)tile.transform);
+            tile.interactable = active;
+            var number = Caption(tile.transform);
+            number.fontSizeMax = active ? 53 : 31;
+            number.rectTransform.sizeDelta = new Vector2(106,75);
+            number.rectTransform.anchoredPosition = new Vector2(0,20);
+            if (!active)
+            {
+                number.rectTransform.anchoredPosition = new Vector2(-39,41);
+                number.fontSizeMax = 27;
+                tile.image.sprite = VillageArt.Load("level_tile_locked");
+                continue;
+            }
+            int stars = Stars(n);
+            for (int j=0;j<3;j++)
+                Picture(tile.transform,j<stars?"star_gold":"star_empty",(j-1)*36,-32,37);
         }
-        if (chapter>0) ActionButton(page,"<",-321,428,96,()=>{chapter--; Build();});
-        if (chapter<6) ActionButton(page,">",321,428,96,()=>{chapter++; Build();});
-        ActionButton(page,L("Home","Trang chủ"),-241,-471,214,()=>Go("menu"));
-        ActionButton(page,L("Daily","Hằng ngày"),0,-471,220,Daily);
-        ActionButton(page,L("Collection","Bộ sưu tập"),241,-471,220,Collection);
-        Label(page,L("Lives  ","Mạng  ")+InitScript.Lifes+" / "+InitScript.CapOfLife+"       "+L("Coins  ","Xu  ")+profile.coins+"       "+L("Gems  ","Ngọc  ")+InitScript.Gems,0,-580,28);
+        ScaleArt();
+        var nav = Band(Node(page,"Navigation",0,0,797,109),.839f);
+        ActionButton(nav,L("Home","Trang chủ"),-253,0,235,()=>Go("menu"));
+        ActionButton(nav,L("Daily","Hằng ngày"),0,0,243,Daily);
+        ActionButton(nav,L("Collection","Bộ sưu tập"),253,0,247,Collection);
+        var counters = Band(Node(page,"Resources",0,0,787,90),.937f);
+        for (int i=0;i<3;i++)
+        {
+            float x=(i-1)*252;
+            Face("Capsule",counters,x,0,238,84);
+            Picture(counters,i==0?"bubble_red_heart":i==1?"coin_gold":"gem_pink",x-66,0,57);
+        }
+        previousLives = InitScript.Lifes;
+        lives = Label(counters,previousLives+" / "+InitScript.CapOfLife,-222,1,29,123);
+        Label(counters,profile.coins.ToString("N0"),30,1,29,120);
+        Label(counters,InitScript.Gems.ToString("N0"),282,1,29,120);
     }
+
+    static int Stars(int level) => Mathf.Clamp(PlayerPrefs.GetInt($"Level.{level:000}.StarsCount"),0,3);
 
     void Launch(int level)
     {
@@ -277,11 +387,9 @@ public sealed partial class VillageScreen : MonoBehaviour
     {
         ResetPanel(ref dialog);
         dialog = Node(root,"Dialog",0,0,720,1100);
-        var shade = Plate(dialog,0,0,4000,4000,new Color(.035f,.018f,.11f,.77f));
-        shade.raycastTarget = true;
-        Plate(dialog,0,0,710,1020,Plum);
-        Plate(dialog,0,0,696,1006,Ink);
-        Label(dialog,title,0,391,48,640,Gold);
+        Dim(dialog);
+        Face("Ribbon",dialog,0,423,646,280);
+        Label(dialog,title,0,458,43,388,Gold);
     }
 
     void Daily()
@@ -356,6 +464,11 @@ public sealed partial class VillageScreen : MonoBehaviour
     {
         if (loading) return;
         if (mascot && !Reduced) mascot.anchoredPosition = new Vector2(mascot.anchoredPosition.x,mascotY+Mathf.Sin(Time.unscaledTime*2f)*10f);
+        if (lives && previousLives != InitScript.Lifes)
+            lives.text = (previousLives = InitScript.Lifes)+" / "+InitScript.CapOfLife;
+        if (mascot && !Reduced)
+            for (int i=0;i<4;i++)
+                orbit[i].anchoredPosition = home[i] + Vector2.up * (8*Mathf.Sin(Time.unscaledTime*1.6f+i));
         if (game) RefreshGame();
     }
 }

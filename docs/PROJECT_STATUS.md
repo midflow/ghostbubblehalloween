@@ -54,3 +54,6 @@ Base a09df5c0a984a47f750b823e516f9a0af0e05c59 passed local Run-QA in Builds/2026
 Program working tree · play3.log exit 0 includes Village safe areas, five-color fixtures for both modes and session round trips. qa1.apk installed on isolated API 35 arm64. Offline Classic win and cold Orbit resume captured. Solver estimates in CAMPAIGN_AUDIT. Challenge modes still under test.
 
 0d3a293 full local gate exit 0, Builds/20261214-062633-77139. All four practice modes logged opening shots offline on API 35. The APK audit passed. Later companion checks in Builds/Program/editMagic.log and playMagic.log passed including an armed checkpoint round trip. Fireball repair retained all three emitters and its GUID (fire.log).
+
+## Visual Pack v0.2
+Owner approved the four-screen concept for integration. Local Editor v02edit.log verified 25 sprite hashes and eight reusable prefabs. The first device capture revealed score overlap on the pumpkin crest. Score placement and reward visibility were revised for the next gate. Budget sensitivity study completed under Builds/BudgetStudy, with no authored changes.

@@ -1,4 +1,4 @@
-"""Install local evaluation assets without extracting arbitrary archive paths."""
+"""Verify and install the private Visual Pack v0.2. Never extract reference sheets."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -9,11 +9,14 @@ root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument("pack", type=Path)
 args = parser.parse_args()
-entries = json.loads((root / "docs/ArtStarter/manifest.json").read_text())["assets"]
-target = root / "Assets/SweetHalloween/Resources/Village"
+approved = json.loads((root / "docs/VisualPack/manifest.json").read_text())
+target = root / "Assets/SweetHalloween/Resources/GlossyV02"
+old = target.parent / "Village"
 pending = {}
 with zipfile.ZipFile(args.pack) as source:
-    for entry in entries:
+    if json.loads(source.read("manifest.json")) != approved:
+        raise ValueError("Unexpected Visual Pack version")
+    for entry in approved["assets"]:
         name = Path(entry["file"]).name
         if source.getinfo(entry["file"]).file_size > 4 * 1024 * 1024:
             raise ValueError(name)
@@ -22,16 +25,29 @@ with zipfile.ZipFile(args.pack) as source:
             raise ValueError(name)
         pending[target / name] = png
         meta = name + ".meta"
-        pending[target / meta] = (root / "Tools/ArtStarter" / meta).read_bytes()
-if len(pending) != 18:
-    raise ValueError("Expected nine distinct sprites with metadata")
+        pending[target / meta] = (root / "Tools/GlossyV02" / meta).read_bytes()
+if len(pending) != 50:
+    raise ValueError("Expected 25 distinct sprites with metadata")
+
+
+def same(path, content):
+    if path.suffix == ".meta":
+        return [line.rstrip() for line in path.read_bytes().splitlines()] == [line.rstrip() for line in content.splitlines()]
+    return path.read_bytes() == content
+
+
 for path, content in pending.items():
-    def normalized(data):
-        return [line.rstrip() for line in data.splitlines()] if path.suffix == ".meta" else data
-    if path.is_symlink() or (path.exists() and normalized(path.read_bytes()) != normalized(content)):
-        raise FileExistsError(path)
+    for existing in (path, old / path.name):
+        if existing.is_symlink() or (existing.exists() and not same(existing, content)):
+            raise FileExistsError(existing)
+target.mkdir(exist_ok=True)
 for path, content in pending.items():
-    if not path.exists():
+    prior = old / path.name
+    if prior.exists():
+        if path.exists():
+            raise FileExistsError(f"Duplicate asset {path}")
+        prior.rename(path)
+    elif not path.exists():
         with path.open("xb") as output:
             output.write(content)
-print("Verified 9 Art Starter sprites and metadata. Internal QA only.")
+print("Verified 25 Visual Pack sprites and metadata. Internal QA only.")

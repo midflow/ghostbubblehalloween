@@ -348,7 +348,13 @@ internal static class CampaignSmokeCheck
                     var actions = village.GetComponentsInChildren<UnityEngine.UI.Button>();
                     Require(actions.Length >= 3, $"Missing actions in {scene}");
                     foreach (var action in actions)
+                    {
                         RequireRectInSafeArea(camera, (RectTransform)action.transform, safe, action.name);
+                        Require(action.image && action.image.sprite, "Missing button face: " + action.name);
+                    }
+                    var texts = village.GetComponentsInChildren<TMPro.TextMeshProUGUI>();
+                    Require(texts.Length >= 3 && texts.All(t=>t.font), "Missing TMP text on " + scene);
+                    Require(village.GetComponentsInChildren<UnityEngine.UI.Text>().Length == 0, "Legacy Village label");
                     foreach (string control in controls)
                     {
                         var rect = canvas.transform.Find(control) as RectTransform;

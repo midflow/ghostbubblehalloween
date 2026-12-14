@@ -6,6 +6,8 @@ public class Pot : MonoBehaviour {
     public int score;
     public GameObject splashPrefab;
     public Text label;
+    public TMPro.TextMeshProUGUI Caption { get; set; }
+    int previous = int.MinValue;
 	// Use this for initialization
 	void Start () {
 	
@@ -43,6 +45,10 @@ public class Pot : MonoBehaviour {
 	
 	// Update is called once per frame
 	void Update () {
-        label.text = "" + score * mainscript.doubleScore;
+        int value = score * mainscript.doubleScore;
+        if (value == previous) return;
+        previous = value;
+        if (Caption) Caption.text = value.ToString();
+        else label.text = value.ToString();
 	}
 }
