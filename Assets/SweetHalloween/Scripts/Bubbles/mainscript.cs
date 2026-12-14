@@ -207,6 +207,9 @@ public class mainscript : MonoBehaviour {
     public readonly GameSession Session = new();
     public readonly SpecialInventory Specials = new();
     internal bool BankShot;
+#if UNITY_EDITOR
+    public int ReplayWallContacts { get; internal set; }
+#endif
     internal int ImpactAxis;
 
     public void ToggleSpecial(int slot)
@@ -229,6 +232,9 @@ public class mainscript : MonoBehaviour {
             creatorBall.Moving || boxCatapult.GetComponent<Grid>().Busy != bubble.gameObject ||
             !Session.Launch((int)LevelData.LimitAmount)) return false;
         BankShot = false;
+#if UNITY_EDITOR
+        ReplayWallContacts = 0;
+#endif
         creatorBall.Board.BeginTurn();
         Specials.Begin(Session.Sequence, bubble.CompareTag("Ball"));
         shotDeadline = Time.time + 8f;

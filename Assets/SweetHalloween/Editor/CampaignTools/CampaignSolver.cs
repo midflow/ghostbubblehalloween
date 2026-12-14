@@ -406,7 +406,12 @@ namespace GhostBubble.Campaign
         void Play(int angle, bool swap)
         {
             int cell = Cast(angle, out int banks);
-            if (cell < 0 || !session.Aim() || !session.Launch(draft.moves - Moves) || !session.Attach())
+            PredictTurn(angle,swap,cell,banks);
+        }
+
+        public string PredictTurn(int angle,bool swap,int cell,int banks)
+        {
+            if (cell < 0 || cell >= Board.Count || Board[cell]!=0 || !session.Aim() || !session.Launch(draft.moves - Moves) || !session.Attach())
                 throw new InvalidDataException("Illegal replay input.");
             if (swap) { (current, reserve) = (reserve, current); Swaps++; }
             Banks += banks;
@@ -427,6 +432,7 @@ namespace GhostBubble.Campaign
             RefreshPalette();
             current = palette.Contains(reserve) ? reserve : Draw();
             reserve = Draw();
+            return Trace[Trace.Count-1];
         }
 
         public void Verify(IEnumerable<string> trace)

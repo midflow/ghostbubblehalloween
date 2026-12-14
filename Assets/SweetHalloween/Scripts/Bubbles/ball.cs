@@ -442,7 +442,12 @@ public class ball : MonoBehaviour
     void OnCollisionEnter2D( Collision2D coll )
     {
         if (launched && setTarget && coll.collider.gameObject.layer == LayerMask.NameToLayer("Border"))
+        {
             mainscript.Instance.BankShot = true;
+#if UNITY_EDITOR
+            if (DrawLine.Reflects(coll.collider)) mainscript.Instance.ReplayWallContacts++;
+#endif
+        }
         OnTriggerEnter2D( coll.collider );
     }
 

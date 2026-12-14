@@ -656,6 +656,13 @@ internal static class CampaignSmokeCheck
     }
 
     // Compare the first divergent transition, never feed a mismatched board into the next turn.
+    static readonly bool PhysicsReplay = Environment.GetCommandLineArgs().Contains("-physicsReplay");
+    static readonly bool VerifyForecast = Environment.GetCommandLineArgs().Contains("-verifyForecast");
+    static bool SettledReplay => PhysicsReplay || VerifyForecast;
+    static GhostBubble.Campaign.CampaignSolver solver;
+    static string forecast;
+    static string[] predictions;
+    static string Output(int id) => $"Builds/PhysicsReplay/{id:D3}-effective-1729.csv";
     static string[] trace;
     static int turn, differences;
     static bool inFlight, swapped;
@@ -671,14 +678,35 @@ internal static class CampaignSmokeCheck
         if (trace == null)
         {
             Require(LevelData.AttemptSeed == 1729, "Run with -campaignSeed 1729");
-            trace = System.IO.File.ReadAllLines($"Builds/CampaignAudit/{id:D3}-effective-1729.csv");
+            string folder = SettledReplay ? "Tools/Campaign/ReplayInputs" : "Builds/CampaignAudit";
+            trace = System.IO.File.ReadAllLines($"{folder}/{id:D3}-effective-1729.csv");
+            if (SettledReplay)
+            {
+                Require(!(PhysicsReplay && VerifyForecast), "Choose prediction or independent verification");
+                Time.timeScale = 5;
+                if (VerifyForecast)
+                {
+                    predictions = System.IO.File.ReadAllLines(Output(id));
+                    Require(predictions.Length == trace.Length, "Incomplete forecast");
+                    for (int i=0;i<trace.Length;i++)
+                        Require(predictions[i].Split(',').Take(2).SequenceEqual(trace[i].Split(',').Take(2)), "Changed shot input");
+                }
+            }
             Require(trace.Length > 0, "Empty trace");
+            if (PhysicsReplay)
+            {
+                var draft = GhostBubble.Campaign.CampaignAudit.Load(id);
+                draft.Link(id,GhostBubble.Campaign.CampaignAudit.Resources+"/LegacyLinks.txt");
+                solver = new GhostBubble.Campaign.CampaignSolver(draft,1729);
+                System.IO.Directory.CreateDirectory("Builds/PhysicsReplay");
+            }
         }
-        string[] row = trace[turn].Split(',');
+        string[] row = (PhysicsReplay && inFlight ? forecast : VerifyForecast ? predictions[turn] : trace[turn]).Split(',');
         bool End(string reason)
         {
             if (reason != "equal") differences++;
-            Debug.Log($"UNITY_PARITY level={id} turn={turn+1} result={reason} expected={trace[turn]} hash={hash} cell={game.LastAttachment} phase={game.Session.Phase}");
+            Debug.Log($"UNITY_PARITY level={id} turn={turn+1} result={reason} expected={string.Join(",",row)} hash={hash} cell={game.LastAttachment} phase={game.Session.Phase}");
+            if (SettledReplay) Time.timeScale = 1;
             trace = null;
             turn = 0;
             inFlight = swapped = false;
@@ -689,7 +717,14 @@ internal static class CampaignSmokeCheck
             if (game.Session.Phase is ShotPhase.Shooting or ShotPhase.Attach) return false;
             if (game.LastAttachment != int.Parse(row[3]) || hash != row[6] ||
                 game.Session.Phase.ToString() != row[8]) return End("resolution");
-            if (turn+1 == trace.Length) return End("equal");
+            if (SettledReplay && (game.ReplayWallContacts != int.Parse(row[4]) ||
+                game.Session.Sequence != turn+1)) return End("bank-or-turn");
+            if (turn+1 == trace.Length)
+            {
+                if (PhysicsReplay) System.IO.File.WriteAllLines(Output(id),solver.Trace);
+                return End("equal");
+            }
+            if (game.Session.Phase != ShotPhase.Ready) return End("early-terminal");
             turn++;
             inFlight = swapped = false;
             deadline = EditorApplication.timeSinceStartup + 30;
@@ -699,6 +734,11 @@ internal static class CampaignSmokeCheck
         if (GamePlay.Instance.GameStatus != GameState.Playing || game.creatorBall.Moving ||
             Grid.waitForAnim || mainscript.StopControl || !launcher.Busy || !launcher.Busy.GetComponent<ball>().newBall ||
             !game.boxSecond.GetComponent<Grid>().Busy) return false;
+        if (PhysicsReplay)
+        {
+            row[5] = solver.Board.Fingerprint().ToString("X8");
+            row[2] = (row[1]=="1"?solver.Reserve:solver.Current).ToString();
+        }
         if (hash != row[5]) return End("board");
         if (row[1] == "1" && !swapped)
         {
@@ -708,6 +748,8 @@ internal static class CampaignSmokeCheck
             return false;
         }
         var loaded = launcher.Busy;
+        // A new launcher's spawn clip scales both collision shapes. Compare settled shots.
+        if (SettledReplay && loaded.GetComponent<Animation>().isPlaying) return false;
         if ((int)loaded.GetComponent<ColorBallScript>().mainColor != int.Parse(row[2])) return End("color");
         float angle = int.Parse(row[0])*Mathf.Deg2Rad;
         Vector2 aim = (Vector2)loaded.transform.position + 8*new Vector2(Mathf.Sin(angle),Mathf.Cos(angle));
@@ -719,6 +761,15 @@ internal static class CampaignSmokeCheck
         int bottom = Enumerable.Range(0,board.Count).Last(i => board[i]!=0);
         var cell = squares[bottom].GetComponent<Grid>().Busy;
         Debug.Log($"TRACE_GEOMETRY level={id} turn={turn+1} origin={origin:F4} zero={squares[0].transform.position:F4} bottom={bottom}@{cell.transform.position:F4} radii={loaded.GetComponent<CircleCollider2D>().radius*loaded.transform.lossyScale.x:F4}+{cell.GetComponent<CircleCollider2D>().radius*cell.transform.lossyScale.x:F4} path={DrawLine.waypoints[1]:F4}/{DrawLine.waypoints[2]:F4}");
+        if (SettledReplay && LevelData.mode == ModeGame.Vertical)
+            Require(!DrawLine.Reflects(game.TopBorder.GetComponent<Collider2D>()), "Vertical ceiling reflected");
+        if (PhysicsReplay)
+        {
+            var prediction = GhostBubble.Campaign.ShotProbe.Predict(game,loaded,aim);
+            if (prediction.cell<0) return End("no-contact");
+            forecast = solver.PredictTurn(int.Parse(row[0]),swapped,prediction.cell,prediction.banks);
+            Debug.Log($"FORECAST level={id} turn={turn+1} {forecast}");
+        }
         Require(game.Session.Aim() && loaded.GetComponent<ball>().TryLaunch(aim), "Replay launch");
         inFlight = true;
         return false;

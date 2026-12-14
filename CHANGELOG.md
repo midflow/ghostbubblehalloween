@@ -18,3 +18,5 @@ Verified two offline Android replays and bounded ADB reconnect before QA gesture
 Integrated v0.4 art, protected internal packs from release builds, calibrated vertical projection and added QA bundle verification.
 Fixed rail overlap in the small portrait capture and mapped the blue bonus creature to Bug without changing other multiplier states. Build logging now measures the APK file.
 Added reproducibility and audio data checks, Android practice smoke, and verified private bundle inventory.
+
+Added two-process Unity solver replay checks for 153 frozen inputs. Vertical aim previews now end at the ceiling. Existing collision and reward decisions are preserved.
