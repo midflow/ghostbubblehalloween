@@ -1,3 +1,4 @@
+from ProbePractice import catalog as mode_ids
 """Follow up discovery losses, then replay only earned winning traces in fresh Editors."""
 import os, subprocess, sys, re
 from pathlib import Path
@@ -38,8 +39,7 @@ def run(root):
     host = root/'host'
     out = root/'verification'
     out.mkdir()
-    source = (host/'Assets/SweetHalloween/Scripts/Specials/ChallengeRules.cs').read_text()
-    ids = list(map(int,re.findall(r'^        \((\d+),',source,re.M)))
+    ids = list(map(int,mode_ids(host)))
     require(len(set(ids))==len(ids)==30,'Catalogue')
     driver = host/'Assets/SweetHalloween/Editor/CampaignSmokeCheck.cs'
     inject(driver,'ChallengeRun.Begin(UnityWinSearch.Practice, levelIndex+1);',

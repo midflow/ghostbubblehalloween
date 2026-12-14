@@ -48,3 +48,7 @@ Confirmed a second full replay pair, four Android campaign captures and four pra
 - PRODUCT-06 adds mode records, one-time first clears, migration and UI, plus isolated campaign and 60-wave probes.
 
 - PRODUCT-06 runtime b2352569 verified 150 frozen routes and 16 Android challenge interactions. Preserved the internal-art guard. Added separate source-only build diagnostics. RC remains blocked.
+
+## PRODUCT-07 · mode layouts and staged campaign tuning
+- Replaced shared challenge geometry with 105 independent board masks. Stable route IDs and save slots remain. Calibrated Precision pars, enlarged stage faces and retained the historical Rescue contact regression in a disposable host.
+- Measured 51 candidates over three seeds. Recorded paired-score medal samples, constrained-policy misses and full-policy routes. No change to shot limits or active campaign length.

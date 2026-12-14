@@ -11,6 +11,19 @@ def inject(file, before, after):
     require(src.count(before)==1, 'Editor driver changed: '+before)
     file.write_text(src.replace(before,after))
 
+def catalog(host):
+    lines=(host/'Assets/SweetHalloween/Resources/ModeBoards.txt').read_text().splitlines()
+    groups={}
+    for line in lines:
+        mode,stage,identity,anchors,cells=line.split()
+        group=groups.setdefault(mode,[])
+        require(int(stage)==len(group)+1,'stage order')
+        group.append(identity)
+    ids=groups['Rescue']
+    require(len(set(ids))==len(ids)==30 and ids==groups['Precision']==groups['Endless']
+            and ids[:15]==groups['Boss'],'mode routes')
+    return ids
+
 def prepare(out):
     require(out.is_relative_to(Path('Builds').resolve()), 'Use Builds')
     out.mkdir()
@@ -53,8 +66,7 @@ def summarize(out):
 
 def run(out):
     host = prepare(out)
-    source = Path('Assets/SweetHalloween/Scripts/Specials/ChallengeRules.cs').read_text()
-    ids = re.findall(r'^        \((\d+),',source,re.M)
+    ids = catalog(host)
     require(len(ids)==30, 'Catalogue changed')
     for mode in ('Precision','Rescue','Boss'):
         log = out/(mode+'.log')

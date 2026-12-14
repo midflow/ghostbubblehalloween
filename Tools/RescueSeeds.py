@@ -1,3 +1,4 @@
+from ProbePractice import catalog as mode_ids
 """Check the two additional standard seeds on Rescue 10. Precision stays at 1729."""
 from VerifyPractice import execute,collect,require
 from pathlib import Path
@@ -7,7 +8,7 @@ def run(root):
     host = root/'host'
     out = root/'rescue-seeds'
     out.mkdir()
-    ids = list(map(int,re.findall(r'^        \((\d+),',(host/'Assets/SweetHalloween/Scripts/Specials/ChallengeRules.cs').read_text(),re.M)))
+    ids = list(map(int,mode_ids(host)))
     require(len(ids)==len(set(ids))==30,'Layout changed')
     level = ids[9]
     summary = []

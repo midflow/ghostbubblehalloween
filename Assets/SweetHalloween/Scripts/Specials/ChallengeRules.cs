@@ -4,44 +4,30 @@ public enum ChallengeMode { None, Rescue, Precision, Boss, Endless }
 
 public sealed class ChallengeRules
 {
-    // QA catalogue. Each row binds the original XML ID to three occupied cells.
-    static readonly (int level, int a, int b, int c)[] layouts =
+    // Stable legacy IDs are routing keys only. Each mode owns its cells and cover positions.
+    static readonly System.Collections.Generic.Dictionary<(ChallengeMode,int),string[]> Boards = LoadBoards();
+    static System.Collections.Generic.Dictionary<(ChallengeMode,int),string[]> LoadBoards()
     {
-        (1, 12, 19, 27),
-        (3, 11, 33, 44),
-        (7, 9, 29, 40),
-        (6, 12, 36, 48),
-        (8, 15, 46, 61),
-        (4, 17, 52, 70),
-        (10, 19, 61, 90),
-        (11, 12, 50, 75),
-        (27, 146, 251, 303),
-        (91, 19, 81, 113),
-        (37, 79, 166, 211),
-        (42, 143, 319, 407),
-        (48, 46, 134, 195),
-        (56, 15, 58, 84),
-        (58, 13, 58, 80),
-        (60, 13, 51, 72),
-        (62, 12, 36, 50),
-        (64, 12, 40, 69),
-        (66, 10, 49, 71),
-        (68, 8, 29, 49),
-        (70, 18, 74, 113),
-        (72, 19, 71, 104),
-        (74, 19, 94, 125),
-        (76, 20, 78, 104),
-        (78, 16, 60, 86),
-        (80, 23, 80, 119),
-        (82, 14, 52, 80),
-        (84, 15, 84, 107),
-        (86, 29, 105, 157),
-        (87, 26, 85, 144)
-    };
+        var boards = new System.Collections.Generic.Dictionary<(ChallengeMode,int),string[]>();
+        foreach (var line in UnityEngine.Resources.Load<UnityEngine.TextAsset>("ModeBoards").text.Split('\n'))
+        {
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            var fields = line.Trim().Split(' ');
+            var mode = (ChallengeMode)Enum.Parse(typeof(ChallengeMode), fields[0]);
+            int stage = int.Parse(fields[1]);
+            if (fields.Length!=5 || stage<1 || stage>Count(mode) ||
+                Array.Exists(fields[4].Split('/'), row=>row.Length!=11))
+                throw new FormatException("Invalid challenge board " + line);
+            boards.Add((mode,stage),fields);
+        }
+        if (boards.Count!=105) throw new FormatException("Incomplete challenge catalogue");
+        return boards;
+    }
+    public readonly string Cells;
     public static int Count(ChallengeMode mode) => mode switch
     {
         ChallengeMode.Boss => 15,
-        ChallengeMode.Rescue or ChallengeMode.Precision or ChallengeMode.Endless => layouts.Length,
+        ChallengeMode.Rescue or ChallengeMode.Precision or ChallengeMode.Endless => 30,
         _ => 0
     };
     public readonly ChallengeMode Mode;
@@ -51,7 +37,7 @@ public sealed class ChallengeRules
 
     // Par is a medal threshold, never extra ammunition.
     static readonly int[] par = {
-        6,5,6,5,7,6,4,5,9,9, 9,11,8,6,8,8,9,7,10,7, 6,9,8,10,7,9,7,8,10,12
+        4,4,6,3,4,3,4,4,6,3, 5,4,4,4,5,6,3,7,5,5, 4,5,3,5,7,4,4,5,5,4
     };
     static readonly int[] health = {36,36,38,38,40,40,42,42,44,44,46,46,48,50,52};
     public int Par => Mode==ChallengeMode.Precision ? par[Wave-1] : Shots;
@@ -78,13 +64,21 @@ public sealed class ChallengeRules
             throw new ArgumentOutOfRangeException(nameof(wave));
         Mode = mode;
         Wave = wave;
-        var layout = layouts[(wave-1)%layouts.Length];
-        Level = layout.level;
+        var fields = Boards[(mode,1+(wave-1)%Count(mode))];
+        Level = int.Parse(fields[2]);
+        Cells = fields[4].Replace("/", "");
+        var anchors = fields[3].Split(',');
+        if (mode is ChallengeMode.Rescue or ChallengeMode.Boss)
+        {
+            if (anchors.Length!=3) throw new FormatException("Expected three anchors");
+            foreach (string value in anchors)
+                if (Cells[int.Parse(value)]=='.') throw new FormatException("Empty anchor");
+        }
         switch (mode)
         {
             case ChallengeMode.Rescue:
                 Shots = 15;
-                Stage = new StageRules($"{layout.a}:Web,{layout.c}:Web,{layout.b}:Web", "RescueGhosts:3");
+                Stage = new StageRules($"{anchors[0]}:Web,{anchors[2]}:Web,{anchors[1]}:Web", "RescueGhosts:3");
                 break;
             case ChallengeMode.Precision:
                 Shots = 12;
@@ -92,7 +86,7 @@ public sealed class ChallengeRules
                 break;
             case ChallengeMode.Boss:
                 Shots = 15;
-                Stage = new StageRules($"{layout.a}:Shield,{layout.b}:Shield,{layout.c}:Frozen", "DefeatBoss:"+health[wave-1]);
+                Stage = new StageRules($"{anchors[0]}:Shield,{anchors[1]}:Shield,{anchors[2]}:Frozen", "DefeatBoss:"+health[wave-1]);
                 break;
             case ChallengeMode.Endless:
                 Shots = Math.Max(8, 15 - (wave - 1) / 2);

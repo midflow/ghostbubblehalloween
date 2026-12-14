@@ -99,9 +99,37 @@ public class LevelData
         return (ModeGame)int.Parse(property.Value, System.Globalization.CultureInfo.InvariantCulture);
     }
 
+    private static void LoadChallenge(string cells)
+    {
+        mode = ModeGame.Vertical;
+        // Legacy score bar requires positive thresholds. Mode medals use ChallengeRun.Resolve.
+        star1 = 500;
+        star2 = 7000;
+        star3 = 15000;
+        OpeningShots = ChallengeRun.Mode==ChallengeMode.Endless && ChallengeRun.Wave==1
+            ? new BallColor[] { BallColor.blue, BallColor.red } : Array.Empty<BallColor>();
+        colorsDict.Clear();
+        Array.Clear(map,0,map.Length);
+        if (cells.Length>map.Length || cells.Length%11!=0) throw new FormatException("Invalid board height");
+        for (int i=0;i<cells.Length;i++)
+        {
+            if (cells[i]=='.') continue;
+            int color = cells[i]-'0';
+            if (color<1 || color>5) throw new FormatException("Invalid challenge tile");
+            map[i]=color;
+            if (!colorsDict.ContainsValue((BallColor)color)) colorsDict.Add(colorsDict.Count,(BallColor)color);
+        }
+        colors = colorsDict.Count;
+    }
+
     public static void LoadDataFromXML(int currentLevel)
     {
         requestMissions.Clear();
+        if (ChallengeRun.Active)
+        {
+            LoadChallenge(ChallengeRun.Cells);
+            return;
+        }
        // TextAsset textAsset = (TextAsset)Resources.Load(  "4.txt", typeof( TextAsset ) ) ;
         TextAsset textReader = Resources.Load( "Levels/" + currentLevel ) as TextAsset;
       //  TextReader textReader = new StreamReader(Application.dataPath + "/Resources/Levels/" + currentLevel + ".tmx");

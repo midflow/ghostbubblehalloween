@@ -30,7 +30,9 @@ with open('docs/assets.csv', 'w', newline='') as output:
         importer = re.search(r'^(\w+Importer):', meta, re.M)
         usage = '/'.join(path.parts[1:-1])
         origin, license_status = 'repository', 'unverified'
-        if path.parent.name == 'GlossyV02':
+        if path.name == 'ModeBoards.txt':
+            origin, license_status = 'project mode layouts', 'project source'
+        elif path.parent.name == 'GlossyV02':
             origin, license_status = 'Visual Pack v0.2', 'internal evaluation'
         elif path.parent.name == 'GlossyV04':
             origin, license_status = 'Consolidated v0.4', 'internal evaluation'

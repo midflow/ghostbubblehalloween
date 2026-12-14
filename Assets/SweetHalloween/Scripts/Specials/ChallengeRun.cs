@@ -10,6 +10,7 @@ public static class ChallengeRun
     public static bool Active => rules != null;
     public static ChallengeMode Mode => rules?.Mode ?? ChallengeMode.None;
     public static int Wave => rules?.Wave ?? 0;
+    internal static string Cells => rules.Cells;
     public static int Par => rules.Par;
     public static int ShieldPeriod => rules.ShieldPeriod;
     public static bool Enraged => rules.Enraged;

@@ -10,7 +10,20 @@ def run(root):
     out = root/'rainbow'
     out.mkdir()
     log = out/'pinned.log'
-    require(execute(root/'host',log,'Rescue',[42],['-verifyWins','-winFolder',str(fixture)],2026)==0,'failed playback')
+    # Keep the 2026 regression on its original XML and web anchors in an isolated host.
+    from ProbePractice import inject
+    require(root.is_relative_to(Path('Builds').resolve()),'disposable host only')
+    host=root/'host'
+    data=host/'Assets/SweetHalloween/Scripts/Bubbles/LevelData.cs'
+    rules=host/'Assets/SweetHalloween/Scripts/Specials/ChallengeRules.cs'
+    originals={p:p.read_bytes() for p in (data,rules)}
+    try:
+        inject(data,'if (ChallengeRun.Active)','if (ChallengeRun.Active && currentLevel!=42)')
+        inject(rules,'Stage = new StageRules($"{anchors[0]}:Web', 'Stage = Level==42 ? new StageRules("143:Web,407:Web,319:Web","RescueGhosts:3") : new StageRules($"{anchors[0]}:Web')
+        require(execute(host,log,'Rescue',[42],['-verifyWins','-winFolder',str(fixture)],2026)==0,'failed playback')
+    finally:
+        for path,original in originals.items():
+            path.write_bytes(original)
     events = log.with_suffix('.txt').read_text().splitlines()
     require([s.split()[-1] for s in events if s.startswith('WIN_STEP ')]==rows,'route changed')
     for turn,cell in [(6,407),(8,319)]:

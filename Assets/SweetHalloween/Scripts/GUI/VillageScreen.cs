@@ -310,7 +310,10 @@ public sealed partial class VillageScreen : MonoBehaviour
             int id=offset+n+1;
             int stars=profile.modeStars[Profile.Slot(mode,id)];
             var tile=ActionButton(dialog,id.ToString(),(n%5-2)*115,178-n/5*112,106,
-                ()=>ChooseStage(mode,title,id),id==stage,103,enabled:id<=max);
+                ()=>ChooseStage(mode,title,id),id==stage,103,skin:"Round",enabled:id<=max);
+            var number = Caption(tile.transform);
+            number.color = id==stage ? Gold : Cream;
+            number.fontSize = number.fontSizeMax = 38;
             if (stars>0)
                 for (int j=0;j<stars;j++) Picture(tile.transform,"star_gold",(j-(stars-1)*.5f)*22,-33,24);
         }

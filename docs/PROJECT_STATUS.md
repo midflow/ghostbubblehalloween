@@ -91,3 +91,6 @@ Packaging initially stopped before archive creation because a contact filename s
 
 Cross-cadence replay on 41 and 32 now passes 258/258 fixed-input transitions, 18 wins, seeds 1729, 42 and 2026. Before the scroll fix four batch processes failed. The six reference CSVs were frozen before changing gameplay and have identical SHA-256 in both runs. Full acceptance follows.
 83f2336 passed local build gates, the 153-shot parity suite, both seven-board runs, the 27 controlled casts and the adaptive search matrix with 408 contacts. Independent replay of all 258 adaptive winning shots matched the same frozen inputs. Four Android captures and four practice samples passed after recovery of the isolated emulator. No remote CI or physical device acceptance.
+
+## PRODUCT-07 · validation underway
+ModeBoards.txt replaces shared XML geometry. The first new-mode run exposed a division by zero in the legacy score bar. Positive display thresholds restored. Independent seeds and a limited-input policy inform [draft calibration](DRAFT_BALANCE.csv). Human acceptance remains open.

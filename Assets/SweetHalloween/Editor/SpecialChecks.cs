@@ -82,19 +82,24 @@ public static class SpecialChecks
             Check(!ChallengeRun.Active && PlayerPrefs.GetInt("OpenLevel", -1) == previous, "campaign selection preserved");
         }
 #endif
+        var boards = new System.Collections.Generic.HashSet<string>();
         foreach (var mode in new[] { ChallengeMode.Rescue, ChallengeMode.Precision, ChallengeMode.Boss, ChallengeMode.Endless })
         {
-            var boards = new System.Collections.Generic.HashSet<string>();
             int count = mode == ChallengeMode.Boss ? 15 : 30;
             Check(ChallengeRules.Count(mode) == count, "stage count");
             for (int stage = 1; stage <= count; stage++)
             {
                 var rules = new ChallengeRules(mode, stage);
-                var xml = new System.Xml.XmlDocument();
-                xml.LoadXml(Resources.Load<TextAsset>("Levels/"+rules.Level).text);
-                var cells = xml.GetElementsByTagName("tile").Cast<System.Xml.XmlElement>()
-                    .Select(t=>int.Parse(t.GetAttribute("gid"))).ToArray();
-                Check(boards.Add(string.Join(",",cells)), "duplicate stage");
+                var cells = rules.Cells.Select(c=>c=='.' ? 0 : c-'0').ToArray();
+                Check(LevelData.ReadMode(rules.Level)==ModeGame.Vertical,"vertical route metadata");
+                if (mode==ChallengeMode.Precision) Check(rules.Par>0 && rules.Par<=rules.Shots,"par range");
+                Check(cells.Length%11==0 && cells.All(v=>v>=0 && v<=5),"mode tiles");
+                var model = new BoardEngine(cells.Length/11);
+                for (int i=0;i<cells.Length;i++) if (cells[i]>0) model.Place(i,cells[i]);
+                var dropped = new System.Collections.Generic.List<int>();
+                model.Detached(false,dropped);
+                Check(dropped.Count==0,"unanchored mode layout");
+                Check(boards.Add(new string(rules.Cells.Select(c=>c=='.' ? '.' : 'x').ToArray())), "duplicate silhouette");
                 Check(rules.Stage.Covers.Keys.All(id=>cells[id] is >= 1 and <= 5), "invalid cover");
                 Check(cells.Count(v=>v is >= 1 and <= 5) >= 32, "insufficient colors");
             }

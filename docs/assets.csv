@@ -114,7 +114,7 @@ Assets/SweetHalloween/Editor/FireballCheck.cs,84f190345f4a44e27971d5493d143418,1
 Assets/SweetHalloween/Editor/GlossySetup.cs,94e7c2060b8f246a0aa7e073d665d48e,3007,cs,,,,,,,SweetHalloween/Editor,repository,unverified
 Assets/SweetHalloween/Editor/ProgramChecks.cs,72586d46b2e0a425fbbaf5a3ee85cf8f,330,cs,,,,,,,SweetHalloween/Editor,repository,unverified
 Assets/SweetHalloween/Editor/ProgressChecks.cs,ffe069363fc2488b8533afd051174220,11723,cs,,,,,,,SweetHalloween/Editor,repository,unverified
-Assets/SweetHalloween/Editor/SpecialChecks.cs,7aeefc643c56d4015bf39090772b5816,10812,cs,,,,,,,SweetHalloween/Editor,repository,unverified
+Assets/SweetHalloween/Editor/SpecialChecks.cs,7aeefc643c56d4015bf39090772b5816,11263,cs,,,,,,,SweetHalloween/Editor,repository,unverified
 Assets/SweetHalloween/Editor/UnityWinSearch.cs,ec868da43342f4647a713953c6ea0f8e,13717,cs,,,,,,,SweetHalloween/Editor,repository,unverified
 Assets/SweetHalloween/Editor/VillageImport.cs,652b4fe007e314eaea9d3bac2cf86483,5560,cs,,,,,,,SweetHalloween/Editor,repository,unverified
 Assets/SweetHalloween/Fonts/BorisBlackBloxx.ttf,4bf8b26feaf48a74984bc2f58e740bd7,53152,ttf,,TrueTypeFontImporter,,,,,SweetHalloween/Fonts,repository,unverified
@@ -415,6 +415,7 @@ Assets/SweetHalloween/Resources/Levels/96.txt,bdde635470134179a80db6bc5248f40e,2
 Assets/SweetHalloween/Resources/Levels/97.txt,d52c1a1f542c400090d0524b8e78ca3e,20120,txt,,TextScriptImporter,,,,,SweetHalloween/Resources/Levels,repository,unverified
 Assets/SweetHalloween/Resources/Levels/98.txt,92df78e8b9404c008ba0fc04cde02a86,20295,txt,,TextScriptImporter,,,,,SweetHalloween/Resources/Levels,repository,unverified
 Assets/SweetHalloween/Resources/Levels/99.txt,219758c97d174356bde2911df39b2e12,20300,txt,,TextScriptImporter,,,,,SweetHalloween/Resources/Levels,repository,unverified
+Assets/SweetHalloween/Resources/ModeBoards.txt,f2781b1e1bc4404b85c7b2e9cdb31201,10884,txt,,TextScriptImporter,,,,,SweetHalloween/Resources,project mode layouts,project source
 Assets/SweetHalloween/Resources/Particles/BubbleExplosion.prefab,38ce9868dc39c9e48b6f1bda28ee99ea,356168,prefab,,NativeFormatImporter,,,,,SweetHalloween/Resources/Particles,repository,unverified
 Assets/SweetHalloween/Resources/Particles/Fireball.prefab,0bf004ae9f3b78c4291f0eea9cdb620e,199732,prefab,,NativeFormatImporter,,,,,SweetHalloween/Resources/Particles,repository,unverified
 Assets/SweetHalloween/Resources/Particles/PopupScores.prefab,045b1a17bc5268b419f9a7fa7af3c2ba,4235,prefab,,NativeFormatImporter,,,,,SweetHalloween/Resources/Particles,repository,unverified
@@ -442,7 +443,7 @@ Assets/SweetHalloween/Scripts/Bubbles/ColorBallScript.cs,324f04a34f3ae554594d340
 Assets/SweetHalloween/Scripts/Bubbles/DrawLine.cs,2f4b74edfb7ae844e88c3c1e59026075,8076,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Bubbles/GamePlay.cs,cc27629c4f722274fbe1531228757aeb,9399,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Bubbles/Grid.cs,00c6dadae11e95940b7aefb843b6bfeb,5461,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
-Assets/SweetHalloween/Scripts/Bubbles/LevelData.cs,14c74278ff54abc4583e561d531d042e,12005,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
+Assets/SweetHalloween/Scripts/Bubbles/LevelData.cs,14c74278ff54abc4583e561d531d042e,13145,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Bubbles/LinePoint.cs,2da871b4ee1fbbc47a615f57890d63a9,677,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Bubbles/LockLevelRounded.cs,a449208ffde81ef4382e4839143ac754,1190,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Bubbles/Mission.cs,5f6c89d1f4fbf0e43bb0549941c0057e,303,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
@@ -482,15 +483,15 @@ Assets/SweetHalloween/Scripts/GUI/SoundParticle.cs,9a5ec48a395dcf94eb330f716d3a7
 Assets/SweetHalloween/Scripts/GUI/Tutorial.cs,3b69126a936fd4e42956caa4696a8ade,1363,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/VillageArt.cs,4cb105a0a1e904288bd830ccae2117ad,1571,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/VillageHud.cs,b19d500d6414944abafbdfdf988288b3,20841,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
-Assets/SweetHalloween/Scripts/GUI/VillageScreen.cs,3b8af72cbcb694b778d7f37b0f862d97,27840,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
+Assets/SweetHalloween/Scripts/GUI/VillageScreen.cs,3b8af72cbcb694b778d7f37b0f862d97,28011,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/InitScript.cs,0c358c77e98a956459c2d5fec25ed717,11058,cs,,MonoImporter,,,,,SweetHalloween/Scripts,repository,unverified
 Assets/SweetHalloween/Scripts/OfflinePlatform.cs,4fc5ef0525e3c4a45b8235778945fbee,1839,cs,,,,,,,SweetHalloween/Scripts,repository,unverified
 Assets/SweetHalloween/Scripts/Progression/LocalPlatform.cs,d8e596f1efa94188baec8fd5ac6fc449,6503,cs,,,,,,,SweetHalloween/Scripts/Progression,repository,unverified
 Assets/SweetHalloween/Scripts/Progression/Profile.cs,bac5b253786a4cb3b800819b0e917257,11628,cs,,,,,,,SweetHalloween/Scripts/Progression,repository,unverified
 Assets/SweetHalloween/Scripts/Progression/ProfileStore.cs,aee6fc25190e4f29acc2692a3e75f9a7,5171,cs,,,,,,,SweetHalloween/Scripts/Progression,repository,unverified
 Assets/SweetHalloween/Scripts/Progression/Progress.cs,316b91f9dd964c11adbae30c882a437e,15304,cs,,,,,,,SweetHalloween/Scripts/Progression,repository,unverified
-Assets/SweetHalloween/Scripts/Specials/ChallengeRules.cs,1add5c2f6e6b4b6a9f8610497b94514e,3730,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
-Assets/SweetHalloween/Scripts/Specials/ChallengeRun.cs,caa2ec5ad7364444a48120b4be35b48b,3376,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
+Assets/SweetHalloween/Scripts/Specials/ChallengeRules.cs,1add5c2f6e6b4b6a9f8610497b94514e,4374,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
+Assets/SweetHalloween/Scripts/Specials/ChallengeRun.cs,caa2ec5ad7364444a48120b4be35b48b,3425,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
 Assets/SweetHalloween/Scripts/Specials/SpecialDisplay.cs,23670b84cf5dd49b5b2e799da4761394,9201,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
 Assets/SweetHalloween/Scripts/Specials/SpecialEngine.cs,5e87fe7b83f4049e08944bc9d5149f63,8784,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
 Assets/SweetHalloween/Scripts/Specials/SpecialInventory.cs,831d2295983d743b7abc68a414ecd7c5,3597,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified

@@ -1,3 +1,4 @@
+from ProbePractice import catalog as mode_ids
 """Exercise 60 real Endless waves in a fresh Editor host. Keep losses visible."""
 import re,sys
 from pathlib import Path
@@ -7,7 +8,7 @@ from VerifyPractice import execute
 def run(out):
     host = prepare(out)
     base = host/'Assets/SweetHalloween'
-    ids = re.findall(r'^        \((\d+),',(base/'Scripts/Specials/ChallengeRules.cs').read_text(),re.M)
+    ids = mode_ids(host)
     ids *= 2
     smoke = base/'Editor/CampaignSmokeCheck.cs'
     driver = base/'Editor/UnityWinSearch.cs'
