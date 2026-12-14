@@ -16,7 +16,7 @@ internal static class CampaignSmokeCheck
     private const string SessionKey = "GhostBubbleCampaignSmoke";
     static readonly bool CompareTrace = Environment.GetCommandLineArgs().Contains("-compareTrace");
     static readonly bool CastMatrix = Environment.GetCommandLineArgs().Contains("-castMatrix");
-    private static readonly int[] Levels = CastMatrix ? Cases().Select((_,i)=>i%2==0 ? 56 : 70).ToArray() : CompareTrace
+    private static readonly int[] Levels = UnityWinSearch.Enabled ? UnityWinSearch.Levels : CastMatrix ? Cases().Select((_,i)=>i%2==0 ? 56 : 70).ToArray() : CompareTrace
         ? new[] {32,38,48,53,33,37,41}
         : new[] { 1, 2, 48, 56, 70, 84, 99, 1, 2, 1, 1, 1, 1, 27, 56, 70, 1, 1 };
     private static readonly string[] IntegerPreferences =
@@ -161,6 +161,11 @@ internal static class CampaignSmokeCheck
                     return;
 
                 int level = controller.currentLevel;
+                if (UnityWinSearch.Enabled)
+                {
+                    if (!UnityWinSearch.Tick(controller,ref deadline,ref differences)) return;
+                    goto advance;
+                }
                 if (CastMatrix)
                 {
                     if (!CheckCast(controller)) return;

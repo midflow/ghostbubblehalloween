@@ -75,3 +75,5 @@ Physics-backed replay under test on the seven seed-1729 sequences. The previous 
 
 Runtime f17feb034b306a9f50127bb5572129223063cf79 passed 153/153 physics forecasts and independent shots across 32,38,48,53,33,37,41. 60 swaps and 49 wall contacts. All original angles and swaps preserved. Seed 1729 retained. Fast analytical model still differs. Five sequences lost and two ended Ready. Do not treat model wins on 33 or 41 as verified. Standard local gates passed (Builds/20261214-140927-7314). Further device QA in progress.
 Second physics forecast and independent playback also passed the frozen baseline. Negative checks rejected seven corruptions. Android four-case offline campaign and four practice samples passed. See QA_STATUS for scope. RC remains blocked by campaign win evidence and open dependencies.
+
+Unity winning inputs at seed 1729 passed discovery and independent replay for 33,41,32,38,48,53,37. All 87 transitions matched at fixed Editor cadence. Original budgets and replay baseline unchanged. See CAMPAIGN_AUDIT. Android and full regression follow.

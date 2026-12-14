@@ -64,3 +64,13 @@ The first successful independent replay on f17feb0 is pinned in Tools/Campaign/P
 |41|22|6|10|Win|Ready|
 
 The launch animation changes a projectile's collision scale. The QA player waits until that animation finishes on each shot. No animation is skipped or forced. In the original test, level 32 started with radius near 0.27, compared with 0.15 after settling. The original layer check also reflected the aim line off the vertical top border. The corrected preview stops there, as the launcher does.
+
+## Unity winning inputs
+
+Run `bash Tools/VerifyWins.sh` with the same dedicated Editor as ReplayParity. This gate always replays the CSVs without planning. For discovery use the same Unity invocation with `-seekWins` instead of `-verifyWins`. Optional `-winLevels 33,41` limits a diagnostic run and `-strategy 1` perturbs candidate rankings. Only winning discoveries write to Builds/WinSearch. Use a clean output directory and check the run log before promoting any file. Never regenerate the frozen parity inputs from these.
+
+The closed-loop search samples integer angles from −60 to 60 in a local Physics2D scene with a fresh body per ray. It ranks swaps, matches, detached groups, objectives and earned casts on a scratch board. Only the live session advances the state. This heuristic targets these seven vertical boards without covers. It cannot certify general solvability or human difficulty.
+
+At seed 1729 discovery and independent replay agreed on 87 real launches. First 33 (9/25), 41 (14/25), then 32 (22/25), 38 (23/25), 48 (4/10), 53 (11/25), 37 (4/25). No grants or purchases. The initial variable-frame 41 trace diverged at turn 8 (43 vs 54). Vertical scrolling stops on a frame boundary. These fixtures use Editor capture delta 1/60 and time scale 2. Variable cadence and device equivalence remain open.
+
+Tools/Campaign/UnityWins CSV columns in order are degrees from vertical, swap bit, selected slot mask, color, opening hash, attached or cast cell, wall contacts, resulting hash, credited targets, packed inventory, remaining shots, phase. CheckWins cross-checks live SHOT events, actual angles, earned inventory, opening fingerprints, objective and XML budgets. The batch enters the normal launch method directly. Touch acquisition is outside this test.

@@ -1,0 +1,206 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using GhostBubble.Campaign;
+using InitScriptName;
+using UnityEditor;
+using UnityEngine;
+
+// Editor-only closed loop. Predict candidates on a copy, execute one legal input,
+// and discard the prediction. Verification never runs the probe or re-plans.
+internal static class UnityWinSearch
+{
+    static readonly string[] Args = Environment.GetCommandLineArgs();
+    static readonly bool Verify = Args.Contains("-verifyWins");
+    public static bool Enabled => Verify || Args.Contains("-seekWins");
+    static string Option(string key,string fallback)
+    {
+        int index = Array.IndexOf(Args,key);
+        return index < 0 ? fallback : Args[index+1];
+    }
+    public static int[] Levels => Option("-winLevels","33,41,32,38,48,53,37").Split(',').Select(int.Parse).ToArray();
+    static readonly int Strategy = int.Parse(Option("-strategy","0"));
+    const int Range = 60;
+    static Vector2 Aim(GameObject obj,int degrees)
+    {
+        float a = degrees*Mathf.Deg2Rad;
+        return (Vector2)obj.transform.position + 8*new Vector2(Mathf.Sin(a),Mathf.Cos(a));
+    }
+    static int Color(GameObject obj) => (int)obj.GetComponent<ColorBallScript>().mainColor;
+
+    static (int angle,int swap,int mask) Choose(mainscript game,GameObject loaded,GameObject reserve)
+    {
+        var paths = ShotProbe.Scan(game,loaded,Enumerable.Range(-Range,2*Range+1).Select(a=>Aim(loaded,a)));
+        var source = game.creatorBall.Board.Model;
+        var board = new BoardEngine(source.Count/BoardEngine.Width);
+        var targets = new HashSet<int>();
+        for (int i=0;i<source.Count;i++)
+        {
+            if (source[i]==0) continue;
+            board.Place(i,source[i]);
+            if (game.creatorBall.squares[i].GetComponent<Grid>().Busy.GetComponent<ball>().isTarget) targets.Add(i);
+        }
+        var effects = new SpecialEngine(board);
+        var group = new List<int>();
+        var drop = new List<int>();
+        var slots = game.Specials;
+        var random = new System.Random(Strategy*7919 + game.Session.Sequence);
+        double best = double.NegativeInfinity;
+        (int,int,int) choice = default;
+        for (int n=0;n<paths.Count;n++)
+        {
+            var (cell,banks,hit) = paths[n];
+            int angle = n-Range;
+            int margin = 0;
+            while (margin<5 && n>margin && n+margin+1<paths.Count &&
+                paths[n-margin-1]==paths[n] && paths[n+margin+1]==paths[n]) margin++;
+            int direction = (6+Mathf.RoundToInt(((banks%2==0?angle:-angle)-90)/60f))%6;
+            for (int action=0;action<=4;action++)
+            {
+                int mask = Math.Max(0,action-1);
+                int swap = action==1 ? 1 : 0;
+                if (swap==1 && Color(loaded)==Color(reserve)) continue;
+                group.Clear();
+                if (mask==0)
+                {
+                    if (!board.Place(cell,Color(swap==1?reserve:loaded))) continue;
+                    board.Match(cell,group);
+                }
+                else
+                {
+                    if (hit<0 || ((mask&1)!=0 && slots[0]==0) || ((mask&2)!=0 && slots[1]==0)) continue;
+                    group.AddRange(effects.Targets(hit,direction,slots[mask==2?1:0],mask==3?slots[1]:0));
+                }
+                bool pop = mask!=0 || group.Count>=3;
+                double value = 0;
+                if (pop)
+                {
+                    foreach (int i in group) board.Remove(i);
+                    board.Detached(false,drop);
+                    if (drop.Count==0 && Seen.Contains(board.Fingerprint())) value -= 10;
+                    int rescued = group.Count(targets.Contains)+drop.Count(targets.Contains);
+                    value += group.Count + drop.Count + 9*rescued;
+                    if (game.TargetCounter1+rescued>=6) value += 10000;
+                    if (mask==0 && (slots[0]==0 || slots[1]==0))
+                    {
+                        var award = SpecialInventory.Award(group.Count,drop.Count,game.ComboCount+1,banks>0);
+                        if (award!=0) value += award==SpecialKind.Rainbow ? 25 : 9;
+                    }
+                    if (mask!=0) value -= mask==3 ? 7 : 3;
+                    foreach (int i in group) if (source[i]!=0) board.Place(i,source[i]);
+                }
+                else value = (group.Count-1)*1.7;
+                if (mask==0) board.Remove(cell);
+                value -= (mask==0?cell:hit)/11*0.14 + banks*0.08 + swap*0.05;
+                value += margin*0.11 + (Strategy==0 ? 0 : random.NextDouble()*(1+Strategy%5));
+                if (value<=best) continue;
+                best = value;
+                choice = (angle,swap,mask);
+            }
+        }
+        if (double.IsNegativeInfinity(best)) throw new InvalidOperationException("No legal candidate");
+        var chosen = paths[choice.Item1+Range];
+        Debug.Log($"WIN_PLAN level={game.currentLevel} turn={Rows.Count+1} angle={choice.Item1} cell={(choice.Item3==0 ? chosen.cell : chosen.hit)} value={best:F2}");
+        return choice;
+    }
+
+    static readonly HashSet<uint> Seen = new();
+    static readonly List<string> Rows = new();
+    static string[] expected;
+    static (int angle,int swap,int mask)? plan;
+    static bool swapped;
+    static string pending;
+    static int budget;
+    public static bool Tick(mainscript game,ref double deadline,ref int errors)
+    {
+        // Vertical scroll stops on the first rendered frame crossing the rail.
+        // Keep the Editor frame interval independent of the cost of a ray search.
+        Time.captureDeltaTime = 1f/60f;
+        if (GamePlay.Instance.GameStatus==GameState.PreTutorial)
+        {
+            UnityEngine.Object.FindFirstObjectByType<PreTutorial>().Stop();
+            return false;
+        }
+        int id = game.currentLevel;
+        string folder = Verify ? Option("-winFolder","Tools/Campaign/UnityWins") : "Builds/WinSearch";
+        string path = $"{folder}/{id:D3}-1729.csv";
+        string hash = game.creatorBall.Board.Model.Fingerprint().ToString("X8");
+        if (pending!=null)
+        {
+            var phase = game.Session.Phase;
+            if (phase is ShotPhase.Shooting or ShotPhase.Attach) return false;
+            string row = $"{pending},{game.LastAttachment},{game.ReplayWallContacts},{hash},{game.TargetCounter1},{game.Specials.Save()},{(int)LevelData.LimitAmount},{phase}";
+            Debug.Log($"WIN_STEP level={id} turn={Rows.Count+1} {row}");
+            if (Verify && expected[Rows.Count]!=row) throw new InvalidDataException($"Expected {expected[Rows.Count]} got {row}");
+            Rows.Add(row);
+            if (game.Session.Sequence!=Rows.Count || LevelData.LimitAmount!=budget-Rows.Count)
+                throw new InvalidDataException("Shot budget changed");
+            plan = null;
+            pending = null;
+            swapped = false;
+            deadline = EditorApplication.timeSinceStartup+30;
+            if (phase==ShotPhase.Ready) return false;
+            Debug.Log($"WIN_RUN level={id} seed=1729 verify={Verify} strategy={Strategy} shots={Rows.Count}/{budget} result={phase}");
+            if (phase!=ShotPhase.Win || (Verify && Rows.Count!=expected.Length)) errors++;
+            else if (!Verify)
+            {
+                Directory.CreateDirectory(folder);
+                File.WriteAllLines(path,Rows);
+            }
+            Rows.Clear();
+            Seen.Clear();
+            Time.captureDeltaTime = 0;
+            Time.timeScale = 1;
+            return true;
+        }
+        var launcher = game.boxCatapult.GetComponent<Grid>();
+        var loaded = launcher.Busy;
+        var reserve = game.boxSecond.GetComponent<Grid>().Busy;
+        if (GamePlay.Instance.GameStatus!=GameState.Playing || game.creatorBall.Moving ||
+            Grid.waitForAnim || mainscript.StopControl || !loaded || !loaded.GetComponent<ball>().newBall ||
+            !reserve || loaded.GetComponent<Animation>().isPlaying) return false;
+        if (plan==null)
+        {
+            if (Rows.Count==0)
+            {
+                if (LevelData.AttemptSeed!=1729 || LevelData.mode!=ModeGame.Vertical ||
+                    LevelData.LimitAmount!=(id==48?10:25) || game.Specials.Save()!=0)
+                    throw new InvalidDataException($"Unexpected opening {id} seed={LevelData.AttemptSeed} shots={LevelData.LimitAmount}");
+                budget = (int)LevelData.LimitAmount;
+                if (Verify) expected = File.ReadAllLines(path);
+                Time.timeScale = 2;
+            }
+            if (Verify)
+            {
+                var cols = expected[Rows.Count].Split(',');
+                plan = (int.Parse(cols[0]),int.Parse(cols[1]),int.Parse(cols[2]));
+            }
+            else
+            {
+                Seen.Add(game.creatorBall.Board.Model.Fingerprint());
+                plan = Choose(game,loaded,reserve);
+            }
+        }
+        var (angle,swap,mask) = plan.Value;
+        if (Math.Abs(angle)>Range || (uint)swap>1 || (uint)mask>3) throw new InvalidDataException("Invalid input");
+        if (swap==1 && !swapped)
+        {
+            GameObject.Find("Swap reserve bubble").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            swapped = loaded!=launcher.Busy;
+            return false;
+        }
+        for (int i=0;i<2;i++)
+        {
+            bool selected = (mask&(1<<i))!=0;
+            if (game.Specials.Selected(i)!=selected) game.ToggleSpecial(i);
+            if (game.Specials.Selected(i)!=selected) throw new InvalidDataException("Unavailable slot");
+        }
+        Debug.Log($"WIN_AIM level={id} turn={Rows.Count+1} origin={(Vector2)loaded.transform.position:F4} rail={game.TopBorder.transform.position.y:F4}");
+        pending = $"{angle},{swap},{mask},{Color(loaded)},{hash}";
+        Physics2D.SyncTransforms();
+        if (!game.Session.Aim() || !loaded.GetComponent<ball>().TryLaunch(Aim(loaded,angle)))
+            throw new InvalidOperationException("Launch failed");
+        return false;
+    }
+}
