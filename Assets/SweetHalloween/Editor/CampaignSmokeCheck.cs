@@ -133,6 +133,9 @@ internal static class CampaignSmokeCheck
             {
                 if (!mapRequested)
                 {
+                    var music = GameObject.Find("Music")?.GetComponent<AudioSource>();
+                    Require(music && music.clip && music.loop && music.mute == (PlayerPrefs.GetInt("Music",1)==0),
+                        "Menu music provider missing or out of sync");
                     CheckFullscreenLayout(Camera.main, "menu", "PlayMain", "GameObject/Logo");
                     mapRequested = true;
                     SceneManager.LoadScene("map");

@@ -97,12 +97,12 @@ if 'product' in sys.argv[2:]:
     put('evidence/coverage.csv',Path('docs/PRODUCT_COVERAGE.csv').read_text(),'ProductCoverage.py')
     put('evidence/campaign-model.csv',Path('Builds/CampaignAudit/audit.csv').read_text(),'CampaignAudit, approximate model')
     path = root/'interactions'
-    for name in ('album','locked','companion','selection','muted','persisted','back','paused-settings','home','restored','continued'):
+    for name in ('orbit-brief','orbit-progress','album','locked','companion','selection','muted','persisted','back','paused-settings','home','restored','continued'):
         image = (path/(name+'.png')).read_bytes()
         if image[:8] != b'\x89PNG\r\n\x1a\n' or struct.unpack('>II',image[16:24]) != (720,1280):
             raise ValueError(name)
         put('screenshots/phone/interactions/'+name+'.png',image,'GBQA Android input')
-    for name in ('toggles','cold','home','resume'):
+    for name in ('orbit','toggles','cold','home','resume'):
         lines = (path/(name+'.log')).read_text(errors='replace').splitlines()
         rows = [m[1] for line in lines if (m:=re.search(r'Unity *: ((?:GB_(?:TAP|BRIEF|OUTPUT|HOME|OPTIONS) |SHOT level=).*)',line))]
         put('evidence/interactions/'+name+'.txt','\n'.join(rows),'filtered Android events')

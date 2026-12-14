@@ -24,6 +24,18 @@ events() {
     sed -n 's/.*Unity *: \(GB_.*\)/\1/p' "$out/$1.log" > "$out/$1.txt"
     test -s "$out/$1.txt"
 }
+# The previous campaign capture entered Orbit. Resume it without spending a life.
+launch
+tap 205 989 5
+capture orbit-brief
+tap 360 910
+device shell input swipe 360 830 430 300 360
+sleep 4
+tap 654 157
+capture orbit-progress
+events orbit
+grep -F 'SHOT level=2 ' "$out/orbit.log" | grep -F 'left=24 result=Ready'
+grep -F 'GB_BRIEF mode=None level=2 opening=False shots=24' "$out/orbit.txt"
 launch
 tap 512 1142
 capture album

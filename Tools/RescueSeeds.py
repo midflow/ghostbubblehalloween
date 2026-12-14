@@ -8,26 +8,27 @@ def run(root):
     out = root/'rescue-seeds'
     out.mkdir()
     ids = list(map(int,re.findall(r'^        \((\d+),',(host/'Assets/SweetHalloween/Scripts/Specials/ChallengeRules.cs').read_text(),re.M)))
-    require(ids[9]==28,'Layout changed')
+    require(len(ids)==len(set(ids))==30,'Layout changed')
+    level = ids[9]
     summary = []
     for seed in (42,2026):
         path = out/f'search-{seed}.log'
-        code = execute(host,path,'Rescue',[28],['-seekWins','-searchAttempts','3'],seed)
+        code = execute(host,path,'Rescue',[level],['-seekWins','-searchAttempts','3'],seed)
         routes = {}
-        require(collect(path.with_suffix('.txt'),ids,routes)=={28},'Missing case')
+        require(collect(path.with_suffix('.txt'),ids,routes)=={level},'Missing case')
         if not routes:
             summary.append(f'Rescue 10 seed {seed} unproven, exit {code}')
             continue
         require(not code,'Search failed')
         inputs = out/str(seed)
         inputs.mkdir()
-        (inputs/f'028-{seed}.csv').write_text('\n'.join(routes[28])+'\n')
+        (inputs/f'{level:03}-{seed}.csv').write_text('\n'.join(routes[level])+'\n')
         log = out/f'replay-{seed}.log'
-        require(not execute(host,log,'Rescue',[28],['-verifyWins','-winFolder',str(inputs)],seed),'Replay failed')
+        require(not execute(host,log,'Rescue',[level],['-verifyWins','-winFolder',str(inputs)],seed),'Replay failed')
         replayed = {}
         collect(log.with_suffix('.txt'),ids,replayed)
         require(replayed==routes,'Route mismatch')
-        summary.append(f'Rescue 10 seed {seed} verified, {len(routes[28])}/15 shots')
+        summary.append(f'Rescue 10 seed {seed} verified, {len(routes[level])}/15 shots')
     (out/'summary.txt').write_text('\n'.join(summary)+'\n')
     print(*summary,sep='\n')
     return all('verified' in line for line in summary)

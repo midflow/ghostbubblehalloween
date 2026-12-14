@@ -97,3 +97,5 @@ Runtime c745c85 passed local Editor, Play smoke, campaign, APK and audit. Retest
 Fixed overlapping Editor prediction scene names after search failed on 878239b. The original fixed routes passed 258 launches. The first variable test sampled Editor wall time and was rejected. Sampling Update simulation time instead verified all six routes (86 shots). ADB detached during concurrent Editor shutdown, so run Android after batch Editors.
 
 QA runtime 442d2015 passed local gates, fixed 258 and adaptive 408. See QA_STATUS and PRODUCT_COVERAGE.csv for stage-level exceptions. Android interaction suite pending.
+
+442d2015 Android failed Menu audio source verification. The prior coverage file is historical until the replacement stage 10 and menu pass retesting.

@@ -38,3 +38,5 @@ Confirmed a second full replay pair, four Android campaign captures and four pra
 - Isolated asynchronous prediction scenes, added back-to-back probe and variable pacing regressions, challenge-only restart and settings-only writes.
 
 - PRODUCT-05 added per-stage coverage, isolated challenge discovery and replay, variable cadence, funded callback and Android interaction checks.
+
+- Android 442d2015 caught missing Menu music despite persisted toggles. Reused the scene-local Music prefab with a muted startup and added a Play Mode guard. QA stage 10 uses layout 91 for a shorter board after ten failed fixed-seed attempts on the 30-row layout 28. Both campaign XML files and all shot limits are unchanged.
