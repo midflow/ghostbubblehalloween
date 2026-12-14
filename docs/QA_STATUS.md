@@ -1,0 +1,17 @@
+# QA status · Visual Pack v0.2
+Runtime commit 9c92433fa9ddc591165b8cc58980703fe2707b78 on codex/gb-s02-village. Evidence root `Builds/20261214-100438-82839/`. All nine Run-QA.sh processes exited 0. See source.txt, *.exit, edit.log, play.log, campaign.stdout, solver.txt, android.log, apk_audit.stdout and sha256.txt. Run the local art and TMP preparation in README first.
+
+- Editor verified all 25 PNG digests and imports, eight prefab references, hex rules, six powers, 21 combinations, four challenge rules, offline migration and profile conflicts. The installer was independently exercised twice and refused a modified fixture.
+- Play Mode covered 32 layout checks across eight screen profiles, 11 shot fixtures, two palette renders and two resumed board hashes. Structural campaign validation covered all 99 levels. Solver coverage and failures are in CAMPAIGN_AUDIT.md.
+- QA APK uses ARM64 IL2CPP, min API 25 and target 36. Android reports INTERNET and VIBRATE. ZIP and ELF alignment passed. The emulator uses 4096-byte pages. The build reported one warning. Check launcher icon migration before release.
+- Earlier device smoke at 0d3a293 exercised one opening shot in each extra mode. See Builds/20261214-062633-77139. Earlier cold Orbit continuation evidence is in Builds/Program/coldResume.png. These checks predate v0.2.
+- Physical performance, P95 latency, sustained play, final content acceptance and live PGS remain NOT_RUN. Remote CI is BLOCKED. Keep legacy and test device data separate.
+
+## Android renders
+Fresh API 35 ARM64 emulator, airplane mode. `phone/` 720×1280 and `tall/` 720×1600 contain menu.png, chapter.png, hud.png, pause.png, armed.png, victory.png, process logs and memory samples. Both captures exited 0. On first clear the map started at 0/45, the player earned 3 stars, 20,060 points and 65 coins including daily credit. A cold relaunch displayed 3/45 and 65 coins. Repeat win yielded 21,110 points and zero additional coins or gems. Both used three actual shots, with Pumpkin + Rainbow on the third. No Unity errors, fatal exception or ANR markers found in these process logs. Victory PSS snapshots were 202400 and 201849 KiB. These are emulator observations, not physical-device budgets.
+
+Visual review found the initial prototype placed score on the pumpkin. The tested revision places the score and objective below that ornament and hides the empty reward row. The three stars follow the actual score thresholds. Title, icon coverage, tile art and panel resolution still differ from the approved concept. See ASSET_REQUESTS. Do not ship these assets.
+
+The v0.2 Continue button opened Orbit. Tapping Swap exchanged green and blue without consuming a move. After one green shot, Pause → Save & exit and a process restart restored 210 points, 24 shots, the reserve and one Pumpkin. The next shot used seed 195806, sequence 2 and before-hash F5539904 matching the previous after-hash. See tall/orbit.log, tall/restored.log and tall/{orbit,swap,orbit-shot,saved,restored,resumed-shot}.png.
+
+Switched to Vietnamese during pause, inspected the Magic panel and returned to English. No extra shot was logged. See tall/vi-pause.png, tall/vi-magic.png, tall/english.png and tall/settings.log. The 27 device capture hashes are in screenshots.sha256. Companion spell names remain provisional English.

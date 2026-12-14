@@ -1,4 +1,11 @@
-# GB-S00 + GB-S01 · 2026-12-14
+# Ghost Bubble Halloween 2.0 · Master Plan v1.3
+**COMPLETE_WITH_BLOCKERS for the v0.2 integration checkpoint. S02–09 remain in progress.**
+
+Branch `codex/gb-s02-village`, tested runtime HEAD `9c92433fa9ddc591165b8cc58980703fe2707b78`. [Draft PR #2](https://github.com/midflow/ghostbubblehalloween/pull/2) targets the S00–01 branch. Fetch before continuing. The current documentation commit follows the build. Main, package ID, production signing, Unity packages and 99 original levels remain unchanged.
+
+The Village home, chapter grid, HUD and Victory popup use individual sprites, TMP labels and reusable prefabs. Visual Pack v0.2 remains internal. APK `Builds/20261214-100438-82839/qa.apk`, SHA-256 `abe3dfb2f8ce0fac408612384127f2d444c0f1415eacd9861e637b4be41239c5`. Both first win and replay were captured on the same offline emulator. The initial score overlap is corrected. No final art or release acceptance. [Evidence](QA_STATUS.md) · [next tasks](NEXT_ACTION.md) · [remaining work](EXECUTION_BACKLOG.md) · [blockers](ACTIVE_BLOCKERS.md).
+
+# Historical GB-S00 + GB-S01 · 2026-12-14
 **COMPLETE_WITH_BLOCKERS** · [Draft PR #1](https://github.com/midflow/ghostbubblehalloween/pull/1). Gameplay and local acceptance ran successfully. Remote CI is unavailable. No merge or production approval. S02 can start a limited prototype while content and device risks remain open.
 
 ## Baseline and environment
@@ -45,7 +52,7 @@ Both APKs use com.midflow.ghostbubblehalloween 1.0 (1) and debug certificate SHA
 
 ZIP compressed entry sums changed from 32,608,176 to 32,619,700 bytes. Most extra APK space is padding between entries. Compare a clean release-like build in S08. Legacy JARs, INTERNET and BILLING remain. No ads, paid services or production configuration added.
 
-## Next
+## Historical S01 handoff
 Prototype Pumpkin Village in S02 with one representative Vertical level, a Rounded regression scene, Boo reaction, five legible bubble silhouettes, responsive launcher, HUD and results. Compare aim precision and readability on two physical devices before bulk art. Review all 25 bridged layouts before campaign sign-off. Keep S03 pair rules as proposals.
 
 ## S02–09 engineering · codex/gb-s02-village

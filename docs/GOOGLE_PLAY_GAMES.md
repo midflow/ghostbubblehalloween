@@ -6,3 +6,5 @@ After Save 2.0, offer optional PGS v2 authentication and Saved Games. Keep play 
 Propose 36 achievements across campaign, precision, rescues, collections and streaks. Six boards cover campaign score, Orbit, Rescue, Boss, Endless and Precision. Queue idempotent unlocks offline. Verify event support separately. Client scores are untrusted and cloud saves cannot verify receipts.
 
 S07 prototype implements MemoryPlatform and ProfileSync for offline, stale-write and account-conflict fixtures. Production SDK, cloud download and live achievement submission remain disconnected. Use the [official Unity setup](https://developer.android.com/games/pgs/unity/unity-start) for the selected identity once test credentials are available.
+
+Candidate reviewed against the [official plugin release](https://github.com/playgameservices/play-games-plugin-for-unity/releases/tag/v2.3.0). v2.3.0 references play-services-games-v2 22.1.0. No dependency installed or compatibility claim made. Test with the selected Android identity and test certificate in a separate integration build before pinning.
