@@ -1,5 +1,6 @@
 # Changelog
 ## 2026-12-15 · GB-PRODUCT-10 · internal
+- Android 5332352e verified the revised dock, first and repeat Rescue victories, Boss and Precision progression and two Endless summaries. Match one celebration to each winning shot.
 - Separate the information dock from the inventory row after Android review. Replay phone-specific launch angles, compare board hashes and confirm first-clear and repeat payments.
 - Route the four modes through normal menu and unlock checks. Tune medal targets by stage, raise later Boss health and ramp Endless quotas earlier. No ammunition change.
 - Move information into the HUD and bottom dock. Show freed ghosts, top-row Precision stars, Boss HP, wave summaries, earned medals and actual first-clear rewards.

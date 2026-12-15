@@ -280,9 +280,9 @@ if (root/'mode-study').exists():
         if text.count('GB_RESULT ')!=1 or 'next=True saved=True' not in text:
             raise ValueError(key)
         put('evidence/mode-wins/'+key+'.txt',text,'Android UI victory and progression')
-    wave=[line[line.index('GB_WAVE_CLEAR '):] for line in (root/'practice/Endless.log').read_text().splitlines() if 'GB_WAVE_CLEAR ' in line]
-    if len(wave)!=1: raise ValueError('Wave celebration missing')
-    put('evidence/mode-wins/Endless.txt',wave[0],'Android wave transition')
+    from CheckDeviceSession import wave_results
+    wave=wave_results((root/'practice/Endless.log').read_text())
+    put('evidence/mode-wins/Endless.txt',wave,'Android wave transitions')
 if (root/'stars').exists():
     from ScoreParity import compare
     stars=root/'stars'

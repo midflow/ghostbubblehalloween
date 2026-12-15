@@ -7,4 +7,4 @@
 - No finalized app identity or test PGS configuration. Keep offline and simulated platform paths. No production OAuth, listing, key changes, billing or uploads.
 - Original key recovery only affects release Plan B. A remains default. No cross-package save transfer promised.
 
-- PRODUCT-05 keeps challenge content in QA. Stage 10 now uses XML 91 after the 30-row XML 28 proved too costly for the first ten Precision search policies. Both remain unchanged in campaign. The new routes need balance and user testing.
+- PRODUCT-10 exposes all four modes in the regular menu. Android acceptance used Development artwork on the emulator. A cleared-art non-development playthrough remains open. Stage 10 now uses XML 91 after the 30-row XML 28 proved too costly for the first ten Precision search policies. Both remain unchanged in campaign. The new routes need balance and user testing.

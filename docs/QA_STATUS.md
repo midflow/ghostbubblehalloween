@@ -1,4 +1,12 @@
-# PRODUCT-09 · 5c160164 · internal QA
+# PRODUCT-10 · 5332352e · internal QA
+
+Nine local gates passed. Unity 6000.3.28f1 Android development APK 63,728,380 bytes, SHA-256 3206b2957f0f12ae2692cdba83ac16bdba0684ebac338449a4448689b01381a5. Zero build warnings. Non-development Git-only compilation and static APK audit passed. Private art remains blocked outside Development. No hosted CI.
+
+- [Mode study](MODE_BALANCE.csv) compared 510 paired attempts across 105 layouts. All 255 full-policy trials won. Three restricted runs exhausted their budgets on Rescue 21 and Precision 18 and 25. Boss mean shots rose from 4.42 to 6.89 and Endless from 2.92 to 3.28 under restricted inputs. Each finite stage has a three-medal witness. Results describe solver policies only.
+- 150 campaign routes, 165 mode routes with 698 matching scores, 60 continuous waves, 408 contact checks and 344 cadence score checks passed. Profile checks include locked entry, loss, repeat reward, record retention and unlock caps on all 75 finite stages.
+- Android API 35 offline emulator, English and Vietnamese, 720×1280 and 720×1600. Confirmed four-mode interaction matrix and inspected the revised dock. At 720×1280 seeded touch replay matched each board hash for Rescue twice, Precision and Boss. All opened stage two, paying 15/0/15/15 coins. Endless showed both 22/12 and 18/14 wave results. PSS snapshots 191,768–203,627 KiB. Physical haptics, audio quality, on-device performance and human difficulty remain open.
+
+# Historical PRODUCT-09 · 5c160164 · internal QA
 
 Nine local gates passed. Development APK 63,716,638 bytes, SHA-256 1ac94e9cc3a49fbb48a7b56ff51b1114155eb89dc64eabbc93ad5c543a9744b8. One build warning. No production builds or hosted CI. The private graphics guard rejected a non-development build as expected. Source-only packaging and static alignment passed.
 

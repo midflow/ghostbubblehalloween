@@ -33,6 +33,29 @@ def sample(path, budget, endless=False):
     return shots, WIN.findall(text)
 
 
+def wave_results(text):
+    # The third touch can also clear the new wave. Require one ordered summary
+    # per real win and no summaries for shots that left the board in play.
+    events=[]
+    pending=False
+    last_score=0
+    for line in text.splitlines():
+        if 'SHOT level=' in line:
+            require(not pending,'missing wave before next shot')
+            pending=' result=Win ' in line
+        elif 'GB_WAVE_CLEAR ' in line:
+            result=line[line.index('GB_WAVE_CLEAR '):].strip()
+            entry=re.fullmatch(r'GB_WAVE_CLEAR wave=(\d+) count=(\d+) target=(\d+) score=(\d+)',result)
+            require(pending and entry,'duplicate or unearned wave')
+            index,count,target,score=map(int,entry.groups())
+            require(index==len(events)+1 and target==12+min(index-1,10)*2 and count>=target and
+                    score>=last_score,'incorrect wave summary')
+            last_score=score
+            pending=False
+            events.append(result)
+    require(events and not pending,'missing wave result')
+    return '\n'.join(events)
+
 def check(root):
     credits = []
     reference = None

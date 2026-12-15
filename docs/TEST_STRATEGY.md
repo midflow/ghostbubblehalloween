@@ -33,3 +33,9 @@ Preserve each numeric exit code beside the directory with suffix .exit. Run Tool
 ### Replay regression
 
 Run Tools/ReplayParity.sh as described in CAMPAIGN_AUDIT. The verifier reconstructs actual angles from the logged launch origin and aim, compares remaining shots against LMT in the original XML, and checks two fresh Editor logs against the pinned PhysicsBaseline. Run python3 -B Tools/TestPhysicsReplay.py on the resulting logs to test tamper detection without changing original evidence. Keep transient forecasts and log files in Builds. Preserve the seven input CSVs and both successful Editor runs before making any simulation changes.
+
+## Mode balance and phone replays
+
+Run Tools/ModeStudy.py with a fresh folder under Builds and policy flag 0 or 1. Use p0 and p1 below each study parent. Inputs are fixed across before and after. Full runs allow swapping and earned spells. Restricted runs use five-degree increments and neither action. Precision uses its repeatable seed. Other modes use 73, 139 and 283. The isolated sample host stops Endless at each boundary to test every layout independently. ProbeEndless separately requires 60 uninterrupted wins and actual scene changes. ModeBalance.py takes both study folders and the destination CSV. The archive retains original pre-tuning rows. Losses must exhaust the budget and remain in the denominator.
+
+For the extended RunProductAndroid.sh gate, create mode-study below the evidence root before starting it. PhoneModes.py requests 720×1280 in the disposable Editor copy. ModeWins.py converts those angles to touch coordinates from the measured launcher position, checks board hashes per shot, captures the last two Rescue shots and verifies the next stage. A default Editor angle by itself is not a portable route across different playfield heights. Video is restricted to the isolated emulator.

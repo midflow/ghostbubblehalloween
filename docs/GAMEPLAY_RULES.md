@@ -12,3 +12,14 @@ Vertical starts with one credit per empty top slot. Removing an original top tar
 Pops retain 5n(n+1). At detachment, a bubble earns the lane value of its logical column before any visual drift. Outer pairs pay 100, columns 2–3 and 7–8 pay 500 and the central three pay 1000. Double the cup component from combo six. Add 25 per combo step, capped at 75 per detached bubble. The cup and creature callbacks provide audiovisual feedback only. Animated offspring and victory cleanup do not add points.
 
 Winning a campaign board adds 650 per unused shot once before saving. This bonus cannot satisfy a score objective to cause the win. Challenges retain their independent medal rules. Preserve existing best scores, stars and saved checkpoint totals. Future score submissions should distinguish scoring versions.
+
+## Mode targets and results · PRODUCT-10
+
+The Modes menu and locked-stage checks run in the regular game. Only batch Editors can start a locked stage. The art build guard is independent. Each finite mode saves a separate best score and medal count, awards clearCoins once on first clear and unlocks only the next stage. A lower replay never takes medals away. A loss can update a personal high score. Leaving a mode discards the attempt and preserves the campaign checkpoint.
+
+- Rescue gives 15 shots to release all three marked ghosts. A match beside a web, a spell breaking the web or dropping its carrier counts once. Emptying the ceiling does not rescue a ghost.
+- Precision gives 12 shots and a repeatable seed of 1729. Remove any six marked top-row bubbles. A gold marker identifies a collectible. The three medal slots measure efficiency independently.
+- Boss gives 15 shots. Each removal deals one damage, breaking a cover adds three and activating a pair adds ten. Shields pulse after three shots, then every two at half health. The counter shows remaining HP. Stage health rises from 36 to 81.
+- Endless replaces the board and replenishes shots every wave. The quota starts at 12, rises by two per wave and caps at 32. The budget drops by one every two waves to a floor of eight. The 30 layouts rotate. The next brief shows the last quota and cumulative score. No wave awards a medal or coin.
+
+Win within par for three medals, within two more shots for two, otherwise one. Par never extends the budget. See [each layout](MODE_BALANCE.csv). The last result shows this attempt's medals separately from the best record. Presentation reads settled totals and has no authority to grant rewards.
