@@ -46,7 +46,7 @@ shot hud
 device shell input tap 562 61
 sleep 1
 shot info
-device shell input tap 360 "$((height-65))"
+device shell input tap 554 "$((height-65))"
 sleep 1
 device shell input tap 654 "$((height-68))"
 sleep 1

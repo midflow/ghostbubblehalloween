@@ -14,7 +14,7 @@ public sealed partial class VillageScreen
     readonly Image[] icons = new Image[2];
     Transform win, lose, offer;
     PreTutorial tutorial;
-    RectTransform hint;
+    RectTransform hint, pouch;
     float previousShots;
     int previousScore, previousTargets, inventory;
 
@@ -106,7 +106,7 @@ public sealed partial class VillageScreen
         objective = Label(top,"",89,1,29,118,Mint);
         ActionButton(top,L("Pause","Tạm dừng"),337,0,102,PauseGame,false,102,"Round","pause");
         ActionButton(top,"!",224,0,96,()=>Brief(false),false,96,"Round");
-        var bottom = Node(page,"Pouch",0,78,800,114);
+        var bottom = pouch = Node(page,"Pouch",0,78,800,114);
         bottom.anchorMin = bottom.anchorMax = new Vector2(.5f,0);
         Face("Capsule",bottom,-257,0,265,103);
         shots = Label(bottom,"",-257,1,30,191,Gold);
@@ -179,11 +179,14 @@ public sealed partial class VillageScreen
             dialog.anchorMin = dialog.anchorMax = new Vector2(.5f,0);
             var blocker = Node(dialog,"Block input",0,0,4096,4096).gameObject.AddComponent<Image>();
             blocker.color = Color.clear;
+            pouch.gameObject.SetActive(false);
             Face("Capsule",dialog,0,65,785,223);
-            Label(dialog,ChallengeRun.Active ? ModeProgress() : targets.Trim().Replace("\n"," • "),0,130,29,614,Gold);
-            Label(dialog,Mechanic(),0,63,25,605,Cream,91).textWrappingMode = TextWrappingModes.Normal;
-            Label(dialog,shots.text+"   •   "+MedalGoal(),0,1,23,590,Mint);
-            ActionButton(dialog,L("Continue","Tiếp tục"),0,-109,450,CloseMagic,true);
+            string value=ChallengeRun.Active ? ModeProgress() : targets.Trim().Replace("\n"," • ");
+            Label(dialog,value+"   •   "+shots.text,0,101,27,564,Gold,35);
+            Label(dialog,Mechanic(),0,46,24,573,Cream,70).textWrappingMode = TextWrappingModes.Normal;
+            Face("Capsule",dialog,-162,-109,449,126);
+            Label(dialog,MedalGoal(),-162,-109,24,365,Mint,61).textWrappingMode = TextWrappingModes.Normal;
+            ActionButton(dialog,L("Continue","Tiếp tục"),221,-109,331,CloseMagic,true);
         }
         else
         {
@@ -278,6 +281,7 @@ public sealed partial class VillageScreen
 
     void CloseMagic()
     {
+        if (pouch) pouch.gameObject.SetActive(true);
         settings.gameObject.SetActive(false);
         ResetPanel(ref dialog);
     }

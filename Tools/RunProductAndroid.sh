@@ -6,6 +6,9 @@ base=${1:?QA run}
 base=$(cd "$base" && pwd)
 [[ "$base" == "$PWD"/Builds/* ]] || exit 2
 (cd "$base" && test "$(shasum -a 256 qa.apk | cut -d ' ' -f 1)" = "$(cut -d ' ' -f 1 sha256.txt)")
+if [[ -d "$base/mode-study" ]]; then
+    python3 -B Tools/PhoneModes.py "$base/phone-routes"
+fi
 export ANDROID_AVD_HOME="$base/avds"
 mkdir -p "$ANDROID_AVD_HOME"
 mkdir "$ANDROID_AVD_HOME/GBQA.avd"

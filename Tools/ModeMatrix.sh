@@ -41,7 +41,7 @@ for caseName in phone phone-vi tall-vi tall; do
         sleep 3
         tap 562 61
         shot info
-        tap 360 "$((height-65))"
+        tap 554 "$((height-65))"
         tap 654 61
         tap 360 "$((mid-169))"
         tap 360 "$((mid-239))"

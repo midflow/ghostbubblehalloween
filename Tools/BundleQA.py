@@ -264,6 +264,25 @@ if 'contacts' in sys.argv[2:]:
 put('external_assets/INPUT.txt','GhostBubble_Consolidated_Handoff_v0.4.zip\n79a0eab27f53d1ee0027615613dcae084ec94ddf6184a0b281e275ca9ddf6615\nNo modified external assets. See Tools/InstallArt.py.','Owner handoff')
 apk_name=archive_name[:-4]+'.apk'
 external=dict(path=apk_name,bytes=len(apk),sha256=digest(apk),source=runtime,kind=apk_kind)
+if (root/'mode-study').exists():
+    from ScoreParity import compare
+    folder=root/'mode-study'
+    calculated=subprocess.check_output([sys.executable,'-B','Tools/ModeBalance.py',folder/'before',folder/'after',folder/'balance.csv'],text=True)
+    if (folder/'balance.csv').read_bytes()!=Path('docs/MODE_BALANCE.csv').read_bytes():
+        raise ValueError('Mode report changed')
+    put('evidence/mode-study/results.txt',calculated,'paired Unity trials')
+    put('evidence/mode-study/parity.txt',compare(root),'turn-by-turn replay')
+    for f in folder.rglob('*'):
+        if f.is_file() and f.suffix in ('.txt','.csv','.exit'):
+            put('evidence/mode-study/'+f.relative_to(folder).as_posix(),f.read_text(),'filtered Unity mode study')
+    for key in ('Rescue','Rescue-repeat','Precision','Boss'):
+        text=(root/'mode-wins'/(key+'.txt')).read_text()
+        if text.count('GB_RESULT ')!=1 or 'next=True saved=True' not in text:
+            raise ValueError(key)
+        put('evidence/mode-wins/'+key+'.txt',text,'Android UI victory and progression')
+    wave=[line[line.index('GB_WAVE_CLEAR '):] for line in (root/'practice/Endless.log').read_text().splitlines() if 'GB_WAVE_CLEAR ' in line]
+    if len(wave)!=1: raise ValueError('Wave celebration missing')
+    put('evidence/mode-wins/Endless.txt',wave[0],'Android wave transition')
 if (root/'stars').exists():
     from ScoreParity import compare
     stars=root/'stars'
@@ -314,6 +333,18 @@ if journey:
     if keep-entries.keys():
         raise ValueError(keep-entries.keys())
     entries={k:v for k,v in entries.items() if not k.startswith('screenshots/') or k in keep}
+if (root/'mode-study').exists():
+    put('videos/Rescue.mp4',(root/'mode-wins/Rescue.mp4').read_bytes(),'GBQA Android Rescue final shots and result')
+    for route in (root/'phone-routes').glob('*.txt'):
+        put('evidence/phone-routes/'+route.name,route.read_text(),'Unity 720x1280 input reference')
+    for name in ('Rescue-victory','Rescue-next','Rescue-repeat-victory','Precision-victory','Boss-victory','Endless-wave'):
+        shot=root/('practice/wave-cleared.png' if name=='Endless-wave' else 'mode-wins/'+name+'.png')
+        data=shot.read_bytes()
+        if struct.unpack('>II',data[16:24]) != (720,1280): raise ValueError(name)
+        put('screenshots/phone/results/'+name+'.png',data,'Android touch test')
+    if (root/'mode-failures').exists():
+        for f in (root/'mode-failures').glob('*'):
+            put('evidence/failures/'+f.name,f.read_bytes(),'initial mode UI automation')
 for original,label in [('overlay/phone/chapter.png','fullscreen-tutorial'),('early-wave/practice/Endless-after.png','early-wave')]:
     if (root/original).is_file():
         put('evidence/failures/'+label+'.png',(root/original).read_bytes(),'initial Android automation failure')
