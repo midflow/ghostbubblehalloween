@@ -264,6 +264,13 @@ if 'contacts' in sys.argv[2:]:
 put('external_assets/INPUT.txt','GhostBubble_Consolidated_Handoff_v0.4.zip\n79a0eab27f53d1ee0027615613dcae084ec94ddf6184a0b281e275ca9ddf6615\nNo modified external assets. See Tools/InstallArt.py.','Owner handoff')
 apk_name=archive_name[:-4]+'.apk'
 external=dict(path=apk_name,bytes=len(apk),sha256=digest(apk),source=runtime,kind=apk_kind)
+if (root/'village').is_dir():
+    from CheckVillage import check
+    village = root/'village'
+    put('evidence/village/summary.csv',check(village),'paired Play Mode trials')
+    for file in sorted(village.rglob('*')):
+        if file.is_file() and file.suffix in ('.exit','.txt','.csv') and 'host' not in file.parts:
+            put('evidence/village/'+file.relative_to(village).as_posix(),file.read_text(),'filtered village trials')
 if (root/'mode-study').exists():
     from ScoreParity import compare
     folder=root/'mode-study'

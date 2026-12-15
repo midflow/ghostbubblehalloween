@@ -92,11 +92,24 @@ internal static class CoreChecks
         Check(first == LevelData.ShotColorIndex(100000), "random streams coupled");
         for (int level = 1; level <= 99; level++)
         {
-            LevelData.LoadDataFromXML(level, 0);
+            LevelData.LoadDataFromXML(level, 0, 0);
             var budget = LevelData.LimitAmount;
             int firstStar = LevelData.star1;
             Check(LevelData.StarVersion == 0 && (LevelData.star3 == 9000 || LevelData.star3 == 15000), "legacy resume");
+            int[] original = (int[])LevelData.map.Clone();
+            LevelData.LoadDataFromXML(level, LevelData.CurrentStarVersion, 0);
+            Check(original.SequenceEqual(LevelData.map) && LevelData.LayoutVersion == 0, "previous layout");
             LevelData.LoadDataFromXML(level);
+            bool changed = level is 3 or 4 or 6 or 7 or 8 or 10 or 11 or 14 or 15;
+            Check(original.SequenceEqual(LevelData.map) == !changed, $"layout selection {level}");
+            if (changed)
+            {
+                var draft = GhostBubble.Campaign.CampaignAudit.Load(level);
+                GhostBubble.Campaign.CampaignAudit.ApplyVillage(level, draft);
+                draft.Validate();
+                Check(draft.tiles.SequenceEqual(LevelData.map) && draft.colors == LevelData.colors &&
+                    draft.star3 == LevelData.star3 && draft.star2 == LevelData.star2, "solver layout");
+            }
             Check(LevelData.LimitAmount == budget && LevelData.star1 == firstStar, $"budget or first star {level}");
             int rating = 0;
             foreach (int threshold in new[] { LevelData.star1, LevelData.star2, LevelData.star3 })

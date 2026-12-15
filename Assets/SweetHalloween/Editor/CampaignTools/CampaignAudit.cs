@@ -8,6 +8,13 @@ namespace GhostBubble.Campaign
     internal static class CampaignAudit
     {
         public const string Resources = "Assets/SweetHalloween/Resources";
+        public static void ApplyVillage(int id, Draft board)
+        {
+            if (!VillagePuzzles.Includes(id)) return;
+            board.colors = VillagePuzzles.Apply(File.ReadAllText(Resources + "/VillagePuzzles.txt"),
+                id, board.tiles, out board.star2, out board.star3);
+        }
+
         public static Draft Load(int id)
         {
             if (id <= 99) return Draft.Parse(File.ReadAllText($"{Resources}/Levels/{id}.txt"));
@@ -90,6 +97,7 @@ namespace GhostBubble.Campaign
                 bool staged = id > 99;
                 int count = staged ? 0 : linked.Link(id, Resources + "/LegacyLinks.txt");
                 bridges += count;
+                ApplyVillage(id, linked);
                 linked.Validate();
                 string shape = string.Concat(linked.tiles.Select(t => t == 0 ? "." : "x"));
                 if (!shapes.Add(shape) && staged) throw new InvalidDataException($"Duplicate candidate silhouette {id}.");

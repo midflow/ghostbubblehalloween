@@ -6,7 +6,7 @@ from VerifyPractice import execute
 from ScoreParity import trace
 import xml.etree.ElementTree as ET
 
-def run(root,policy,seeds,reference=None,subset=None):
+def run(root,policy,seeds,reference=None,subset=None,previous_layout=False):
     require(policy in (0,2,4,8) and len(set(seeds))==len(seeds),'unsupported trial')
     prepare(root)
     host=root/'host'
@@ -14,6 +14,9 @@ def run(root,policy,seeds,reference=None,subset=None):
     if '--legacy' in sys.argv:
         inject(host/'Assets/SweetHalloween/Scripts/Bubbles/creatorBall.cs',
                'checkpoint?.starVersion ?? LevelData.CurrentStarVersion','0')
+    if previous_layout or '--legacy' in sys.argv:
+        inject(host/'Assets/SweetHalloween/Scripts/Bubbles/creatorBall.cs',
+               'checkpoint?.layoutVersion ?? LevelData.CurrentLayoutVersion','0')
     if policy==8:
         inject(driver,'action<=4','action<=0')
         inject(driver,'int angle = n-Range;', 'int angle = n-Range; if (angle%5!=0) continue;')

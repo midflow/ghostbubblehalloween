@@ -43,7 +43,8 @@ public class creatorBall : MonoBehaviour
         Meshes = GameObject.Find( "-Ball" );
         var checkpoint = GhostBubble.Progress.Enter(mainscript.Instance.currentLevel);
         LevelData.BeginAttempt(ChallengeRun.Mode == ChallengeMode.Precision ? 1729 : checkpoint?.seed, checkpoint?.cursor ?? 0);
-        LevelData.LoadDataFromXML(mainscript.Instance.currentLevel, checkpoint?.starVersion ?? LevelData.CurrentStarVersion);
+        LevelData.LoadDataFromXML(mainscript.Instance.currentLevel, checkpoint?.starVersion ?? LevelData.CurrentStarVersion,
+            checkpoint?.layoutVersion ?? LevelData.CurrentLayoutVersion);
 
         createMesh();
         Board = new BoardView(squares);

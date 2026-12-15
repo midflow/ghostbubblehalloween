@@ -20,6 +20,7 @@ def generate(root, dest):
     verify(root/'journey',Path('Tools/Campaign/JourneyInputs'))
     with (root/'journey/results.csv').open() as f:
         journey={int(row['id']):int(row['shots']) for row in csv.DictReader(f)}
+    from VillageStudy import LEVELS
     result = []
     pinned = (root/'contacts/regression/pinned.log').read_text(errors='replace')
     for level in range(1,151):
@@ -27,7 +28,7 @@ def generate(root, dest):
         entry = rows['1729']
         proof = re.search(rf'^WIN_RUN level={level} seed=1729 verify=True strategy=0 shots=(\d+)/\d+ result=Win$',pinned,re.M)
         result.append(['Classic' if entry['mode']=='0' else 'Orbit',level,level,entry['limit'],
-                       'baseline' if level<=99 else 'draft',*[rows[k]['status'] for k in ('1729','42','2026')],
+                       'village-v1' if level in LEVELS else 'baseline' if level<=99 else 'draft',*[rows[k]['status'] for k in ('1729','42','2026')],
                        'journey+pin' if proof else 'journey','1729',journey[level]])
     directory = root/'practice-probe'
     for mode in ('Rescue','Precision','Boss','Endless'):

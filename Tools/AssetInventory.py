@@ -32,6 +32,8 @@ with open('docs/assets.csv', 'w', newline='') as output:
         origin, license_status = 'repository', 'unverified'
         if path.name == 'CampaignStars.txt':
             origin, license_status = 'project campaign thresholds', 'project source'
+        elif path.name == 'VillagePuzzles.txt':
+            origin, license_status = 'project campaign layouts', 'project source'
         elif path.name == 'ModeBoards.txt':
             origin, license_status = 'project mode layouts', 'project source'
         elif path.parent.name == 'GlossyV02':

@@ -156,7 +156,18 @@ public sealed partial class VillageScreen
         ChallengeMode.Precision => L("Free 6 stars from the top row. Finish in ", "Thu 6 sao ở hàng trên cùng. Thắng trong ")+ChallengeRun.Par+
             L(" shots for 3 medals. Swap to line up a match.", " lượt để nhận 3 huy chương. Đổi bóng để ghép màu."),
         _ => LevelData.mode == ModeGame.Rounded ? L("Free Boo from the rotating board.","Giải cứu Boo khỏi bàn xoay.") :
-            L("Match three bubbles and collect six stars.","Ghép ba bóng và thu sáu sao.")
+            ClassicHint()
+    };
+
+    string ClassicHint() => (LevelData.LayoutVersion == 1 ? game.currentLevel : 0) switch
+    {
+        3 or 4 => L("Free six stars. Swap to finish a pair.", "Thu 6 sao. Đổi bóng để ghép với một cặp cùng màu."),
+        6 or 10 => L("Free six stars. Cut the links above the gaps.", "Thu 6 sao. Phá điểm nối phía trên khe hở."),
+        7 or 8 => L("Free six stars. Try banking off a wall.", "Thu 6 sao. Thử bắn dội tường vào hai bên."),
+        11 => L("Hard • Free six stars. Save a spell for the top.", "Khó • Thu 6 sao. Để dành phép cho hàng trên."),
+        14 => L("Hard • Free six stars. Open a lane on one side.", "Khó • Thu 6 sao. Mở đường dọc một bên."),
+        15 => L("Finale • Free six stars. Combine two spells.", "Màn cuối chương • Thu 6 sao. Thử ghép hai phép."),
+        _ => L("Match three bubbles and collect six stars.","Ghép ba bóng và thu sáu sao.")
     };
 
     void Brief(bool opening)

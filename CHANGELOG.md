@@ -1,4 +1,7 @@
 # Changelog
+## 2026-12-15 · GB-PRODUCT-11 · internal
+- Introduce linked pairs, gaps and alternating color bands across nine first-chapter boards. Keep the first two lessons and Orbit breaks. Add localized tactical hints and per-layout medal thresholds.
+- Store the layout version in checkpoints and share active boards across runtime, editor and solver. Preserve old inputs under Tools/Campaign/LegacyVillage.
 ## 2026-12-15 · GB-PRODUCT-10 · internal
 - Android 5332352e verified the revised dock, first and repeat Rescue victories, Boss and Precision progression and two Endless summaries. Match one celebration to each winning shot.
 - Separate the information dock from the inventory row after Android review. Replay phone-specific launch angles, compare board hashes and confirm first-clear and repeat payments.

@@ -18,7 +18,9 @@ public static class ProgressChecks
         TestResume();
 #endif
         var legacy = JsonUtility.FromJson<Checkpoint>("{\"level\":13,\"shots\":7,\"score\":3200}");
-        Check(legacy.starVersion == 0 && legacy.shots == 7 && legacy.score == 3200, "missing version preserves old attempt");
+        Check(legacy.layoutVersion == 0 && legacy.starVersion == 0 && legacy.shots == 7 && legacy.score == 3200, "missing version preserves old attempt");
+        legacy.layoutVersion = LevelData.CurrentLayoutVersion;
+        Check(JsonUtility.FromJson<Checkpoint>(JsonUtility.ToJson(legacy)).layoutVersion == 1, "layout resume");
         // All six complete chapters and the campaign have already paid.
         var history = new Profile { chapters = 63, campaignReward = true };
         history.Import(key => key.EndsWith(".StarsCount") ? 3 : key.StartsWith("Score") ? 16000 : 0);

@@ -152,9 +152,13 @@ public class LevelData
         return values;
     }
 
-    public static void LoadDataFromXML(int currentLevel, int starVersion = CurrentStarVersion)
+    public const int CurrentLayoutVersion = 1;
+    public static int LayoutVersion { get; private set; }
+
+    public static void LoadDataFromXML(int currentLevel, int starVersion = CurrentStarVersion, int layoutVersion = CurrentLayoutVersion)
     {
         requestMissions.Clear();
+        LayoutVersion = ChallengeRun.Active ? 0 : layoutVersion;
         if (ChallengeRun.Active)
         {
             LoadChallenge(ChallengeRun.Cells);
@@ -189,7 +193,16 @@ public class LevelData
                 map[cell] = (int)BallColor.random;
             }
         }
-       // textReader.Close();
+        if (layoutVersion == CurrentLayoutVersion && VillagePuzzles.Includes(currentLevel))
+        {
+            if (mode != ModeGame.Vertical) throw new FormatException("Village puzzles require a ceiling");
+            colors = VillagePuzzles.Apply(Resources.Load<TextAsset>("VillagePuzzles").text, currentLevel,
+                map, out star2, out star3);
+            colorsDict.Clear();
+            foreach (int value in map)
+                if (value != 0 && !colorsDict.ContainsValue((BallColor)value))
+                    colorsDict.Add(colorsDict.Count, (BallColor)value);
+        }
 
     }
 
