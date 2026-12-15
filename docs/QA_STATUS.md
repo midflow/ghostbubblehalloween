@@ -1,4 +1,12 @@
-# PRODUCT-07 · 9139b93c · internal QA
+# PRODUCT-08 · 07ada108 · internal QA
+
+Unity 6000.3.28f1 passed nine local gates. Development APK 63,714,222 bytes, SHA-256 8a82a25efcb5e8efb3d45e2a0ef2e225e78ebfb89fcd49018ab2d1470ce92458. No build warnings. Static ARM64 and 16 KB alignment passed. Private art refused outside Development as intended.
+
+- [Scoring](GAMEPLAY_RULES.md) now settles before animation. The same 306 calibration pairs went from 171 score mismatches to zero. All 561 pairs, including 42 exhausted routes and 102 held-out wins, matched every turn (3,597 total). 51 routes matched across 30/60/120 Hz and variable cadence, 1,020 observations. Altered intermediate scores, duplicate and missing events were rejected.
+- [Draft calibration](DRAFT_BALANCE.csv) retained 38 Standard and 13 Hard stages. Held-out ratings were 8/52/42 at one/two/three stars. At seed 1729 the limited policy won 76/99 legacy levels, 72 at three stars. Validate with players before release.
+- 150 pinned wins, 408 adaptive contacts, 344 fixed and variable score samples, 27 controlled casts, 165 mode wins with 665 matching turn scores and 60 Endless waves passed. Device test on an offline API 35 emulator covered both screen shapes and languages. Four identical level-1 score paths (450, 600, 17210), four matching victory totals, coins 65/0/0/0. All 16 mode cases and cold resume passed. Physical and live platform tests remain open.
+
+# Historical PRODUCT-07 · 9139b93c · internal QA
 
 Unity 6000.3.28f1 passed all nine local gates. Separate development APK 63,714,551 bytes, SHA-256 de3beb0bfb06111475967bb3a906241cad23742159adb83976e2807a48403ba3. One build warning. Source-only compilation and static 16 KB audit passed. The distribution guard still blocks private art.
 

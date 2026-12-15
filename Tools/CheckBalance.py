@@ -59,6 +59,10 @@ def check(root):
                 wins=[i for i in ids if found[i][2]=='Win']
                 require(policy==8 or len(wins)==51,'unproven full run')
                 replay=events(folder/(key+'-1.txt'),seed,policy,wins,True)
+                losses=[i for i in ids if i not in wins]
+                if losses:
+                    failed=events(folder/f'{seed}-loss.txt',seed,policy,losses,True)
+                    require(all(failed[i]==found[i] for i in losses),'loss score drift')
                 bands=Counter()
                 for level in ids:
                     steps,score,result,budget,series=found[level]

@@ -56,3 +56,4 @@ Confirmed a second full replay pair, four Android campaign captures and four pra
 
 ## PRODUCT-08 · deterministic scoring
 - Settle drop, combo and spare-shot credit from logical state. Save the winning result before presentation. Added cumulative score checks, draft cadence replay and negative tests. Recalibrated candidate medal thresholds after 306 paired wins.
+- Verified per-turn scores on 519 winning and 42 exhausted draft replays. Added legacy medal diagnostics, mode checks and evidence of the four Android victory totals.

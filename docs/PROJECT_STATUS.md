@@ -1,7 +1,7 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
-**COMPLETE_WITH_BLOCKERS · GB-PRODUCT-07 · S02–09 in progress.** Runtime 9139b93c on draft PR #2. [QA](QA_STATUS.md) · [Per-ID validation](PRODUCT_COVERAGE.csv) · [Next work](NEXT_ACTION.md). No RC approval.
+**COMPLETE_WITH_BLOCKERS · GB-PRODUCT-08 · S02–09 in progress.** Runtime 07ada108 on draft PR #2. [QA](QA_STATUS.md) · [Per-ID validation](PRODUCT_COVERAGE.csv) · [Next work](NEXT_ACTION.md). No RC approval.
 
-The 150 frozen Unity wins at seed 1729 include 58 Orbit boards. The current build keeps the 99 original campaign IDs and separate development-only progression for 30 Rescue, 30 Precision, 15 Boss and 30 rotating Endless layouts. The 105 mode layouts have distinct occupancy masks. Route IDs are compatibility keys. Mode unlocks migrate into the profile with independent scores, medals and first-clear rewards. All have Unity wins under controlled conditions. The [51 calibrated drafts](DRAFT_BALANCE.csv) have Unity wins on five seeds and remain outside release. Balance, fresh player comprehension and visual acceptance are outstanding.
+All 561 candidate replay pairs matched score at every turn. Review [scoring](GAMEPLAY_RULES.md) and legacy medal distribution before RC. The 150 frozen Unity wins at seed 1729 include 58 Orbit boards. The current build keeps the 99 original campaign IDs and separate development-only progression for 30 Rescue, 30 Precision, 15 Boss and 30 rotating Endless layouts. The 105 mode layouts have distinct occupancy masks. Route IDs are compatibility keys. Mode unlocks migrate into the profile with independent scores, medals and first-clear rewards. All have Unity wins under controlled conditions. The [51 calibrated drafts](DRAFT_BALANCE.csv) have Unity wins on five seeds and remain outside release. Balance, fresh player comprehension and visual acceptance are outstanding.
 
 The shared HUD now opens a live objective brief and offers !, pause, help, companion magic and confirmed inventory spending where eligible. Album selection is stored locally. New portraits are pending. Challenge Home requires confirmation. Campaign Home requires a successful stable checkpoint. Challenge restart is separate from campaign life spending.
 
@@ -91,6 +91,3 @@ Packaging initially stopped before archive creation because a contact filename s
 
 Cross-cadence replay on 41 and 32 now passes 258/258 fixed-input transitions, 18 wins, seeds 1729, 42 and 2026. Before the scroll fix four batch processes failed. The six reference CSVs were frozen before changing gameplay and have identical SHA-256 in both runs. Full acceptance follows.
 83f2336 passed local build gates, the 153-shot parity suite, both seven-board runs, the 27 controlled casts and the adaptive search matrix with 408 contacts. Independent replay of all 258 adaptive winning shots matched the same frozen inputs. Four Android captures and four practice samples passed after recovery of the isolated emulator. No remote CI or physical device acceptance.
-
-## PRODUCT-08 · score parity under verification
-Physical landings no longer drive score. All 51 frozen routes matched the reference at four frame cadences (1,020 turn observations). New medal thresholds are staged. Final Android and retest results pending.

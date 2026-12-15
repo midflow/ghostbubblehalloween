@@ -1,256 +1,256 @@
 mode,id,routeId,budget,scope,model1729,model42,model2026,unity,seed,shots,balance,runtime
-Classic,1,1,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,9139b93c
-Orbit,2,2,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,9139b93c
-Classic,3,3,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,9139b93c
-Classic,4,4,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,9139b93c
-Orbit,5,5,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,9139b93c
-Classic,6,6,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,9139b93c
-Classic,7,7,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,9139b93c
-Classic,8,8,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,9139b93c
-Orbit,9,9,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,9139b93c
-Classic,10,10,30,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,9139b93c
-Classic,11,11,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,9139b93c
-Orbit,12,12,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,9139b93c
-Orbit,13,13,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,player pending,9139b93c
-Classic,14,14,30,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,player pending,9139b93c
-Classic,15,15,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,player pending,9139b93c
-Orbit,16,16,15,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,10,player pending,9139b93c
-Orbit,17,17,15,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,9139b93c
-Orbit,18,18,15,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,9139b93c
-Classic,19,19,30,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,player pending,9139b93c
-Classic,20,20,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,24,player pending,9139b93c
-Classic,21,21,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,18,player pending,9139b93c
-Classic,22,22,50,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,9,player pending,9139b93c
-Orbit,23,23,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,player pending,9139b93c
-Orbit,24,24,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,player pending,9139b93c
-Orbit,25,25,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,player pending,9139b93c
-Orbit,26,26,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,9,player pending,9139b93c
-Classic,27,27,50,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,player pending,9139b93c
-Classic,28,28,50,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,20,player pending,9139b93c
-Orbit,29,29,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,player pending,9139b93c
-Orbit,30,30,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,player pending,9139b93c
-Orbit,31,31,10,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,9139b93c
-Classic,32,32,25,baseline,BUDGET,BUDGET,BUDGET,journey+pin,1729,14,player pending,9139b93c
-Classic,33,33,25,baseline,MODEL_WIN,MODEL_WIN,BUDGET,journey+pin,1729,9,player pending,9139b93c
-Classic,34,34,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,player pending,9139b93c
-Classic,35,35,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,player pending,9139b93c
-Classic,36,36,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,22,player pending,9139b93c
-Classic,37,37,25,baseline,BUDGET,MODEL_WIN,MODEL_WIN,journey+pin,1729,4,player pending,9139b93c
-Classic,38,38,25,baseline,BUDGET,BUDGET,BUDGET,journey+pin,1729,23,player pending,9139b93c
-Orbit,39,39,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,10,player pending,9139b93c
-Orbit,40,40,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,9139b93c
-Classic,41,41,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey+pin,1729,18,player pending,9139b93c
-Classic,42,42,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,15,player pending,9139b93c
-Orbit,43,43,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,9139b93c
-Orbit,44,44,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,9,player pending,9139b93c
-Classic,45,45,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,player pending,9139b93c
-Classic,46,46,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,9139b93c
-Classic,47,47,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,11,player pending,9139b93c
-Classic,48,48,10,baseline,BUDGET,MODEL_WIN,BUDGET,journey+pin,1729,4,player pending,9139b93c
-Orbit,49,49,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,player pending,9139b93c
-Orbit,50,50,10,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,9139b93c
-Classic,51,51,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,29,player pending,9139b93c
-Classic,52,52,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,11,player pending,9139b93c
-Classic,53,53,25,baseline,BUDGET,BUDGET,BUDGET,journey+pin,1729,11,player pending,9139b93c
-Orbit,54,54,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,9139b93c
-Orbit,55,55,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,player pending,9139b93c
-Classic,56,56,29,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,9139b93c
-Orbit,57,57,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,9139b93c
-Classic,58,58,29,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,9139b93c
-Orbit,59,59,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,player pending,9139b93c
-Classic,60,60,29,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,9139b93c
-Orbit,61,61,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,player pending,9139b93c
-Classic,62,62,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,9139b93c
-Orbit,63,63,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,9139b93c
-Classic,64,64,29,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,9139b93c
-Orbit,65,65,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,9139b93c
-Classic,66,66,29,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,player pending,9139b93c
-Orbit,67,67,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,9139b93c
-Classic,68,68,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,9139b93c
-Orbit,69,69,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,9139b93c
-Classic,70,70,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,player pending,9139b93c
-Orbit,71,71,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,player pending,9139b93c
-Classic,72,72,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,player pending,9139b93c
-Orbit,73,73,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,9139b93c
-Classic,74,74,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,player pending,9139b93c
-Orbit,75,75,28,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,player pending,9139b93c
-Classic,76,76,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,player pending,9139b93c
-Orbit,77,77,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,player pending,9139b93c
-Classic,78,78,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,9139b93c
-Orbit,79,79,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,9,player pending,9139b93c
-Classic,80,80,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,player pending,9139b93c
-Orbit,81,81,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,12,player pending,9139b93c
-Classic,82,82,37,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,9139b93c
-Orbit,83,83,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,player pending,9139b93c
-Classic,84,84,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,9139b93c
-Orbit,85,85,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,player pending,9139b93c
-Classic,86,86,38,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,14,player pending,9139b93c
-Classic,87,87,38,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,12,player pending,9139b93c
-Orbit,88,88,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,10,player pending,9139b93c
-Classic,89,89,38,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,11,player pending,9139b93c
-Orbit,90,90,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,12,player pending,9139b93c
-Classic,91,91,42,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,player pending,9139b93c
-Orbit,92,92,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,player pending,9139b93c
-Classic,93,93,38,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,player pending,9139b93c
-Orbit,94,94,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,13,player pending,9139b93c
-Classic,95,95,38,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,player pending,9139b93c
-Orbit,96,96,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,player pending,9139b93c
-Classic,97,97,38,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,9,player pending,9139b93c
-Orbit,98,98,27,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,9139b93c
-Orbit,99,99,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,9139b93c
-Classic,100,100,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,"solver calibrated, player pending",9139b93c
-Classic,101,101,11,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",9139b93c
-Classic,102,102,10,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",9139b93c
-Classic,103,103,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,"solver calibrated, player pending",9139b93c
-Orbit,104,104,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,"solver calibrated, player pending",9139b93c
-Classic,105,105,10,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,"solver calibrated, player pending",9139b93c
-Classic,106,106,11,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",9139b93c
-Classic,107,107,10,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,"solver calibrated, player pending",9139b93c
-Orbit,108,108,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",9139b93c
-Classic,109,109,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",9139b93c
-Classic,110,110,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,"solver calibrated, player pending",9139b93c
-Classic,111,111,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",9139b93c
-Orbit,112,112,14,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",9139b93c
-Classic,113,113,15,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,"solver calibrated, player pending",9139b93c
-Classic,114,114,16,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",9139b93c
-Classic,115,115,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",9139b93c
-Orbit,116,116,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",9139b93c
-Classic,117,117,11,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",9139b93c
-Classic,118,118,18,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,"solver calibrated, player pending",9139b93c
-Classic,119,119,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,"solver calibrated, player pending",9139b93c
-Orbit,120,120,14,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",9139b93c
-Classic,121,121,14,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",9139b93c
-Classic,122,122,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,"solver calibrated, player pending",9139b93c
-Orbit,123,123,15,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",9139b93c
-Classic,124,124,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",9139b93c
-Classic,125,125,11,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,"solver calibrated, player pending",9139b93c
-Classic,126,126,14,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,"solver calibrated, player pending",9139b93c
-Orbit,127,127,14,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",9139b93c
-Classic,128,128,11,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",9139b93c
-Classic,129,129,16,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,"solver calibrated, player pending",9139b93c
-Classic,130,130,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,"solver calibrated, player pending",9139b93c
-Orbit,131,131,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",9139b93c
-Classic,132,132,15,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,"solver calibrated, player pending",9139b93c
-Classic,133,133,10,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",9139b93c
-Classic,134,134,11,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,"solver calibrated, player pending",9139b93c
-Orbit,135,135,10,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",9139b93c
-Classic,136,136,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",9139b93c
-Classic,137,137,16,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,"solver calibrated, player pending",9139b93c
-Orbit,138,138,17,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,9,"solver calibrated, player pending",9139b93c
-Classic,139,139,17,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",9139b93c
-Classic,140,140,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",9139b93c
-Classic,141,141,19,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,11,"solver calibrated, player pending",9139b93c
-Orbit,142,142,15,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,9,"solver calibrated, player pending",9139b93c
-Classic,143,143,15,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,9,"solver calibrated, player pending",9139b93c
-Classic,144,144,25,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,"solver calibrated, player pending",9139b93c
-Classic,145,145,16,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,"solver calibrated, player pending",9139b93c
-Orbit,146,146,17,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,"solver calibrated, player pending",9139b93c
-Classic,147,147,21,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,10,"solver calibrated, player pending",9139b93c
-Classic,148,148,19,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,"solver calibrated, player pending",9139b93c
-Orbit,149,149,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,"solver calibrated, player pending",9139b93c
-Classic,150,150,29,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,"solver calibrated, player pending",9139b93c
-Rescue,1,1,15,QA,,,,replayed,1729/2026/42,5/4/7,player pending,9139b93c
-Rescue,2,3,15,QA,,,,replayed,1729/2026/42,4/5/2,player pending,9139b93c
-Rescue,3,7,15,QA,,,,replayed,1729/2026/42,4/6/6,player pending,9139b93c
-Rescue,4,6,15,QA,,,,replayed,1729/2026/42,3/6/7,player pending,9139b93c
-Rescue,5,8,15,QA,,,,replayed,1729/2026/42,4/4/3,player pending,9139b93c
-Rescue,6,4,15,QA,,,,replayed,1729/2026/42,4/3/4,player pending,9139b93c
-Rescue,7,10,15,QA,,,,replayed,1729/2026/42,2/4/6,player pending,9139b93c
-Rescue,8,11,15,QA,,,,replayed,1729/2026/42,4/3/3,player pending,9139b93c
-Rescue,9,27,15,QA,,,,replayed,1729/2026/42,3/3/3,player pending,9139b93c
-Rescue,10,91,15,QA,,,,replayed,1729/2026/42,4/6/7,player pending,9139b93c
-Rescue,11,37,15,QA,,,,replayed,1729/2026/42,5/7/7,player pending,9139b93c
-Rescue,12,42,15,QA,,,,replayed,1729/2026/42,5/4/4,player pending,9139b93c
-Rescue,13,48,15,QA,,,,replayed,1729/2026/42,4/8/6,player pending,9139b93c
-Rescue,14,56,15,QA,,,,replayed,1729/2026/42,5/7/7,player pending,9139b93c
-Rescue,15,58,15,QA,,,,replayed,1729/2026/42,6/6/6,player pending,9139b93c
-Rescue,16,60,15,QA,,,,replayed,1729/2026/42,5/4/4,player pending,9139b93c
-Rescue,17,62,15,QA,,,,replayed,1729/2026/42,3/5/6,player pending,9139b93c
-Rescue,18,64,15,QA,,,,replayed,1729/2026/42,5/7/6,player pending,9139b93c
-Rescue,19,66,15,QA,,,,replayed,1729/2026/42,5/4/4,player pending,9139b93c
-Rescue,20,68,15,QA,,,,replayed,1729/2026/42,4/4/4,player pending,9139b93c
-Rescue,21,70,15,QA,,,,replayed,1729/2026/42,5/4/4,player pending,9139b93c
-Rescue,22,72,15,QA,,,,replayed,1729/2026/42,3/4/4,player pending,9139b93c
-Rescue,23,74,15,QA,,,,replayed,1729/2026/42,3/3/3,player pending,9139b93c
-Rescue,24,76,15,QA,,,,replayed,1729/2026/42,7/3/6,player pending,9139b93c
-Rescue,25,78,15,QA,,,,replayed,1729/2026/42,3/5/6,player pending,9139b93c
-Rescue,26,80,15,QA,,,,replayed,1729/2026/42,4/8/3,player pending,9139b93c
-Rescue,27,82,15,QA,,,,replayed,1729/2026/42,7/4/4,player pending,9139b93c
-Rescue,28,84,15,QA,,,,replayed,1729/2026/42,5/3/4,player pending,9139b93c
-Rescue,29,86,15,QA,,,,replayed,1729/2026/42,7/6/4,player pending,9139b93c
-Rescue,30,87,15,QA,,,,replayed,1729/2026/42,5/6/8,player pending,9139b93c
-Precision,1,1,12,QA,,,,replayed,1729,3,player pending,9139b93c
-Precision,2,3,12,QA,,,,replayed,1729,3,player pending,9139b93c
-Precision,3,7,12,QA,,,,replayed,1729,5,player pending,9139b93c
-Precision,4,6,12,QA,,,,replayed,1729,2,player pending,9139b93c
-Precision,5,8,12,QA,,,,replayed,1729,3,player pending,9139b93c
-Precision,6,4,12,QA,,,,replayed,1729,2,player pending,9139b93c
-Precision,7,10,12,QA,,,,replayed,1729,3,player pending,9139b93c
-Precision,8,11,12,QA,,,,replayed,1729,3,player pending,9139b93c
-Precision,9,27,12,QA,,,,replayed,1729,5,player pending,9139b93c
-Precision,10,91,12,QA,,,,replayed,1729,2,player pending,9139b93c
-Precision,11,37,12,QA,,,,replayed,1729,4,player pending,9139b93c
-Precision,12,42,12,QA,,,,replayed,1729,3,player pending,9139b93c
-Precision,13,48,12,QA,,,,replayed,1729,3,player pending,9139b93c
-Precision,14,56,12,QA,,,,replayed,1729,3,player pending,9139b93c
-Precision,15,58,12,QA,,,,replayed,1729,4,player pending,9139b93c
-Precision,16,60,12,QA,,,,replayed,1729,5,player pending,9139b93c
-Precision,17,62,12,QA,,,,replayed,1729,2,player pending,9139b93c
-Precision,18,64,12,QA,,,,replayed,1729,7,player pending,9139b93c
-Precision,19,66,12,QA,,,,replayed,1729,5,player pending,9139b93c
-Precision,20,68,12,QA,,,,replayed,1729,5,player pending,9139b93c
-Precision,21,70,12,QA,,,,replayed,1729,4,player pending,9139b93c
-Precision,22,72,12,QA,,,,replayed,1729,5,player pending,9139b93c
-Precision,23,74,12,QA,,,,replayed,1729,3,player pending,9139b93c
-Precision,24,76,12,QA,,,,replayed,1729,5,player pending,9139b93c
-Precision,25,78,12,QA,,,,replayed,1729,7,player pending,9139b93c
-Precision,26,80,12,QA,,,,replayed,1729,4,player pending,9139b93c
-Precision,27,82,12,QA,,,,replayed,1729,4,player pending,9139b93c
-Precision,28,84,12,QA,,,,replayed,1729,5,player pending,9139b93c
-Precision,29,86,12,QA,,,,replayed,1729,5,player pending,9139b93c
-Precision,30,87,12,QA,,,,replayed,1729,4,player pending,9139b93c
-Boss,1,1,15,QA,,,,replayed,1729/2026/42,3/3/4,player pending,9139b93c
-Boss,2,3,15,QA,,,,replayed,1729/2026/42,3/2/2,player pending,9139b93c
-Boss,3,7,15,QA,,,,replayed,1729/2026/42,2/2/2,player pending,9139b93c
-Boss,4,6,15,QA,,,,replayed,1729/2026/42,2/1/1,player pending,9139b93c
-Boss,5,8,15,QA,,,,replayed,1729/2026/42,2/2/2,player pending,9139b93c
-Boss,6,4,15,QA,,,,replayed,1729/2026/42,2/2/2,player pending,9139b93c
-Boss,7,10,15,QA,,,,replayed,1729/2026/42,3/2/2,player pending,9139b93c
-Boss,8,11,15,QA,,,,replayed,1729/2026/42,3/5/6,player pending,9139b93c
-Boss,9,27,15,QA,,,,replayed,1729/2026/42,3/3/4,player pending,9139b93c
-Boss,10,91,15,QA,,,,replayed,1729/2026/42,3/2/2,player pending,9139b93c
-Boss,11,37,15,QA,,,,replayed,1729/2026/42,4/2/2,player pending,9139b93c
-Boss,12,42,15,QA,,,,replayed,1729/2026/42,2/2/2,player pending,9139b93c
-Boss,13,48,15,QA,,,,replayed,1729/2026/42,3/2/2,player pending,9139b93c
-Boss,14,56,15,QA,,,,replayed,1729/2026/42,3/2/2,player pending,9139b93c
-Boss,15,58,15,QA,,,,replayed,1729/2026/42,2/7/6,player pending,9139b93c
-Endless,1,1,15,QA,,,,live wave,1729,1,player pending,9139b93c
-Endless,2,3,15,QA,,,,live wave,1729,1,player pending,9139b93c
-Endless,3,7,14,QA,,,,live wave,1729,1,player pending,9139b93c
-Endless,4,6,14,QA,,,,live wave,1729,1,player pending,9139b93c
-Endless,5,8,13,QA,,,,live wave,1729,1,player pending,9139b93c
-Endless,6,4,13,QA,,,,live wave,1729,1,player pending,9139b93c
-Endless,7,10,12,QA,,,,live wave,1729,1,player pending,9139b93c
-Endless,8,11,12,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,9,27,11,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,10,91,11,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,11,37,10,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,12,42,10,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,13,48,9,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,14,56,9,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,15,58,8,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,16,60,8,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,17,62,8,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,18,64,8,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,19,66,8,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,20,68,8,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,21,70,8,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,22,72,8,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,23,74,8,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,24,76,8,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,25,78,8,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,26,80,8,QA,,,,live wave,1729,3,player pending,9139b93c
-Endless,27,82,8,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,28,84,8,QA,,,,live wave,1729,3,player pending,9139b93c
-Endless,29,86,8,QA,,,,live wave,1729,2,player pending,9139b93c
-Endless,30,87,8,QA,,,,live wave,1729,2,player pending,9139b93c
+Classic,1,1,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,07ada108
+Orbit,2,2,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,07ada108
+Classic,3,3,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,07ada108
+Classic,4,4,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,07ada108
+Orbit,5,5,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,07ada108
+Classic,6,6,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,07ada108
+Classic,7,7,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,07ada108
+Classic,8,8,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,07ada108
+Orbit,9,9,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,07ada108
+Classic,10,10,30,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,07ada108
+Classic,11,11,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,07ada108
+Orbit,12,12,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,07ada108
+Orbit,13,13,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,player pending,07ada108
+Classic,14,14,30,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,player pending,07ada108
+Classic,15,15,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,player pending,07ada108
+Orbit,16,16,15,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,10,player pending,07ada108
+Orbit,17,17,15,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,07ada108
+Orbit,18,18,15,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,07ada108
+Classic,19,19,30,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,player pending,07ada108
+Classic,20,20,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,24,player pending,07ada108
+Classic,21,21,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,18,player pending,07ada108
+Classic,22,22,50,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,9,player pending,07ada108
+Orbit,23,23,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,player pending,07ada108
+Orbit,24,24,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,player pending,07ada108
+Orbit,25,25,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,player pending,07ada108
+Orbit,26,26,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,9,player pending,07ada108
+Classic,27,27,50,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,player pending,07ada108
+Classic,28,28,50,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,20,player pending,07ada108
+Orbit,29,29,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,player pending,07ada108
+Orbit,30,30,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,player pending,07ada108
+Orbit,31,31,10,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,07ada108
+Classic,32,32,25,baseline,BUDGET,BUDGET,BUDGET,journey+pin,1729,14,player pending,07ada108
+Classic,33,33,25,baseline,MODEL_WIN,MODEL_WIN,BUDGET,journey+pin,1729,9,player pending,07ada108
+Classic,34,34,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,player pending,07ada108
+Classic,35,35,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,player pending,07ada108
+Classic,36,36,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,22,player pending,07ada108
+Classic,37,37,25,baseline,BUDGET,MODEL_WIN,MODEL_WIN,journey+pin,1729,4,player pending,07ada108
+Classic,38,38,25,baseline,BUDGET,BUDGET,BUDGET,journey+pin,1729,23,player pending,07ada108
+Orbit,39,39,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,10,player pending,07ada108
+Orbit,40,40,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,07ada108
+Classic,41,41,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey+pin,1729,18,player pending,07ada108
+Classic,42,42,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,15,player pending,07ada108
+Orbit,43,43,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,07ada108
+Orbit,44,44,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,9,player pending,07ada108
+Classic,45,45,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,player pending,07ada108
+Classic,46,46,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,07ada108
+Classic,47,47,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,11,player pending,07ada108
+Classic,48,48,10,baseline,BUDGET,MODEL_WIN,BUDGET,journey+pin,1729,4,player pending,07ada108
+Orbit,49,49,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,player pending,07ada108
+Orbit,50,50,10,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,07ada108
+Classic,51,51,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,29,player pending,07ada108
+Classic,52,52,40,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,11,player pending,07ada108
+Classic,53,53,25,baseline,BUDGET,BUDGET,BUDGET,journey+pin,1729,11,player pending,07ada108
+Orbit,54,54,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,07ada108
+Orbit,55,55,25,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,player pending,07ada108
+Classic,56,56,29,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,07ada108
+Orbit,57,57,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,07ada108
+Classic,58,58,29,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,07ada108
+Orbit,59,59,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,player pending,07ada108
+Classic,60,60,29,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,07ada108
+Orbit,61,61,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,player pending,07ada108
+Classic,62,62,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,07ada108
+Orbit,63,63,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,07ada108
+Classic,64,64,29,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,07ada108
+Orbit,65,65,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,07ada108
+Classic,66,66,29,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,player pending,07ada108
+Orbit,67,67,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,07ada108
+Classic,68,68,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,07ada108
+Orbit,69,69,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,07ada108
+Classic,70,70,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,player pending,07ada108
+Orbit,71,71,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,player pending,07ada108
+Classic,72,72,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,player pending,07ada108
+Orbit,73,73,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,07ada108
+Classic,74,74,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,player pending,07ada108
+Orbit,75,75,28,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,player pending,07ada108
+Classic,76,76,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,player pending,07ada108
+Orbit,77,77,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,player pending,07ada108
+Classic,78,78,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,07ada108
+Orbit,79,79,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,9,player pending,07ada108
+Classic,80,80,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,player pending,07ada108
+Orbit,81,81,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,12,player pending,07ada108
+Classic,82,82,37,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,07ada108
+Orbit,83,83,24,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,player pending,07ada108
+Classic,84,84,33,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,player pending,07ada108
+Orbit,85,85,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,player pending,07ada108
+Classic,86,86,38,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,14,player pending,07ada108
+Classic,87,87,38,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,12,player pending,07ada108
+Orbit,88,88,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,10,player pending,07ada108
+Classic,89,89,38,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,11,player pending,07ada108
+Orbit,90,90,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,12,player pending,07ada108
+Classic,91,91,42,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,player pending,07ada108
+Orbit,92,92,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,player pending,07ada108
+Classic,93,93,38,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,player pending,07ada108
+Orbit,94,94,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,13,player pending,07ada108
+Classic,95,95,38,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,player pending,07ada108
+Orbit,96,96,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,player pending,07ada108
+Classic,97,97,38,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,9,player pending,07ada108
+Orbit,98,98,27,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,player pending,07ada108
+Orbit,99,99,23,baseline,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,player pending,07ada108
+Classic,100,100,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,"solver calibrated, player pending",07ada108
+Classic,101,101,11,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",07ada108
+Classic,102,102,10,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",07ada108
+Classic,103,103,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,"solver calibrated, player pending",07ada108
+Orbit,104,104,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,"solver calibrated, player pending",07ada108
+Classic,105,105,10,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,"solver calibrated, player pending",07ada108
+Classic,106,106,11,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",07ada108
+Classic,107,107,10,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,"solver calibrated, player pending",07ada108
+Orbit,108,108,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",07ada108
+Classic,109,109,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",07ada108
+Classic,110,110,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,"solver calibrated, player pending",07ada108
+Classic,111,111,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",07ada108
+Orbit,112,112,14,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",07ada108
+Classic,113,113,15,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,"solver calibrated, player pending",07ada108
+Classic,114,114,16,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",07ada108
+Classic,115,115,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",07ada108
+Orbit,116,116,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",07ada108
+Classic,117,117,11,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",07ada108
+Classic,118,118,18,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,"solver calibrated, player pending",07ada108
+Classic,119,119,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,"solver calibrated, player pending",07ada108
+Orbit,120,120,14,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",07ada108
+Classic,121,121,14,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",07ada108
+Classic,122,122,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,"solver calibrated, player pending",07ada108
+Orbit,123,123,15,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",07ada108
+Classic,124,124,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",07ada108
+Classic,125,125,11,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,"solver calibrated, player pending",07ada108
+Classic,126,126,14,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,"solver calibrated, player pending",07ada108
+Orbit,127,127,14,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",07ada108
+Classic,128,128,11,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",07ada108
+Classic,129,129,16,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,"solver calibrated, player pending",07ada108
+Classic,130,130,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,4,"solver calibrated, player pending",07ada108
+Orbit,131,131,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",07ada108
+Classic,132,132,15,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,"solver calibrated, player pending",07ada108
+Classic,133,133,10,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",07ada108
+Classic,134,134,11,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,2,"solver calibrated, player pending",07ada108
+Orbit,135,135,10,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,3,"solver calibrated, player pending",07ada108
+Classic,136,136,12,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",07ada108
+Classic,137,137,16,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,"solver calibrated, player pending",07ada108
+Orbit,138,138,17,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,9,"solver calibrated, player pending",07ada108
+Classic,139,139,17,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",07ada108
+Classic,140,140,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,5,"solver calibrated, player pending",07ada108
+Classic,141,141,19,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,11,"solver calibrated, player pending",07ada108
+Orbit,142,142,15,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,9,"solver calibrated, player pending",07ada108
+Classic,143,143,15,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,9,"solver calibrated, player pending",07ada108
+Classic,144,144,25,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,"solver calibrated, player pending",07ada108
+Classic,145,145,16,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,"solver calibrated, player pending",07ada108
+Orbit,146,146,17,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,"solver calibrated, player pending",07ada108
+Classic,147,147,21,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,10,"solver calibrated, player pending",07ada108
+Classic,148,148,19,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,7,"solver calibrated, player pending",07ada108
+Orbit,149,149,13,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,6,"solver calibrated, player pending",07ada108
+Classic,150,150,29,draft,MODEL_WIN,MODEL_WIN,MODEL_WIN,journey,1729,8,"solver calibrated, player pending",07ada108
+Rescue,1,1,15,QA,,,,replayed,1729/2026/42,5/4/7,player pending,07ada108
+Rescue,2,3,15,QA,,,,replayed,1729/2026/42,4/5/2,player pending,07ada108
+Rescue,3,7,15,QA,,,,replayed,1729/2026/42,4/6/6,player pending,07ada108
+Rescue,4,6,15,QA,,,,replayed,1729/2026/42,3/6/7,player pending,07ada108
+Rescue,5,8,15,QA,,,,replayed,1729/2026/42,4/4/3,player pending,07ada108
+Rescue,6,4,15,QA,,,,replayed,1729/2026/42,4/3/4,player pending,07ada108
+Rescue,7,10,15,QA,,,,replayed,1729/2026/42,2/4/6,player pending,07ada108
+Rescue,8,11,15,QA,,,,replayed,1729/2026/42,4/3/3,player pending,07ada108
+Rescue,9,27,15,QA,,,,replayed,1729/2026/42,3/3/3,player pending,07ada108
+Rescue,10,91,15,QA,,,,replayed,1729/2026/42,4/6/7,player pending,07ada108
+Rescue,11,37,15,QA,,,,replayed,1729/2026/42,5/7/7,player pending,07ada108
+Rescue,12,42,15,QA,,,,replayed,1729/2026/42,5/4/4,player pending,07ada108
+Rescue,13,48,15,QA,,,,replayed,1729/2026/42,4/8/6,player pending,07ada108
+Rescue,14,56,15,QA,,,,replayed,1729/2026/42,5/7/7,player pending,07ada108
+Rescue,15,58,15,QA,,,,replayed,1729/2026/42,6/6/6,player pending,07ada108
+Rescue,16,60,15,QA,,,,replayed,1729/2026/42,5/4/4,player pending,07ada108
+Rescue,17,62,15,QA,,,,replayed,1729/2026/42,3/5/6,player pending,07ada108
+Rescue,18,64,15,QA,,,,replayed,1729/2026/42,5/7/6,player pending,07ada108
+Rescue,19,66,15,QA,,,,replayed,1729/2026/42,5/4/4,player pending,07ada108
+Rescue,20,68,15,QA,,,,replayed,1729/2026/42,4/4/4,player pending,07ada108
+Rescue,21,70,15,QA,,,,replayed,1729/2026/42,5/4/4,player pending,07ada108
+Rescue,22,72,15,QA,,,,replayed,1729/2026/42,3/4/4,player pending,07ada108
+Rescue,23,74,15,QA,,,,replayed,1729/2026/42,3/3/3,player pending,07ada108
+Rescue,24,76,15,QA,,,,replayed,1729/2026/42,7/3/6,player pending,07ada108
+Rescue,25,78,15,QA,,,,replayed,1729/2026/42,3/5/6,player pending,07ada108
+Rescue,26,80,15,QA,,,,replayed,1729/2026/42,4/8/3,player pending,07ada108
+Rescue,27,82,15,QA,,,,replayed,1729/2026/42,7/4/4,player pending,07ada108
+Rescue,28,84,15,QA,,,,replayed,1729/2026/42,5/3/4,player pending,07ada108
+Rescue,29,86,15,QA,,,,replayed,1729/2026/42,7/6/4,player pending,07ada108
+Rescue,30,87,15,QA,,,,replayed,1729/2026/42,5/6/8,player pending,07ada108
+Precision,1,1,12,QA,,,,replayed,1729,3,player pending,07ada108
+Precision,2,3,12,QA,,,,replayed,1729,3,player pending,07ada108
+Precision,3,7,12,QA,,,,replayed,1729,5,player pending,07ada108
+Precision,4,6,12,QA,,,,replayed,1729,2,player pending,07ada108
+Precision,5,8,12,QA,,,,replayed,1729,3,player pending,07ada108
+Precision,6,4,12,QA,,,,replayed,1729,2,player pending,07ada108
+Precision,7,10,12,QA,,,,replayed,1729,3,player pending,07ada108
+Precision,8,11,12,QA,,,,replayed,1729,3,player pending,07ada108
+Precision,9,27,12,QA,,,,replayed,1729,5,player pending,07ada108
+Precision,10,91,12,QA,,,,replayed,1729,2,player pending,07ada108
+Precision,11,37,12,QA,,,,replayed,1729,4,player pending,07ada108
+Precision,12,42,12,QA,,,,replayed,1729,3,player pending,07ada108
+Precision,13,48,12,QA,,,,replayed,1729,3,player pending,07ada108
+Precision,14,56,12,QA,,,,replayed,1729,3,player pending,07ada108
+Precision,15,58,12,QA,,,,replayed,1729,4,player pending,07ada108
+Precision,16,60,12,QA,,,,replayed,1729,5,player pending,07ada108
+Precision,17,62,12,QA,,,,replayed,1729,2,player pending,07ada108
+Precision,18,64,12,QA,,,,replayed,1729,7,player pending,07ada108
+Precision,19,66,12,QA,,,,replayed,1729,5,player pending,07ada108
+Precision,20,68,12,QA,,,,replayed,1729,5,player pending,07ada108
+Precision,21,70,12,QA,,,,replayed,1729,4,player pending,07ada108
+Precision,22,72,12,QA,,,,replayed,1729,5,player pending,07ada108
+Precision,23,74,12,QA,,,,replayed,1729,3,player pending,07ada108
+Precision,24,76,12,QA,,,,replayed,1729,5,player pending,07ada108
+Precision,25,78,12,QA,,,,replayed,1729,7,player pending,07ada108
+Precision,26,80,12,QA,,,,replayed,1729,4,player pending,07ada108
+Precision,27,82,12,QA,,,,replayed,1729,4,player pending,07ada108
+Precision,28,84,12,QA,,,,replayed,1729,5,player pending,07ada108
+Precision,29,86,12,QA,,,,replayed,1729,5,player pending,07ada108
+Precision,30,87,12,QA,,,,replayed,1729,4,player pending,07ada108
+Boss,1,1,15,QA,,,,replayed,1729/2026/42,3/3/4,player pending,07ada108
+Boss,2,3,15,QA,,,,replayed,1729/2026/42,3/2/2,player pending,07ada108
+Boss,3,7,15,QA,,,,replayed,1729/2026/42,2/2/2,player pending,07ada108
+Boss,4,6,15,QA,,,,replayed,1729/2026/42,2/1/1,player pending,07ada108
+Boss,5,8,15,QA,,,,replayed,1729/2026/42,2/2/2,player pending,07ada108
+Boss,6,4,15,QA,,,,replayed,1729/2026/42,2/2/2,player pending,07ada108
+Boss,7,10,15,QA,,,,replayed,1729/2026/42,3/2/2,player pending,07ada108
+Boss,8,11,15,QA,,,,replayed,1729/2026/42,3/5/6,player pending,07ada108
+Boss,9,27,15,QA,,,,replayed,1729/2026/42,3/3/4,player pending,07ada108
+Boss,10,91,15,QA,,,,replayed,1729/2026/42,3/2/2,player pending,07ada108
+Boss,11,37,15,QA,,,,replayed,1729/2026/42,4/2/2,player pending,07ada108
+Boss,12,42,15,QA,,,,replayed,1729/2026/42,2/2/2,player pending,07ada108
+Boss,13,48,15,QA,,,,replayed,1729/2026/42,3/2/2,player pending,07ada108
+Boss,14,56,15,QA,,,,replayed,1729/2026/42,3/2/2,player pending,07ada108
+Boss,15,58,15,QA,,,,replayed,1729/2026/42,2/7/6,player pending,07ada108
+Endless,1,1,15,QA,,,,live wave,1729,1,player pending,07ada108
+Endless,2,3,15,QA,,,,live wave,1729,1,player pending,07ada108
+Endless,3,7,14,QA,,,,live wave,1729,1,player pending,07ada108
+Endless,4,6,14,QA,,,,live wave,1729,1,player pending,07ada108
+Endless,5,8,13,QA,,,,live wave,1729,1,player pending,07ada108
+Endless,6,4,13,QA,,,,live wave,1729,1,player pending,07ada108
+Endless,7,10,12,QA,,,,live wave,1729,1,player pending,07ada108
+Endless,8,11,12,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,9,27,11,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,10,91,11,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,11,37,10,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,12,42,10,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,13,48,9,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,14,56,9,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,15,58,8,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,16,60,8,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,17,62,8,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,18,64,8,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,19,66,8,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,20,68,8,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,21,70,8,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,22,72,8,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,23,74,8,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,24,76,8,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,25,78,8,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,26,80,8,QA,,,,live wave,1729,3,player pending,07ada108
+Endless,27,82,8,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,28,84,8,QA,,,,live wave,1729,3,player pending,07ada108
+Endless,29,86,8,QA,,,,live wave,1729,2,player pending,07ada108
+Endless,30,87,8,QA,,,,live wave,1729,2,player pending,07ada108
