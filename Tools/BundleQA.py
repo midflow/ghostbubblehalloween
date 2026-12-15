@@ -107,6 +107,10 @@ for mode in ('Rescue','Precision','Boss','Endless'):
               if 'SHOT level=' in line]
     if (len(events)<5 if mode=='Endless' else len(events)!=3):
         raise ValueError('Expected 3 practice shots for '+mode)
+    if mode=='Endless':
+        triggers=[s[s.index('GB_RUNE '):] for s in (practice/'Endless.log').read_text().splitlines() if 'GB_RUNE ' in s]
+        if not triggers: raise ValueError('Wave treat not triggered')
+        put('evidence/practice/wave-spells.txt','\n'.join(triggers),'Android live Wave Run')
     put('evidence/practice/'+mode+'.txt','\n'.join(events),'filtered Android practice')
 if 'product' in sys.argv[2:]:
     result = subprocess.check_output([sys.executable,'-B','Tools/VariableCadence.py',root/'variable','--verify'],text=True)
@@ -412,6 +416,7 @@ if journey:
         'tall/local': 'menu settings resume after' if local else '',
     }
     keep={f'screenshots/{directory}/{name}.png' for directory,names in selected.items() for name in names.split()}
+    keep.update(k for k in entries if k.startswith('screenshots/phone/pressure/') and k.endswith(('-start.png','-end.png','-drop.png','-restored.png')))
     if keep-entries.keys():
         raise ValueError(keep-entries.keys())
     entries={k:v for k,v in entries.items() if not k.startswith('screenshots/') or k in keep}
@@ -428,6 +433,8 @@ if (root/'mode-study').exists():
         for f in (root/'mode-failures').glob('*'):
             put('evidence/failures/'+f.name,f.read_bytes(),'initial mode UI automation')
 if (root/'tactics').is_dir():
+    if (root/'initial-boss.png').is_file():
+        put('screenshots/failures/initial-boss.png',(root/'initial-boss.png').read_bytes(),'219adff4 missing HP bar binding')
     for label in ('brief','bank','lost','won'):
         shot=(root/'bank-touch'/(label+'.png')).read_bytes()
         if struct.unpack('>II',shot[16:24])!=(720,1280): raise ValueError(label)

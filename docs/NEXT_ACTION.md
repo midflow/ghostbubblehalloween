@@ -1,8 +1,8 @@
 # Continue v1.3 · S02–09
 
-Runtime 8f37b2bc on codex/gb-s02-village. Restore the private pack per README. Follow [QA_STATUS](QA_STATUS.md) for measured coverage and [ACTIVE_BLOCKERS](ACTIVE_BLOCKERS.md) for external dependencies.
+Runtime 140935bc on codex/gb-s02-village. Restore the private pack per README. Follow [QA_STATUS](QA_STATUS.md) for measured coverage and [ACTIVE_BLOCKERS](ACTIVE_BLOCKERS.md) for external dependencies.
 
-- Playtest Precision 18/20, Rescue 25/30 and Boss 15 with first-time and returning players. Compare stage, route and first contact. Inspect right-wall readability, rescue flame feedback and counter anticipation before changing difficulty. Check optional cup progress after cold restart.
+- Playtest Precision 18/20, Rescue 25/30 and Boss 15 with first-time and returning players. Compare stage, route and first contact. Inspect right-wall readability, rescue flame feedback and counter anticipation before changing difficulty. Check migration of existing layout-v1 saves and cups. Fresh campaign starts use XML layouts. Measure whether Wave Run lanterns feel repetitive in later waves and compare Time Attack completion by stage.
 - PRODUCT-12 has 214 finite runtime stages. Keep the 51 campaign candidates isolated. Preserve Wave Run (internal Endless) separately from continuous Survival. Check the shared pressure save slot with failed writes, profile switching, re-entry mid-flight and interruptions between feeds. Validate timed aims with players before changing deadlines.
 - Continue with authored Orbit weak points, Precision bank objectives, Rescue layers and stronger Boss telegraphs. Interpolate pressure steps without altering collision contacts. Exercise long survival beyond wave 30 and measure device frame times, sound and haptics.
 

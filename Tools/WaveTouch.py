@@ -10,12 +10,6 @@ def run(out,pid):
     plans=re.findall(r'^WIN_PLAN level=1 turn=(\d+) angle=(-?\d+) cell=(\d+)',source,re.M)
     inputs=re.findall(r'^WAVE_INPUT (.*)$',source,re.M)
     steps=[s.split(',')[:3] for s in inputs]
-    if not steps:
-        # Archived discovery does not log the last swap. Test a no-swap finish against
-        # the recorded angle, color, contact and resulting board.
-        steps=[s.split()[-1].split(',')[:3] for s in source.splitlines() if s.startswith('WIN_STEP level=1 ')]
-        mask=re.findall(r'^CONTACT_PLAN level=1 turn=\d+ .*mask=(\d+)',source,re.M)[-1]
-        steps.append([plans[-1][1],0,mask])
     require(len(steps)==len(plans)==len(shots)>=4 and shots[-1][-1]=='Win','missing wave proof')
     def log():
         return adb('logcat','-d','--pid='+pid).decode(errors='replace')

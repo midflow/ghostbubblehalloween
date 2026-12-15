@@ -57,7 +57,7 @@ def run(root):
                 if 'GB_BRIEF mode=Precision level=8 opening=True' in logs(): break
                 time.sleep(.15)
         elif stage<5: tap(360,835,5)
-    prompts=re.findall(r'GB_DIRECTION turn=\d+ prompt=(\w+)',text)
+    prompts=re.findall(r'GB_DIRECTION turn=\d+ prompt=(\w+)',logs().rsplit('GB_RESULT mode=Precision stage=5 won=False',1)[-1])
     require(prompts==['RIGHT','FREE','LEFT'],prompts)
     capture('won')
 

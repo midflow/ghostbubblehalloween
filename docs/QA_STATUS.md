@@ -1,3 +1,14 @@
+# PRODUCT-14 · 140935bc · internal QA
+- Android API 35 touch tests passed. Time Attack fired at tick 777 and won at 780. Timeout lost at 780. Clear All won and exhausted shots on separate runs. Survival lost on the danger line and restored two rows and board 82739BFE in the restart test. Precision 5 rejected the wrong bank and won on RIGHT, FREE, LEFT.
+- The original combined command retained exit 1 for the Editor crash. Sequential recovery, mode probes and Android each exited 0.
+
+Development APK 63,913,014 bytes. SHA-256 `38a99134544af3d7017c961f61f40b59dfd1adae0194ecd92d509c9f5018af85`. No build warnings. Separate APK verified against report metadata. The original XML and budgets remain unchanged.
+
+- [Coverage](PRODUCT_COVERAGE.csv) includes nine original-layout wins and the separate 150-level fixture, which retains v1 layouts and 19 previous cup proofs. The 51 drafts remain isolated. Classic 8, 10 and 11 still allow two-shot solutions on the original boards.
+- 225 verified mode wins used 3–13 shots with 1,106 matching score steps. Wave Run seed 1729 produced 8 four-shot, 8 five-shot, 40 six-shot and 4 seven-shot wins in 60 waves with 37 rune activations. The [paired policy sample](TACTICAL_TRIALS.csv) preceded the HUD-only fix. No human win-rate claim.
+- Unity Editor exited -11 during Precision verification in Enlighten. Retained the failure and ran the complete mode probe suite sequentially on a clean host, exit 0. 936 pinned pressure shots and all cadence gates passed. An early Android check still required three touches after a real four-shot Wave Run win plus one shot in wave two. Updated it to verify the complete earned route plus the next launch.
+- The first Boss screenshot exposed a shadowed image variable. The corrected device run measured HP bar widths 94, 67.9, 44.4 and 0 at cumulative damage 0, 10, 19 and 55 against 36 HP. The screen shows remaining HP. Android API 35 offline controls passed on 720×1280 and 720×1600 in English and Vietnamese. PSS samples 187,036–205,613 KB. Physical-device performance, haptics, human balance, commercial art clearance and production services remain open.
+
 # PRODUCT-13 · 8f37b2bc · internal QA
 Unity 6000.3.28f1. Edit, Play, 99-level structural checks, APK audit, private-art rejection and stripped build succeeded. Development APK 63,797,294 bytes, one warning. SHA-256 `64414ea11db4c593ce8286890f5a6c89f2e5fff947ad004bb2b1df190cafa987`.
 

@@ -1,5 +1,7 @@
 # Changelog
 ## 2026-12-16 · PRODUCT-14
+- Android API 35 touch tests passed. Time Attack fired at tick 777 and won at 780. Timeout lost at 780. Clear All won and exhausted shots on separate runs. Survival lost on the danger line and restored two rows and board 82739BFE in the restart test. Precision 5 rejected the wrong bank and won on RIGHT, FREE, LEFT.
+- The original combined command retained exit 1 for the Editor crash. Sequential recovery, mode probes and Android each exited 0.
 - Fix the unbound Boss health bar found in device review. Assert visible damage and direction changes in Android QA.
 - Restore original campaign layouts on fresh starts. Preserve versioned saves. Add pumpkin objectives, seeded Wave Run spells, visible collision rails, a shorter clock and non-blocking opening hints. Ship APK separately.
 
