@@ -271,9 +271,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         bool resume = Progress.CanResume;
         if (resume)
             Band((RectTransform)ActionButton(page,L("Resume","Chơi tiếp"),-175,0,333,()=>Progress.Resume(),false,124).transform,.773f);
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         Band((RectTransform)ActionButton(page,L("Modes","Chế độ"),resume ? 175 : 0,0,resume ? 333 : 412,Modes,false,124,glyph:"gamepad").transform,.773f);
-#endif
         Band((RectTransform)ActionButton(page,L("Settings","Cài đặt"),-174,0,336,Settings,false,116,glyph:"settings").transform,.893f);
         Band((RectTransform)ActionButton(page,L("Collection","Bộ sưu tập"),174,0,336,Collection,false,116,glyph:"book").transform,.893f);
     }
@@ -321,7 +319,9 @@ public sealed partial class VillageScreen : MonoBehaviour
         ActionButton(dialog,"‹",-225,-228,102,()=>ChooseStage(mode,title,offset),enabled:offset>0);
         Label(dialog,(offset+1)+" – "+Math.Min(offset+10,count)+" / "+count,0,-228,30,300);
         ActionButton(dialog,"›",225,-228,102,()=>ChooseStage(mode,title,offset+11),enabled:offset+10<max);
-        Label(dialog,L("Win to unlock the next stage","Thắng để mở màn kế tiếp"),0,-316,23,555,Gold);
+        var selected = new ChallengeRules(mode,stage);
+        Label(dialog,selected.Shots+L(" shots • 3 medals in "," lượt • 3 huy chương trong ")+selected.Par+
+            L(" shots"," lượt"),0,-316,25,555,Gold);
         ActionButton(dialog,L("Back","Quay lại"),0,-410,350,Modes);
     }
 

@@ -47,6 +47,29 @@ public static class ProgressChecks
         Check(restored.modeOpen.SequenceEqual(new[]{13,1,1}) && restored.coins==config.clearCoins &&
             restored.modeStars[11]==3 && restored.modeScores[11]==900 && restored.modeScores[60]==25 &&
             restored.endlessWave==35 && restored.Completed==0 && restored.Stars==0,"mode isolation and idempotence");
+        var ladder = new Profile();
+        int clearedModes = 0;
+        foreach (var kind in new[] { ChallengeMode.Rescue,ChallengeMode.Precision,ChallengeMode.Boss })
+        {
+            int count = ChallengeRules.Count(kind);
+            bool blocked = false;
+            try { ladder.FinishMode(kind,2,200,3,config); }
+            catch (InvalidOperationException) { blocked = true; }
+            Check(blocked, "locked mode stage");
+            for (int stage=1;stage<=count;stage++)
+            {
+                ladder.FinishMode(kind,stage,100,0,config);
+                Check(ladder.modeOpen[(int)kind-1]==stage && ladder.coins==clearedModes*config.clearCoins,"loss unlock");
+                ladder.FinishMode(kind,stage,300,3,config);
+                ladder=ProfileStore.Decode(ProfileStore.Encode(ladder),"guest");
+                ladder.FinishMode(kind,stage,200,1,config);
+                int index=Profile.Slot(kind,stage);
+                clearedModes++;
+                Check(ladder.modeOpen[(int)kind-1]==Math.Min(stage+1,count) &&
+                    ladder.modeStars[index]==3 && ladder.modeScores[index]==300 &&
+                    ladder.coins==clearedModes*config.clearCoins && ladder.Completed==0,"mode replay and progression");
+            }
+        }
         TestEconomy();
         TestMagic();
         TestCloud();

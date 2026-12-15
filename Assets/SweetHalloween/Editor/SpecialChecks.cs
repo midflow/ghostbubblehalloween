@@ -92,7 +92,16 @@ public static class SpecialChecks
                 var rules = new ChallengeRules(mode, stage);
                 var cells = rules.Cells.Select(c=>c=='.' ? 0 : c-'0').ToArray();
                 Check(LevelData.ReadMode(rules.Level)==ModeGame.Vertical,"vertical route metadata");
-                if (mode==ChallengeMode.Precision) Check(rules.Par>0 && rules.Par<=rules.Shots,"par range");
+                if (mode!=ChallengeMode.Endless)
+                {
+                    Check(rules.Par>0 && rules.Par+3<=rules.Shots,"par range");
+                    Check(rules.Medal(rules.Par,true)==3 && rules.Medal(rules.Par+1,true)==2 &&
+                        rules.Medal(rules.Par+2,true)==2 && rules.Medal(rules.Par+3,true)==1 &&
+                        rules.Medal(rules.Shots,false)==0,"medal boundaries");
+                }
+                else Check(rules.Medal(1,true)==0,"no endless medals");
+                if (mode is ChallengeMode.Boss or ChallengeMode.Endless)
+                    Check(rules.Goal.Amount<=rules.Cells.Replace(".","").Length,"goal exceeds board");
                 Check(cells.Length%11==0 && cells.All(v=>v>=0 && v<=5),"mode tiles");
                 var model = new BoardEngine(cells.Length/11);
                 for (int i=0;i<cells.Length;i++) if (cells[i]>0) model.Place(i,cells[i]);

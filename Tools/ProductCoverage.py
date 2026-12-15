@@ -38,7 +38,7 @@ def generate(root, dest):
             stages = re.findall(r'^CONTACT_CASE level=(\d+) .*?budget=(\d+).*?^SHOT level=\d+ seed=1729 seq=(\d+) [^\n]*result=Win',text,re.M|re.S)
             require(len(stages)==60,'endless results')
             for i,(level,budget,shots) in enumerate(stages[:30],1):
-                result.append([mode,i,level,budget,'QA','','','','live wave',1729,shots])
+                result.append([mode,i,level,budget,'runtime','','','','live wave',1729,shots])
             continue
         logs = [folder/(mode+'-replay.txt')]
         if mode in ('Rescue','Boss'): logs.extend(sorted((directory/'extra-seeds').glob(mode+'-*-replay.txt')))
@@ -51,7 +51,7 @@ def generate(root, dest):
                 proofs.setdefault((stage,level),[]).append((seed,shots))
         for stage,level in re.findall(rf'^PRACTICE mode={mode} stage=(\d+) level=(\d+)',(directory/(mode+'.txt')).read_text(),re.M):
             cases = proofs.get((stage,level),[])
-            result.append([mode,stage,level,12 if mode=='Precision' else 15,'QA','','','',
+            result.append([mode,stage,level,12 if mode=='Precision' else 15,'runtime','','','',
                            'replayed' if cases else 'UNPROVEN','/'.join(k for k,_ in cases),'/'.join(v for _,v in cases)])
     require(len(result)==255 and len({(r[0],r[1]) for r in result})==255,'incomplete catalogue')
     with dest.open('w',newline='') as stream:
@@ -61,6 +61,10 @@ def generate(root, dest):
             review='solver calibrated, player pending' if row[4]=='draft' and (root/'calibration/holdout/balance.csv').exists() else 'player pending'
             if (root/'stars').exists():
                 if row[4]=='baseline': review='ratings v1, player pending'
+                if row[4]=='draft': review='prior calibration PRODUCT-08, player pending'
+            if (root/'mode-study').exists():
+                if row[4]=='runtime': review='mode trials, player pending'
+                if row[4]=='baseline': review='prior ratings PRODUCT-09, player pending'
                 if row[4]=='draft': review='prior calibration PRODUCT-08, player pending'
             writer.writerow([*row,review,source[:8]])
 

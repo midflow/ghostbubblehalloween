@@ -1,4 +1,9 @@
 # Changelog
+## 2026-12-15 · GB-PRODUCT-10 · internal
+- Route the four modes through normal menu and unlock checks. Tune medal targets by stage, raise later Boss health and ramp Endless quotas earlier. No ammunition change.
+- Move information into the HUD and bottom dock. Show freed ghosts, top-row Precision stars, Boss HP, wave summaries, earned medals and actual first-clear rewards.
+- 510 matched Unity trials after adjustment, with 255/255 wins under full inputs and 252/255 under restricted inputs.
+
 ## 2026-12-15 · GB-PRODUCT-09 · internal
 - Runtime 5c160164 passed local Unity gates and Android emulator interactions in both languages and aspect ratios. Four repeat visits paid 65/0/0/0 coins.
 - Show campaign score targets in the brief. Calibrate second and third stars independently for the original campaign and preserve active XML attempts and personal bests.

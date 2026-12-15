@@ -49,5 +49,8 @@ bash Tools/ModeMatrix.sh "$base/modes"
 if [[ -f "$base/local.apk" ]]; then
     bash Tools/LocalQA.sh "$base" | tee "$base/local-device.txt"
 fi
+if [[ -d "$base/mode-study" ]]; then
+    python3 -B Tools/ModeWins.py "$base" Rescue Rescue-repeat Precision Boss | tee "$base/mode-wins.txt"
+fi
 deviceqa emu kill
 wait "$pid"

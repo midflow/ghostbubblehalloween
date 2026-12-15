@@ -39,9 +39,9 @@ for caseName in phone phone-vi tall-vi tall; do
         if [[ "$mode" == Endless ]]; then x=100; fi
         device shell input swipe 360 "$((height-450))" "$x" 300 360
         sleep 3
-        tap 654 157
+        tap 562 61
         shot info
-        tap 360 "$((mid+270))"
+        tap 360 "$((height-65))"
         tap 654 61
         tap 360 "$((mid-169))"
         tap 360 "$((mid-239))"

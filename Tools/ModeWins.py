@@ -1,0 +1,76 @@
+"""Replay earned Play Mode inputs by ordinary screen taps on the isolated Android QA emulator."""
+import math,os,re,subprocess,sys,time
+from pathlib import Path
+from CheckPhysicsReplay import require
+
+def adb(*args):
+    return subprocess.check_output([os.environ['ANDROID_HOME']+'/platform-tools/adb','-s','emulator-5582',*map(str,args)],timeout=40)
+def shell(*args):
+    return adb('shell',*args).decode().strip()
+def tap(x,y,delay=.8):
+    shell('input','tap',x,y)
+    time.sleep(delay)
+
+def run(root,mode,replay=False):
+    require(shell('getprop','ro.boot.qemu.avd_name')=='GBQA','isolated emulator only')
+    pkg='com.midflow.ghostbubblehalloween'
+    out=root/'mode-wins'
+    out.mkdir(exist_ok=True)
+    name=mode+('-repeat' if replay else '')
+    def capture(label):
+        (out/f'{name}-{label}.png').write_bytes(adb('exec-out','screencap','-p'))
+    shell('am','force-stop',pkg)
+    shell('wm','size','720x1280')
+    shell('am','start','-W','-n',pkg+'/com.unity3d.player.UnityPlayerActivity','--es','unity',"'-campaignSeed 1729'")
+    time.sleep(7)
+    pid=shell('pidof',pkg)
+    require(pid.isdigit(),'player startup')
+    def logs():
+        text=adb('logcat','-d','--pid='+pid).decode(errors='replace')
+        (out/f'{name}.log').write_text(text)
+        require(not re.search('E Unity|ANR in |FATAL EXCEPTION',text),'runtime failure')
+        rows=re.findall(r'Unity\s*:\s*((?:GB_|SHOT level=|SCORE_STEP )[^\r\n]*)',text)
+        (out/f'{name}.txt').write_text('\n'.join(rows)+'\n')
+        return text
+    tap(490,989)
+    tap(360,420+125*['Rescue','Precision','Boss'].index(mode))
+    tap(155,480)
+    tap(360,716,5)
+    text=logs()
+    m=re.search(r'GB_LAUNCH seed=1729 origin=([\d.]+),([\d.]+) swap=([\d.]+),([\d.]+)',text)
+    require(m and f'GB_BRIEF mode={mode} level=1 opening=True' in text,'expected a seeded first stage')
+    x,y,sx,sy=map(float,m.groups())
+    tap(360,910)
+    path=root/f'practice-probe/verification/{mode}-replay.txt'
+    routes=[s.split()[-1].split(',') for s in path.read_text().splitlines() if s.startswith('WIN_STEP level=1 ')]
+    require(routes and routes[-1][-1]=='Win','missing proof')
+    for n,step in enumerate(routes,1):
+        angle,swap,mask=map(int,step[:3])
+        if swap: tap(round(sx),round(sy))
+        for k in range(2):
+            if mask & (1<<k): tap([338,508][k],1212)
+        # Find the closest representable integer touch along the same ray.
+        candidates=[]
+        for yy in range(190,int(y)-150):
+            xx=round(x+(y-yy)*math.tan(math.radians(angle)))
+            if 25<=xx<695:
+                candidates.append((abs(math.degrees(math.atan2(xx-x,y-yy))-angle),xx,yy))
+        _,xx,yy=min(candidates)
+        shell('input','swipe',360,830,xx,yy,360)
+        time.sleep(3)
+        text=logs()
+        actual=re.findall(r'SHOT level=1 seed=1729 seq=(\d+) .*?cell=(-?\d+) before=(\w+) after=(\w+) left=(\d+) result=(\w+)',text)
+        require(len(actual)==n and actual[-1]==(str(n),step[5],step[4],step[7],step[10],step[11]),(mode,n,actual[-1:]))
+    capture('victory')
+    result=re.findall(r'GB_RESULT mode=(\w+) stage=1 won=True progress=(\d+) target=(\d+) rating=([123]) award=(\d+) next=True saved=True',text)
+    require(len(result)==1 and result[0][0]==mode and int(result[0][1])>=int(result[0][2]) and int(result[0][-1])==(0 if replay else 15),result)
+    if mode=='Rescue': require(text.count('GB_RESCUE stage=1 released')==3,'ghost count')
+    tap(360,835,5)
+    capture('next')
+    require(f'GB_BRIEF mode={mode} level=3 opening=True' in logs(),'next stage')
+    print(name,result,flush=True)
+if __name__=='__main__':
+    try:
+        for entry in sys.argv[2:]:run(Path(sys.argv[1]),entry.split('-')[0],entry.endswith('-repeat'))
+    finally:
+        if shell('getprop','ro.boot.qemu.avd_name')=='GBQA':shell('wm','size','reset')

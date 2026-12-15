@@ -33,6 +33,7 @@ for mode in Rescue Precision Boss Endless; do
         sleep 3
         if [[ "$mode" == Endless && "$x" == 200 ]]; then
             device logcat -d --pid="$pid" | grep -F 'GB_BRIEF mode=Endless level=3 opening=True' > "$out/next-wave.txt"
+            device exec-out screencap -p > "$out/wave-cleared.png"
             device shell input tap 360 910
             sleep 1
         fi

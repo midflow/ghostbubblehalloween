@@ -31,7 +31,7 @@ capture orbit-brief
 tap 360 910
 device shell input swipe 360 830 430 300 360
 sleep 4
-tap 654 157
+tap 562 61
 capture orbit-progress
 events orbit
 grep -F 'SHOT level=2 ' "$out/orbit.log" | grep -F 'left=24 result=Ready'

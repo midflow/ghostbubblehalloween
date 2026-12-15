@@ -36,11 +36,25 @@ public sealed class ChallengeRules
     public StageGoal Goal => Stage.Goals[0];
 
     // Par is a medal threshold, never extra ammunition.
-    static readonly int[] par = {
-        4,4,6,3,4,3,4,4,6,3, 5,4,4,4,5,6,3,7,5,5, 4,5,3,5,7,4,4,5,5,4
+    static readonly int[] rescuePar = { 5,5,5,5,5,4,2,3,3,4,6,3,4,5,6,3,5,5,4,4,5,3,3,5,3,3,4,3,6,6 };
+    static readonly int[] precisionPar = { 4,4,6,3,4,2,3,3,5,2,4,3,3,3,4,5,2,7,5,5,4,5,3,5,7,4,4,5,5,4 };
+    static readonly int[] bossPar = { 5,4,4,3,4,4,4,4,5,4,4,4,5,4,4 };
+    static readonly int[] health = { 36,42,46,49,50,54,57,59,61,63,66,69,72,76,81 };
+    public int Par => Mode switch
+    {
+        ChallengeMode.Rescue => rescuePar[Wave-1],
+        ChallengeMode.Precision => precisionPar[Wave-1],
+        ChallengeMode.Boss => bossPar[Wave-1],
+        _ => Shots
     };
-    static readonly int[] health = {36,36,38,38,40,40,42,42,44,44,46,46,48,50,52};
-    public int Par => Mode==ChallengeMode.Precision ? par[Wave-1] : Shots;
+
+    public int Medal(int used,bool won)
+    {
+        if (used < 1 || used > Shots) throw new ArgumentOutOfRangeException(nameof(used));
+        if (!won || Mode==ChallengeMode.Endless) return 0;
+        return used<=Par ? 3 : used<=Par+2 ? 2 : 1;
+    }
+
     public bool Enraged => Mode==ChallengeMode.Boss && Goal.Progress*2>=Goal.Amount;
     public int ShieldPeriod => Enraged ? 2 : 3;
     // Shield pulses accelerate below half health.
@@ -90,7 +104,7 @@ public sealed class ChallengeRules
                 break;
             case ChallengeMode.Endless:
                 Shots = Math.Max(8, 15 - (wave - 1) / 2);
-                Stage = new StageRules("", "ClearBubbles:" + (12 + Math.Min(20, wave - 1)));
+                Stage = new StageRules("", "ClearBubbles:" + (12 + 2 * Math.Min(10, wave - 1)));
                 break;
             default: throw new ArgumentOutOfRangeException(nameof(mode));
         }

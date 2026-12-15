@@ -12,6 +12,13 @@ public sealed class BoardView
     readonly HashSet<int> adjacentCovers = new();
     readonly SpecialEngine effects;
     public readonly StageRules Stage;
+    public event Action<Vector3> GhostFreed;
+
+    void NotifyRescue(int tile,int cell)
+    {
+        if (GhostFreed != null && CoverRules.Kind(tile) == CoverKind.Web)
+            GhostFreed(squares[cell].transform.position);
+    }
     public int Fallen { get; private set; }
     public int Matched { get; private set; }
     public bool HasRemainingColors
@@ -56,6 +63,8 @@ public sealed class BoardView
         square.Busy = bubble.gameObject;
         if (tile is >= 21 and <= 25) bubble.RemoveWax(1);
         if (tile >= 31) SpecialDisplay.Cover(bubble, tile);
+        if (ChallengeRun.Mode == ChallengeMode.Precision && bubble.isTarget)
+            SpecialDisplay.MarkTarget(bubble);
     }
 
     public void Unbind(ball bubble)
@@ -66,8 +75,10 @@ public sealed class BoardView
         {
             mainscript.Instance.TargetCounter1++;
             bubble.isTarget = false;
-            UnityEngine.Object.Instantiate(Resources.Load("Prefabs/TargetStar"), bubble.transform.position, Quaternion.identity);
+            if (!ChallengeRun.Active || ChallengeRun.Mode == ChallengeMode.Precision)
+                UnityEngine.Object.Instantiate(Resources.Load("Prefabs/TargetStar"), bubble.transform.position, Quaternion.identity);
         }
+        NotifyRescue(Model[cell],cell);
         Stage.Remove(Model[cell]);
         Unlink(cell);
         Model.Remove(cell);
@@ -132,7 +143,11 @@ public sealed class BoardView
             views[cell].RemoveWax(inferno ? 2 : 1);
             return;
         }
-        if (next <= 5) Stage.Break(tile);
+        if (next <= 5)
+        {
+            NotifyRescue(tile,cell);
+            Stage.Break(tile);
+        }
         Unlink(cell);
         Replace(cell, next);
     }

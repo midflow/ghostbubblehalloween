@@ -15,6 +15,20 @@ public static class SpecialDisplay
         return new StageRules(Value("COVERS"), Value("GOALS"));
     }
 
+    public static void MarkTarget(ball bubble)
+    {
+        var star = VillageArt.Load("star_gold");
+        if (!star) return;
+        var source = bubble.GetComponent<SpriteRenderer>();
+        var marker = new GameObject("Collectible star").AddComponent<SpriteRenderer>();
+        marker.transform.SetParent(bubble.transform,false);
+        marker.transform.localPosition = new Vector3(.11f,.10f,-.09f);
+        marker.sprite = star;
+        marker.sortingLayerID = source.sortingLayerID;
+        marker.sortingOrder = source.sortingOrder + 3;
+        marker.transform.localScale = Vector3.one * (.32f / star.bounds.size.x);
+    }
+
     public static void Cover(ball bubble, int tile)
     {
         var sprite = bubble.GetComponent<SpriteRenderer>();

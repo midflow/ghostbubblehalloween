@@ -78,17 +78,17 @@ public sealed partial class VillageScreen
         var top = Node(page,"Status",0,-69,800,114);
         top.anchorMin = top.anchorMax = new Vector2(.5f,1);
         bool classic = LevelData.mode != ModeGame.Rounded;
-        var goalFace = Face("Capsule",top,-255,0,276,102);
-        Picture(top,classic && !ChallengeRun.Active ? "star_gold" : "character_boo_happy",-334,0,65);
+        var goalFace = Face("Capsule",top,-273,0,244,99);
+        Picture(top,ChallengeRun.Active ? ModeIcon() : classic ? "star_gold" : "character_boo_happy",-344,0,61);
         string goal = ChallengeRun.Active ? ChallengeRun.Mode switch
         {
             ChallengeMode.Rescue => L("Rescue","Cứu ma"),
             ChallengeMode.Precision => L("Precision","Chính xác"),
-            ChallengeMode.Boss => L("Boss","Trùm"),
+            ChallengeMode.Boss => L("Boss HP","Máu trùm"),
             _ => L("Endless","Vô tận")
         } :
             classic ? L("Stars","Thu sao") : L("Rescue","Cứu Boo");
-        goalTitle = Label(top,goal,-224,2,30,142,Gold);
+        goalTitle = Label(top,goal,-242,2,28,136,Gold);
         var goals = game.creatorBall.Board.Stage.Goals;
         if (!ChallengeRun.Active && goals.Count > 1)
         {
@@ -101,11 +101,11 @@ public sealed partial class VillageScreen
                 previousTargets = -1;
             });
         }
-        score = Label(top,"",0,0,40,220);
-        Face("Capsule",top,194,0,176,82);
-        objective = Label(top,"",194,1,32,131,Mint);
+        score = Label(top,"",-72,0,34,155);
+        Face("Capsule",top,89,0,155,82);
+        objective = Label(top,"",89,1,29,118,Mint);
         ActionButton(top,L("Pause","Tạm dừng"),337,0,102,PauseGame,false,102,"Round","pause");
-        ActionButton(top,"!",337,-109,96,()=>Brief(false),false,96,"Round");
+        ActionButton(top,"!",224,0,96,()=>Brief(false),false,96,"Round");
         var bottom = Node(page,"Pouch",0,78,800,114);
         bottom.anchorMin = bottom.anchorMax = new Vector2(.5f,0);
         Face("Capsule",bottom,-257,0,265,103);
@@ -124,6 +124,8 @@ public sealed partial class VillageScreen
         string tip = Mechanic();
         Label(hint,tip,-67,0,27,525,Cream,109).textWrappingMode = TextWrappingModes.Normal;
         ActionButton(hint,"OK",286,0,137,()=>tutorial.Stop(),true);
+        if (ChallengeRun.Mode == ChallengeMode.Rescue)
+            game.creatorBall.Board.GhostFreed += FlyGhost;
         previousScore = previousTargets = inventory = -1;
         previousShots = -1;
         RefreshGame();
@@ -144,10 +146,15 @@ public sealed partial class VillageScreen
 
     string Mechanic() => ChallengeRun.Mode switch
     {
-        ChallengeMode.Boss => (ChallengeRun.Enraged ? L("Rage • ","Cuồng nộ • ") : "")+L("Next shield in ","Khiên mới sau ")+(ChallengeRun.ShieldPeriod-game.Session.Sequence%ChallengeRun.ShieldPeriod)+L(" shots. Break shields or chain spells."," lượt. Phá khiên hoặc ghép phép."),
-        ChallengeMode.Endless => L("Clear the quota to advance to the next wave.","Đạt mục tiêu để sang đợt mới."),
-        ChallengeMode.Rescue => L("Break webs to free the ghosts.","Phá mạng nhện để cứu ma."),
-        ChallengeMode.Precision => L("Collect six stars. Three-star par: ","Thu sáu sao. Mốc ba sao: ")+ChallengeRun.Par+L(" shots."," lượt."),
+        ChallengeMode.Boss => (ChallengeRun.Enraged ? L("Rage! ","Cuồng nộ! ") : "")+L("Pop bubbles for damage. Break a cover +3, combo +10. Shield in ",
+            "Phá bóng gây sát thương. Phá lớp chắn +3, combo +10. Khiên sau ")+
+            (ChallengeRun.ShieldPeriod-game.Session.Sequence%ChallengeRun.ShieldPeriod)+L(" shots."," lượt."),
+        ChallengeMode.Endless => L("Pop or drop bubbles to fill the quota. Each wave gives you fresh shots.",
+            "Làm nổ hoặc thả rơi đủ bóng. Mỗi đợt mới sẽ cấp lại lượt bắn."),
+        ChallengeMode.Rescue => L("Match 3 beside a trapped ghost, drop it or hit it with a spell. Free all three!",
+            "Ghép 3 bóng cạnh bé ma, làm rơi bóng chứa ma hoặc dùng phép. Cứu đủ 3 bé!"),
+        ChallengeMode.Precision => L("Free 6 stars from the top row. Finish in ", "Thu 6 sao ở hàng trên cùng. Thắng trong ")+ChallengeRun.Par+
+            L(" shots for 3 medals. Swap to line up a match.", " lượt để nhận 3 huy chương. Đổi bóng để ghép màu."),
         _ => LevelData.mode == ModeGame.Rounded ? L("Free Boo from the rotating board.","Giải cứu Boo khỏi bàn xoay.") :
             L("Match three bubbles and collect six stars.","Ghép ba bóng và thu sáu sao.")
     };
@@ -156,10 +163,8 @@ public sealed partial class VillageScreen
     {
         if (!Freeze()) return;
         introduced = true;
-        string title = ChallengeRun.Active ? goalTitle.text+" "+ChallengeRun.Wave :
+        string title = ChallengeRun.Active ? (ChallengeRun.Mode==ChallengeMode.Boss ? L("Boss","Trùm") : goalTitle.text)+" "+ChallengeRun.Wave :
             (LevelData.mode == ModeGame.Rounded ? L("Orbit ","Quỹ đạo ") : L("Classic ","Cổ điển "))+game.currentLevel;
-        Modal(title);
-        backAction = CloseMagic;
         string targets = goalTitle.text+"  "+objective.text;
         var goals = game.creatorBall.Board.Stage.Goals;
         if (!ChallengeRun.Active && goals.Count > 0)
@@ -167,21 +172,46 @@ public sealed partial class VillageScreen
             targets = "";
             foreach (var goal in goals) targets += GoalName(goal)+"  "+goal.Progress+"/"+goal.Amount+"\n";
         }
-        Label(dialog,targets,0,205,33,605,Gold,190).textWrappingMode = TextWrappingModes.Normal;
-        Label(dialog,shots.text,0,51,36);
-        Label(dialog,Mechanic(),0,-97,29,584,Cream,185).textWrappingMode = TextWrappingModes.Normal;
-        if (!ChallengeRun.Active)
+        if (!opening)
         {
-            for (int n = 0; n < 3; n++)
-            {
-                int x = (n - 1) * 196;
-                int threshold = n == 0 ? LevelData.star1 : n == 1 ? LevelData.star2 : LevelData.star3;
-                Picture(dialog, "star_gold", x-58, -218, 43);
-                Label(dialog, threshold.ToString(), x+24, -218, 30, 138, Gold, 50);
-            }
+            // Keep the playfield visible. Only the bottom controls are covered.
+            dialog = Node(root,"Objective dock",0,181,800,362);
+            dialog.anchorMin = dialog.anchorMax = new Vector2(.5f,0);
+            var blocker = Node(dialog,"Block input",0,0,4096,4096).gameObject.AddComponent<Image>();
+            blocker.color = Color.clear;
+            Face("Capsule",dialog,0,65,785,223);
+            Label(dialog,ChallengeRun.Active ? ModeProgress() : targets.Trim().Replace("\n"," • "),0,130,29,614,Gold);
+            Label(dialog,Mechanic(),0,63,25,605,Cream,91).textWrappingMode = TextWrappingModes.Normal;
+            Label(dialog,shots.text+"   •   "+MedalGoal(),0,1,23,590,Mint);
+            ActionButton(dialog,L("Continue","Tiếp tục"),0,-109,450,CloseMagic,true);
         }
-        ActionButton(dialog,opening ? L("Start","Bắt đầu") : L("Continue","Tiếp tục"),0,-307,510,CloseMagic,true);
+        else
+        {
+            Modal(title);
+            if (ChallengeRun.Active) ModeOpening();
+            else
+            {
+                Label(dialog,targets,0,205,33,605,Gold,190).textWrappingMode = TextWrappingModes.Normal;
+                Label(dialog,shots.text,0,51,36);
+                Label(dialog,Mechanic(),0,-97,29,584,Cream,185).textWrappingMode = TextWrappingModes.Normal;
+                for (int n = 0; n < 3; n++)
+                {
+                    int x = (n - 1) * 196;
+                    int threshold = n == 0 ? LevelData.star1 : n == 1 ? LevelData.star2 : LevelData.star3;
+                    Picture(dialog, "star_gold", x-58, -218, 43);
+                    Label(dialog, threshold.ToString(), x+24, -218, 30, 138, Gold, 50);
+                }
+            }
+            ActionButton(dialog,L("Start","Bắt đầu"),0,-307,510,CloseMagic,true);
+        }
+        backAction = CloseMagic;
 #if DEVELOPMENT_BUILD
+        if (ChallengeRun.Active && opening)
+        {
+            var origin=cam.WorldToScreenPoint(game.boxCatapult.transform.position);
+            var swap=cam.WorldToScreenPoint(game.boxSecond.transform.position);
+            Debug.Log(System.FormattableString.Invariant($"GB_LAUNCH seed={LevelData.AttemptSeed} origin={origin.x:F3},{Screen.height-origin.y:F3} swap={swap.x:F3},{Screen.height-swap.y:F3}"));
+        }
         Debug.Log($"GB_BRIEF mode={ChallengeRun.Mode} level={game.currentLevel} opening={opening} shots={LevelData.LimitAmount}");
 #endif
     }
@@ -279,7 +309,10 @@ public sealed partial class VillageScreen
         {
             previousTargets = count;
             if (custom) goalTitle.text = GoalName(goals[goalIndex]) + (goals.Count>1 ? $" {goalIndex+1}/{goals.Count}" : "");
-            objective.text = ChallengeRun.Active ? count+" / "+ChallengeRun.Target :
+            if (ChallengeRun.Active && count > 0 && previousProgress >= 0)
+                ProgressPulse(count - previousProgress);
+            previousProgress = count;
+            objective.text = ChallengeRun.Active ? Counter() :
                 custom ? count+" / "+goals[goalIndex].Amount :
                 LevelData.mode == ModeGame.Rounded ? (game.creatorBall.Board.Model.GhostFree() ? "1 / 1" : "0 / 1") :
                 Mathf.Min(6,count)+" / 6";
@@ -313,19 +346,7 @@ public sealed partial class VillageScreen
         if (ChallengeRun.Active)
         {
             if (!ChallengeRun.Finished) return;
-            Modal(ChallengeRun.Won ? L("Victory!","Chiến thắng!") : L("Run over","Kết thúc"));
-            bool next = ChallengeRun.Won && ChallengeRun.Wave < ChallengeRun.Unlocked(ChallengeRun.Mode);
-            if (!next) Picture(dialog,"character_boo_happy",0,171,285);
-            Label(dialog,L("Score  ","Điểm  ")+points,0,-25,40);
-            string record = ChallengeRun.Mode==ChallengeMode.Endless ?
-                L("Best  ","Kỷ lục  ")+Progress.Current.endlessScore :
-                L("Stars  ","Sao  ")+Progress.Current.modeStars[Profile.Slot(ChallengeRun.Mode,ChallengeRun.Wave)]+"/3";
-            if (ChallengeRun.Award>0) record += "   +"+ChallengeRun.Award+L(" coins"," xu");
-            Label(dialog,ChallengeRun.RecordFailed ? L("Record not saved","Chưa lưu kỷ lục") : record,0,-98,26,586,Gold);
-            if (next)
-                ActionButton(dialog,L("Next","Tiếp theo"),0,179,410,()=>StartMode(ChallengeRun.Mode,ChallengeRun.Wave+1),true);
-            ActionButton(dialog,L("Retry","Chơi lại"),0,-190,451,()=>StartMode(ChallengeRun.Mode,ChallengeRun.Mode == ChallengeMode.Endless ? 1 : ChallengeRun.Wave),true,glyph:"retry");
-            ActionButton(dialog,L("Home","Trang chủ"),0,-338,451,()=>Go("menu"),glyph:"home");
+            if (Time.unscaledTime >= celebrateAfter) ModeResult(points);
             return;
         }
         bool won = win.gameObject.activeInHierarchy;
@@ -355,7 +376,7 @@ public sealed partial class VillageScreen
         Face("Ribbon",dialog,0,119,668,291);
         Label(dialog,L("Victory!","Chiến thắng!"),0,150,55,386,Gold);
         for (int i=0;i<3;i++)
-            Picture(dialog,i<stars?"star_gold":"star_empty",(i-1)*124,i==1?290:259,i==1?162:132);
+            ShowMedal(i,stars, i==1?290:259, i==1?162:132);
         var dark = new Color(.16f,.035f,.24f);
         Label(panel.transform,L("Score   ","Điểm   ")+points.ToString("N0"),0,game.SpareShots>0 ? 61 : 43,43,563,dark,58,false);
         if (game.SpareShots>0)
@@ -369,6 +390,7 @@ public sealed partial class VillageScreen
         Label(panel.transform,result,
             23,-24,32,396,dark,60,false);
 
+        Celebrate();
         int coins = Mathf.Max(0,Progress.Current.coins-initialCoins);
         int gems = Mathf.Max(0,InitScript.Gems-initialGems);
         if (coins>0 || gems>0)

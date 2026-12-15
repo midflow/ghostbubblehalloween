@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// A QA run owns no campaign level selection, checkpoint, inventory or reward.
+// Mode records are independent of the campaign selection, checkpoint and inventory.
 public static class ChallengeRun
 {
     static ChallengeRules rules;
@@ -27,7 +27,8 @@ public static class ChallengeRun
     {
         rules = null;
         carriedScore = 0;
-        Finished = Won = false;
+        Finished = Won = RecordFailed = false;
+        PreviousCleared = PreviousTarget = Rating = Award = 0;
         SceneManager.sceneLoaded -= SceneChanged;
     }
 
@@ -37,22 +38,27 @@ public static class ChallengeRun
     }
 
     public static bool RecordFailed { get; private set; }
+    public static int PreviousCleared { get; private set; }
+    public static int PreviousTarget { get; private set; }
+    public static int Rating { get; private set; }
     public static int Award { get; private set; }
     public static int Unlocked(ChallengeMode mode) => mode==ChallengeMode.Endless ? 1 :
         GhostBubble.Progress.Current.modeOpen[(int)mode-1];
 
     public static void Begin(ChallengeMode mode, int stage = 1)
     {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        if (!Application.isBatchMode && stage>Unlocked(mode)) throw new InvalidOperationException("Locked stage");
-        End();
-        RecordFailed = false;
-        Award = 0;
-        rules = new ChallengeRules(mode, stage);
-        SceneManager.sceneLoaded += SceneChanged;
+        if (stage < 1 || stage > ChallengeRules.Count(mode))
+            throw new ArgumentOutOfRangeException(nameof(stage));
+#if UNITY_EDITOR
+        bool probe = Application.isBatchMode;
 #else
-        throw new InvalidOperationException("Challenges require a QA build");
+        const bool probe = false;
 #endif
+        if (!probe && stage>Unlocked(mode)) throw new InvalidOperationException("Locked stage");
+        var next = new ChallengeRules(mode, stage);
+        End();
+        rules = next;
+        SceneManager.sceneLoaded += SceneChanged;
     }
 
     internal static StageRules Open()
@@ -65,18 +71,17 @@ public static class ChallengeRun
     {
         GamePlay.Instance.GameStatus = GameState.WaitForPopup;
         if (Finished) return;
+        Rating = rules.Medal(mainscript.Instance.Session.Sequence,won);
         if (!Application.isBatchMode)
         {
             int coins = GhostBubble.Progress.Current.coins;
-            int rating = won ? 1 + (LevelData.LimitAmount >= rules.Shots*.2f ? 1 : 0)
-                + (LevelData.LimitAmount >= rules.Shots*.4f ? 1 : 0) : 0;
-            if (won && Mode==ChallengeMode.Precision)
-                rating = mainscript.Instance.Session.Sequence<=Par ? 3 : mainscript.Instance.Session.Sequence<=Par+2 ? 2 : 1;
-            RecordFailed = !GhostBubble.Progress.RecordMode(rules,TotalScore,rating);
+            RecordFailed = !GhostBubble.Progress.RecordMode(rules,TotalScore,Rating);
             Award = GhostBubble.Progress.Current.coins-coins;
         }
         if (won && Mode == ChallengeMode.Endless)
         {
+            PreviousCleared = Progress;
+            PreviousTarget = Target;
             carriedScore = TotalScore;
             mainscript.Score = 0;
             rules = new ChallengeRules(Mode, Wave + 1);

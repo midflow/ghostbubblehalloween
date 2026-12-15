@@ -30,7 +30,7 @@ device shell input tap 360 1070
 sleep 1
 device shell input swipe 360 1150 346 300 360
 sleep 4
-device shell input tap 654 157
+device shell input tap 562 61
 sleep 1
 shot after
 device logcat -d --pid="$pid" > "$out/logcat.txt"
