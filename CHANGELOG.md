@@ -1,5 +1,6 @@
 # Changelog
 ## 2026-12-15 · GB-PRODUCT-11 · internal
+- Verify 243 frozen runs, 54 portrait searches and nine archived routes. Wait for mode readiness in Android QA after an early Rescue tap. Four locale and viewport combinations passed.
 - Introduce linked pairs, gaps and alternating color bands across nine first-chapter boards. Keep the first two lessons and Orbit breaks. Add localized tactical hints and per-layout medal thresholds.
 - Store the layout version in checkpoints and share active boards across runtime, editor and solver. Preserve old inputs under Tools/Campaign/LegacyVillage.
 ## 2026-12-15 · GB-PRODUCT-10 · internal

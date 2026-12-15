@@ -1,4 +1,28 @@
-# PRODUCT-10 · 5332352e · internal QA
+# PRODUCT-11 · ba192f47 · internal QA
+
+[First chapter](VILLAGE_BALANCE.csv) compares 3, 4, 6, 7, 8, 10, 11, 14 and 15. Same p0 planner and nine seeds, 53 of 81 wins in four shots or fewer before, 10 after. The median on 14 fell from 13 to 12 but limited losses rose from 2 to 6. Both full planners won all 81 trials each. They can swap and use earned spells. The limited planner (5° steps, no swaps or spells) exhausted 24 budgets, previously three. It lost 9/9 on 11. Observe first-time players there before accepting difficulty. Nine seeds are a sample, with the last three reserved from tuning. Three-star seeds count a qualifying win with either full planner.
+
+Reproduce with UNITY_EDITOR set to 6000.3.28f1 and local QA art installed. Use a new directory under Builds.
+
+```bash
+study="$PWD/Builds/village-study"
+for phase in before after replay; do
+    mkdir -p "$study/$phase"
+    for policy in 0 4 8; do
+        python3 -B Tools/VillageStudy.py "$study" "$phase" "$policy" || exit 1
+    done
+done
+python3 -B Tools/CheckVillage.py "$study"
+python3 -B Tools/VerifyLegacyVillage.py "$study/legacy"
+python3 -B Tools/VillagePortrait.py "$study"
+```
+
+- 243 frozen trials reproduced all 2,982 steps and scores, including losses. Archived layout 0 replayed nine legacy wins. 54 viewport trials won at 720×1280 and 720×1600 in Play Mode. Physical device upgrade and player difficulty review pending.
+- Independent Unity campaign proof 150/150 at 1729 including 51 isolated drafts. Model results 283/297 original IDs and 153/153 drafts. Pacing on 32 and 41 matched across 18 fixed and six variable runs.
+- QA APK 63,733,080 bytes, SHA-256 `68f3eab5d2af43b8af6a2c11a1056ec286c4aa792031a14694db2e429831f3a7`. Non-development build correctly blocked with restricted art. Source-only build audited.
+- Android Rescue automation initially tapped while loading. After replacing the fixed delay with a bounded wait for the correct mode and process, all four modes registered three shots each. The QA archive retains the original failure. Offline API 35 passed the EN/VI phone and tall matrix, first/repeat Rescue, Precision and Boss wins and Endless advancement.
+
+# Historical PRODUCT-10 · 5332352e · internal QA
 
 Nine local gates passed. Unity 6000.3.28f1 Android development APK 63,728,380 bytes, SHA-256 3206b2957f0f12ae2692cdba83ac16bdba0684ebac338449a4448689b01381a5. Zero build warnings. Non-development Git-only compilation and static APK audit passed. Private art remains blocked outside Development. No hosted CI.
 

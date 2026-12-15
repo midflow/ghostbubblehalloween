@@ -21,7 +21,14 @@ for mode in Rescue Precision Boss Endless; do
         sleep 1
         device shell input tap 360 716
     fi
-    sleep 5
+    # Wait for this mode in this process, then allow the animation to settle.
+    for attempt in {1..25}; do
+        device logcat -d --pid="$pid" > "$out/$mode.log"
+        if grep -Fq "GB_BRIEF mode=$mode level=1 opening=True" "$out/$mode.log"; then break; fi
+        sleep 1
+    done
+    grep -F "GB_BRIEF mode=$mode level=1 opening=True" "$out/$mode.log"
+    sleep 2
     device exec-out screencap -p > "$out/$mode-brief.png"
     device shell input tap 360 910
     sleep 1

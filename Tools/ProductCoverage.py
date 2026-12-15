@@ -67,6 +67,8 @@ def generate(root, dest):
                 if row[4]=='runtime': review='mode trials, player pending'
                 if row[4]=='baseline': review='prior ratings PRODUCT-09, player pending'
                 if row[4]=='draft': review='prior calibration PRODUCT-08, player pending'
+            if row[4]=='village-v1' and (root/'village').exists():
+                review='9 seeds, player pending'
             writer.writerow([*row,review,source[:8]])
 
 if __name__=='__main__':

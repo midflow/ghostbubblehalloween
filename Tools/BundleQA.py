@@ -264,6 +264,13 @@ if 'contacts' in sys.argv[2:]:
 put('external_assets/INPUT.txt','GhostBubble_Consolidated_Handoff_v0.4.zip\n79a0eab27f53d1ee0027615613dcae084ec94ddf6184a0b281e275ca9ddf6615\nNo modified external assets. See Tools/InstallArt.py.','Owner handoff')
 apk_name=archive_name[:-4]+'.apk'
 external=dict(path=apk_name,bytes=len(apk),sha256=digest(apk),source=runtime,kind=apk_kind)
+if (root/'initial/practice/Rescue-brief.png').exists():
+    failed = root/'initial'
+    put('evidence/initial/practice.exit',(failed/'practice.exit').read_text(),'Android first attempt')
+    put('evidence/initial/Rescue-loading.png',(failed/'practice/Rescue-brief.png').read_bytes(),'premature capture')
+    events = [line.split('GB_',1)[1] for line in (failed/'practice/Rescue.log').read_text().splitlines()
+              if 'GB_BRIEF ' in line or 'GB_TAP ' in line]
+    put('evidence/initial/Rescue.txt',''.join('GB_'+s+'\n' for s in events),'filtered events before harness fix')
 if (root/'village').is_dir():
     from CheckVillage import check
     village = root/'village'
