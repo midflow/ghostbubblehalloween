@@ -59,6 +59,9 @@ def generate(root, dest):
         writer.writerow(['mode','id','routeId','budget','scope','model1729','model42','model2026','unity','seed','shots','balance','runtime'])
         for row in result:
             review='solver calibrated, player pending' if row[4]=='draft' and (root/'calibration/holdout/balance.csv').exists() else 'player pending'
+            if (root/'stars').exists():
+                if row[4]=='baseline': review='ratings v1, player pending'
+                if row[4]=='draft': review='prior calibration PRODUCT-08, player pending'
             writer.writerow([*row,review,source[:8]])
 
 if __name__=='__main__':

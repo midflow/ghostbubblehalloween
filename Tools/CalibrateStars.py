@@ -32,8 +32,24 @@ def read(folder,policies,seeds,targets):
     check(len(rows)==99*len(policies)*len(seeds),'incomplete matrix')
     return rows
 
+def expanded():
+    # The stress cohort had >=30 independent wins each. Preserve the observations
+    # separately so re-fitting never reads the final validation cohort.
+    scores={}
+    seen=set()
+    with Path('Tools/Campaign/StarStudy.csv').open() as f:
+        for r in csv.DictReader(f):
+            i,seed,policy,score=map(int,r.values())
+            k=i,seed,policy
+            check(k not in seen and seed not in (1729,42,2026) and policy in (0,2,4) and score>0,k)
+            seen.add(k)
+            scores.setdefault(i,[]).append(score)
+    check(set(scores)=={31,55,76,83} and len(seen)==121,'stress coverage')
+    return scores
+
 def fit(rows,old):
     new={}
+    study=expanded()
     lines=['id,first,old_second,old_third,second,third,full_wins,limited_wins,min_full,median_full,max_full']
     for i in levels:
         full=sorted(score for (level,p,_),(_,result,score) in rows.items() if level==i and p!=8 and result=='Win')
@@ -42,6 +58,9 @@ def fit(rows,old):
         first=old[i][0]
         # Upper middle order statistic, rounded down to an achievable 50-point step.
         third=full[2*(len(full)-1)//3]//50*50
+        cohort=sorted(study.get(i,[]))
+        if len(cohort)>=30 and 10*sum(v>=third for v in cohort)<len(cohort):
+            third=cohort[2*(len(cohort)-1)//3]//50*50
         if i==1: third=min(third,old[i][2])
         second=third*3//200*50
         check(first<second<third<=max(full),i)

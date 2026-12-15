@@ -1,7 +1,7 @@
 # Changelog
 ## 2026-12-15 · GB-PRODUCT-09 · internal
 - Show campaign score targets in the brief. Calibrate second and third stars independently for the original campaign and preserve active XML attempts and personal bests.
-- Distinguish Orbit ceiling rebounds, sensor overlap and terminal rail corners in the Editor. Replayed 891 trials, including losses, and tested 396 unseen cases.
+- Distinguish Orbit ceiling rebounds, sensor overlap and terminal rail corners in the Editor. Replayed 891 trials, including losses, and tested 396 control cases. Expanded the sample for rare awards and checked 55 and 76 on twelve new seeds each.
 
 ## 2026-12-14 · GB-S00 and GB-S01 · unreleased
 - Recorded the Unity and Android baseline, product plan, release restrictions, inventory, QA evidence and offline service contracts.

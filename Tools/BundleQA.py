@@ -268,6 +268,8 @@ if (root/'stars').exists():
     from ScoreParity import compare
     stars=root/'stars'
     result=subprocess.check_output([sys.executable,'-B','Tools/CalibrateStars.py',stars/'sample',stars/'replay',stars/'hold'],text=True)
+    from StarValidation import verify as verify_stars
+    verify_stars(stars/'post')
     put('evidence/stars/results.txt',result,'recomputed from Play Mode rows')
     put('evidence/stars/thresholds.csv',Path('docs/CAMPAIGN_STARS.csv').read_text(),'fit by level')
     put('evidence/stars/runtime.txt',Path('Assets/SweetHalloween/Resources/CampaignStars.txt').read_text(),'campaign data at '+runtime)

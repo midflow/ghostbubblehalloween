@@ -39,3 +39,9 @@ python3 -B Tools/CalibrateStars.py Builds/sample Builds/replay Builds/hold
 ```
 
 A batch containing exhausted shots returns Unity exit 1. The trial verifier requires the full terminal set, exact exit status and zero exceptions or contact drift. It compares every replay input, board hash, bank count and running score. Keep failures alongside successes.
+
+### Expanded sample for rare awards
+
+The first pass (09353714) flagged the IDs with no three on policy 2 at seeds 1337 and 314159. StarFollowup.py runs alternate strategies on those IDs, then five fresh seeds for the remaining group and two strategies on ten fixed seeds for the last four. STAR_STUDY_V1.csv reports this **adaptive** sample. Counts differ by ID. Do not treat it as a player success rate.
+
+StarStudy.csv freezes 121 wins on 31, 55, 76 and 83. Where the first threshold yielded fewer than 10% threes in at least 30 full-policy wins, use that larger cohort with the same order statistic. Only 55 and 76 qualify. Seeds 1337 and 314159 are now controls, not independent validation for these two. Run `python3 -B Tools/StarValidation.py Builds/post` for 12 disjoint seeds per corrected stage. Keep all results. StarWitnesses.py takes the evidence stars folder and a CSV destination to index a winning sequence per ID. Each input contains angle in degrees, swap flag and special slot mask separated by slashes.

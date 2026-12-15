@@ -6,7 +6,7 @@ from VerifyPractice import execute
 from ScoreParity import trace
 import xml.etree.ElementTree as ET
 
-def run(root,policy,seeds,reference=None):
+def run(root,policy,seeds,reference=None,subset=None):
     require(policy in (0,2,4,8) and len(set(seeds))==len(seeds),'unsupported trial')
     prepare(root)
     host=root/'host'
@@ -23,8 +23,8 @@ def run(root,policy,seeds,reference=None):
     for seed in seeds:
         routes=root/str(seed)
         routes.mkdir()
-        for start in (1,34,67):
-            ids=list(range(start,start+33))
+        for start in ([1] if subset else (1,34,67)):
+            ids=subset or list(range(start,start+33))
             log=root/f'{seed}-{start}.log'
             args=['-verifyWins','-winFolder',str(reference/str(seed))] if reference else ['-seekWins','-strategy',str(policy)]
             code=execute(host,log,'None',ids,['-campaignNoBoosts',*args],seed)
