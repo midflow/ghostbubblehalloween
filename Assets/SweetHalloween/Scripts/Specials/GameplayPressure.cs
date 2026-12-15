@@ -1,0 +1,64 @@
+using System;
+
+public enum BoardRune { None, Clock, Bomb, Line, Prism, Chain, Curse }
+
+// 20 Hz active-play clock. Motion waits for the accepted shot to settle.
+// A two-row feed preserves odd-row adjacency and leaves existing bodies in world space.
+[Serializable]
+public sealed class GameplayPressure
+{
+    public const int Hz = 20;
+    public int tick, deadline, rows, pending, tier, seed, nextDrop, drops, frozen, extension, misses;
+    public double fraction;
+    public int[] runes;
+    public int Seconds => Math.Max(0, deadline - tick + Hz-1)/Hz;
+    public int UntilDrop => Math.Max(0,nextDrop-tick+Hz-1)/Hz;
+    public bool Expired => deadline > 0 && tick >= deadline;
+    public int Period => Math.Max(60,180-tier*10);
+    public int Wave => 1+rows/2;
+
+    public GameplayPressure(int seconds, bool survival, int seed)
+    {
+        deadline = seconds*Hz;
+        this.seed = seed;
+        nextDrop = survival ? Period : 0;
+    }
+
+    public void Advance(double elapsed)
+    {
+        if (elapsed <= 0 || Expired) return;
+        fraction += elapsed*Hz;
+        int count = (int)(fraction+1e-7);
+        fraction -= count;
+        for (int i=0;i<count && !Expired;i++)
+        {
+            tick++;
+            if (nextDrop==0) continue;
+            if (frozen>0) { frozen--; nextDrop++; continue; }
+            if (tick<nextDrop) continue;
+            pending++;
+            tier = Math.Min(12, (rows+pending)/4);
+            nextDrop += Period;
+        }
+    }
+
+    public void Clock()
+    {
+        if (deadline==0) { frozen = Math.Min(frozen+2*Hz,4*Hz); return; }
+        int extra = Math.Min(4*Hz,12*Hz-extension);
+        extension += extra;
+        deadline += extra;
+    }
+
+    public void Settle(bool miss, int every)
+    {
+        if (every>0 && miss && ++misses>=every) { pending++; misses=0; }
+    }
+
+    public int Color(int row,int column, int template)
+    {
+        uint value = unchecked((uint)seed ^ (uint)row*2654435761u);
+        value ^= value>>16;
+        return 1+(int)((value%3+template+column/3)%3);
+    }
+}

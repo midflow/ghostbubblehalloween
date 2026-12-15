@@ -1,4 +1,7 @@
 # Changelog
+## 2026-12-15 · PRODUCT-12 · internal
+- Add active-play deadlines, pending descent and seeded pair feeds. Keep the old quota variant as Wave Run. Add Time Attack, Clear All and continuous Endless with separate local records and a pressure checkpoint.
+- Add chained board runes, countdown and danger cues. Retain existing currency, campaign and special combination rules.
 ## 2026-12-15 · GB-PRODUCT-11 · internal
 - Verify 243 frozen runs, 54 portrait searches and nine archived routes. Wait for mode readiness in Android QA after an early Rescue tap. Four locale and viewport combinations passed.
 - Introduce linked pairs, gaps and alternating color bands across nine first-chapter boards. Keep the first two lessons and Orbit breaks. Add localized tactical hints and per-layout medal thresholds.

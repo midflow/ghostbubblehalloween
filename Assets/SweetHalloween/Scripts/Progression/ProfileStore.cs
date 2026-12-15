@@ -55,6 +55,14 @@ namespace GhostBubble
                     value.modeStars = new int[75];
                     value.modeOpen = new[] {1,1,1};
                 }
+                if (value.modeScores?.Length==75 && value.modeStars?.Length==75 && value.modeOpen?.Length==3)
+                {
+                    Array.Resize(ref value.modeScores,115);
+                    Array.Resize(ref value.modeStars,115);
+                    Array.Resize(ref value.modeOpen,5);
+                    value.modeOpen[3] = value.modeOpen[4] = 1;
+                }
+                if (value.pressureSession?.mode==0) value.pressureSession=null;
                 if (value.session?.level == 0) value.session = null;
                 return value.Valid(owner) ? value : null;
             }

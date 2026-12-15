@@ -39,14 +39,14 @@ public static class ProgressChecks
         Check(improved.coins == economy.starCoins, "only newly earned stars pay once");
         var account = new Profile();
         account.MigrateModes(key=>key=="Practice.v1.Rescue" ? 12 : 0);
-        Check(account.modeOpen.SequenceEqual(new[]{12,1,1}),"legacy unlock");
+        Check(account.modeOpen.SequenceEqual(new[]{12,1,1,1,1}),"legacy unlock");
         var config = new Economy();
         account.FinishMode(ChallengeMode.Rescue,12,900,1,config);
         account.FinishMode(ChallengeMode.Rescue,12,800,3,config);
         account.FinishMode(ChallengeMode.Boss,1,25,0,config);
         account.FinishMode(ChallengeMode.Endless,35,4700,1,config);
         var restored = ProfileStore.Decode(ProfileStore.Encode(account),"guest");
-        Check(restored.modeOpen.SequenceEqual(new[]{13,1,1}) && restored.coins==config.clearCoins &&
+        Check(restored.modeOpen.SequenceEqual(new[]{13,1,1,1,1}) && restored.coins==config.clearCoins &&
             restored.modeStars[11]==3 && restored.modeScores[11]==900 && restored.modeScores[60]==25 &&
             restored.endlessWave==35 && restored.Completed==0 && restored.Stars==0,"mode isolation and idempotence");
         var ladder = new Profile();
@@ -70,6 +70,22 @@ public static class ProgressChecks
                 Check(ladder.modeOpen[(int)kind-1]==Math.Min(stage+1,count) &&
                     ladder.modeStars[index]==3 && ladder.modeScores[index]==300 &&
                     ladder.coins==clearedModes*config.clearCoins && ladder.Completed==0,"mode replay and progression");
+            }
+        }
+        var oldModes = new Profile { modeOpen = new[]{3,2,1}, modeScores = new int[75], modeStars = new int[75] };
+        oldModes.modeStars[74]=2;
+        var upgraded=ProfileStore.Decode(ProfileStore.Encode(oldModes),"guest");
+        Check(upgraded.modeStars[74]==2 && upgraded.modeOpen.SequenceEqual(new[]{3,2,1,1,1}),"mode migration");
+        foreach (var mode in new[]{ChallengeMode.TimeAttack,ChallengeMode.ClearAll})
+        {
+            int initial=upgraded.coins;
+            for (int i=1;i<=20;i++)
+            {
+                upgraded.FinishMode(mode,i,100,0,config);
+                upgraded.FinishMode(mode,i,200,2,config);
+                upgraded.FinishMode(mode,i,100,1,config);
+                upgraded=ProfileStore.Decode(ProfileStore.Encode(upgraded),"guest");
+                Check(upgraded.modeStars[Profile.Slot(mode,i)]==2 && upgraded.coins==initial+i*config.clearCoins,"pressure reward");
             }
         }
         TestEconomy();

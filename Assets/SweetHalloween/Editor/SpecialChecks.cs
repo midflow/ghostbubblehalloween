@@ -11,6 +11,7 @@ public static class SpecialChecks
 
     public static void Run()
     {
+        CheckPressure();
         CheckInventory();
         CheckStage();
         CheckChallenges();
@@ -144,6 +145,62 @@ public static class SpecialChecks
             for (int n = 0; n < endless.Goal.Amount; n++) endless.Stage.Remove(1);
             Check(endless.Stage.Evaluate(1, 0, 0, false, false, false, false), "wave cleared");
         }
+    }
+
+    static void CheckPressure()
+    {
+        var seen = new System.Collections.Generic.HashSet<string>();
+        foreach (var mode in new[]{ChallengeMode.TimeAttack,ChallengeMode.ClearAll})
+        for (int stage=1;stage<=20;stage++)
+        {
+            var rules=new ChallengeRules(mode,stage);
+            Check(seen.Add(new string(rules.Cells.Select(c=>c=='.' ? '.' : 'x').ToArray())),"pressure silhouette");
+            var model=new BoardEngine(70);
+            for (int i=0;i<rules.Cells.Length;i++)
+                if (rules.Cells[i]!='.') Check(model.Place(i,rules.Cells[i]-'0'),"pressure cell");
+            var loose=new System.Collections.Generic.List<int>();
+            model.Detached(false,loose);
+            Check(loose.Count==0 && rules.Goal.Amount==rules.Cells.Count(c=>c!='.'),"pressure board");
+        }
+        foreach (int hz in new[]{30,60,120})
+        {
+            var clock=new GameplayPressure(45,false,42);
+            for (int i=0;i<44*hz;i++) clock.Advance(1d/hz);
+            Check(clock.Seconds==1 && !clock.Expired,"last second");
+            var shot=new GameSession();
+            Check(shot.Aim() && shot.Launch(1),"last shot");
+            clock.Advance(1);
+            Check(clock.Expired && shot.Attach(),"accepted before timeout");
+            shot.Resolve(()=>{},()=>{},()=>true,0);
+            shot.Fail();
+            Check(shot.Phase==ShotPhase.Win,"clear beats deadline");
+            var idle=new GameSession();
+            idle.Aim();
+            idle.Fail();
+            Check(!idle.Launch(10) && idle.Phase==ShotPhase.Lose,"reject late shot");
+        }
+        var a=new GameplayPressure(0,true,1729);
+        a.Advance(9.013);
+        Check(a.pending==1,"queued feed");
+        var b=JsonUtility.FromJson<GameplayPressure>(JsonUtility.ToJson(a));
+        for (int i=0;i<70;i++)
+        {
+            a.Advance(.37); a.Advance(.63);
+            b.Advance(1);
+            Check(a.tick==b.tick && a.nextDrop==b.nextDrop && a.pending==b.pending,"resume cadence");
+            if (a.pending>0)
+            {
+                a.rows+=a.pending; b.rows+=b.pending;
+                a.pending=b.pending=0;
+            }
+            for (int j=0;j<11;j++) Check(a.Color(i,j,2)==b.Color(i,j,2),"row replay");
+        }
+        a.Advance(500);
+        Check(a.pending>60 && a.Period==60,"survival escalates past 30 waves");
+        var timer=new GameplayPressure(45,false,42);
+        for (int i=0;i<8;i++) timer.Clock();
+        Check(timer.Seconds==57,"clock cap");
+        Debug.Log("PRESSURE_CHECKS 40 connected layouts, expiry, last shot, resume, 30/60/120 Hz, feed and cap passed");
     }
 
     static void CheckInventory()

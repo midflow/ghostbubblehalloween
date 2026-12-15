@@ -23,6 +23,8 @@ namespace GhostBubble
         public int sequence;
         public int[] stage;
         public int effects, combo, starVersion, layoutVersion;
+        public int mode, stageId;
+        public GameplayPressure pressure;
     }
 
     [Serializable]
@@ -34,13 +36,17 @@ namespace GhostBubble
         public long revision, savedUtc, achievements, lifeDeadline;
         public int coins, tokens, energy, bestScore, gems, lives;
         // Fixed offsets prevent newly added modes from shifting saved IDs.
-        public int[] modeScores = new int[75], modeStars = new int[75], modeOpen = new[] {1,1,1};
-        public int endlessWave, endlessScore;
+        public int[] modeScores = new int[115], modeStars = new int[115], modeOpen = new[] {1,1,1,1,1};
+        public int endlessWave, endlessScore, survivalWave, survivalScore;
+        public Checkpoint pressureSession;
+        public static int ModeKey(ChallengeMode mode) => (int)mode-(mode>=ChallengeMode.TimeAttack ? 2 : 1);
 
         public static int Slot(ChallengeMode mode,int stage)
         {
-            if (mode is not (ChallengeMode.Rescue or ChallengeMode.Precision or ChallengeMode.Boss) ||
+            if (mode is not (ChallengeMode.Rescue or ChallengeMode.Precision or ChallengeMode.Boss or ChallengeMode.TimeAttack or ChallengeMode.ClearAll) ||
                 stage < 1 || stage > ChallengeRules.Count(mode)) throw new ArgumentOutOfRangeException(nameof(stage));
+            if (mode==ChallengeMode.TimeAttack) return 75+stage-1;
+            if (mode==ChallengeMode.ClearAll) return 95+stage-1;
             return ((int)mode-1)*30+stage-1;
         }
 
@@ -55,12 +61,14 @@ namespace GhostBubble
 
         public void MergeRecords(Profile other)
         {
-            for (int i=0;i<75;i++)
+            for (int i=0;i<115;i++)
             {
                 modeScores[i] = Math.Max(modeScores[i],other.modeScores[i]);
                 modeStars[i] = Math.Max(modeStars[i],other.modeStars[i]);
             }
-            for (int i=0;i<3;i++) modeOpen[i] = Math.Max(modeOpen[i],other.modeOpen[i]);
+            for (int i=0;i<5;i++) modeOpen[i] = Math.Max(modeOpen[i],other.modeOpen[i]);
+            survivalWave = Math.Max(survivalWave,other.survivalWave);
+            survivalScore = Math.Max(survivalScore,other.survivalScore);
             endlessWave = Math.Max(endlessWave,other.endlessWave);
             endlessScore = Math.Max(endlessScore,other.endlessScore);
         }
@@ -68,6 +76,12 @@ namespace GhostBubble
         public void FinishMode(ChallengeMode mode,int stage,int points,int rating,Economy economy)
         {
             if (points<0 || stage<1 || rating<0 || rating>3) throw new ArgumentOutOfRangeException();
+            if (mode==ChallengeMode.Survival)
+            {
+                survivalWave = Math.Max(survivalWave,stage);
+                survivalScore = Math.Max(survivalScore,points);
+                return;
+            }
             if (mode==ChallengeMode.Endless)
             {
                 endlessWave = Math.Max(endlessWave,stage);
@@ -75,7 +89,7 @@ namespace GhostBubble
                 return;
             }
             int index = Slot(mode,stage);
-            int key = (int)mode-1;
+            int key = ModeKey(mode);
             if (stage>modeOpen[key]) throw new InvalidOperationException("Locked stage");
             modeScores[index] = Math.Max(modeScores[index],points);
             if (rating==0) return;
@@ -100,7 +114,8 @@ namespace GhostBubble
         public int AchievementCount => Enumerable.Range(0, 36).Count(i => (achievements & (1L << i)) != 0);
 
         public bool Valid(string account) =>
-            modeScores?.Length == 75 && modeStars?.Length == 75 && modeOpen?.Length == 3 &&
+            modeScores?.Length == 115 && modeStars?.Length == 115 && modeOpen?.Length == 5 &&
+            modeOpen[3] is >=1 and <=20 && modeOpen[4] is >=1 and <=20 && survivalWave>=0 && survivalScore>=0 &&
             modeOpen[0] is >=1 and <=30 && modeOpen[1] is >=1 and <=30 && modeOpen[2] is >=1 and <=15 &&
             endlessWave>=0 && endlessScore>=0 && Array.TrueForAll(modeScores,v=>v>=0) &&
             Array.TrueForAll(modeStars,v=>v is >=0 and <=3) &&

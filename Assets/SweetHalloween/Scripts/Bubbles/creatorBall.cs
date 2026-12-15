@@ -42,7 +42,7 @@ public class creatorBall : MonoBehaviour
         thePrefab.transform.localScale = new Vector3( 0.67f, 0.58f, 1 );
         Meshes = GameObject.Find( "-Ball" );
         var checkpoint = GhostBubble.Progress.Enter(mainscript.Instance.currentLevel);
-        LevelData.BeginAttempt(ChallengeRun.Mode == ChallengeMode.Precision ? 1729 : checkpoint?.seed, checkpoint?.cursor ?? 0);
+        LevelData.BeginAttempt(ChallengeRun.Mode is ChallengeMode.Precision or ChallengeMode.ClearAll ? 1729 : checkpoint?.seed, checkpoint?.cursor ?? 0);
         LevelData.LoadDataFromXML(mainscript.Instance.currentLevel, checkpoint?.starVersion ?? LevelData.CurrentStarVersion,
             checkpoint?.layoutVersion ?? LevelData.CurrentLayoutVersion);
 
@@ -51,6 +51,7 @@ public class creatorBall : MonoBehaviour
         //LevelData.LoadDataFromLocal(mainscript.Instance.currentLevel);
         if (checkpoint == null) LoadMap(LevelData.map);
         else Restore(checkpoint);
+        ChallengeRun.InstallPressure(Board);
         if( LevelData.mode == ModeGame.Vertical || LevelData.mode == ModeGame.Animals )
         {
             var art = VillageArt.Load("anchor_rail");
@@ -406,7 +407,7 @@ public class creatorBall : MonoBehaviour
         else
         {
             b.GetComponent<ball>().enabled = false;
-            if( LevelData.mode == ModeGame.Vertical && row == 0 )
+            if( !ChallengeRun.Expanded && LevelData.mode == ModeGame.Vertical && row == 0 )
                 b.GetComponent<ball>().isTarget = true;
             b.GetComponent<BoxCollider2D>().offset = Vector2.zero;
             b.GetComponent<BoxCollider2D>().size = new Vector2( 0.5f, 0.5f );

@@ -7,9 +7,64 @@ public static class ChallengeRun
 {
     static ChallengeRules rules;
     static int carriedScore;
+    public static GameplayPressure Pressure { get; private set; }
+    public static GhostBubble.Checkpoint Resume { get; private set; }
+    public static bool Expanded => Mode is ChallengeMode.Survival or ChallengeMode.TimeAttack or ChallengeMode.ClearAll;
+    public static bool Survival => Mode==ChallengeMode.Survival;
+    public static bool Timed => Mode==ChallengeMode.TimeAttack;
+    public static string Failure { get; private set; }
+    public static int DropEvery => rules?.DropEvery ?? 0;
+    public static bool Descending => Survival || DropEvery>0;
+    public static int StageId => rules?.Wave ?? 0;
+    public static int Remaining => mainscript.Instance && mainscript.Instance.creatorBall?.Board!=null
+        ? mainscript.Instance.creatorBall.Board.Occupied : 0;
+
+    public static void InstallPressure(BoardView board)
+    {
+        if (!Active) return;
+        Pressure = Resume?.pressure ?? new GameplayPressure(rules.Seconds, Survival, LevelData.AttemptSeed);
+        if (Resume==null) board.InstallRunes(rules.Runes);
+        else board.RestoreRunes(Pressure.runes);
+    }
+
+    public static bool Objective(bool complete, BoardView board)
+    {
+        if (!Active) return complete;
+        if (Survival) return false;
+        if (Expanded) return board.Occupied==0;
+        return complete;
+    }
+
+    public static void Boundary(mainscript game, bool settled)
+    {
+        if (!Active || Finished || Pressure==null || game.Session.Phase==ShotPhase.Win) return;
+        if (game.Session.Phase is ShotPhase.Shooting or ShotPhase.Attach) return;
+        var board = game.creatorBall.Board;
+        if (settled)
+        {
+            Pressure.Settle(board.Matched==0 && board.Fallen==0 && game.Specials.LastFirst==SpecialKind.None,DropEvery);
+            if (Survival)
+            {
+                LevelData.LimitAmount = rules.Shots;
+                if (board.Occupied==0) Pressure.pending = Math.Max(Pressure.pending,2-Pressure.drops);
+            }
+        }
+        if (Pressure.Expired) Failure = "time";
+        while (Failure==null && Pressure.pending>0)
+        {
+            Pressure.pending--;
+            if (!board.Descend(Pressure, Survival)) Failure = "line";
+            Debug.Log($"GB_DROP tick={Pressure.tick} rows={Pressure.rows} tier={Pressure.tier} wave={Wave} hash={board.Model.Fingerprint():X8}");
+        }
+        if (Descending && board.Danger) Failure = "line";
+        if (Failure==null && game.Session.Phase==ShotPhase.Lose) Failure = "shots";
+        if (Failure==null) return;
+        game.Session.Fail();
+        if (!settled) Resolve(false);
+    }
     public static bool Active => rules != null;
     public static ChallengeMode Mode => rules?.Mode ?? ChallengeMode.None;
-    public static int Wave => rules?.Wave ?? 0;
+    public static int Wave => Survival ? Pressure?.Wave ?? 1 : StageId;
     internal static string Cells => rules.Cells;
     public static int Par => rules.Par;
     public static int ShieldPeriod => rules.ShieldPeriod;
@@ -18,14 +73,17 @@ public static class ChallengeRun
     public static int TotalScore => carriedScore + mainscript.Score;
     public static bool Finished { get; private set; }
     public static bool Won { get; private set; }
-    public static int Progress => Mode == ChallengeMode.Precision && mainscript.Instance
+    public static int Progress => Expanded ? Remaining : Mode == ChallengeMode.Precision && mainscript.Instance
         ? mainscript.Instance.TargetCounter1 : rules?.Goal.Progress ?? 0;
-    public static int Target => Mode == ChallengeMode.Precision ? 6 : rules?.Goal.Amount ?? 0;
+    public static int Target => Expanded ? rules.Goal.Amount : Mode == ChallengeMode.Precision ? 6 : rules?.Goal.Amount ?? 0;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void End()
     {
         rules = null;
+        Pressure = null;
+        Resume = null;
+        Failure = null;
         carriedScore = 0;
         Finished = Won = RecordFailed = false;
         PreviousCleared = PreviousTarget = Rating = Award = 0;
@@ -42,10 +100,10 @@ public static class ChallengeRun
     public static int PreviousTarget { get; private set; }
     public static int Rating { get; private set; }
     public static int Award { get; private set; }
-    public static int Unlocked(ChallengeMode mode) => mode==ChallengeMode.Endless ? 1 :
-        GhostBubble.Progress.Current.modeOpen[(int)mode-1];
+    public static int Unlocked(ChallengeMode mode) => mode is ChallengeMode.Endless or ChallengeMode.Survival ? 1 :
+        GhostBubble.Progress.Current.modeOpen[GhostBubble.Profile.ModeKey(mode)];
 
-    public static void Begin(ChallengeMode mode, int stage = 1)
+    public static void Begin(ChallengeMode mode, int stage = 1, GhostBubble.Checkpoint resume = null)
     {
         if (stage < 1 || stage > ChallengeRules.Count(mode))
             throw new ArgumentOutOfRangeException(nameof(stage));
@@ -58,6 +116,7 @@ public static class ChallengeRun
         var next = new ChallengeRules(mode, stage);
         End();
         rules = next;
+        Resume = resume;
         SceneManager.sceneLoaded += SceneChanged;
     }
 
@@ -88,6 +147,7 @@ public static class ChallengeRun
             SceneManager.LoadSceneAsync("game");
             return;
         }
+        Debug.Log($"GB_END mode={Mode} stage={Wave} tick={Pressure?.tick} reason={Failure ?? "clear"} score={TotalScore}");
         Won = won;
         Finished = true;
     }

@@ -1,4 +1,7 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
+**PRODUCT-12 · in validation.** New pressure modes, independent checkpoints and 40 trial boards. First search showed a stale popped-sprite lookup and stalls at color locks. The follow-up let a matching contact unlock K. Retesting the two outliers after changing their rune mixes.
+
+## Previous internal build
 **GB-PRODUCT-11 · COMPLETE_WITH_BLOCKERS · runtime ba192f47.** [QA](QA_STATUS.md) · [Difficulty](VILLAGE_BALANCE.csv). New Classic attempts on 3, 4, 6, 7, 8, 10, 11, 14 and 15 use VillagePuzzles v1. Prior saves default to layout 0, independent of rating version. XML, opening sequence, budgets and historical bests are preserved. Nine legacy routes replayed unchanged and all nine new boards won in Play Mode at seed 1729 without inventory. Nine seeds per board won with both full strategies. Android regression passed after synchronizing the test with the opening brief. Human playtesting and commercial asset clearance pending.
 
 ## Previous milestone

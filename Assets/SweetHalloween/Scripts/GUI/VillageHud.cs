@@ -85,6 +85,9 @@ public sealed partial class VillageScreen
             ChallengeMode.Rescue => L("Rescue","Cứu ma"),
             ChallengeMode.Precision => L("Precision","Chính xác"),
             ChallengeMode.Boss => L("Boss HP","Máu trùm"),
+            ChallengeMode.TimeAttack => L("Timed","Đua giờ"),
+            ChallengeMode.ClearAll => L("Clear","Dọn sạch"),
+            ChallengeMode.Endless => L("Waves","Theo đợt"),
             _ => L("Endless","Vô tận")
         } :
             classic ? L("Stars","Thu sao") : L("Rescue","Cứu Boo");
@@ -146,13 +149,21 @@ public sealed partial class VillageScreen
 
     string Mechanic() => ChallengeRun.Mode switch
     {
-        ChallengeMode.Boss => (ChallengeRun.Enraged ? L("Rage! ","Cuồng nộ! ") : "")+L("Pop bubbles for damage. Break a cover +3, combo +10. Shield in ",
-            "Phá bóng gây sát thương. Phá lớp chắn +3, combo +10. Khiên sau ")+
+        ChallengeMode.Boss => (ChallengeRun.Enraged ? L("Rage! Miss = drop. ","Cuồng nộ! Trượt là hạ. ") : "")+L("Misses lower board. Combo +10. Shield in ",
+            "Trượt làm hạ bàn. Combo +10. Khiên sau ")+
             (ChallengeRun.ShieldPeriod-game.Session.Sequence%ChallengeRun.ShieldPeriod)+L(" shots."," lượt."),
+        ChallengeMode.TimeAttack => L("Clear every bubble before zero. Pop a gold star for +4s, up to +12s.",
+            "Dọn sạch trước khi hết giờ. Phá sao vàng để thêm 4 giây, tối đa 12 giây."),
+        ChallengeMode.ClearAll => L("Clear every bubble. Match beside ! or hit K with its color.",
+            "Dọn sạch bàn. Ghép cạnh ! hoặc bắn đúng màu cạnh K.")+
+            (ChallengeRun.Descending ? L(" Three misses drop the board."," Trượt 3 lần bàn hạ xuống.") : ""),
+        ChallengeMode.Survival => L("Stay above the red line. Two rows feed each wave. Pop a star to slow the drop.",
+            "Giữ bóng trên vạch đỏ. Mỗi đợt thêm hai hàng. Phá sao để làm chậm."),
         ChallengeMode.Endless => L("Pop or drop bubbles to fill the quota. Each wave gives you fresh shots.",
             "Làm nổ hoặc thả rơi đủ bóng. Mỗi đợt mới sẽ cấp lại lượt bắn."),
-        ChallengeMode.Rescue => L("Match 3 beside a trapped ghost, drop it or hit it with a spell. Free all three!",
-            "Ghép 3 bóng cạnh bé ma, làm rơi bóng chứa ma hoặc dùng phép. Cứu đủ 3 bé!"),
+        ChallengeMode.Rescue => L("Match beside, drop or cast at 3 ghosts.",
+            "Ghép cạnh, làm rơi hoặc dùng phép cứu 3 ma.")+
+            (ChallengeRun.Descending ? L(" Every 2 misses: drop."," Trượt 2 lần bàn hạ.") : ""),
         ChallengeMode.Precision => L("Free 6 stars from the top row. Finish in ", "Thu 6 sao ở hàng trên cùng. Thắng trong ")+ChallengeRun.Par+
             L(" shots for 3 medals. Swap to line up a match.", " lượt để nhận 3 huy chương. Đổi bóng để ghép màu."),
         _ => LevelData.mode == ModeGame.Rounded ? L("Free Boo from the rotating board.","Giải cứu Boo khỏi bàn xoay.") :
@@ -311,12 +322,98 @@ public sealed partial class VillageScreen
         _ => L("Precision","Chính xác")
     };
 
+    TextMeshProUGUI alert;
+    int lastTier=-1, lastTurn=-1;
+    float clearAlert;
+    void Alert(string text, bool warning=false)
+    {
+        if (Application.isBatchMode || dialog) return;
+        if (!alert)
+        {
+            alert=Label(page,"",0,177,31,624,Gold);
+            alert.rectTransform.anchorMin=alert.rectTransform.anchorMax=new Vector2(.5f,0);
+            alert.raycastTarget=false;
+        }
+        alert.color=warning ? new Color(1,.5f,.26f) : Mint;
+        alert.text=text;
+        clearAlert=Time.time+1.25f;
+        if (!Reduced) StartCoroutine(PopIn(alert.rectTransform,0));
+        var audio=SoundBase.Instance;
+        if (warning && audio && PlayerPrefs.GetInt("Sound",1)!=0)
+            audio.GetComponent<AudioSource>().PlayOneShot(audio.hit,.55f);
+    }
+
+    LineRenderer dangerLine;
+    int lastWarning = -1;
+    void PressureHud()
+    {
+        if (alert && clearAlert<Time.time) alert.text="";
+        if (lastTurn!=game.Session.Sequence && game.Session.Phase==ShotPhase.Ready)
+        {
+            lastTurn=game.Session.Sequence;
+            if (lastTurn>0)
+            {
+                if (game.Specials.LastSecond!=SpecialKind.None) Alert(L("Double spell!","Phép kết hợp!"));
+                else if (game.Specials.LastEarned!=SpecialKind.None) Alert(L("Spell ready!","Đã nhận phép!"));
+                else if (game.ComboCount>=2) Alert("Combo ×"+game.ComboCount);
+                else if (LevelData.mode==ModeGame.Rounded && game.BankShot) Alert(L("Bank shot!","Dội tường!"));
+                if (LevelData.LimitAmount==1) Alert(L("Last shot!","Lượt cuối!"),true);
+            }
+        }
+        var clock = ChallengeRun.Pressure;
+        if (clock==null) return;
+        if (ChallengeRun.Survival || ChallengeRun.Timed)
+        {
+            int seconds = ChallengeRun.Timed ? clock.Seconds : clock.UntilDrop;
+            if (seconds != lastWarning)
+            {
+                lastWarning = seconds;
+                shots.text = ChallengeRun.Timed ? $"{seconds/60:00}:{seconds%60:00}" : L("Drop ","Hạ ")+seconds+"s";
+                shots.color = seconds<=5 ? new Color(1,.42f,.32f) : Gold;
+                if (seconds is >0 and <=3 && SoundBase.Instance && PlayerPrefs.GetInt("Sound",1)!=0)
+                    SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot(SoundBase.Instance.click,.65f);
+            }
+            if (ChallengeRun.Survival) goalTitle.text=L("Wave ","Đợt ")+ChallengeRun.Wave;
+        }
+        if (ChallengeRun.Mode==ChallengeMode.Boss)
+        {
+            goalTitle.text=ChallengeRun.Enraged ? L("RAGE","CUỒNG") : L("Boss HP","Máu trùm");
+            goalTitle.color=ChallengeRun.Enraged ? new Color(1,.45f,.23f) : Gold;
+        }
+        if (ChallengeRun.Mode==ChallengeMode.Boss && ChallengeRun.Enraged && lastTier<1)
+        {
+            lastTier=1;
+            Alert(L("Rage! Shield every 2 shots","Cuồng nộ! Khiên mỗi 2 lượt"),true);
+        }
+        if (!ChallengeRun.Descending) return;
+        if (ChallengeRun.Survival && clock.tier>lastTier)
+        {
+            if (lastTier>=0) Alert(L("Faster descent!","Bàn hạ nhanh hơn!"),true);
+            lastTier=clock.tier;
+        }
+        if (!dangerLine)
+        {
+            dangerLine = new GameObject("Danger line").AddComponent<LineRenderer>();
+            dangerLine.transform.SetParent(game.transform,false);
+            var source=game.Balls.GetComponentInChildren<SpriteRenderer>();
+            if (source) dangerLine.sharedMaterial=source.sharedMaterial;
+            dangerLine.sortingOrder=300;
+            dangerLine.positionCount=2;
+            dangerLine.startColor=dangerLine.endColor=new Color(1,.18f,.14f,.85f);
+        }
+        float y=game.creatorBall.Board.DangerY;
+        dangerLine.SetPosition(0,new Vector3(-3.4f,y,-.4f));
+        dangerLine.SetPosition(1,new Vector3(3.4f,y,-.4f));
+        dangerLine.widthMultiplier=Reduced ? .035f : .04f+.012f*Mathf.Sin(clock.tick*.25f);
+    }
+
     void RefreshGame()
     {
         if (!score) return;
         int points = ChallengeRun.Active ? ChallengeRun.TotalScore : mainscript.Score;
         if (previousScore != points) score.text = (previousScore = points).ToString("N0");
-        if (previousShots != LevelData.LimitAmount) shots.text = L("Shots  ","Lượt  ")+(previousShots = LevelData.LimitAmount);
+        PressureHud();
+        if (!ChallengeRun.Timed && !ChallengeRun.Survival && previousShots != LevelData.LimitAmount) shots.text = L("Shots  ","Lượt  ")+(previousShots = LevelData.LimitAmount);
         var goals = game.creatorBall.Board.Stage.Goals;
         bool custom = !ChallengeRun.Active && goals.Count > 0;
         int count = ChallengeRun.Active ? ChallengeRun.Progress : custom ? goals[goalIndex].Progress : game.TargetCounter1;
@@ -324,7 +421,7 @@ public sealed partial class VillageScreen
         {
             previousTargets = count;
             if (custom) goalTitle.text = GoalName(goals[goalIndex]) + (goals.Count>1 ? $" {goalIndex+1}/{goals.Count}" : "");
-            if (ChallengeRun.Active && count > 0 && previousProgress >= 0)
+            if (ChallengeRun.Active && !ChallengeRun.Expanded && count > 0 && previousProgress >= 0)
                 ProgressPulse(count - previousProgress);
             previousProgress = count;
             objective.text = ChallengeRun.Active ? Counter() :

@@ -93,11 +93,12 @@ namespace GhostBubble
         public static bool RecordMode(ChallengeRules rules,int score,int rating)
         {
             if (!ChallengeRun.Active || !initialized || Isolated || store==null || rules.Mode!=ChallengeRun.Mode ||
-                rules.Wave!=ChallengeRun.Wave) return false;
+                rules.Wave!=ChallengeRun.StageId) return false;
             var snapshot = ProfileStore.Encode(profile);
             try
             {
-                profile.FinishMode(rules.Mode,rules.Wave,score,rating,config);
+                if (ChallengeRun.Expanded) profile.pressureSession=null;
+                profile.FinishMode(rules.Mode,ChallengeRun.Wave,score,rating,config);
                 if (WriteProfile(true)) return true;
             }
             catch (Exception ex) { Debug.LogWarning("Mode record rejected: "+ex.Message); }
@@ -231,6 +232,19 @@ namespace GhostBubble
             Save();
         }
 
+        public static bool ValidPressure(Checkpoint save)
+        {
+            if (save==null || save.mode<5 || save.mode>7 || save.pressure?.runes==null) return false;
+            var mode=(ChallengeMode)save.mode;
+            if (save.stageId<1 || save.stageId>ChallengeRun.Unlocked(mode) || !ValidCheckpoint(save)) return false;
+            var p=save.pressure;
+            var rules=new ChallengeRules(mode,save.stageId);
+            return rules.Level==save.level && p.seed==save.seed && p.tick>=0 && p.pending>=0 && p.pending<=2 &&
+                p.drops>=0 && p.rows>=0 && p.extension is >=0 and <=240 && p.deadline==rules.Seconds*20+p.extension &&
+                !p.Expired && save.shots<=rules.Shots && (mode!=ChallengeMode.Survival || p.nextDrop>p.tick) &&
+                Array.TrueForAll(p.runes,v=>v>0 && v/10<save.cells.Length && v%10 is >=1 and <=4 && save.cells[v/10]!=0);
+        }
+
         public static bool ValidCheckpoint(Checkpoint save)
         {
             if (save == null || save.level < 1 || save.level > LevelData.CampaignLength ||
@@ -251,7 +265,7 @@ namespace GhostBubble
                 if (tile == BoardEngine.Center) centers++;
                 if (tile != 0 && !model.Place(i, tile)) return false;
             }
-            bool rounded = LevelData.ReadMode(save.level) == ModeGame.Rounded;
+            bool rounded = save.mode==0 && LevelData.ReadMode(save.level) == ModeGame.Rounded;
             if (centers != (rounded ? 1 : 0) || (rounded && save.targetMask != 0)) return false;
             var loose = new System.Collections.Generic.List<int>();
             model.Detached(rounded, loose);
@@ -271,7 +285,7 @@ namespace GhostBubble
 
         public static Checkpoint Enter(int level)
         {
-            if (ChallengeRun.Active) return null;
+            if (ChallengeRun.Active) return ChallengeRun.Resume;
             lastSequence = -1;
             if (Isolated && !pendingResume)
             {
@@ -295,7 +309,8 @@ namespace GhostBubble
         public static void Capture(bool force = false)
         {
             // Batch scene tests may explicitly capture in RAM, never touch the personal slots.
-            if (ChallengeRun.Active || !initialized || (Isolated ? !force : store == null)) return;
+            bool pressure = ChallengeRun.Expanded;
+            if (ChallengeRun.Active && (!pressure || ChallengeRun.Finished) || !initialized || (Isolated ? !force : store == null)) return;
             var game = mainscript.Instance;
             if (!force && game != null && lastSequence == game.Session.Sequence) return;
             if (game == null || GamePlay.Instance == null || game.Session.Phase != ShotPhase.Ready ||
@@ -327,6 +342,17 @@ namespace GhostBubble
                 if (cell >= BoardEngine.Width || model[cell] == 0) continue;
                 var obj = game.creatorBall.squares[cell].GetComponent<Grid>().Busy;
                 if (obj != null && obj.GetComponent<ball>().isTarget) snapshot.targetMask |= 1 << cell;
+            }
+            if (pressure)
+            {
+                snapshot.mode = (int)ChallengeRun.Mode;
+                snapshot.stageId = ChallengeRun.StageId;
+                snapshot.pressure = JsonUtility.FromJson<GameplayPressure>(JsonUtility.ToJson(ChallengeRun.Pressure));
+                snapshot.pressure.runes = game.creatorBall.Board.SaveRunes();
+                profile.pressureSession = snapshot;
+                lastSequence = game.Session.Sequence;
+                WriteProfile(true);
+                return;
             }
             profile.session = snapshot;
             available = true;

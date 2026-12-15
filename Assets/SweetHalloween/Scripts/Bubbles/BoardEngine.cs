@@ -151,6 +151,10 @@ public sealed class GameSession
         Phase = ShotPhase.EvaluateObjectives;
         Phase = objective() ? ShotPhase.Win : remaining <= 0 ? ShotPhase.Lose : ShotPhase.Ready;
     }
+    public void Fail()
+    {
+        if (Phase is ShotPhase.Ready or ShotPhase.Aiming) Phase = ShotPhase.Lose;
+    }
     public void Rescue()
     {
         if (Phase == ShotPhase.Lose) Phase = ShotPhase.Ready;

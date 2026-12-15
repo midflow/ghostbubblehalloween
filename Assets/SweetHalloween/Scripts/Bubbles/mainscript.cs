@@ -230,7 +230,7 @@ public class mainscript : MonoBehaviour {
 
     public bool BeginShot(ball bubble, Vector2 aim)
     {
-        if (GamePlay.Instance.GameStatus != GameState.Playing || Grid.waitForAnim || StopControl ||
+        if (ChallengeRun.Pressure?.Expired==true || GamePlay.Instance.GameStatus != GameState.Playing || Grid.waitForAnim || StopControl ||
             creatorBall.Moving || boxCatapult.GetComponent<Grid>().Busy != bubble.gameObject ||
             !Session.Launch((int)LevelData.LimitAmount)) return false;
         BankShot = false;
@@ -246,6 +246,10 @@ public class mainscript : MonoBehaviour {
         shotAim = aim;
         attachment = -1;
         before = creatorBall.Board.Model.Fingerprint();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (ChallengeRun.Active)
+            Debug.Log($"GB_PRESSURE mode={ChallengeRun.Mode} seq={Session.Sequence} tick={ChallengeRun.Pressure.tick} rows={ChallengeRun.Pressure.rows} remaining={ChallengeRun.Remaining} seed={LevelData.AttemptSeed}");
+#endif
         return true;
     }
 
@@ -278,8 +282,9 @@ public class mainscript : MonoBehaviour {
             int earnedStars = LevelData.Rating(Score);
             bool complete = board.Stage.Evaluate(Session.Sequence, Score, earnedStars, done, released,
                 Specials.LastEarned != SpecialKind.None, Specials.LastSecond != SpecialKind.None);
-            return board.Stage.Goals.Count == 0 ? done : complete;
+            return ChallengeRun.Objective(board.Stage.Goals.Count == 0 ? done : complete,board);
         }, (int)LevelData.LimitAmount);
+        ChallengeRun.Boundary(this,true);
         // Settle once before either save or the victory animation consumes the reserve.
         if (Session.Phase == ShotPhase.Win && !ChallengeRun.Active)
         {
@@ -310,7 +315,7 @@ public class mainscript : MonoBehaviour {
             GamePlay.Instance.GameStatus = GameState.Win;
         }
         else if (Session.Phase == ShotPhase.Lose) GamePlay.Instance.GameStatus = GameState.GameOver;
-        else if (LevelData.mode == ModeGame.Vertical) creatorBall.MoveLevelDown();
+        else if (LevelData.mode == ModeGame.Vertical && !ChallengeRun.Descending) creatorBall.MoveLevelDown();
     }
 
     private void DestroyBugs()
@@ -383,6 +388,12 @@ public class mainscript : MonoBehaviour {
 			GetComponent<AudioSource>().volume = 0.5f;
         if (GamePlay.Instance.GameStatus == GameState.Playing)
         {
+            if (ChallengeRun.Pressure!=null && !creatorBall.Moving && !ChallengeRun.Finished)
+            {
+                ChallengeRun.Pressure.Advance(Time.deltaTime);
+                ChallengeRun.Boundary(this,false);
+                if (ChallengeRun.Finished) return;
+            }
             if (PendingImpact != null) PendingImpact.FlushSpecialContact();
             PendingImpact = null;
             if (Session.Phase == ShotPhase.Lose && LevelData.LimitAmount > 0) Session.Rescue();

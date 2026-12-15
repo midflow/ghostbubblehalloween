@@ -20,6 +20,7 @@ public sealed partial class VillageScreen
 
     static string Counter()
     {
+        if (ChallengeRun.Expanded) return ChallengeRun.Remaining.ToString();
         int target = ChallengeRun.Target;
         int done = Mathf.Clamp(ChallengeRun.Progress,0,target);
         return (ChallengeRun.Mode==ChallengeMode.Boss ? target-done : done)+" / "+target;
@@ -30,12 +31,14 @@ public sealed partial class VillageScreen
         ChallengeMode.Rescue => L("Ghosts freed","Đã cứu"),
         ChallengeMode.Precision => L("Stars collected","Sao đã thu"),
         ChallengeMode.Boss => L("Boss HP","Máu trùm"),
+        ChallengeMode.Survival or ChallengeMode.TimeAttack or ChallengeMode.ClearAll => L("Remaining","Còn lại"),
         _ => L("Bubbles cleared","Bóng đã phá")
     })+"   "+Counter();
 
     static string MedalGoal()
     {
         if (!ChallengeRun.Active) return L("Score targets  ","Mốc điểm  ")+LevelData.star1+" / "+LevelData.star2+" / "+LevelData.star3;
+        if (ChallengeRun.Survival) return L("Survived ","Sống sót ")+(ChallengeRun.Pressure.tick/20)+"s";
         if (ChallengeRun.Mode==ChallengeMode.Endless) return L("Wave ","Đợt ")+ChallengeRun.Wave;
         return L("3 medals in ","3 huy chương trong ")+ChallengeRun.Par+L(" shots"," lượt");
     }
@@ -176,14 +179,20 @@ public sealed partial class VillageScreen
         bool won=ChallengeRun.Won;
         int wave=ChallengeRun.Wave;
         var mode=ChallengeRun.Mode;
-        bool endless=mode==ChallengeMode.Endless;
+        bool endless=mode is ChallengeMode.Endless or ChallengeMode.Survival;
         bool next=won && !ChallengeRun.RecordFailed && wave<ChallengeRun.Unlocked(mode);
         string title=won ? mode switch
         {
             ChallengeMode.Rescue => L("All ghosts safe!","Đã cứu đủ ma!"),
             ChallengeMode.Precision => L("Six stars!","Đủ 6 sao!"),
+            ChallengeMode.ClearAll or ChallengeMode.TimeAttack => L("Board clear!","Đã dọn sạch!"),
             _ => L("Boss defeated!","Hạ trùm!")
-        } : L("Out of shots","Hết lượt bắn");
+        } : ChallengeRun.Failure switch
+        {
+            "time" => L("Time’s up!","Hết giờ!"),
+            "line" => L("Line crossed","Chạm vạch đỏ"),
+            _ => L("Out of shots","Hết lượt bắn")
+        };
         Modal(title);
         if (won)
         {
@@ -206,7 +215,7 @@ public sealed partial class VillageScreen
         }
         Label(dialog,ModeProgress(),0,31,38,572,Mint);
         Label(dialog,L("Score ","Điểm ")+points.ToString("N0")+"   •   "+L("Shots used ","Đã bắn ")+game.Session.Sequence,0,-39,30,580);
-        string record=endless ? L("Best  ","Kỷ lục  ")+Progress.Current.endlessScore :
+        string record=ChallengeRun.Survival ? L("Best  ","Kỷ lục  ")+Progress.Current.survivalScore : endless ? L("Best  ","Kỷ lục  ")+Progress.Current.endlessScore :
             L("Best medals  ","Kỷ lục huy chương  ")+Progress.Current.modeStars[Profile.Slot(mode,wave)]+"/3";
         if (ChallengeRun.Award>0) record+="   +"+ChallengeRun.Award+L(" coins"," xu");
         Label(dialog,ChallengeRun.RecordFailed ? L("Record not saved","Chưa lưu kỷ lục") : record,0,-106,28,578,Gold);

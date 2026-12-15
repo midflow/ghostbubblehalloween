@@ -15,6 +15,26 @@ public static class SpecialDisplay
         return new StageRules(Value("COVERS"), Value("GOALS"));
     }
 
+    public static void Rune(ball bubble, BoardRune kind)
+    {
+        var sprite = VillageArt.Load(kind switch
+        {
+            BoardRune.Bomb => "special_pumpkin_bomb",
+            BoardRune.Line => "special_witch_rocket",
+            BoardRune.Prism => VillageArt.Special(SpecialKind.Rainbow),
+            _ => "star_gold"
+        });
+        if (!sprite) return;
+        var renderer = new GameObject(kind.ToString()).AddComponent<SpriteRenderer>();
+        renderer.transform.SetParent(bubble.transform,false);
+        renderer.transform.localPosition = new Vector3(.07f,.04f,-.1f);
+        var source = bubble.GetComponent<SpriteRenderer>();
+        renderer.sprite = sprite;
+        renderer.sortingLayerID = source.sortingLayerID;
+        renderer.sortingOrder = source.sortingOrder+4;
+        renderer.transform.localScale = Vector3.one*(.41f/sprite.bounds.size.x);
+    }
+
     public static void MarkTarget(ball bubble)
     {
         var star = VillageArt.Load("star_gold");
@@ -110,11 +130,12 @@ public static class SpecialDisplay
     }
 
     public static void Cast(List<GameObject> cells, int impact, IReadOnlyCollection<int> hits,
-                            int axis, SpecialKind first, SpecialKind second)
+                            int axis, SpecialKind first, SpecialKind second, SpriteRenderer source=null)
     {
         if (PlayerPrefs.GetInt("ReducedMotion", 0) != 0) return;
         var origin = cells[impact].transform.position;
-        var source = cells[impact].GetComponent<Grid>().Busy.GetComponent<SpriteRenderer>();
+        if (!source) source = cells[impact].GetComponent<Grid>().Busy?.GetComponent<SpriteRenderer>();
+        if (!source) return;
         var material = source.sharedMaterial;
         if (first == SpecialKind.Rocket || second == SpecialKind.Rocket)
         {

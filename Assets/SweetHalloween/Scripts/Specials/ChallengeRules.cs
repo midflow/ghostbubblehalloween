@@ -1,6 +1,6 @@
 using System;
 
-public enum ChallengeMode { None, Rescue, Precision, Boss, Endless }
+public enum ChallengeMode { None, Rescue, Precision, Boss, Endless, TimeAttack, ClearAll, Survival }
 
 public sealed class ChallengeRules
 {
@@ -9,7 +9,8 @@ public sealed class ChallengeRules
     static System.Collections.Generic.Dictionary<(ChallengeMode,int),string[]> LoadBoards()
     {
         var boards = new System.Collections.Generic.Dictionary<(ChallengeMode,int),string[]>();
-        foreach (var line in UnityEngine.Resources.Load<UnityEngine.TextAsset>("ModeBoards").text.Split('\n'))
+        foreach (var line in (UnityEngine.Resources.Load<UnityEngine.TextAsset>("ModeBoards").text+"\n"+
+            UnityEngine.Resources.Load<UnityEngine.TextAsset>("PressureStages").text).Split('\n'))
         {
             if (string.IsNullOrWhiteSpace(line)) continue;
             var fields = line.Trim().Split(' ');
@@ -20,13 +21,26 @@ public sealed class ChallengeRules
                 throw new FormatException("Invalid challenge board " + line);
             boards.Add((mode,stage),fields);
         }
-        if (boards.Count!=105) throw new FormatException("Incomplete challenge catalogue");
+        if (boards.Count!=145) throw new FormatException("Incomplete challenge catalogue");
         return boards;
     }
     public readonly string Cells;
+    public readonly int Seconds;
+    public readonly string Runes;
+    public static int Template(int row,int column) =>
+        Math.Max(0, Boards[(ChallengeMode.Endless,1+row%30)][4][column]-'0');
+    public int DropEvery => Mode switch
+    {
+        ChallengeMode.Boss => Enraged ? 1 : 2,
+        ChallengeMode.Rescue when Wave>=8 => 2,
+        ChallengeMode.ClearAll when Wave>=13 => 3,
+        _ => 0
+    };
     public static int Count(ChallengeMode mode) => mode switch
     {
         ChallengeMode.Boss => 15,
+        ChallengeMode.ClearAll or ChallengeMode.TimeAttack => 20,
+        ChallengeMode.Survival => 1,
         ChallengeMode.Rescue or ChallengeMode.Precision or ChallengeMode.Endless => 30,
         _ => 0
     };
@@ -45,11 +59,14 @@ public sealed class ChallengeRules
         ChallengeMode.Rescue => rescuePar[Wave-1],
         ChallengeMode.Precision => precisionPar[Wave-1],
         ChallengeMode.Boss => bossPar[Wave-1],
+        ChallengeMode.TimeAttack => 7+Wave/3,
+        ChallengeMode.ClearAll => Shots-4,
         _ => Shots
     };
 
     public int Medal(int used,bool won)
     {
+        if (Mode==ChallengeMode.Survival || (!won && used==0)) return 0;
         if (used < 1 || used > Shots) throw new ArgumentOutOfRangeException(nameof(used));
         if (!won || Mode==ChallengeMode.Endless) return 0;
         return used<=Par ? 3 : used<=Par+2 ? 2 : 1;
@@ -78,7 +95,7 @@ public sealed class ChallengeRules
             throw new ArgumentOutOfRangeException(nameof(wave));
         Mode = mode;
         Wave = wave;
-        var fields = Boards[(mode,1+(wave-1)%Count(mode))];
+        var fields = Boards[(mode==ChallengeMode.Survival ? ChallengeMode.Endless : mode,1+(wave-1)%Count(mode))];
         Level = int.Parse(fields[2]);
         Cells = fields[4].Replace("/", "");
         var anchors = fields[3].Split(',');
@@ -90,6 +107,18 @@ public sealed class ChallengeRules
         }
         switch (mode)
         {
+            case ChallengeMode.Survival:
+                Shots = 15;
+                Runes = "Bomb,Line";
+                Stage = new StageRules("", "ClearBubbles:12");
+                break;
+            case ChallengeMode.TimeAttack:
+            case ChallengeMode.ClearAll:
+                Runes = fields[3];
+                Seconds = mode==ChallengeMode.TimeAttack ? 65-wave : 0;
+                Shots = Seconds>0 ? 120 : 10+wave/2;
+                Stage = new StageRules("", "ClearBubbles:"+Cells.Replace(".", "").Length);
+                break;
             case ChallengeMode.Rescue:
                 Shots = 15;
                 Stage = new StageRules($"{anchors[0]}:Web,{anchors[2]}:Web,{anchors[1]}:Web", "RescueGhosts:3");

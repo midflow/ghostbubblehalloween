@@ -5,6 +5,123 @@ using UnityEngine;
 // Scene-owned binding. Transforms can move or rotate without changing adjacency.
 public sealed class BoardView
 {
+    readonly SortedDictionary<int,BoardRune> runes = new();
+    readonly Queue<(int cell,BoardRune kind,int color,SpriteRenderer source)> chain = new();
+    public int Occupied { get; private set; }
+    public float DangerY => mainscript.Instance.boxCatapult.transform.position.y + 1.32f;
+    public bool Danger
+    {
+        get
+        {
+            for (int i=Model.Count-1;i>=0;i--)
+                if (views[i]) return squares[i].transform.position.y-.32f <= DangerY;
+            return false;
+        }
+    }
+
+    void Mark(int cell,BoardRune kind)
+    {
+        if (!views[cell] || runes.ContainsKey(cell)) return;
+        runes.Add(cell,kind);
+        SpecialDisplay.Rune(views[cell],kind);
+    }
+
+    public void InstallRunes(string spec)
+    {
+        if (string.IsNullOrEmpty(spec)) return;
+        var ids = new List<int>();
+        for (int i=0;i<Model.Count;i++) if (views[i]) ids.Add(i);
+        var items = spec.Split(',');
+        for (int n=0;n<items.Length;n++)
+        {
+            int id = ids[ids.Count-1-(n+1)*ids.Count/(items.Length+1)];
+            BoardRune kind = (BoardRune)Enum.Parse(typeof(BoardRune),items[n]);
+            if (kind is BoardRune.Chain or BoardRune.Curse)
+                Replace(id, CoverRules.Encode(kind==BoardRune.Chain ? CoverKind.Lock : CoverKind.Curse, Model[id]));
+            else Mark(id,kind);
+        }
+    }
+
+    public int[] SaveRunes()
+    {
+        var data = new List<int>();
+        foreach (var item in runes) data.Add(item.Key*10+(int)item.Value);
+        return data.ToArray();
+    }
+
+    public void RestoreRunes(int[] data)
+    {
+        foreach (int value in data) Mark(value/10,(BoardRune)(value%10));
+    }
+
+    void ResolveRunes()
+    {
+        // Only actually popped cells enqueue. Removing the marker first bounds cascades by initial count.
+        int before = Stage.Removed;
+        while (chain.Count>0)
+        {
+            var (cell,kind,color,source) = chain.Dequeue();
+            if (kind==BoardRune.Clock) ChallengeRun.Pressure.Clock();
+            else
+            {
+                var hits = new List<int>();
+                if (kind==BoardRune.Bomb) hits.AddRange(Model.Neighbors(cell));
+                else for (int i=0;i<Model.Count;i++)
+                    if (views[i] && (kind==BoardRune.Line ? i/11==cell/11 : Model[i]==color)) hits.Add(i);
+                SpecialDisplay.Cast(squares,cell,hits,0,kind==BoardRune.Line ? SpecialKind.Rocket :
+                    kind==BoardRune.Prism ? SpecialKind.Rainbow : SpecialKind.Pumpkin,SpecialKind.None,source);
+                foreach (int id in hits) Damage(id,false,color,false);
+            }
+            Debug.Log($"GB_RUNE kind={kind} cell={cell} tick={ChallengeRun.Pressure.tick}");
+        }
+        if (Stage.Removed>before)
+            mainscript.Instance.PopupScore(GameSession.PopScore(Stage.Removed-before),squares[0].transform.position);
+    }
+
+    public bool Descend(GameplayPressure pressure,bool feed)
+    {
+        var game = mainscript.Instance;
+        var pivot = game.Balls.parent;
+        pressure.rows++;
+        pressure.drops++;
+        pivot.position += Vector3.down*.58f;
+        if (feed && pressure.drops==2)
+        {
+            for (int i=Model.Count-22;i<Model.Count;i++) if (views[i]) return false;
+            pivot.position += Vector3.up*1.16f;
+            pressure.drops=0;
+            for (int i=Model.Count-23;i>=0;i--)
+            {
+                if (!views[i]) continue;
+                int next=i+22;
+                int tile=Model[i];
+                Model.Remove(i);
+                if (!Model.Place(next,tile)) throw new InvalidOperationException("Pressure collision");
+                var view=views[i];
+                views[i]=null;
+                views[next]=view;
+                view.Cell=next;
+                view.isTarget=false;
+                view.transform.position=squares[next].transform.position;
+                squares[i].GetComponent<Grid>().Busy=null;
+                squares[next].GetComponent<Grid>().Busy=view.gameObject;
+                if (runes.TryGetValue(i,out var kind)) { runes.Remove(i); runes.Add(next,kind); }
+            }
+            for (int i=0;i<22;i++)
+            {
+                int row=pressure.rows-1-i/11;
+                int color=pressure.Color(row,i%11,ChallengeRules.Template(row,i%11));
+                var bubble=game.creatorBall.createBall(squares[i].transform.position,(BallColor)color,false,1).GetComponent<ball>();
+                Bind(i,bubble,color);
+            }
+            Mark(11+pressure.Wave%11,(BoardRune)(1+pressure.Wave%4));
+            game.GetColorsInGame();
+            game.SetColorsForNewBall();
+        }
+        Physics2D.SyncTransforms();
+        return !Danger;
+    }
+
     public readonly BoardEngine Model;
     readonly List<GameObject> squares;
     readonly ball[] views;
@@ -58,6 +175,7 @@ public sealed class BoardView
         var square = squares[cell].GetComponent<Grid>();
         if (bubble.Cell >= 0 || square.Busy != null || !Model.Place(cell, tile))
             throw new InvalidOperationException($"Invalid occupancy {cell}, tile {tile}");
+        Occupied++;
         views[cell] = bubble;
         bubble.Cell = cell;
         square.Busy = bubble.gameObject;
@@ -71,7 +189,7 @@ public sealed class BoardView
     {
         int cell = bubble.Cell;
         if (cell < 0 || views[cell] != bubble) return;
-        if (bubble.isTarget && LevelData.mode == ModeGame.Vertical)
+        if (!ChallengeRun.Expanded && bubble.isTarget && LevelData.mode == ModeGame.Vertical)
         {
             mainscript.Instance.TargetCounter1++;
             bubble.isTarget = false;
@@ -79,6 +197,12 @@ public sealed class BoardView
                 UnityEngine.Object.Instantiate(Resources.Load("Prefabs/TargetStar"), bubble.transform.position, Quaternion.identity);
         }
         NotifyRescue(Model[cell],cell);
+        Occupied--;
+        if (runes.TryGetValue(cell,out var rune))
+        {
+            runes.Remove(cell);
+            if (!detaching) chain.Enqueue((cell,rune,Model[cell]%10,bubble.GetComponent<SpriteRenderer>()));
+        }
         Stage.Remove(Model[cell]);
         Unlink(cell);
         Model.Remove(cell);
@@ -175,6 +299,13 @@ public sealed class BoardView
 
     public void Match(ball shot)
     {
+        if (ChallengeRun.Expanded)
+        {
+            var neighbors = Model.Neighbors(shot.Cell);
+            foreach (int id in neighbors)
+                if (CoverRules.Kind(Model[id])==CoverKind.Lock && Model[id]%10==Model[shot.Cell])
+                    Damage(id,false,Model[shot.Cell],true);
+        }
         Model.Match(shot.Cell, group);
         var game = mainscript.Instance;
         game.countOfPreparedToDestroy = group.Count;
@@ -201,8 +332,11 @@ public sealed class BoardView
         foreach (int cell in group) views[cell].Pop();
     }
 
+    bool detaching;
     public void Fall()
     {
+        if (chain.Count>0) ResolveRunes();
+        detaching = true;
         Model.Detached(LevelData.mode == ModeGame.Rounded, group);
         Fallen = group.Count;
         int bonus = 0;
@@ -212,6 +346,7 @@ public sealed class BoardView
             bonus += GameSession.DropScore(cell,game.ComboCount);
             views[cell].StartFall();
         }
+        detaching = false;
         if (bonus > 0) game.PopupScore(bonus,squares[group[0]].transform.position);
         // Snapshot before moving so one barrier cannot move twice during the same tick.
         group.Clear();
