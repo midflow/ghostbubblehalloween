@@ -35,6 +35,7 @@ def sample(path, budget, endless=False):
 
 def check(root):
     credits = []
+    reference = None
     for case in ('phone', 'phone-vi', 'tall-vi', 'tall'):
         shots, rewards = sample(root/case/'device.log', 25)
         require([s[8] for s in shots[:2]] == ['Rainbow', 'Pumpkin'] and
@@ -42,6 +43,11 @@ def check(root):
         require(len(rewards) == 1, case+' duplicate or absent victory')
         score, stars, coins, gems = map(int, rewards[0])
         require(score > 0 and stars == 3 and gems == 0, case+' rating or gems')
+        log=(root/case/'device.log').read_text(errors='replace')
+        series=re.findall(r'SCORE_STEP level=1 turn=(\d+) total=(\d+)',log)
+        require([n for n,_ in series]==['1','2','3'] and int(series[-1][1])==score,case+' late scoring')
+        if reference is None: reference=series
+        require(series==reference,case+' replay score changed')
         # Default first clear + three stars, optionally the daily challenge.
         require(coins in ((30, 65) if not credits else (0,)), case+' reward drift')
         credits.append(coins)

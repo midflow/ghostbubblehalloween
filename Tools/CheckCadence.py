@@ -27,6 +27,8 @@ def run(folder):
             observed = check(path,seed,fps,verify=True)
             require(observed == expected, f'{path} changed route or result')
             lines = path.read_text(errors='replace').splitlines()
+            from ScoreParity import trace
+            require(len(trace(lines))==len(expected),'score coverage')
             frames = [ORIGIN.fullmatch(s) for s in lines if s.startswith('WIN_AIM ')]
             shots = [s for s in lines if s.startswith('SHOT level=')]
             require(len(frames)==len(shots)==len(expected), 'Missing launch')
@@ -42,7 +44,7 @@ def run(folder):
                 require(all(abs(a-b) < .00011 for a,b in zip(coords,baseline)),
                         f'{path} level {frame[1]} turn {frame[2]} geometry {coords} vs {baseline}')
             # Include actual cast names and earned inventory, not just slot counts.
-            events = [s for s in lines if s.startswith(('WIN_AIM ', 'CONTACT_PLAN ', 'SHOT level=', 'WIN_STEP '))]
+            events = [s for s in lines if s.startswith(('WIN_AIM ', 'CONTACT_PLAN ', 'SCORE_STEP ', 'SHOT level=', 'WIN_STEP '))]
             if reference_events is None:
                 reference_events = events
             require(events == reference_events, f'{path} changed runtime events across cadences')

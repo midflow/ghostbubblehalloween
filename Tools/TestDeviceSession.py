@@ -14,6 +14,7 @@ with tempfile.TemporaryDirectory(dir='Builds') as tmp:
             (copy/name/path.name).write_bytes(path.read_bytes())
     check(copy)
     for file, marker, value in [
+        ('tall/device.log', 'SCORE_STEP level=1 turn=2 total=', 'SCORE_STEP level=1 turn=2 total=9'),
         ('phone-vi/device.log', 'coins=0', 'coins=65'),
         ('tall-vi/device.log', 'gems=0', 'gems=5'),
         ('tall/device.log', 'earned=Rainbow', 'earned=None'),
@@ -35,4 +36,4 @@ with tempfile.TemporaryDirectory(dir='Builds') as tmp:
             path.write_text(original)
             continue
         raise AssertionError(file)
-print('Rejected eight device log mutations including duplicate currency and missing wave transition.')
+print('Rejected nine device log mutations including duplicate currency and missing wave transition.')

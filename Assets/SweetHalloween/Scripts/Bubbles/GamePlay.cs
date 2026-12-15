@@ -163,7 +163,7 @@ public class GamePlay : MonoBehaviour {
             yield return new WaitForSeconds( 0.1f );
         }
         SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot( SoundBase.Instance.aplauds );
-        SaveBestResult();
+        // The score and rewards were committed once at the beginning of WinAction.
         PlayerPrefs.Save();
         GameObject.Find( "Canvas" ).transform.Find( "LevelCleared" ).gameObject.SetActive( false );
         GameObject.Find( "Canvas" ).transform.Find( "MenuComplete" ).gameObject.SetActive( true );

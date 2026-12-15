@@ -20,6 +20,10 @@ internal static class CoreChecks
             "41 legacy settled rail");
         Check(Mathf.Abs(15.5429f-12.18f*creatorBall.ScrollLimit(15.5429f-6.28f,-12.18f)-6.1254f)<.0001f,
             "32 legacy settled rail");
+        Check(GameSession.DropScore(0,0)==100 && GameSession.DropScore(12,1)==125 &&
+              GameSession.DropScore(9,6)==275 && GameSession.DropScore(2,3)==575 &&
+              GameSession.DropScore(5,6)==2075 && GameSession.DropScore(16,7)==2075 &&
+              GameSession.SpareScore(0)==0 && GameSession.SpareScore(2)==1300,"logical bonuses");
         var group = new List<int>();
         foreach (var hits in new[] { new[]{31,31,30}, new[]{180,180,169,169,169} })
         {

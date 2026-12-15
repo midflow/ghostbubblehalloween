@@ -32,7 +32,7 @@ public class Pot : MonoBehaviour {
         GameObject splash = (GameObject)Instantiate( splashPrefab, transform.position + Vector3.up * 0.9f + Vector3.left * 0.35f, Quaternion.identity );
         Destroy( splash, 2f );
 
-        mainscript.Instance.PopupScore( score * mainscript.doubleScore, transform.position + Vector3.up );
+        // Lane credit was settled before the falling animation.
     }
 
     IEnumerator SoundsCounter()

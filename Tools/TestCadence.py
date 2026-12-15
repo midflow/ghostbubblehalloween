@@ -19,6 +19,7 @@ with tempfile.TemporaryDirectory(dir='Builds') as tmp:
     path = folder/'s1729f60.log'
     original = path.read_text(errors='replace')
     for marker, replacement in [
+        ('SCORE_STEP level=41 turn=1 total=', 'SCORE_STEP level=41 turn=1 total=9'),
         ('rail=6.2769', 'rail=6.2488'),
         ('origin=(0.0300,', 'origin=(0.0400,'),
         ('WIN_STEP level=41 turn=9 31,0,','WIN_STEP level=41 turn=9 31,1,'),
@@ -39,4 +40,4 @@ with tempfile.TemporaryDirectory(dir='Builds') as tmp:
         except ValueError:
             continue
         raise AssertionError('Accepted '+marker)
-print('Rejected changed rail, origin, swap, contact, angle, cadence, budget, award and replanning.')
+print('Rejected changed score, rail, origin, swap, contact, angle, cadence, budget, award and replanning.')

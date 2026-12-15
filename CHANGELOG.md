@@ -53,3 +53,6 @@ Confirmed a second full replay pair, four Android campaign captures and four pra
 - Replaced shared challenge geometry with 105 independent board masks. Stable route IDs and save slots remain. Calibrated Precision pars, enlarged stage faces and retained the historical Rescue contact regression in a disposable host.
 - Measured 51 candidates over three seeds. Recorded paired-score medal samples, constrained-policy misses and full-policy routes. No change to shot limits or active campaign length.
 - Verified 102 holdout wins, all 16 Android interaction cases, 60 Endless waves and all 150 campaign pins. Ship the internal APK separately from the evidence ZIP.
+
+## PRODUCT-08 · deterministic scoring
+- Settle drop, combo and spare-shot credit from logical state. Save the winning result before presentation. Added cumulative score checks, draft cadence replay and negative tests. Recalibrated candidate medal thresholds after 306 paired wins.

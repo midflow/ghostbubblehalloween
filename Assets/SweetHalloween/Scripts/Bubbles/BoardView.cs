@@ -190,7 +190,14 @@ public sealed class BoardView
     {
         Model.Detached(LevelData.mode == ModeGame.Rounded, group);
         Fallen = group.Count;
-        foreach (int cell in group) views[cell].StartFall();
+        int bonus = 0;
+        var game = mainscript.Instance;
+        foreach (int cell in group)
+        {
+            bonus += GameSession.DropScore(cell,game.ComboCount);
+            views[cell].StartFall();
+        }
+        if (bonus > 0) game.PopupScore(bonus,squares[group[0]].transform.position);
         // Snapshot before moving so one barrier cannot move twice during the same tick.
         group.Clear();
         for (int id = 0; id < Model.Count; id++)

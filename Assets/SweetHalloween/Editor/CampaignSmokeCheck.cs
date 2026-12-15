@@ -926,7 +926,11 @@ internal static class CampaignSmokeCheck
             Require(game.LastAttachment % 11 < 6 && Vector2.Distance(predicted, snapped) < 0.67f,
                 $"incorrect rebound {game.LastAttachment} expected={predicted} snapped={snapped}");
         }
-        if (falling) Require(game.creatorBall.Board.Model[34] == 0, "detached cell remained");
+        if (falling)
+        {
+            Require(game.creatorBall.Board.Model[34] == 0, "detached cell remained");
+            Require(mainscript.Score == 575, "logical drop score");
+        }
         if (legacy) Require(game.LastAttachment / 11 >= 28, "incorrect long board contact");
         Require(game.creatorBall.Board.Model.Fingerprint() != initialBoard, "no attachment");
         Require(session.Phase == (win ? ShotPhase.Win : final ? ShotPhase.Lose : ShotPhase.Ready),

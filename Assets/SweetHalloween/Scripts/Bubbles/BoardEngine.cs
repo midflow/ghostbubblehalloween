@@ -155,5 +155,19 @@ public sealed class GameSession
     {
         if (Phase == ShotPhase.Lose) Phase = ShotPhase.Ready;
     }
+    // Resolve logical lanes before detaching views. Physics is presentation only.
+    public static int DropScore(int cell, int combo)
+    {
+        if (cell < 0 || combo < 0) throw new ArgumentOutOfRangeException();
+        int column = cell % BoardEngine.Width;
+        int cup = column switch { 0 or 1 or 9 or 10 => 100, 4 or 5 or 6 => 1000, _ => 500 };
+        int creature = 25 * Math.Min(combo, 3);
+        return cup * (combo >= 6 ? 2 : 1) + creature;
+    }
+
+    public const int SpareValue = 650;
+    public static int SpareScore(int remaining) => remaining < 0
+        ? throw new ArgumentOutOfRangeException(nameof(remaining)) : checked(SpareValue * remaining);
+
     public static int PopScore(int count) => checked(5 * count * (count + 1));
 }

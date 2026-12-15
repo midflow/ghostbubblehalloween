@@ -91,7 +91,7 @@ for case in ('phone','tall','phone-vi','tall-vi'):
     if (folder/'settings.png').exists():
         put('screenshots/'+case.replace('-vi','/vi')+'/settings.png',(folder/'settings.png').read_bytes(),'Android GBQA API 35 '+case)
     logs = (folder/'device.log').read_text(errors='replace').splitlines()
-    events = [line[line.index(tag):] for line in logs for tag in ('SHOT level=', 'VILLAGE_VICTORY level=', 'GB_TAP ', 'GB_BRIEF ', 'GB_OUTPUT ', 'GB_OPTIONS ') if tag in line]
+    events = [line[line.index(tag):] for line in logs for tag in ('SCORE_STEP ', 'SHOT level=', 'VILLAGE_VICTORY level=', 'GB_TAP ', 'GB_BRIEF ', 'GB_OUTPUT ', 'GB_OPTIONS ') if tag in line]
     events += [s.strip() for s in (folder/'memory.txt').read_text().splitlines() if 'TOTAL PSS:' in s]
     put('evidence/'+case+'.txt','\n'.join(events),'filtered logcat and dumpsys')
 practice = root/'practice'
@@ -111,7 +111,7 @@ if 'product' in sys.argv[2:]:
     put('evidence/variable/check.txt',result,'live Update delta samples and frozen route verification')
     for log in (root/'variable').glob('jitter-*.log'):
         lines = log.read_text(errors='replace').splitlines()
-        put('evidence/variable/'+log.stem+'.txt','\n'.join(s for s in lines if s.startswith(('PACING ','CONTACT_', 'WIN_', 'SHOT level=', 'CAMPAIGN_SMOKE result='))),'filtered Editor replay')
+        put('evidence/variable/'+log.stem+'.txt','\n'.join(s for s in lines if s.startswith(('PACING ','CONTACT_', 'WIN_', 'SCORE_STEP ', 'SHOT level=', 'CAMPAIGN_SMOKE result='))),'filtered Editor replay')
     result = subprocess.check_output([sys.executable,'-B','Tools/CheckProduct.py',root],text=True)
     put('evidence/product.txt',result,'Android callback verification')
     for case in ('phone','phone-vi','tall-vi','tall'):
@@ -217,7 +217,7 @@ if 'cadence' in sys.argv[2:]:
         for fps in (30,60,120):
             src = folder/f's{seed}f{fps}.log'
             events = [line for line in src.read_text(errors='replace').splitlines()
-                      if line.startswith(('CONTACT_', 'WIN_', 'SHOT level=', 'CAMPAIGN_SMOKE result='))]
+                      if line.startswith(('CONTACT_', 'WIN_', 'SCORE_STEP ', 'SHOT level=', 'CAMPAIGN_SMOKE result='))]
             put('evidence/cadence/'+src.stem+'.txt','exit '+src.with_suffix('.exit').read_text()+
                 '\n'.join(events),'filtered fixed-input replay '+runtime)
     baseline = folder/'before'
@@ -247,7 +247,7 @@ if 'contacts' in sys.argv[2:]:
     put('evidence/contacts/results.txt',summary,'revalidated during packaging')
     for src in sorted(folder.rglob('*.log')):
         lines = src.read_text(errors='replace').splitlines()
-        events = [line for line in lines if line.startswith(('CONTACT_', 'WIN_', 'SHOT level=', 'CAMPAIGN_SMOKE result='))]
+        events = [line for line in lines if line.startswith(('CONTACT_', 'WIN_', 'SCORE_STEP ', 'SHOT level=', 'CAMPAIGN_SMOKE result='))]
         code = src.with_suffix('.exit').read_text().strip()
         if code != '0' or not events:
             raise ValueError(src)
@@ -265,8 +265,10 @@ put('external_assets/INPUT.txt','GhostBubble_Consolidated_Handoff_v0.4.zip\n79a0
 apk_name=archive_name[:-4]+'.apk'
 external=dict(path=apk_name,bytes=len(apk),sha256=digest(apk),source=runtime,kind=apk_kind)
 if (root/'calibration').exists():
-    from CheckBalance import check as check_balance
-    put('evidence/balance-check.txt',check_balance(root/'calibration'),'independent route check')
+    from ScoreParity import compare
+    put('evidence/score-parity.txt',compare(root),'every frozen launch')
+    result=subprocess.check_output([sys.executable,'-B','Tools/TestScoreParity.py',root/'calibration'],text=True)
+    put('evidence/balance-check.txt',result,'independent route and score mutation checks')
     for file in (root/'calibration').rglob('*'):
         if file.is_file() and file.suffix in ('.csv','.txt','.exit'):
             put('evidence/calibration/'+file.relative_to(root/'calibration').as_posix(),

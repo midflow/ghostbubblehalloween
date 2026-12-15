@@ -125,22 +125,11 @@ public class ball : MonoBehaviour
     RaycastHit2D[] bugHits3;
     public bool falling;
     Animation character;
-    private int HitBug;
     private bool fireBall;
     private static int fireworks;
     private int fireBallLimit = 10;
     private bool launched;
     private bool animStarted;
-
-    public int HitBug1
-    {
-        get { return HitBug; }
-        set
-        {
-            if( value < 3 )
-                HitBug = value;
-        }
-    }
 
     // Use this for initialization
     void Start()

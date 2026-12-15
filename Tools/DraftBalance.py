@@ -23,13 +23,14 @@ def run(root, limited=False, holdout=False):
             routes=root/f'{seed}-{strategy}'
             routes.mkdir()
             wins=[]
+            expected={}
             for replay in (False,True):
                 levels=wins if replay else ids
                 log=root/f'{seed}-{strategy}-{int(replay)}.log'
                 flags=['-verifyWins','-winFolder',str(routes)] if replay else ['-seekWins','-strategy',str(strategy)]
                 rc=execute(host,log,'None',levels,['-campaignNoBoosts',*flags],seed)
                 rows=log.read_text(errors='replace').splitlines()
-                events=[s for s in rows if s.startswith(('DRAFT_SCORE ','WIN_RUN ','CONTACT_', 'SHOT level=', 'WIN_STEP ', 'CAMPAIGN_SMOKE result='))]
+                events=[s for s in rows if s.startswith(('SCORE_STEP ','DRAFT_SCORE ','WIN_RUN ','CONTACT_', 'SHOT level=', 'WIN_STEP ', 'CAMPAIGN_SMOKE result='))]
                 log.with_suffix('.txt').write_text('\n'.join(events)+'\n')
                 runs=[dict(k.split('=') for k in s.split()[1:]) for s in events if s.startswith('WIN_RUN ')]
                 scores=[int(s.split('score=')[1]) for s in events if s.startswith('DRAFT_SCORE ')]
@@ -43,10 +44,14 @@ def run(root, limited=False, holdout=False):
                     require(budget==int(spec['budget']) and r['verify']==str(replay),'budget or driver')
                     steps=[s.split()[-1] for s in events if s.startswith(f'WIN_STEP level={level} ')]
                     path=routes/f'{level:03}-{seed}.csv'
+                    points=[s for s in events if s.startswith(f'SCORE_STEP level={level} ')]
+                    require(len(points)==shots and points[-1].endswith(f' total={score}'),'missing score or late grant')
                     if replay:
+                        require(points==expected[level],f'score drift {level} {seed} {strategy}')
                         require(r['result']=='Win' and steps==path.read_text().splitlines(),'changed outcome')
                         continue
                     if r['result']=='Win':
+                        expected[level]=points
                         wins.append(level)
                         path.write_text('\n'.join(steps)+'\n')
                     else:

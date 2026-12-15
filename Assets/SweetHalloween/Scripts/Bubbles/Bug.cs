@@ -6,7 +6,7 @@ public class Bug : MonoBehaviour {
     Transform spiders;
     public Sprite[] textures;
     public int color;
-    int score = 25;
+
 	// Use this for initialization
 	void Start () {
         spiders = GameObject.Find( "Spiders" ).transform;
@@ -106,8 +106,7 @@ public class Bug : MonoBehaviour {
             StartCoroutine( SoundsCounter() );
             if( mainscript.Instance.bugSounds < 5)
                 SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot( SoundBase.Instance.bug );
-            col.collider.GetComponent<ball>().HitBug1++;
-            mainscript.Instance.PopupScore( col.collider.GetComponent<ball>().HitBug1 * score * (color +1), transform.position);
+            // Creature bonus depends on the resolved combo, never callback count.
             StartCoroutine( StartAnim( col.collider.transform.position ) );
             if( color == 2 )
             {SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot(SoundBase.Instance.combo[5]);

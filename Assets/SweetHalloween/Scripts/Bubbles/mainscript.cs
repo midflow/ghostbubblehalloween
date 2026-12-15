@@ -42,6 +42,8 @@ public class mainscript : MonoBehaviour {
 	float waitTime = 0f;
     private static int score;
 
+    public int SpareShots { get; private set; }
+
     public static int Score
     {
         get { return mainscript.score; }
@@ -278,6 +280,15 @@ public class mainscript : MonoBehaviour {
                 Specials.LastEarned != SpecialKind.None, Specials.LastSecond != SpecialKind.None);
             return board.Stage.Goals.Count == 0 ? done : complete;
         }, (int)LevelData.LimitAmount);
+        // Settle once before either save or the victory animation consumes the reserve.
+        if (Session.Phase == ShotPhase.Win && !ChallengeRun.Active)
+        {
+            SpareShots = (int)LevelData.LimitAmount;
+            Score = checked(Score + GameSession.SpareScore(SpareShots));
+        }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        Debug.Log($"SCORE_STEP level={currentLevel} turn={Session.Sequence} total={Score}");
+#endif
         if (Specials.LastEarned != SpecialKind.None || Specials.LastFirst != SpecialKind.None)
             SpecialDisplay.Feedback(Specials);
         if (ChallengeRun.Mode == ChallengeMode.Boss && Session.Phase == ShotPhase.Ready)
@@ -325,7 +336,8 @@ public class mainscript : MonoBehaviour {
 
     public void PopupScore(int value, Vector3 pos)
     {
-        Score += value;
+        if (Session.Phase is ShotPhase.Win or ShotPhase.Lose) return;
+        Score = checked(Score + value);
         if (scoreCanvas == null) scoreCanvas = GameObject.Find("CanvasScore").transform;
         GameObject poptxt = Instantiate( popupScore, pos, Quaternion.identity ) as GameObject;
         poptxt.transform.GetComponentInChildren<Text>().text = "" + value;

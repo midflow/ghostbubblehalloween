@@ -348,7 +348,10 @@ public sealed partial class VillageScreen
         for (int i=0;i<3;i++)
             Picture(dialog,i<stars?"star_gold":"star_empty",(i-1)*124,i==1?290:259,i==1?162:132);
         var dark = new Color(.16f,.035f,.24f);
-        Label(panel.transform,L("Score   ","Điểm   ")+points.ToString("N0"),0,43,43,563,dark,65,false);
+        Label(panel.transform,L("Score   ","Điểm   ")+points.ToString("N0"),0,game.SpareShots>0 ? 61 : 43,43,563,dark,58,false);
+        if (game.SpareShots>0)
+            Label(panel.transform,L("Includes spare shots  ","Gồm lượt dư  ")+game.SpareShots+" × "+GameSession.SpareValue,
+                0,17,26,530,dark,34,false);
         bool orbitMode = LevelData.mode == ModeGame.Rounded;
         Picture(panel.transform,orbitMode?"character_boo_happy":"star_gold",-207,-24,60);
         var goals = game.creatorBall.Board.Stage.Goals;

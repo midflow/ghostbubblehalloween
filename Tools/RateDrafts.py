@@ -36,8 +36,9 @@ def rate(full,limited,apply=False):
                 log=full/f'{seed}-{policy}-1.txt'
                 require(log.with_suffix('.exit').read_text().strip()=='0','replay failure')
                 replay=int(re.search(rf'^DRAFT_SCORE level={level} score=(\d+)$',log.read_text(),re.M)[1])
-                paired.append(min(int(row['score']),replay))
-        # Use the lower score of each pair. Aim for a reachable first medal
+                require(int(row['score'])==replay,'score drift')
+                paired.append(replay)
+        # Require identical scores in each pair. Aim for a reachable first medal
         # and two out of six full-policy runs reaching the top band.
         scores=sorted(paired)
         one=min(int(stage['star1']),scores[0])

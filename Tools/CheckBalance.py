@@ -16,6 +16,8 @@ def events(path,seed,policy,ids,verify):
     failed=any(x['result']!='Win' for x in runs)
     code=path.with_suffix('.exit').read_text().strip()
     require(code==str(int(failed)) and lines[-1]=='CAMPAIGN_SMOKE result='+code,'gate status')
+    from ScoreParity import trace
+    points=trace(lines)
     table={}
     for run in runs:
         level=int(run['level'])
@@ -35,7 +37,9 @@ def events(path,seed,policy,ids,verify):
                 require(int(values[0])%5==0 and values[1:3]==['0','0'],'restricted input')
         scores=[int(x.split('score=')[1]) for x in lines if x.startswith(f'DRAFT_SCORE level={level} ')]
         require(len(scores)==1,'score count')
-        table[level]=(steps,scores[0],run['result'],budget)
+        series=[s for s in points if s.startswith(f'SCORE_STEP level={level} ')]
+        require(len(series)==count and series[-1].endswith(f' total={scores[0]}'),'final score mismatch')
+        table[level]=(steps,scores[0],run['result'],budget,series)
     return table
 
 def check(root):
@@ -57,7 +61,7 @@ def check(root):
                 replay=events(folder/(key+'-1.txt'),seed,policy,wins,True)
                 bands=Counter()
                 for level in ids:
-                    steps,score,result,budget=found[level]
+                    steps,score,result,budget,series=found[level]
                     spec=drafts[level]
                     require(budget==int(spec['budget']),'changed budget')
                     rows=[r for r in summaries if (int(r['id']),int(r['seed']),int(r['policy']))==(level,seed,policy)]
@@ -66,9 +70,10 @@ def check(root):
                     if level not in replay:
                         require(result=='Lose' and len(steps)==budget,'incomplete loss')
                         continue
-                    actual,second,phase,limit=replay[level]
+                    actual,second,phase,limit,repeated=replay[level]
+                    require(repeated==series and second==score,f'score drift {level} {seed} {policy}')
                     require(actual==steps and phase=='Win' and limit==budget,'route drift')
-                    bands[sum(min(score,second)>=int(spec['star'+k]) for k in '123')]+=1
+                    bands[sum(score>=int(spec['star'+k]) for k in '123')]+=1
                 output.append(f'{directory} {key} replayed {len(wins)}/51, paired score bands {sorted(bands.items())}')
     return '\n'.join(output)
 
