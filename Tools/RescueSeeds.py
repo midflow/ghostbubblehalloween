@@ -1,5 +1,5 @@
 from ProbePractice import catalog as mode_ids
-"""Check the two additional standard seeds on Rescue 10. Precision stays at 1729."""
+"""Check the two additional standard seeds on Rescue 10. PracticeSeeds covers Precision separately."""
 from VerifyPractice import execute,collect,require
 from pathlib import Path
 import sys,re

@@ -13,7 +13,7 @@ def run(root):
     summary = []
     passed = True
     for seed in (42,2026):
-        for mode, levels in [('Rescue',ids),('Boss',ids[:15])]:
+        for mode, levels in [('Rescue',ids),('Boss',ids[:15]),('Precision',ids)]:
             routes = {}
             key = f'{mode}-{seed}'
             for strategy in (0,3,6):

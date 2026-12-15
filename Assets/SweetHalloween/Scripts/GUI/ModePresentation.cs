@@ -64,6 +64,8 @@ public sealed partial class VillageScreen
             Picture(dialog,ModeIcon(),0,213,172);
             Label(dialog,MedalGoal(),0,93,31,570,Mint);
         }
+        if (ChallengeRun.Tactics!=null)
+            Label(dialog,TacticStatus()+"   •   "+L("Route ","Nhánh ")+(ChallengeRun.Tactics.Variant+1),0,312,31,533,Gold);
         Label(dialog,ModeProgress()+"   •   "+shots.text,0,18,32,581,Gold);
         Label(dialog,Mechanic(),0,-117,31,570,Cream,192).textWrappingMode=TextWrappingModes.Normal;
     }
@@ -189,6 +191,8 @@ public sealed partial class VillageScreen
             _ => L("Boss defeated!","Hạ trùm!")
         } : ChallengeRun.Failure switch
         {
+            "bank" => L("Wrong wall","Sai hướng dội"),
+            "fuse" => L("Flame out","Tắt lửa"),
             "time" => L("Time’s up!","Hết giờ!"),
             "line" => L("Line crossed","Chạm vạch đỏ"),
             _ => L("Out of shots","Hết lượt bắn")
@@ -213,7 +217,7 @@ public sealed partial class VillageScreen
             Picture(dialog,ModeIcon(),0,253,154);
             Label(dialog,endless ? L("Wave ","Đợt ")+wave : MedalGoal(),0,125,32,546,Gold);
         }
-        Label(dialog,ModeProgress(),0,31,38,572,Mint);
+        Label(dialog,ModeProgress()+(mode==ChallengeMode.Boss ? "  "+TacticStatus() : ""),0,31,38,572,Mint);
         Label(dialog,L("Score ","Điểm ")+points.ToString("N0")+"   •   "+L("Shots used ","Đã bắn ")+game.Session.Sequence,0,-39,30,580);
         string record=ChallengeRun.Survival ? L("Best  ","Kỷ lục  ")+Progress.Current.survivalScore : endless ? L("Best  ","Kỷ lục  ")+Progress.Current.endlessScore :
             L("Best medals  ","Kỷ lục huy chương  ")+Progress.Current.modeStars[Profile.Slot(mode,wave)]+"/3";

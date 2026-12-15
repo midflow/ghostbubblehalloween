@@ -467,6 +467,8 @@ public class ball : MonoBehaviour
         if (launched && setTarget && coll.collider.gameObject.layer == LayerMask.NameToLayer("Border"))
         {
             mainscript.Instance.BankShot = true;
+            if (mainscript.Instance.FirstWall==0 && DrawLine.Reflects(coll.collider))
+                mainscript.Instance.FirstWall = transform.position.x < 0 ? -1 : 1;
 #if UNITY_EDITOR
             if (DrawLine.Reflects(coll.collider)) mainscript.Instance.ReplayWallContacts++;
 #endif

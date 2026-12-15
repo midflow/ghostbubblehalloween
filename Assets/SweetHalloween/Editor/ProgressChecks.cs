@@ -19,6 +19,23 @@ public static class ProgressChecks
 #endif
         var legacy = JsonUtility.FromJson<Checkpoint>("{\"level\":13,\"shots\":7,\"score\":3200}");
         Check(legacy.layoutVersion == 0 && legacy.starVersion == 0 && legacy.shots == 7 && legacy.score == 3200, "missing version preserves old attempt");
+        Check(legacy.cupCount==0 && legacy.cupSide==0,"legacy cup");
+        var orbit=new CampaignCup(90,true);
+        for (int i=1;i<=3;i++) orbit.Shot(i,i%2==1?1:-1,0,0);
+        legacy.cupSide=orbit.Side;
+        legacy.cupCount=orbit.Count;
+        var carried=JsonUtility.FromJson<Checkpoint>(JsonUtility.ToJson(legacy));
+        orbit=new CampaignCup(90,true,carried.cupCount,carried.cupSide);
+        for (int i=4;i<=6;i++) orbit.Shot(i,i%2==1?1:-1,0,0);
+        Check(orbit.Earned,"alternation after restore");
+        var classic=new CampaignCup(10,false);
+        classic.Shot(4,1,0,2);
+        Check(!classic.Earned,"late pair");
+        classic.Shot(3,1,0,2);
+        Check(classic.Earned,"last pair");
+        var cups=new Profile {cupMask=CampaignCup.Bit(5)};
+        cups.MergeRecords(new Profile {cupMask=CampaignCup.Bit(95)});
+        Check(ProfileStore.Decode(ProfileStore.Encode(cups),"guest").cupMask==262145,"cup persistence");
         legacy.layoutVersion = LevelData.CurrentLayoutVersion;
         Check(JsonUtility.FromJson<Checkpoint>(JsonUtility.ToJson(legacy)).layoutVersion == 1, "layout resume");
         // All six complete chapters and the campaign have already paid.

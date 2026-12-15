@@ -208,6 +208,7 @@ public class mainscript : MonoBehaviour {
     public readonly GameSession Session = new();
     public readonly SpecialInventory Specials = new();
     internal bool BankShot;
+    public int FirstWall { get; internal set; }
 #if UNITY_EDITOR
     public int ReplayWallContacts { get; internal set; }
 #endif
@@ -223,6 +224,8 @@ public class mainscript : MonoBehaviour {
 
     float shotDeadline;
     int shotColor;
+    public CampaignCup Cup { get; internal set; }
+    int launchSide;
     Vector2 shotAim;
     int attachment;
     public int LastAttachment => attachment;
@@ -233,6 +236,7 @@ public class mainscript : MonoBehaviour {
         if (ChallengeRun.Pressure?.Expired==true || GamePlay.Instance.GameStatus != GameState.Playing || Grid.waitForAnim || StopControl ||
             creatorBall.Moving || boxCatapult.GetComponent<Grid>().Busy != bubble.gameObject ||
             !Session.Launch((int)LevelData.LimitAmount)) return false;
+        FirstWall = 0;
         BankShot = false;
 #if UNITY_EDITOR
         ReplayWallContacts = 0;
@@ -244,6 +248,7 @@ public class mainscript : MonoBehaviour {
         boxCatapult.GetComponent<Grid>().Busy = null;
         shotColor = (int)bubble.GetComponent<ColorBallScript>().mainColor;
         shotAim = aim;
+        launchSide = System.Math.Sign(aim.x-bubble.transform.position.x);
         attachment = -1;
         before = creatorBall.Board.Model.Fingerprint();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -285,6 +290,12 @@ public class mainscript : MonoBehaviour {
             return ChallengeRun.Objective(board.Stage.Goals.Count == 0 ? done : complete,board);
         }, (int)LevelData.LimitAmount);
         ChallengeRun.Boundary(this,true);
+        Cup?.Shot(Session.Sequence,launchSide,FirstWall,
+            Specials.LastSecond!=SpecialKind.None ? 2 : Specials.LastFirst!=SpecialKind.None ? 1 : 0);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (Cup!=null && Session.Phase==ShotPhase.Win)
+            Debug.Log($"GB_CUP level={currentLevel} count={Cup.Count} target={Cup.Target} earned={Cup.Earned}");
+#endif
         // Settle once before either save or the victory animation consumes the reserve.
         if (Session.Phase == ShotPhase.Win && !ChallengeRun.Active)
         {

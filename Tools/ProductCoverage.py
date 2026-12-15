@@ -42,7 +42,7 @@ def generate(root, dest):
                 result.append([mode,i,level,budget,'runtime','','','','live wave',1729,shots])
             continue
         logs = [folder/(mode+'-replay.txt')]
-        if mode in ('Rescue','Boss'): logs.extend(sorted((directory/'extra-seeds').glob(mode+'-*-replay.txt')))
+        logs.extend(sorted((directory/'extra-seeds').glob(mode+'-*-replay.txt')))
         proofs = {}
         for path in logs:
             text = path.read_text()
@@ -52,6 +52,7 @@ def generate(root, dest):
                 proofs.setdefault((stage,level),[]).append((seed,shots))
         for stage,level in re.findall(rf'^PRACTICE mode={mode} stage=(\d+) level=(\d+)',(directory/(mode+'.txt')).read_text(),re.M):
             cases = proofs.get((stage,level),[])
+            require(sorted(seed for seed,_ in cases)==['1729','2026','42'],(mode,stage,cases))
             result.append([mode,stage,level,12 if mode=='Precision' else 15,'runtime','','','',
                            'replayed' if cases else 'UNPROVEN','/'.join(k for k,_ in cases),'/'.join(v for _,v in cases)])
     require(len(result)==255 and len({(r[0],r[1]) for r in result})==255,'incomplete catalogue')

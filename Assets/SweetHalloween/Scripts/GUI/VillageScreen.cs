@@ -332,7 +332,14 @@ public sealed partial class VillageScreen : MonoBehaviour
         Label(dialog,(offset+1)+" – "+Math.Min(offset+10,count)+" / "+count,0,-228,30,300);
         ActionButton(dialog,"›",225,-228,102,()=>ChooseStage(mode,title,offset+11),enabled:offset+10<max);
         var selected = new ChallengeRules(mode,stage);
-        Label(dialog,mode==ChallengeMode.TimeAttack ? selected.Seconds+L(" seconds • Clear the board"," giây • Dọn sạch bàn") : selected.Shots+L(" shots • 3 medals in "," lượt • 3 huy chương trong ")+selected.Par+
+        string tactic=ModeTactics.Enabled(mode,stage) ? mode switch
+        {
+            ChallengeMode.Rescue => L("Rescue before the flame goes out","Cứu ma trước khi lửa tắt"),
+            ChallengeMode.Precision => L("Alternate wall banks","Dội tường luân phiên"),
+            _ => L("Shatter armor and defeat the boss","Phá giáp và hạ trùm")
+        } : "";
+        if (tactic!="") tactic=(stage%5==0 ? L("Hard • ","Khó • ") : "")+tactic;
+        Label(dialog,tactic!="" ? tactic : mode==ChallengeMode.TimeAttack ? selected.Seconds+L(" seconds • Clear the board"," giây • Dọn sạch bàn") : selected.Shots+L(" shots • 3 medals in "," lượt • 3 huy chương trong ")+selected.Par+
             L(" shots"," lượt"),0,-316,25,555,Gold);
         ActionButton(dialog,L("Back","Quay lại"),0,-410,350,Modes);
     }
@@ -391,6 +398,8 @@ public sealed partial class VillageScreen : MonoBehaviour
                 continue;
             }
             if (!complete) tile.image.sprite = VillageArt.Load("level_tile_available_purple");
+            if ((Progress.Current.cupMask & CampaignCup.Bit(n))!=0)
+                Picture(tile.transform,"score_cup_pumpkin",52,42,47);
             int stars = Stars(n);
             for (int j=0;j<3;j++)
                 Picture(tile.transform,j<stars?"star_gold":"star_empty",(j-1)*36,-32,37);

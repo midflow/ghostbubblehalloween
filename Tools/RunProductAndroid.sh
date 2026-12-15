@@ -55,5 +55,8 @@ fi
 if [[ -d "$base/mode-study" ]]; then
     python3 -B Tools/ModeWins.py "$base" Rescue Rescue-repeat Precision Boss | tee "$base/mode-wins.txt"
 fi
+if [[ -d "$base/tactics" ]]; then
+    python3 -B Tools/TacticsTouch.py "$base"
+fi
 deviceqa emu kill
 wait "$pid"

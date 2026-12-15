@@ -7,6 +7,8 @@ public static class ChallengeRun
 {
     static ChallengeRules rules;
     static int carriedScore;
+    public static ModeTactics Tactics { get; private set; }
+    public static int NextWall => Tactics?.Wall(mainscript.Instance.Session.Sequence+1) ?? 0;
     public static GameplayPressure Pressure { get; private set; }
     public static GhostBubble.Checkpoint Resume { get; private set; }
     public static bool Expanded => Mode is ChallengeMode.Survival or ChallengeMode.TimeAttack or ChallengeMode.ClearAll;
@@ -22,6 +24,11 @@ public static class ChallengeRun
     public static void InstallPressure(BoardView board)
     {
         if (!Active) return;
+        if (ModeTactics.Enabled(Mode,Wave))
+        {
+            Tactics = new ModeTactics(Mode,Wave,LevelData.AttemptSeed);
+            board.InstallTactics(Tactics);
+        }
         Pressure = Resume?.pressure ?? new GameplayPressure(rules.Seconds, Survival, LevelData.AttemptSeed);
         if (Resume==null) board.InstallRunes(rules.Runes);
         else board.RestoreRunes(Pressure.runes);
@@ -30,6 +37,17 @@ public static class ChallengeRun
     public static bool Objective(bool complete, BoardView board)
     {
         if (!Active) return complete;
+        if (Tactics!=null)
+        {
+            var game=mainscript.Instance;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            Debug.Log($"GB_TACTIC mode={Mode} stage={Wave} turn={game.Session.Sequence} route={Tactics.Variant+1} required={Tactics.Wall(game.Session.Sequence)} wall={game.FirstWall} fuse={Tactics.Fuse} armor={board.Armor}");
+#endif
+            Failure=Tactics.Settle(game.Session.Sequence,game.FirstWall,Progress,complete,
+                board.Stage.Broken,board.Armor,game.Specials.LastSecond!=SpecialKind.None);
+            if (Failure!=null) return false;
+            if (Mode==ChallengeMode.Boss && Tactics.Armor>0) return false;
+        }
         if (Survival) return false;
         if (Expanded) return board.Occupied==0;
         return complete;
@@ -67,7 +85,7 @@ public static class ChallengeRun
     public static int Wave => Survival ? Pressure?.Wave ?? 1 : StageId;
     internal static string Cells => rules.Cells;
     public static int Par => rules.Par;
-    public static int ShieldPeriod => rules.ShieldPeriod;
+    public static int ShieldPeriod => Tactics?.Pulse(Enraged) ?? rules.ShieldPeriod;
     public static bool Enraged => rules.Enraged;
     public static int Level => rules.Level;
     public static int TotalScore => carriedScore + mainscript.Score;
@@ -82,6 +100,7 @@ public static class ChallengeRun
     {
         rules = null;
         Pressure = null;
+        Tactics = null;
         Resume = null;
         Failure = null;
         carriedScore = 0;

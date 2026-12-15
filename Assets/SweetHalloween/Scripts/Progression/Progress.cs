@@ -210,6 +210,9 @@ namespace GhostBubble
             try
             {
                 profile.Record(level, score, stars, (int)LevelData.mode, Today, LevelData.CampaignLength, config, award);
+                var game=mainscript.Instance;
+                if (game && game.currentLevel==level && game.Cup?.Earned==true && game.Session.Phase==ShotPhase.Win)
+                    profile.cupMask |= CampaignCup.Bit(level);
             }
             catch (OverflowException)
             {
@@ -329,6 +332,7 @@ namespace GhostBubble
                 targets = game.TargetCounter1, cells = new int[model.Count],
                 rotation = LevelData.mode == ModeGame.Rounded && LockLevelRounded.Instance
                     ? LockLevelRounded.Instance.Destination : game.Balls.parent.eulerAngles.z, seed = LevelData.AttemptSeed,
+                cupCount = game.Cup?.Count ?? 0, cupSide = game.Cup?.Side ?? 0,
                 cursor = LevelData.ShotDraws, opening = game.creatorBall.OpeningIndex,
                 sequence = game.Session.Sequence, combo = game.ComboCount, starVersion = LevelData.StarVersion,
                 layoutVersion = LevelData.LayoutVersion,

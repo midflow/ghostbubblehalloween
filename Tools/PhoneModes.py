@@ -1,7 +1,7 @@
 """Generate touch-test routes at the emulator's portrait layout instead of the Editor default."""
 from pathlib import Path
 import sys,re
-from ProbePractice import prepare,inject,require
+from ProbePractice import prepare,inject,require,catalog
 from VerifyPractice import execute
 
 def run(folder):
@@ -16,5 +16,10 @@ def run(folder):
         origin=re.search(r'WIN_AIM level=1 turn=1 origin=\((.*)\) rail=',text)
         require(code==0 and origin and 'result=Win' in text and 'Exception:' not in text,mode)
         print(mode,origin[1],flush=True)
+
+    if (folder.parent/'tactics').is_dir():
+        log=folder/'banks.log'
+        code=execute(host,log,'Precision',catalog(host)[:5],['-seekWins','-campaignNoBoosts'])
+        require(code==0 and log.read_text(errors='replace').count('PRACTICE mode=Precision')==5,'bank inputs')
 
 if __name__=='__main__': run(Path(sys.argv[1]).resolve())

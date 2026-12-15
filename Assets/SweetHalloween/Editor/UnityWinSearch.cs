@@ -77,6 +77,9 @@ internal static class UnityWinSearch
             {
                 int mask = Math.Max(0,action-1);
                 int swap = action==1 ? 1 : 0;
+                int wall = ChallengeRun.NextWall;
+                if (wall!=0 && (Math.Sign(angle)!=wall || (mask==0 ? banks : paths[n].specialBanks)<1))
+                    continue;
                 if (swap==1 && Color(loaded)==Color(reserve)) continue;
                 group.Clear();
                 if (mask==0)
@@ -98,6 +101,14 @@ internal static class UnityWinSearch
                     if (drop.Count==0 && Seen.Contains(board.Fingerprint())) value -= 10;
                     int rescued = group.Count(targets.Contains)+drop.Count(targets.Contains);
                     value += group.Count + drop.Count + 9*rescued;
+                    if (ChallengeRun.Tactics!=null && ChallengeRun.Mode is ChallengeMode.Rescue or ChallengeMode.Boss)
+                    {
+                        foreach (int index in drop)
+                            if (CoverRules.Kind(source[index])!=CoverKind.None) value+=15;
+                        foreach (int index in group)
+                            foreach (int near in source.Neighbors(index))
+                                if (CoverRules.Kind(source[near])!=CoverKind.None) value+=4;
+                    }
                     if (game.TargetCounter1+rescued>=6) value += 10000;
                     if (mask==0 && (slots[0]==0 || slots[1]==0))
                     {

@@ -12,6 +12,7 @@ public static class SpecialChecks
     public static void Run()
     {
         CheckPressure();
+        CheckTactics();
         CheckInventory();
         CheckStage();
         CheckChallenges();
@@ -60,6 +61,39 @@ public static class SpecialChecks
         }
         Check(before == board.Fingerprint() && pairs == 21, "immutable plan");
         Debug.Log("SPECIAL_CHECKS passed 6 singles, 21 pairs, inventory, obstacles, objectives, checkpoint, 4 challenge rules");
+    }
+
+    static void CheckTactics()
+    {
+        Check(!ModeTactics.Enabled(ChallengeMode.Rescue,3) && ModeTactics.Enabled(ChallengeMode.Boss,3),"intro gate");
+        int last=0;
+        for (int i=0;i<32;i++)
+        {
+            int seed=ModeTactics.DrawSeed(ChallengeMode.Precision,5);
+            Check(seed!=last && seed is 42 or 1729 or 2026,"bounded routes");
+            last=seed;
+            var p=new ModeTactics(ChallengeMode.Precision,5,seed);
+            Check(p.Wall(1)!=0 && p.Wall(2)==0 && p.Wall(3)==-p.Wall(1),"bank cadence");
+            Check(p.Settle(1,0,6,true)=="bank","elite rejects illegal finish");
+        }
+        var training=new ModeTactics(ChallengeMode.Precision,4,42);
+        Check(training.Settle(1,0,0,false)==null && training.Settle(4,0,0,false)=="bank","second slip");
+        var rescue=new ModeTactics(ChallengeMode.Rescue,5,1729);
+        for (int i=1;i<5;i++) Check(rescue.Settle(i,0,0,false)==null,"early fuse");
+        Check(rescue.Fuse==1 && rescue.Settle(5,0,1,false)==null && rescue.Fuse==5,"last moment rescue");
+        for (int i=6;i<10;i++) rescue.Settle(i,0,1,false);
+        Check(rescue.Settle(10,0,1,false)=="fuse","same rescue cannot refill");
+        var knot=new ModeTactics(ChallengeMode.Rescue,15,1729);
+        knot.CutSilk();
+        knot.CutSilk();
+        Check(knot.Settle(1,0,0,false)==null && knot.Fuse==5,"silk cannot bank turns");
+        var boss=new ModeTactics(ChallengeMode.Boss,6,1729);
+        boss.Settle(1,0,0,false,1,2);
+        Check(boss.Countered && boss.Armor==2 && boss.Pulse(false)==3 && boss.Pulse(true)==2,"armor response");
+        boss.Settle(2,0,0,false,1,2);
+        Check(!boss.Countered,"single counter");
+        boss.Settle(3,0,0,false,1,2,true);
+        Check(boss.Countered,"pair parry");
     }
 
     static void CheckChallenges()

@@ -50,9 +50,9 @@ public sealed class ChallengeRules
     public StageGoal Goal => Stage.Goals[0];
 
     // Par is a medal threshold, never extra ammunition.
-    static readonly int[] rescuePar = { 5,5,5,5,5,4,2,3,3,4,6,3,4,5,6,3,5,5,4,4,5,3,3,5,3,3,4,3,6,6 };
-    static readonly int[] precisionPar = { 4,4,6,3,4,2,3,3,5,2,4,3,3,3,4,5,2,7,5,5,4,5,3,5,7,4,4,5,5,4 };
-    static readonly int[] bossPar = { 5,4,4,3,4,4,4,4,5,4,4,4,5,4,4 };
+    static readonly int[] rescuePar = { 5,5,5,5,6,4,2,3,3,4,6,4,6,5,8,4,6,5,4,7,5,3,3,5,6,4,5,3,6,9 };
+    static readonly int[] precisionPar = { 4,4,6,3,4,2,3,3,5,4,4,3,3,3,4,6,2,7,5,9,4,5,3,5,7,6,4,5,5,5 };
+    static readonly int[] bossPar = { 5,4,4,3,4,4,4,4,5,6,4,4,5,4,8 };
     static readonly int[] health = { 36,42,46,49,50,54,57,59,61,63,66,69,72,76,81 };
     public int Par => Mode switch
     {

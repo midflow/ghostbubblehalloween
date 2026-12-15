@@ -18,7 +18,7 @@ namespace GhostBubble
     {
         public int level, shots, score, targets, seed, cursor, opening, primary, reserve;
         public int[] cells;
-        public int targetMask;
+        public int targetMask, cupCount, cupSide;
         public float rotation, pivotY;
         public int sequence;
         public int[] stage;
@@ -32,6 +32,7 @@ namespace GhostBubble
     {
         public const int Capacity = 150;
         public int schema = 2;
+        public int cupMask;
         public string owner = "guest";
         public long revision, savedUtc, achievements, lifeDeadline;
         public int coins, tokens, energy, bestScore, gems, lives;
@@ -61,6 +62,7 @@ namespace GhostBubble
 
         public void MergeRecords(Profile other)
         {
+            cupMask |= other.cupMask;
             for (int i=0;i<115;i++)
             {
                 modeScores[i] = Math.Max(modeScores[i],other.modeScores[i]);

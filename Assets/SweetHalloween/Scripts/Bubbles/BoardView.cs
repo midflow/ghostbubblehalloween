@@ -19,6 +19,26 @@ public sealed class BoardView
         }
     }
 
+    readonly HashSet<int> silk = new();
+    public int Armor { get; private set; }
+    public void InstallTactics(ModeTactics tactics)
+    {
+        for (int i=0;i<Model.Count;i++)
+        {
+            var kind=CoverRules.Kind(Model[i]);
+            if (kind==CoverKind.Web && tactics.Layers>0 && silk.Count<tactics.Layers)
+            {
+                silk.Add(i);
+                var label=views[i].transform.Find("StageCover").GetComponent<TextMesh>();
+                label.text="II";
+                label.transform.localPosition+=Vector3.up*.1f;
+                label.GetComponent<MeshRenderer>().sortingOrder+=4;
+            }
+            if (kind is CoverKind.Shield or CoverKind.Frozen) Armor++;
+        }
+        tactics.Armor=Armor;
+    }
+
     void Mark(int cell,BoardRune kind)
     {
         if (!views[cell] || runes.ContainsKey(cell)) return;
@@ -203,6 +223,8 @@ public sealed class BoardView
             runes.Remove(cell);
             if (!detaching) chain.Enqueue((cell,rune,Model[cell]%10,bubble.GetComponent<SpriteRenderer>()));
         }
+        silk.Remove(cell);
+        if (CoverRules.Kind(Model[cell]) is CoverKind.Shield or CoverKind.Frozen) Armor=Mathf.Max(0,Armor-1);
         Stage.Remove(Model[cell]);
         Unlink(cell);
         Model.Remove(cell);
@@ -259,6 +281,12 @@ public sealed class BoardView
         int tile = Model[cell];
         if (tile == 0 || tile == BoardEngine.Center) return;
         if (tile <= 5) { if (!adjacent) views[cell].Pop(); return; }
+        if (silk.Remove(cell) && !inferno)
+        {
+            views[cell].transform.Find("StageCover").GetComponent<TextMesh>().text="";
+            ChallengeRun.Tactics.CutSilk();
+            return;
+        }
         int next = CoverRules.Damage(tile, inferno, key, adjacent, LevelData.AttemptSeed, cell);
         if (next == tile) return;
         if (next == 0) { views[cell].Pop(); return; }
@@ -269,6 +297,7 @@ public sealed class BoardView
         }
         if (next <= 5)
         {
+            if (CoverRules.Kind(tile) is CoverKind.Shield or CoverKind.Frozen) Armor=Mathf.Max(0,Armor-1);
             NotifyRescue(tile,cell);
             Stage.Break(tile);
         }
@@ -294,7 +323,13 @@ public sealed class BoardView
     public void BossResponse(int sequence)
     {
         int target = ChallengeRules.ShieldTarget(Model, sequence, ChallengeRun.ShieldPeriod);
-        if (target >= 0) Replace(target, CoverRules.Encode(CoverKind.Shield, Model[target]));
+        if (target<0) return;
+        var tactics=ChallengeRun.Tactics;
+        if (tactics!=null && tactics.Countered) return;
+        var kind=tactics!=null && ChallengeRun.Enraged ? CoverKind.Curse : CoverKind.Shield;
+        Replace(target, CoverRules.Encode(kind, Model[target]));
+        if (kind==CoverKind.Shield) Armor++;
+        if (tactics!=null) tactics.Armor=Armor;
     }
 
     public void Match(ball shot)

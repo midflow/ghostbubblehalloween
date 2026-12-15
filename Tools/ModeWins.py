@@ -11,6 +11,21 @@ def tap(x,y,delay=.8):
     shell('input','tap',x,y)
     time.sleep(delay)
 
+def shoot(step,x,y,sx,sy):
+    angle,swap,mask=map(int,step[:3])
+    if swap: tap(round(sx),round(sy))
+    for k in range(2):
+        if mask & (1<<k): tap([338,508][k],1212)
+    # Find the closest representable integer touch along the same ray.
+    candidates=[]
+    for yy in range(190,int(y)-150):
+        xx=round(x+(y-yy)*math.tan(math.radians(angle)))
+        if 25<=xx<695:
+            candidates.append((abs(math.degrees(math.atan2(xx-x,y-yy))-angle),xx,yy))
+    _,xx,yy=min(candidates)
+    shell('input','swipe',360,830,xx,yy,360)
+    time.sleep(3)
+
 def run(root,mode,replay=False,vietnamese=False):
     require(shell('getprop','ro.boot.qemu.avd_name')=='GBQA','isolated emulator only')
     pkg='com.midflow.ghostbubblehalloween'
@@ -57,19 +72,7 @@ def run(root,mode,replay=False,vietnamese=False):
             recorder=subprocess.Popen([os.environ['ANDROID_HOME']+'/platform-tools/adb','-s','emulator-5582',
                 'shell','screenrecord','--time-limit','12','--bit-rate','4000000',video])
             time.sleep(.6)
-        angle,swap,mask=map(int,step[:3])
-        if swap: tap(round(sx),round(sy))
-        for k in range(2):
-            if mask & (1<<k): tap([338,508][k],1212)
-        # Find the closest representable integer touch along the same ray.
-        candidates=[]
-        for yy in range(190,int(y)-150):
-            xx=round(x+(y-yy)*math.tan(math.radians(angle)))
-            if 25<=xx<695:
-                candidates.append((abs(math.degrees(math.atan2(xx-x,y-yy))-angle),xx,yy))
-        _,xx,yy=min(candidates)
-        shell('input','swipe',360,830,xx,yy,360)
-        time.sleep(3)
+        shoot(step,x,y,sx,sy)
         text=logs()
         actual=re.findall(r'SHOT level=1 seed=1729 seq=(\d+) .*?cell=(-?\d+) before=(\w+) after=(\w+) left=(\d+) result=(\w+)',text)
         require(len(actual)==n and actual[-1]==(str(n),step[5],step[4],step[7],step[10],step[11]),(mode,n,actual[-1:]))

@@ -23,7 +23,7 @@ def mode_scores(root):
     count=shots=0
     output=[]
     for mode in ('Rescue','Boss','Precision'):
-        for seed in ((1729,) if mode=='Precision' else (1729,42,2026)):
+        for seed in (1729,42,2026):
             if seed==1729:
                 paths=[folder/(mode+'.log'),*sorted((folder/'verification').glob(mode+'-search*.log'))]
                 replay=folder/'verification'/(mode+'-replay.log')

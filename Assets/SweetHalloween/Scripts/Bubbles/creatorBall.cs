@@ -42,13 +42,21 @@ public class creatorBall : MonoBehaviour
         thePrefab.transform.localScale = new Vector3( 0.67f, 0.58f, 1 );
         Meshes = GameObject.Find( "-Ball" );
         var checkpoint = GhostBubble.Progress.Enter(mainscript.Instance.currentLevel);
-        LevelData.BeginAttempt(ChallengeRun.Mode is ChallengeMode.Precision or ChallengeMode.ClearAll ? 1729 : checkpoint?.seed, checkpoint?.cursor ?? 0);
+        int? seed = checkpoint?.seed;
+        if (ModeTactics.Enabled(ChallengeRun.Mode, ChallengeRun.Wave))
+            seed = ModeTactics.DrawSeed(ChallengeRun.Mode,ChallengeRun.Wave);
+        else if (ChallengeRun.Mode is ChallengeMode.Precision or ChallengeMode.ClearAll) seed=1729;
+        LevelData.BeginAttempt(seed, checkpoint?.cursor ?? 0);
         LevelData.LoadDataFromXML(mainscript.Instance.currentLevel, checkpoint?.starVersion ?? LevelData.CurrentStarVersion,
             checkpoint?.layoutVersion ?? LevelData.CurrentLayoutVersion);
 
         createMesh();
         Board = new BoardView(squares);
         //LevelData.LoadDataFromLocal(mainscript.Instance.currentLevel);
+        var owner=mainscript.Instance;
+        if (!ChallengeRun.Active && CampaignCup.Bit(owner.currentLevel)!=0)
+            owner.Cup=new CampaignCup(owner.currentLevel,LevelData.mode==ModeGame.Rounded,
+                checkpoint?.cupCount ?? 0, checkpoint?.cupSide ?? 0);
         if (checkpoint == null) LoadMap(LevelData.map);
         else Restore(checkpoint);
         ChallengeRun.InstallPressure(Board);

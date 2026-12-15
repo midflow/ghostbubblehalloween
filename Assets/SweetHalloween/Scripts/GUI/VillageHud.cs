@@ -147,7 +147,34 @@ public sealed partial class VillageScreen
         if (Freeze()) PauseMenu();
     }
 
-    string Mechanic() => ChallengeRun.Mode switch
+    string Mechanic()
+    {
+        var rule=ChallengeRun.Tactics;
+        if (rule!=null)
+        {
+            if (rule.Mode==ChallengeMode.Rescue)
+                return L("II: first hit saves a turn. Free a ghost before the flame goes out to refill it.",
+                    "II: phá lớp đầu giữ lửa 1 lượt. Cứu ma trước khi tắt để hồi đầy.");
+            if (rule.Mode==ChallengeMode.Boss)
+                return L("Break all armor and drain HP. Break armor or cast a pair to block the counter.",
+                    "Phá hết giáp và hạ máu. Phá giáp hoặc ghép phép để chặn phản đòn.");
+            return L("Get 6 stars. On marked turns hit the named wall first. ",
+                     "Thu 6 sao. Lượt có dấu phải dội đúng tường trước. ")+
+                (rule.Elite ? L("No mistakes!","Sai là thua!") : L("One slip allowed.","Được sai 1 lần."));
+        }
+        if (game && game.Cup is CampaignCup cup)
+        {
+            if (cup.Earned) return L("Win to claim the cup!","Thắng để nhận cúp!");
+            if (game.Session.Sequence>=cup.Deadline) return L("Cup missed. You can still win!","Lỡ cúp rồi. Bạn vẫn có thể thắng!");
+            string action=cup.Bank ? L("Bank right","Dội phải") : cup.Orbit ?
+                L("Switch aim left/right","Đổi hướng trái/phải") : L("Cast spells","Dùng phép");
+            return L("Bonus cup • ","Cúp phụ • ")+action+" "+cup.Count+"/"+cup.Target+
+                L(" by shot "," trước khi hết lượt ")+cup.Deadline;
+        }
+        return BasicMechanic();
+    }
+
+    string BasicMechanic() => ChallengeRun.Mode switch
     {
         ChallengeMode.Boss => (ChallengeRun.Enraged ? L("Rage! Miss = drop. ","Cuồng nộ! Trượt là hạ. ") : "")+L("Misses lower board. Combo +10. Shield in ",
             "Trượt làm hạ bàn. Combo +10. Khiên sau ")+
@@ -203,7 +230,7 @@ public sealed partial class VillageScreen
             blocker.color = Color.clear;
             pouch.gameObject.SetActive(false);
             Face("Capsule",dialog,0,65,785,223);
-            string value=ChallengeRun.Active ? ModeProgress() : targets.Trim().Replace("\n"," • ");
+            string value=ChallengeRun.Active ? ModeProgress()+"  "+TacticStatus() : targets.Trim().Replace("\n"," • ");
             Label(dialog,value+"   •   "+shots.text,0,101,27,564,Gold,35);
             Label(dialog,Mechanic(),0,46,24,573,Cream,70).textWrappingMode = TextWrappingModes.Normal;
             Face("Capsule",dialog,-162,-109,449,126);
@@ -343,6 +370,52 @@ public sealed partial class VillageScreen
             audio.GetComponent<AudioSource>().PlayOneShot(audio.hit,.55f);
     }
 
+    TextMeshProUGUI tacticalLabel;
+    int tacticalTurn=-1;
+    void UpdateTactics()
+    {
+        var rule=ChallengeRun.Tactics;
+        if (rule==null || tacticalTurn==game.Session.Sequence ||
+            game.Session.Phase!=ShotPhase.Ready) return;
+        tacticalTurn=game.Session.Sequence;
+        if (!tacticalLabel)
+        {
+            // Dedicated position in the unused booster slot. No overlay on the trajectory.
+            tacticalLabel=Label(pouch,"",326,0,25,118,Gold,98);
+            tacticalLabel.textWrappingMode=TextWrappingModes.Normal;
+            tacticalLabel.raycastTarget=false;
+        }
+        string status=TacticStatus();
+        tacticalLabel.text=status;
+        bool danger=rule.Mode switch
+        {
+            ChallengeMode.Rescue => rule.Fuse<=2,
+            ChallengeMode.Precision => ChallengeRun.NextWall!=0,
+            _ => game.Session.Sequence%ChallengeRun.ShieldPeriod==ChallengeRun.ShieldPeriod-1
+        };
+        tacticalLabel.color=danger ? new Color(1,.57f,.28f) : Mint;
+        if (danger && tacticalTurn>0) Alert(status,true);
+    }
+
+    string TacticStatus()
+    {
+        var rule=ChallengeRun.Tactics;
+        if (rule==null) return "";
+        if (rule.Mode==ChallengeMode.Rescue) return L("Fuse ","Lửa ")+rule.Fuse;
+        if (rule.Mode==ChallengeMode.Boss)
+        {
+            int pulse=ChallengeRun.ShieldPeriod;
+            return L("Armor ","Giáp ")+rule.Armor+(ChallengeRun.Finished ? "" :
+                L(" • Hit "," • Đòn ")+(pulse-game.Session.Sequence%pulse));
+        }
+        return ChallengeRun.NextWall switch
+        {
+            -1 => L("LEFT","TRÁI"),
+            1 => L("RIGHT","PHẢI"),
+            _ => L("FREE","TỰ DO")
+        };
+    }
+
     LineRenderer dangerLine;
     int lastWarning = -1;
     void PressureHud()
@@ -383,7 +456,8 @@ public sealed partial class VillageScreen
         if (ChallengeRun.Mode==ChallengeMode.Boss && ChallengeRun.Enraged && lastTier<1)
         {
             lastTier=1;
-            Alert(L("Rage! Shield every 2 shots","Cuồng nộ! Khiên mỗi 2 lượt"),true);
+            Alert(ChallengeRun.Tactics==null ? L("Rage! Shield every 2 shots","Cuồng nộ! Khiên mỗi 2 lượt") :
+                L("Rage! Curse every 2 shots","Cuồng nộ! Nguyền mỗi 2 lượt"),true);
         }
         if (!ChallengeRun.Descending) return;
         if (ChallengeRun.Survival && clock.tier>lastTier)
@@ -413,6 +487,12 @@ public sealed partial class VillageScreen
         int points = ChallengeRun.Active ? ChallengeRun.TotalScore : mainscript.Score;
         if (previousScore != points) score.text = (previousScore = points).ToString("N0");
         PressureHud();
+        if (game.Cup!=null && tacticalTurn!=game.Session.Sequence && game.Session.Phase==ShotPhase.Ready)
+        {
+            tacticalTurn=game.Session.Sequence;
+            if (tacticalTurn>0 && tacticalTurn<=game.Cup.Deadline) Alert(Mechanic());
+        }
+        UpdateTactics();
         if (!ChallengeRun.Timed && !ChallengeRun.Survival && previousShots != LevelData.LimitAmount) shots.text = L("Shots  ","Lượt  ")+(previousShots = LevelData.LimitAmount);
         var goals = game.creatorBall.Board.Stage.Goals;
         bool custom = !ChallengeRun.Active && goals.Count > 0;
@@ -486,7 +566,7 @@ public sealed partial class VillageScreen
         var panel = Face("Parchment",dialog,0,-89,795,643);
         Picture(dialog,"character_boo_happy",0,457,348);
         Face("Ribbon",dialog,0,119,668,291);
-        Label(dialog,L("Victory!","Chiến thắng!"),0,150,55,386,Gold);
+        Label(dialog,game.Cup?.Earned==true ? L("Cup won!","Đạt cúp!") : L("Victory!","Chiến thắng!"),0,150,55,386,Gold);
         for (int i=0;i<3;i++)
             ShowMedal(i,stars, i==1?290:259, i==1?162:132);
         var dark = new Color(.16f,.035f,.24f);
