@@ -1,4 +1,5 @@
 # Open dependencies
+- All original boards have a three-star Unity route. Human medal pacing, the spare-shot bonus and upgrade behavior on real saves still need acceptance.
 - 150 Unity routes won at one seed. Human balance and difficulty assessment remain open. The 105 independent challenge layouts need player testing. Prioritize drafts 133, 135, 140 and 149, legacy medal thresholds (72 three-star results in 76 constrained wins) and early Endless difficulty. Fast standalone predictions still diverge and suggest two false wins. Separate Unity search verified all seven wins at seed 1729. Keep RC blocked on wider device and seed coverage, sound, haptics, obstacle coverage and art acceptance.
 - The non-development build guard rejected GlossyV02 as intended. Source-only APK checks exclude all private graphics. Public source omits Visual Pack pixels. Use the local pack per README. Unverified grants and [missing art](ASSET_REQUESTS.md) preclude commercial visual acceptance.
 - No verified self-hosted runner during audit. No hosted runner authorized. Automatic approval review rejected moving draft PR #1 to ready and merging into main. PR #2 stays stacked on #1.

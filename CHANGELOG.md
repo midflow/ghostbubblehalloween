@@ -1,5 +1,6 @@
 # Changelog
 ## 2026-12-15 · GB-PRODUCT-09 · internal
+- Runtime 5c160164 passed local Unity gates and Android emulator interactions in both languages and aspect ratios. Four repeat visits paid 65/0/0/0 coins.
 - Show campaign score targets in the brief. Calibrate second and third stars independently for the original campaign and preserve active XML attempts and personal bests.
 - Distinguish Orbit ceiling rebounds, sensor overlap and terminal rail corners in the Editor. Replayed 891 trials, including losses, and tested 396 control cases. Expanded the sample for rare awards and checked 55 and 76 on twelve new seeds each.
 

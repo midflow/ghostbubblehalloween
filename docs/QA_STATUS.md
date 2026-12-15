@@ -1,4 +1,12 @@
-# PRODUCT-08 · 07ada108 · internal QA
+# PRODUCT-09 · 5c160164 · internal QA
+
+Nine local gates passed. Development APK 63,716,638 bytes, SHA-256 1ac94e9cc3a49fbb48a7b56ff51b1114155eb89dc64eabbc93ad5c543a9744b8. One build warning. No production builds or hosted CI. The private graphics guard rejected a non-development build as expected. Source-only packaging and static alignment passed.
+
+- [99 ratings](CAMPAIGN_STARS.csv) and [winning sequences](STAR_WITNESSES.csv). All 891 frozen trials matched over 9,095 shots including exhausted attempts. Full-policy three-star wins changed from 582 to 364 of 584. Limited-policy threes changed from 231 to 55 of 245. The two control seeds yielded 118/196 and 57/177. Use [study v1](STAR_STUDY_V1.csv) only for the earlier thresholds. Twelve fresh seeds per adjusted board yielded 5/12 threes on 55 and 4/12 on 76 with exact replay.
+- Original XML, budgets, identity and signing unchanged. Edit checks cover threshold boundaries, legacy session defaults, profile round-trip, best records and reward deltas. A signed upgrade from production remains untested.
+- 150 frozen campaign wins, 408 contacts, 344 cadence samples and 665 score checks on 165 mode routes matched. 60 Endless waves cleared. Android API 35 emulator offline in English and Vietnamese at 720×1280 and 720×1600 passed interaction checks, including saved preferences, Home and resume. Four first-stage wins credited 65/0/0/0 coins. PSS snapshots 188,960–202,037 KiB. Physical performance and human balance are open.
+
+# Historical PRODUCT-08 · 07ada108 · internal QA
 
 Unity 6000.3.28f1 passed nine local gates. Development APK 63,714,222 bytes, SHA-256 8a82a25efcb5e8efb3d45e2a0ef2e225e78ebfb89fcd49018ab2d1470ce92458. No build warnings. Static ARM64 and 16 KB alignment passed. Private art refused outside Development as intended.
 
