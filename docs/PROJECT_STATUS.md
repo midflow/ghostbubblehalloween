@@ -1,7 +1,8 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
-**PRODUCT-13 · QA in progress.**
+**PRODUCT-13 · 8f37b2bc · internal QA.** [Tactical trials](TACTICAL_TRIALS.csv) · [Proofs](PRODUCT_COVERAGE.csv) · [QA](QA_STATUS.md)
 - Rescue silk and fuse, Precision wall order and Boss armor with three bounded routes after introductory stages. Replace 15 milestone layouts. Optional cups on 19 campaign levels. XML, budgets and progression gates unchanged.
 
+## Previous pressure milestone
 **PRODUCT-12 · COMPLETE_WITH_BLOCKERS · runtime 7006a3e8.** [QA](QA_STATUS.md) · [Pressure trials](PRESSURE_TRIALS.csv) · [Next actions](NEXT_ACTION.md). Time Attack and Clear All have 20 stages each. Continuous Endless is Survival internally. The older quota ladder is Wave Run. Campaign 99 plus 115 finite mode stages are accessible through progression. Another 51 remain isolated. Human balance and RC signoff pending.
 
 ## Previous internal build

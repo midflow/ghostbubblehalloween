@@ -57,6 +57,8 @@ if [[ -d "$base/mode-study" ]]; then
 fi
 if [[ -d "$base/tactics" ]]; then
     python3 -B Tools/TacticsTouch.py "$base"
+    python3 -B Tools/PressureTouch.py "$base" Boss-win ClearAll-win ClearAll-loss TimeAttack-win TimeAttack-loss Survival-loss
+    python3 -B Tools/PressureResume.py "$base"
 fi
 deviceqa emu kill
 wait "$pid"

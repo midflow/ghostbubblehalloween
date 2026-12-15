@@ -273,6 +273,7 @@ if (root/'pressure').is_dir():
     for file in [*(root/'pressure').glob('*.txt'),*(root/'pressure').glob('*/*')]:
         if file.is_file() and file.suffix in ('.txt','.events','.exit'):
             put('evidence/'+file.relative_to(root).as_posix(),file.read_text(),'filtered Play Mode evidence')
+if (root/'pressure').is_dir() or (root/'tactics').is_dir():
     device=root/'pressure-device'
     for case,reason in [('Boss-win','clear'),('ClearAll-win','clear'),('ClearAll-loss','shots'),
                         ('TimeAttack-loss','time'),('TimeAttack-win','clear'),('Survival-loss','line')]:
@@ -297,7 +298,38 @@ if (root/'pressure').is_dir():
     for file in (root/'initial12').glob('*.filtered'):
         put('evidence/failures/'+file.name,file.read_text(),'initial failure')
     for file in (root/'touch').glob('*.txt'):
-        put('evidence/touch/'+file.name,file.read_text(),'Unity portrait discovery')
+        put('evidence/touch/'+file.name,file.read_text(),'PRODUCT-12 portrait inputs reused for Android replay')
+if (root/'tactics').is_dir():
+    for log in (root/'tactical-diagnostics').glob('*.txt'):
+        put('evidence/failures/'+log.name,log.read_text(),'filtered development diagnostics before final acceptance')
+    from OpeningStudy import analyze
+    analyze(root/'openings')
+    for f in ('results.csv','routes.txt','routes.exit'):
+        put('evidence/openings/'+f,(root/'openings'/f).read_text(),'Precision 20 paired openings including losses')
+    from TacticalReport import report as tactical
+    folder=root/'tactics'
+    rows=tactical(folder)
+    if rows!=Path('docs/TACTICAL_TRIALS.csv').read_text():
+        raise ValueError('Tactical results changed')
+    put('evidence/tactics/results.csv',rows,'Unity first attempts and intentional wrong walls')
+    for f in sorted(folder.glob('*/*')):
+        if f.is_file() and f.suffix in ('.txt','.events','.exit'):
+            put('evidence/tactics/'+f.relative_to(folder).as_posix(),f.read_text(),'filtered tactical trials')
+    if (root/'pressure-repeat.exit').read_text().strip()!='0':
+        raise ValueError('pressure mismatch')
+    put('evidence/pins/replay.txt',(root/'pressure-repeat.txt').read_text(),'PRODUCT-12 frozen inputs against current runtime')
+    for f in (root/'pins/replay').glob('*'):
+        if f.is_file() and f.suffix in ('.txt','.events','.exit'):
+            put('evidence/pins/'+f.name,f.read_text(),'pressure replay')
+    cups=sorted(s for log in (root/'journey').glob('proof*.log')
+                for s in log.read_text(errors='replace').splitlines() if s.startswith('GB_CUP '))
+    if sorted(int(s.split()[1].split('=')[1]) for s in cups)!=list(range(5,100,5)) or any('earned=True' not in s for s in cups):
+        raise ValueError('Unproven campaign cup')
+    put('evidence/cups.txt','\n'.join(cups)+'\n','campaign proof replays')
+    text=(root/'bank-touch/device.txt').read_text()
+    if 'reason=bank' not in text or 'GB_RESULT mode=Precision stage=5 won=True' not in text:
+        raise ValueError('missing bank retry')
+    put('evidence/bank-touch.txt',text,'Android loss, retry and win')
 if (root/'initial/practice/Rescue-brief.png').exists():
     failed = root/'initial'
     put('evidence/initial/practice.exit',(failed/'practice.exit').read_text(),'Android first attempt')
@@ -318,11 +350,11 @@ if (root/'mode-study').exists():
     calculated=subprocess.check_output([sys.executable,'-B','Tools/ModeBalance.py',folder/'before',folder/'after',folder/'balance.csv'],text=True)
     if (folder/'balance.csv').read_bytes()!=Path('docs/MODE_BALANCE.csv').read_bytes():
         raise ValueError('Mode report changed')
-    put('evidence/mode-study/results.txt',calculated,'paired Unity trials')
+    put('evidence/mode-study/results.txt',calculated,'historical PRODUCT-10 paired Unity trials')
     put('evidence/mode-study/parity.txt',compare(root),'turn-by-turn replay')
     for f in folder.rglob('*'):
         if f.is_file() and f.suffix in ('.txt','.csv','.exit'):
-            put('evidence/mode-study/'+f.relative_to(folder).as_posix(),f.read_text(),'filtered Unity mode study')
+            put('evidence/mode-study/'+f.relative_to(folder).as_posix(),f.read_text(),'historical PRODUCT-10 mode study')
     for key in ('Rescue','Rescue-repeat','Precision','Boss'):
         text=(root/'mode-wins'/(key+'.txt')).read_text()
         if text.count('GB_RESULT ')!=1 or 'next=True saved=True' not in text:
@@ -393,6 +425,11 @@ if (root/'mode-study').exists():
     if (root/'mode-failures').exists():
         for f in (root/'mode-failures').glob('*'):
             put('evidence/failures/'+f.name,f.read_bytes(),'initial mode UI automation')
+if (root/'tactics').is_dir():
+    for label in ('brief','bank','lost','won'):
+        shot=(root/'bank-touch'/(label+'.png')).read_bytes()
+        if struct.unpack('>II',shot[16:24])!=(720,1280): raise ValueError(label)
+        put('screenshots/phone/bank/'+label+'.png',shot,'Android Precision 5')
 for original,label in [('overlay/phone/chapter.png','fullscreen-tutorial'),('early-wave/practice/Endless-after.png','early-wave')]:
     if (root/original).is_file():
         put('evidence/failures/'+label+'.png',(root/original).read_bytes(),'initial Android automation failure')

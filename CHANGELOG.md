@@ -1,5 +1,6 @@
 # Changelog
 ## 2026-12-15 · PRODUCT-13 · internal
+- Verify 225 mode replays, 19 optional cups and 150 isolated campaign wins. Add Android Precision retry, paired opening logs and pressure regression evidence.
 - Rescue silk and fuse, Precision wall order and Boss armor with three bounded routes after introductory stages. Replace 15 milestone layouts. Optional cups on 19 campaign levels. XML, budgets and progression gates unchanged.
 
 ## 2026-12-15 · PRODUCT-12 · internal

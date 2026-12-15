@@ -1,3 +1,13 @@
+# PRODUCT-13 · 8f37b2bc · internal QA
+Unity 6000.3.28f1. Edit, Play, 99-level structural checks, APK audit, private-art rejection and stripped build succeeded. Development APK 63,797,294 bytes, one warning. SHA-256 `64414ea11db4c593ce8286890f5a6c89f2e5fff947ad004bb2b1df190cafa987`.
+
+- [Tactical trials](TACTICAL_TRIALS.csv) record first attempts. Run Tools/TacticalTrials.py with separate fresh Builds folders for full, limited and wrong, each with seeds 1729 42 2026. Limited uses five-degree steps without swaps or spells. Both drivers know which wall to hit. Full won 222/225, limited 186/225. Limited lost 28/45 milestone runs and 11/180 others. Reversing the requested bank caused 18 first-shot losses. These are policy comparisons, not player win rates.
+- Full missed Precision 18 and 20 at 1729 and Rescue 30 at 2026. Alternate strategies won all three. Independent replays matched 225 wins and 1,089 scores. Campaign 150/150 isolated wins, 19/19 cups. The 51 draft stages remain gated. Time Attack and Clear All matched 936 pinned steps. 408 contacts and 344 score observations across constant and variable pacing passed.
+- Tools/OpeningStudy.py samples 10 of 11 available bank cells on Precision 20 at seed 1729. Five won with the same follow-up policy. The initial analysis keyed by post-pop hash merged distinct contacts. Reanalysis grouped by angle, color and cell, confirming equal-color swaps preserved the entire continuation in all ten pairs. No claim of unique solutions.
+- Android GBQA API 35 offline, EN/VI 720×1280 and 720×1600. The first emulator session was interrupted after chapter selection. Reinstalled the same APK on a clean isolated AVD. Four memory samples ranged from 191,014 to 203,442 KB PSS. Physical-device FPS, haptics, sound quality and human difficulty remain unverified.
+
+- Android live callbacks passed on both layouts and languages. English phone Precision 1–5 unlocked through wins. A straight first shot lost stage 5 for zero coins, then right/free/left earned 15. Rescue repeat paid zero. Boss combo, timed win at 1266/1280, timeout, Clear All win and exhaustion, Endless line loss and cold resume after two rows matched expectations. Emulator reported ColorBuffer and texture binding errors. The new Rescue and Boss milestones still need device playtests.
+
 # PRODUCT-12 · 7006a3e8 · internal QA
 
 Baseline 64b46f03, runtime ba192f47. New development APK 63,786,588 bytes, SHA-256 `79b75456352373c12d8996e3a038ea63be59dc2939bdba693788f428f9c03cfe`. One build warning. Unity 6000.3.28f1 Edit, smoke, campaign, APK audit and source-only checks succeeded. Development art guard rejected the restricted non-development build.
