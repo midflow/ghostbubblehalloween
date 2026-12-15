@@ -263,7 +263,41 @@ if 'contacts' in sys.argv[2:]:
                 put('evidence/contacts/routes/'+src.stem+'-'+level+'.csv','\n'.join(rows)+'\n','verified '+name)
 put('external_assets/INPUT.txt','GhostBubble_Consolidated_Handoff_v0.4.zip\n79a0eab27f53d1ee0027615613dcae084ec94ddf6184a0b281e275ca9ddf6615\nNo modified external assets. See Tools/InstallArt.py.','Owner handoff')
 apk_name=archive_name[:-4]+'.apk'
-external=dict(path=apk_name,bytes=len(apk),sha256=digest(apk),source=runtime,kind=apk_kind)
+put('build/'+apk_name,apk,apk_kind+' APK built at '+runtime)
+if (root/'pressure').is_dir():
+    from PressureReport import report,check_replays
+    check_replays(root/'pressure')
+    summary=report(root/'pressure')
+    if summary!=Path('docs/PRESSURE_TRIALS.csv').read_text(): raise ValueError('Pressure results changed')
+    put('evidence/pressure/results.csv',summary,'checked Play Mode trials')
+    for file in [*(root/'pressure').glob('*.txt'),*(root/'pressure').glob('*/*')]:
+        if file.is_file() and file.suffix in ('.txt','.events','.exit'):
+            put('evidence/'+file.relative_to(root).as_posix(),file.read_text(),'filtered Play Mode evidence')
+    device=root/'pressure-device'
+    for case,reason in [('Boss-win','clear'),('ClearAll-win','clear'),('ClearAll-loss','shots'),
+                        ('TimeAttack-loss','time'),('TimeAttack-win','clear'),('Survival-loss','line')]:
+        events=(device/(case+'.txt')).read_text()
+        if 'reason='+reason+' ' not in events or 'saved=True' not in events: raise ValueError(case)
+        if case=='Boss-win' and 'cast=Pumpkin+Rainbow' not in events: raise ValueError('combo')
+        if case=='Survival-loss' and events.count('GB_DROP ')<2: raise ValueError('feed')
+        movie=(device/(case+'.mp4')).read_bytes()
+        if movie[4:8]!=b'ftyp' or b'moov' not in movie or b'mdat' not in movie: raise ValueError(case)
+    resume='\n'.join(f.read_text() for f in device.glob('Resume-*.txt'))
+    feed=re.search(r'GB_DROP tick=(\d+) rows=2 .*hash=(\w+)',resume)
+    restored=re.search(r'GB_PRESSURE mode=Survival seq=2 tick=(\d+) rows=2',resume)
+    if not feed or not restored or not (0<=int(restored[1])-int(feed[1])<180) or 'before='+feed[2] not in resume:
+        raise ValueError('Survival restore')
+    for file in device.iterdir():
+        if file.suffix=='.mp4':
+            put('videos/'+file.name,file.read_bytes(),'GBQA screenrecord without audio')
+        elif file.suffix=='.txt':
+            put('evidence/android/'+file.name,file.read_text(),'GBQA filtered gameplay')
+        elif file.suffix=='.png' and (not file.stem.endswith(('-menu','-brief')) or file.name in ('Boss-win-menu.png','Resume-menu.png')):
+            put('screenshots/phone/pressure/'+file.name,file.read_bytes(),'GBQA pressure modes')
+    for file in (root/'initial12').glob('*.filtered'):
+        put('evidence/failures/'+file.name,file.read_text(),'initial failure')
+    for file in (root/'touch').glob('*.txt'):
+        put('evidence/touch/'+file.name,file.read_text(),'Unity portrait discovery')
 if (root/'initial/practice/Rescue-brief.png').exists():
     failed = root/'initial'
     put('evidence/initial/practice.exit',(failed/'practice.exit').read_text(),'Android first attempt')
@@ -326,7 +360,7 @@ https://github.com/midflow/ghostbubblehalloween/pull/2
 
 Runtime {runtime}
 Delivery {head}
-Separate {apk_kind} APK {apk_name} · {len(apk)} bytes
+{apk_kind} APK build/{apk_name} · {len(apk)} bytes
 SHA-256 {digest(apk)}
 
 '''+(root/'report.md').read_text(),'QA review')
@@ -363,7 +397,7 @@ for original,label in [('overlay/phone/chapter.png','fullscreen-tutorial'),('ear
     if (root/original).is_file():
         put('evidence/failures/'+label+'.png',(root/original).read_bytes(),'initial Android automation failure')
 catalog = [{'path':path,'bytes':len(data),'sha256':digest(data),'source':source} for path,(data,source) in entries.items()]
-put('ARTIFACTS.json',json.dumps(dict(runtime=runtime,head=head,files=catalog,separate_apk=external),indent=2),'payload inventory excluding indices')
+put('ARTIFACTS.json',json.dumps(dict(runtime=runtime,head=head,files=catalog),indent=2),'payload inventory excluding indices')
 put('SHA256SUMS.txt',''.join(digest(data)+'  '+key+'\n' for key,(data,_) in entries.items()),'all entries except this index')
 out = Path('Builds')/archive_name
 with zipfile.ZipFile(out,'x',compression=zipfile.ZIP_DEFLATED) as z:
@@ -375,10 +409,4 @@ with zipfile.ZipFile(out) as z:
     for key,(data,_) in entries.items():
         if digest(z.read(key)) != digest(data):
             raise ValueError(key)
-artifact=out.with_name(apk_name)
-with artifact.open('xb') as stream:
-    stream.write(apk)
-if artifact.stat().st_size!=external['bytes'] or digest(artifact.read_bytes())!=external['sha256']:
-    raise ValueError('External APK mismatch')
-print(artifact,len(apk),digest(apk))
 print(out,out.stat().st_size,digest(out.read_bytes()))

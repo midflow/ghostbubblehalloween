@@ -1,4 +1,26 @@
-# PRODUCT-11 · ba192f47 · internal QA
+# PRODUCT-12 · 7006a3e8 · internal QA
+
+Baseline 64b46f03, runtime ba192f47. New development APK 63,786,588 bytes, SHA-256 `79b75456352373c12d8996e3a038ea63be59dc2939bdba693788f428f9c03cfe`. One build warning. Unity 6000.3.28f1 Edit, smoke, campaign, APK audit and source-only checks succeeded. Development art guard rejected the restricted non-development build.
+
+- [Trials](PRESSURE_TRIALS.csv) use seeds 1729, 42 and 2026. Both policies played 60 boards per mode. Clear All full and limited won 60 and 47, median/P90 shots 7/11 and 12/16. Three limited wins used the final shot. Time Attack won 60 each, median/P90 8/12 and 15/23. At one decision per three active seconds on 1729 full won 20, limited won 10 and timed out 10. The limited driver uses 5° angles without swaps or spells. These contrasts cannot isolate the effect of any one action. Human win rates remain NOT_RUN.
+- [Frozen inputs](../Tools/Campaign/PressureInputs.csv) matched 936 steps in 120 independent Play Mode wins, including ticks, cells, scores, casts and rune chains. Android API 35 recorded the timed win at tick 1266/1280, timeout at 1280, Endless line loss at row 11, Clear All win and exhaustion, and a Boss Pumpkin + Rainbow finish. Cold restart restored row two, board 6FE3B058 and sequence. Android coverage for new modes was English 720×1280. Existing EN/VI phone and tall workflows passed. One emulator ColorBuffer error, hardware FPS, audio and haptics remain unverified.
+- 150 isolated campaign proofs, 165 mode routes and 698 scores, 408 contact observations, 344 cadence scores. The first Rescue 12 historical fixture mixed legacy geometry with modern descent and diverged. Restored the fixture's original movement only in its temporary Editor. All 12 original inputs matched including both banked Rainbow contacts. Current Rescue 12 passed independently. Mode-study in the archive is historical PRODUCT-10 evidence.
+- Preserve the initial sprite exception, discovery losses, early Boss selection tap, historical drift and emulator diagnostics. Development signing only. The release candidate remains blocked.
+
+With local art and UNITY_EDITOR configured, run from a fresh folder under Builds. Wait for batch Editors to exit before using the default ADB server.
+
+```bash
+p="$PWD/Builds/pressure-run"
+mkdir -p "$p"
+for policy in full limited; do
+  python3 -B Tools/PressureTrials.py "$p/$policy" "$policy" 1729 42 2026 || exit 1
+  python3 -B Tools/PacedAttack.py "$p/paced-$policy" "$policy" || exit 1
+done
+python3 -B Tools/PressureReplay.py "$p"
+python3 -B Tools/PressureReport.py "$p"
+```
+
+# Historical PRODUCT-11 · ba192f47 · internal QA
 
 [First chapter](VILLAGE_BALANCE.csv) compares 3, 4, 6, 7, 8, 10, 11, 14 and 15. Same p0 planner and nine seeds, 53 of 81 wins in four shots or fewer before, 10 after. The median on 14 fell from 13 to 12 but limited losses rose from 2 to 6. Both full planners won all 81 trials each. They can swap and use earned spells. The limited planner (5° steps, no swaps or spells) exhausted 24 budgets, previously three. It lost 9/9 on 11. Observe first-time players there before accepting difficulty. Nine seeds are a sample, with the last three reserved from tuning. Three-star seeds count a qualifying win with either full planner.
 

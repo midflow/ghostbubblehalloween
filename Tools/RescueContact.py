@@ -18,6 +18,10 @@ def run(root):
     rules=host/'Assets/SweetHalloween/Scripts/Specials/ChallengeRules.cs'
     originals={p:p.read_bytes() for p in (data,rules)}
     try:
+        # This snapshot predates both the mode catalogue and descent. Keep its original
+        # scroll curve. PracticeSeeds independently replays the current Rescue 12.
+        inject(rules,'ChallengeMode.Rescue when Wave>=8 => 2,',
+               'ChallengeMode.Rescue when Wave>=8 && Level!=42 => 2,')
         inject(data,'if (ChallengeRun.Active)','if (ChallengeRun.Active && currentLevel!=42)')
         inject(rules,'Stage = new StageRules($"{anchors[0]}:Web', 'Stage = Level==42 ? new StageRules("143:Web,407:Web,319:Web","RescueGhosts:3") : new StageRules($"{anchors[0]}:Web')
         require(execute(host,log,'Rescue',[42],['-verifyWins','-winFolder',str(fixture)],2026)==0,'failed playback')

@@ -23,3 +23,11 @@ The Modes menu and locked-stage checks run in the regular game. Only batch Edito
 - Endless replaces the board and replenishes shots every wave. The quota starts at 12, rises by two per wave and caps at 32. The budget drops by one every two waves to a floor of eight. The 30 layouts rotate. The next brief shows the last quota and cumulative score. No wave awards a medal or coin.
 
 Win within par for three medals, within two more shots for two, otherwise one. Par never extends the budget. See [each layout](MODE_BALANCE.csv). The last result shows this attempt's medals separately from the best record. Presentation reads settled totals and has no authority to grant rewards.
+
+## Pressure modes · PRODUCT-12
+
+Time advances at 20 active ticks per second in Playing. At expiry no new launch is accepted. A shot in flight settles once, including its popped runes and detachments. A full clear wins first. Otherwise apply expiration, pending drops and line checks before shot exhaustion. Modal pauses freeze time. Between shots the three new modes share one local checkpoint separate from campaign. Beginning another pressure attempt replaces that slot on capture.
+
+Survival keeps the board and spells. Each descent shifts the ceiling by 0.58 world units. Every second step feeds a pair at the top, preserving odd-row parity and reindexing existing cells by 22. New colors use the seed, row index and 30 Wave Run templates. A cleared board immediately refills. Intervals start at nine seconds and shorten by half a second per four rows to three seconds. The lowest edge touching the line ends play. Boss misses lower the board every two misses, every miss during rage. Rescue from stage eight uses two misses. Clear All from stage thirteen uses three. A miss here means no match, fall or special cast. Previous quota-based Endless records remain under Wave Run.
+
+Both finite pressure modes require zero occupied cells. K opens with same-color contact or matching neighbors of the key color. ! loses its cover beside a match. A popped star adds four seconds up to twelve total, or freezes a Survival feed for two seconds. Bomb hits neighbors, Line targets a row, Prism sweeps the underlying color. IDs enqueue once on pop in removal order. Falling markers give drop credit without firing. No rune grants currency. The visible star and K/! marks are provisional.

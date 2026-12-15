@@ -1,0 +1,30 @@
+"""Validate the entire archive and the exact tested APK before handing off."""
+import hashlib,json,sys,zipfile
+from pathlib import Path
+
+def verify(path,apk):
+    with zipfile.ZipFile(path) as archive:
+        def check(ok,msg):
+            if not ok: raise ValueError(msg)
+        names=archive.namelist()
+        check(len(names)==len(set(names)) and archive.testzip() is None,'duplicate or corrupt member')
+        check(all(not Path(n).is_absolute() and '..' not in Path(n).parts for n in names),'unsafe path')
+        index=json.loads(archive.read('ARTIFACTS.json'))
+        sums=archive.read('SHA256SUMS.txt').decode().splitlines()
+        checks={s[66:]:s[:64] for s in sums}
+        check(len(sums)==len(checks) and set(checks)==set(names)-{'SHA256SUMS.txt'},'checksum inventory')
+        files={f['path']:f for f in index['files']}
+        check(len(files)==len(index['files']) and set(files)==set(checks)-{'ARTIFACTS.json'},'manifest')
+        for name,digest in checks.items():
+            data=archive.read(name)
+            check(hashlib.sha256(data).hexdigest()==digest,name)
+            if name in files:
+                check(files[name]['bytes']==len(data) and files[name]['sha256']==digest,name)
+        builds=[s for s in names if s.lower().endswith('.apk')]
+        check(len(builds)==1 and builds[0].startswith('build/') and archive.read(builds[0])==apk.read_bytes(),'APK mismatch')
+        print(index['runtime'],index['head'],len(names),'entries',len(checks),'hashes',sum(n.endswith('.mp4') for n in names),'videos')
+        print(builds[0],apk.stat().st_size,checks[builds[0]])
+    print(path,path.stat().st_size,hashlib.sha256(path.read_bytes()).hexdigest())
+
+if __name__=='__main__':
+    verify(Path(sys.argv[1]),Path(sys.argv[2]))

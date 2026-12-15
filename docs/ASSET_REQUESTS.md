@@ -6,6 +6,9 @@ Deliver separate sRGB PNG layers with straight alpha, centered pivot (0.5, 0.5) 
 
 |IDs and names|Use|Pixels and ratio|Alpha and states|Priority and dependency|
 |---|---|---|---|---|
+|P12.clock, bomb, line, prism, curse, chain|On-board badges replacing temporary star, spell art and K/! marks. Keep underlying color visible|512×512 1:1|RGBA idle, primed, break|P0 pressure HUD and rune tutorial|
+|P12.rail, danger|Feed and danger-line caps and repeating strip|1024×128 8:1|RGBA idle and warning|P0 Endless and counterattacks|
+|P12.boss|Shield, enraged and attack portrait|1024×1024 1:1|RGBA idle, tell, hit and recover|P1 phase warnings|
 |B01 moon, B02 leaf, B03 heart, B04 star, B05 sun|Board, aim and reserve|512×512 1:1, identical visible diameters|Yes, base and shine overlay|P0 replace reference bubbles|
 |C01 Boo, C02 Luna, C03 Jack, C04 Ember, C05 Frosty, C06 Shadow|Companions and album|1024×1024 1:1|Yes, idle, blink, cast, cheer, sad|P0 Boo, P1 others after Boo|
 |L01 launcher body, L02 front lip|Layer around shot|1024×1024 1:1 pivot at mouth (0.5,0.75)|Yes, load, recoil, return|P0 B01 scale|

@@ -1,5 +1,6 @@
 # Changelog
 ## 2026-12-15 · PRODUCT-12 · internal
+- Pin 936 replay steps and verify Android timeout, last-second clear, row loss, cleanup, combo and cold resume. Include the exact tested APK in the single QA ZIP.
 - Add active-play deadlines, pending descent and seeded pair feeds. Keep the old quota variant as Wave Run. Add Time Attack, Clear All and continuous Endless with separate local records and a pressure checkpoint.
 - Add chained board runes, countdown and danger cues. Retain existing currency, campaign and special combination rules.
 ## 2026-12-15 · GB-PRODUCT-11 · internal
