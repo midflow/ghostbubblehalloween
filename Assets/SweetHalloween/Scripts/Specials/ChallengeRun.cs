@@ -17,6 +17,8 @@ public static class ChallengeRun
     public static string Failure { get; private set; }
     public static int DropEvery => rules?.DropEvery ?? 0;
     public static bool Descending => Survival || DropEvery>0;
+    public static int Lanterns {get; private set;}
+    public static int Needed => rules?.LanternTarget ?? 0;
     public static int StageId => rules?.Wave ?? 0;
     public static int Remaining => mainscript.Instance && mainscript.Instance.creatorBall?.Board!=null
         ? mainscript.Instance.creatorBall.Board.Occupied : 0;
@@ -29,7 +31,9 @@ public static class ChallengeRun
             Tactics = new ModeTactics(Mode,Wave,LevelData.AttemptSeed);
             board.InstallTactics(Tactics);
         }
+        Lanterns=0;
         Pressure = Resume?.pressure ?? new GameplayPressure(rules.Seconds, Survival, LevelData.AttemptSeed);
+        if (Mode==ChallengeMode.Endless) board.InstallTreat(LevelData.AttemptSeed,Wave);
         if (Resume==null) board.InstallRunes(rules.Runes);
         else board.RestoreRunes(Pressure.runes);
     }
@@ -37,6 +41,7 @@ public static class ChallengeRun
     public static bool Objective(bool complete, BoardView board)
     {
         if (!Active) return complete;
+        if (Needed>0 && board.Damaged && Lanterns<Needed) Lanterns++;
         if (Tactics!=null)
         {
             var game=mainscript.Instance;
@@ -49,8 +54,10 @@ public static class ChallengeRun
             if (Mode==ChallengeMode.Boss && Tactics.Armor>0) return false;
         }
         if (Survival) return false;
-        if (Expanded) return board.Occupied==0;
-        return complete;
+        if (Expanded) complete=board.Occupied==0;
+        bool ready=Lanterns>=Needed && mainscript.Instance.Session.Sequence>=3;
+        if (!ready && board.Occupied==0) board.Refill();
+        return complete && ready;
     }
 
     public static void Boundary(mainscript game, bool settled)
@@ -100,6 +107,7 @@ public static class ChallengeRun
     {
         rules = null;
         Pressure = null;
+        Lanterns=0;
         Tactics = null;
         Resume = null;
         Failure = null;

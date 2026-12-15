@@ -26,6 +26,13 @@ public sealed class ChallengeRules
     }
     public readonly string Cells;
     public readonly int Seconds;
+    // A lantern is lit by a damaging turn, never by stalling or a large single cascade.
+    public int LanternTarget => Mode switch
+    {
+        ChallengeMode.Endless => Math.Min(6,4+(Wave-1)/8),
+        ChallengeMode.Rescue or ChallengeMode.Precision or ChallengeMode.Boss => 3,
+        _ => 0
+    };
     public readonly string Runes;
     public static int Template(int row,int column) =>
         Math.Max(0, Boards[(ChallengeMode.Endless,1+row%30)][4][column]-'0');
@@ -54,7 +61,7 @@ public sealed class ChallengeRules
     static readonly int[] precisionPar = { 4,4,6,3,4,2,3,3,5,4,4,3,3,3,4,6,2,7,5,9,4,5,3,5,7,6,4,5,5,5 };
     static readonly int[] bossPar = { 5,4,4,3,4,4,4,4,5,6,4,4,5,4,8 };
     static readonly int[] health = { 36,42,46,49,50,54,57,59,61,63,66,69,72,76,81 };
-    public int Par => Mode switch
+    public int Par => Math.Max(LanternTarget,Mode switch
     {
         ChallengeMode.Rescue => rescuePar[Wave-1],
         ChallengeMode.Precision => precisionPar[Wave-1],
@@ -62,7 +69,7 @@ public sealed class ChallengeRules
         ChallengeMode.TimeAttack => 7+Wave/3,
         ChallengeMode.ClearAll => Shots-4,
         _ => Shots
-    };
+    });
 
     public int Medal(int used,bool won)
     {
@@ -115,7 +122,7 @@ public sealed class ChallengeRules
             case ChallengeMode.TimeAttack:
             case ChallengeMode.ClearAll:
                 Runes = fields[3];
-                Seconds = mode==ChallengeMode.TimeAttack ? 65-wave : 0;
+                Seconds = mode==ChallengeMode.TimeAttack ? 39-wave/2 : 0;
                 Shots = Seconds>0 ? 120 : 10+wave/2;
                 Stage = new StageRules("", "ClearBubbles:"+Cells.Replace(".", "").Length);
                 break;

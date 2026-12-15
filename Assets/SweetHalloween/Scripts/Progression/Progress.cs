@@ -243,7 +243,8 @@ namespace GhostBubble
             var p=save.pressure;
             var rules=new ChallengeRules(mode,save.stageId);
             return rules.Level==save.level && p.seed==save.seed && p.tick>=0 && p.pending>=0 && p.pending<=2 &&
-                p.drops>=0 && p.rows>=0 && p.extension is >=0 and <=240 && p.deadline==rules.Seconds*20+p.extension &&
+                p.drops>=0 && p.rows>=0 && p.extension is >=0 and <=240 && (p.deadline==rules.Seconds*20+p.extension ||
+                mode==ChallengeMode.TimeAttack && p.deadline==(65-save.stageId)*20+p.extension) &&
                 !p.Expired && save.shots<=rules.Shots && (mode!=ChallengeMode.Survival || p.nextDrop>p.tick) &&
                 Array.TrueForAll(p.runes,v=>v>0 && v/10<save.cells.Length && v%10 is >=1 and <=4 && save.cells[v/10]!=0);
         }

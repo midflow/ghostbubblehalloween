@@ -100,6 +100,8 @@ internal static class CoreChecks
             LevelData.LoadDataFromXML(level, LevelData.CurrentStarVersion, 0);
             Check(original.SequenceEqual(LevelData.map) && LevelData.LayoutVersion == 0, "previous layout");
             LevelData.LoadDataFromXML(level);
+            Check(original.SequenceEqual(LevelData.map),"original default");
+            LevelData.LoadDataFromXML(level,LevelData.CurrentStarVersion,LevelData.CurrentLayoutVersion);
             bool changed = level is 3 or 4 or 6 or 7 or 8 or 10 or 11 or 14 or 15;
             Check(original.SequenceEqual(LevelData.map) == !changed, $"layout selection {level}");
             if (changed)

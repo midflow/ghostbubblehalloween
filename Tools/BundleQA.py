@@ -41,6 +41,8 @@ if journey:
         if (root/(gate+'.exit')).read_text().strip()!='0':
             raise ValueError(gate)
     verify(root/'journey',Path('Tools/Campaign/JourneyInputs'))
+    if (root/'original.exit').read_text().strip()!='0': raise ValueError('original village proof')
+    put('evidence/original.txt',(root/'original/legacy.txt').read_text(),'fresh original layout replays')
     for path in [*(root/'journey').glob('proof*.txt'),root/'journey/results.csv']:
         put('evidence/journey/'+path.name,path.read_text(),'Unity independent route replay '+runtime)
     discovery = root/'discovery'
@@ -103,7 +105,7 @@ for mode in ('Rescue','Precision','Boss','Endless'):
         put('screenshots/phone/practice/'+image.name,image.read_bytes(),'GBQA API 35 practice')
     events = [line[line.index('SHOT level='):] for line in (practice/(mode+'.log')).read_text(errors='replace').splitlines()
               if 'SHOT level=' in line]
-    if len(events) != 3:
+    if (len(events)<5 if mode=='Endless' else len(events)!=3):
         raise ValueError('Expected 3 practice shots for '+mode)
     put('evidence/practice/'+mode+'.txt','\n'.join(events),'filtered Android practice')
 if 'product' in sys.argv[2:]:
@@ -263,7 +265,7 @@ if 'contacts' in sys.argv[2:]:
                 put('evidence/contacts/routes/'+src.stem+'-'+level+'.csv','\n'.join(rows)+'\n','verified '+name)
 put('external_assets/INPUT.txt','GhostBubble_Consolidated_Handoff_v0.4.zip\n79a0eab27f53d1ee0027615613dcae084ec94ddf6184a0b281e275ca9ddf6615\nNo modified external assets. See Tools/InstallArt.py.','Owner handoff')
 apk_name=archive_name[:-4]+'.apk'
-put('build/'+apk_name,apk,apk_kind+' APK built at '+runtime)
+external=dict(path=apk_name,bytes=len(apk),sha256=digest(apk),source=runtime)
 if (root/'pressure').is_dir():
     from PressureReport import report,check_replays
     check_replays(root/'pressure')
@@ -392,7 +394,7 @@ https://github.com/midflow/ghostbubblehalloween/pull/2
 
 Runtime {runtime}
 Delivery {head}
-{apk_kind} APK build/{apk_name} · {len(apk)} bytes
+{apk_kind} APK (separate) {apk_name} · {len(apk)} bytes
 SHA-256 {digest(apk)}
 
 '''+(root/'report.md').read_text(),'QA review')
@@ -434,7 +436,7 @@ for original,label in [('overlay/phone/chapter.png','fullscreen-tutorial'),('ear
     if (root/original).is_file():
         put('evidence/failures/'+label+'.png',(root/original).read_bytes(),'initial Android automation failure')
 catalog = [{'path':path,'bytes':len(data),'sha256':digest(data),'source':source} for path,(data,source) in entries.items()]
-put('ARTIFACTS.json',json.dumps(dict(runtime=runtime,head=head,files=catalog),indent=2),'payload inventory excluding indices')
+put('ARTIFACTS.json',json.dumps(dict(runtime=runtime,head=head,files=catalog,external_apk=external),indent=2),'payload inventory excluding indices')
 put('SHA256SUMS.txt',''.join(digest(data)+'  '+key+'\n' for key,(data,_) in entries.items()),'all entries except this index')
 out = Path('Builds')/archive_name
 with zipfile.ZipFile(out,'x',compression=zipfile.ZIP_DEFLATED) as z:
@@ -446,4 +448,6 @@ with zipfile.ZipFile(out) as z:
     for key,(data,_) in entries.items():
         if digest(z.read(key)) != digest(data):
             raise ValueError(key)
+with (out.parent/apk_name).open('xb') as target:
+    target.write(apk)
 print(out,out.stat().st_size,digest(out.read_bytes()))

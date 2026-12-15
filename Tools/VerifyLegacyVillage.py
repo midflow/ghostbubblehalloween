@@ -1,15 +1,13 @@
 """Recheck old winning inputs with the pre-layout checkpoint default in an isolated Unity copy."""
 from pathlib import Path
 import sys
-from CampaignJourney import prepare, inject, require
+from CampaignJourney import prepare, require
 from VerifyPractice import execute
 from VillageStudy import LEVELS
 
 def verify(root):
     prepare(root)
     host = root/'host'
-    inject(host/'Assets/SweetHalloween/Scripts/Bubbles/creatorBall.cs',
-           'checkpoint?.layoutVersion ?? LevelData.CurrentLayoutVersion', '0')
     routes = Path('Tools/Campaign/LegacyVillage').resolve()
     log = root/'legacy.log'
     code = execute(host, log, 'None', LEVELS,

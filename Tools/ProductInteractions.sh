@@ -28,7 +28,6 @@ events() {
 launch
 tap 205 989 5
 capture orbit-brief
-tap 360 910
 device shell input swipe 360 830 430 300 360
 sleep 4
 tap 562 61
@@ -62,7 +61,6 @@ for y in 401 503 605 706; do tap 360 "$y"; done
 tap 360 910
 tap 360 830 3
 tap 178 324 5
-tap 360 910
 device shell input swipe 360 830 350 300 360
 sleep 4
 device shell input keyevent 4
@@ -79,7 +77,6 @@ grep -F 'GB_HOME level=1 sequence=1 left=24' "$out/home.txt"
 launch
 tap 205 989 5
 capture restored
-tap 360 910
 device shell input swipe 360 830 430 300 360
 sleep 4
 capture continued

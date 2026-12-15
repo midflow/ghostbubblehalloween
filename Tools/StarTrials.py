@@ -16,7 +16,7 @@ def run(root,policy,seeds,reference=None,subset=None,previous_layout=False):
                'checkpoint?.starVersion ?? LevelData.CurrentStarVersion','0')
     if previous_layout or '--legacy' in sys.argv:
         inject(host/'Assets/SweetHalloween/Scripts/Bubbles/creatorBall.cs',
-               'checkpoint?.layoutVersion ?? LevelData.CurrentLayoutVersion','0')
+               'checkpoint?.layoutVersion ?? 0','0')
     if policy==8:
         inject(driver,'action<=4','action<=0')
         inject(driver,'int angle = n-Range;', 'int angle = n-Range; if (angle%5!=0) continue;')

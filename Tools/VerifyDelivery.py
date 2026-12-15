@@ -21,9 +21,14 @@ def verify(path,apk):
             if name in files:
                 check(files[name]['bytes']==len(data) and files[name]['sha256']==digest,name)
         builds=[s for s in names if s.lower().endswith('.apk')]
-        check(len(builds)==1 and builds[0].startswith('build/') and archive.read(builds[0])==apk.read_bytes(),'APK mismatch')
+        if 'external_apk' in index:
+            actual=hashlib.sha256(apk.read_bytes()).hexdigest()
+            check(not builds and index['external_apk']==dict(path=apk.name,bytes=apk.stat().st_size,
+                  sha256=actual,source=index['runtime']) and apk.stem==path.stem,'external APK mismatch')
+        else:
+            check(len(builds)==1 and builds[0].startswith('build/') and archive.read(builds[0])==apk.read_bytes(),'APK mismatch')
         print(index['runtime'],index['head'],len(names),'entries',len(checks),'hashes',sum(n.endswith('.mp4') for n in names),'videos')
-        print(builds[0],apk.stat().st_size,checks[builds[0]])
+        print(apk.name,apk.stat().st_size,hashlib.sha256(apk.read_bytes()).hexdigest())
     print(path,path.stat().st_size,hashlib.sha256(path.read_bytes()).hexdigest())
 
 if __name__=='__main__':

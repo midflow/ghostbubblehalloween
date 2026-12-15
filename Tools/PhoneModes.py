@@ -18,6 +18,8 @@ def run(folder):
         print(mode,origin[1],flush=True)
 
     if (folder.parent/'tactics').is_dir():
+        from ProbeEndless import run as wave
+        wave(folder/'wave',True)
         log=folder/'banks.log'
         code=execute(host,log,'Precision',catalog(host)[:5],['-seekWins','-campaignNoBoosts'])
         require(code==0 and log.read_text(errors='replace').count('PRACTICE mode=Precision')==5,'bank inputs')

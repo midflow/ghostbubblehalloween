@@ -1,4 +1,7 @@
 # Changelog
+## 2026-12-16 · PRODUCT-14
+- Restore original campaign layouts on fresh starts. Preserve versioned saves. Add pumpkin objectives, seeded Wave Run spells, visible collision rails, a shorter clock and non-blocking opening hints. Ship APK separately.
+
 ## 2026-12-15 · PRODUCT-13 · internal
 - Verify 225 mode replays, 19 optional cups and 150 isolated campaign wins. Add Android Precision retry, paired opening logs and pressure regression evidence.
 - Rescue silk and fuse, Precision wall order and Boss armor with three bounded routes after introductory stages. Replace 15 milestone layouts. Optional cups on 19 campaign levels. XML, budgets and progression gates unchanged.

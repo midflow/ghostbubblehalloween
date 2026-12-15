@@ -35,7 +35,6 @@ def run(root):
         origin=list(map(float,aim[-1]))
         if stage==5:
             capture('brief')
-            tap(360,910)
             capture('bank')
             shoot([0,0,0],*origin)
             text=logs()
@@ -43,7 +42,6 @@ def run(root):
             require('reason=bank' in text and re.search('GB_RESULT mode=Precision stage=5 won=False .*award=0 next=False',text),'wrong bank')
             tap(360,835,5)
             require(logs().count('GB_BRIEF mode=Precision level=8 opening=True')==2,'retry')
-        tap(360,910)
         steps=[s.split()[-1].split(',') for s in data if s.startswith(f'WIN_STEP level={level} ')]
         require(steps and steps[-1][-1]=='Win','no route')
         for n,step in enumerate(steps,1):

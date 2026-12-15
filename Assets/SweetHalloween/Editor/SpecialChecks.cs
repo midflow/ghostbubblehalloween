@@ -12,6 +12,12 @@ public static class SpecialChecks
     public static void Run()
     {
         CheckPressure();
+        for (int wave=1;wave<=60;wave++)
+            Check(new ChallengeRules(ChallengeMode.Endless,wave).LanternTarget==Math.Min(6,4+(wave-1)/8),"wave lantern curve");
+        foreach (var mode in new[]{ChallengeMode.Precision,ChallengeMode.Rescue,ChallengeMode.Boss})
+            Check(new ChallengeRules(mode,1).LanternTarget==3,"multi-hit challenge");
+        Check(new ChallengeRules(ChallengeMode.TimeAttack,1).Seconds==39 &&
+              new ChallengeRules(ChallengeMode.TimeAttack,20).Seconds==29,"short attack clock");
         CheckTactics();
         CheckInventory();
         CheckStage();

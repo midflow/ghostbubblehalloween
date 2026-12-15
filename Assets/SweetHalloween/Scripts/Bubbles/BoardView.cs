@@ -318,7 +318,45 @@ public sealed class BoardView
         mainscript.Instance.ComboCount = 0;
     }
 
-    public void BeginTurn() => Matched = 0;
+    int removedBefore, brokenBefore;
+    public bool Damaged => Stage.Removed>removedBefore || Stage.Broken>brokenBefore;
+    public void BeginTurn()
+    {
+        TreatContact=-1;
+        Matched=0;
+        removedBefore=Stage.Removed;
+        brokenBefore=Stage.Broken;
+    }
+
+    // A completely cleared roof must leave reachable targets for outstanding lanterns.
+    public void Refill()
+    {
+        var game=mainscript.Instance;
+        for (int i=0;i<11;i++)
+        {
+            int color=1+(i/3+ChallengeRun.Wave)%3;
+            var bubble=game.creatorBall.createBall(squares[i].transform.position,(BallColor)color,false,1).GetComponent<ball>();
+            Bind(i,bubble,color);
+        }
+        Physics2D.SyncTransforms();
+    }
+
+    public void InstallTreat(int seed,int wave)
+    {
+        var exposed=new List<int>();
+        for (int i=0;i<Model.Count-11;i++)
+            if (views[i] && !views[i+11]) exposed.Add(i);
+        if (exposed.Count==0) return;
+        var rng=new System.Random(unchecked(seed^wave*7919));
+        Mark(exposed[rng.Next(exposed.Count)],(BoardRune)rng.Next(2,5));
+    }
+
+    public int TreatContact=-1;
+    void HitTreat(int id)
+    {
+        if (ChallengeRun.Mode!=ChallengeMode.Endless || !runes.ContainsKey(id)) return;
+        views[id].Pop();
+    }
 
     public void BossResponse(int sequence)
     {
@@ -370,6 +408,7 @@ public sealed class BoardView
     bool detaching;
     public void Fall()
     {
+        HitTreat(TreatContact);
         if (chain.Count>0) ResolveRunes();
         detaching = true;
         Model.Detached(LevelData.mode == ModeGame.Rounded, group);

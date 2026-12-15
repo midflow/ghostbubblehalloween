@@ -16,7 +16,8 @@ def sample(path, budget, endless=False):
     text = path.read_text(errors='replace')
     require(not re.search('E Unity|FATAL EXCEPTION|ANR in ', text), str(path))
     shots = SHOT.findall(text)
-    require(len(shots) == text.count('SHOT level=') == 3, f'{path} shot count')
+    require(len(shots)==text.count('SHOT level=') and
+            (len(shots)>=5 and shots[-2][6]=='Win' and shots[-1][2]=='1' if endless else len(shots)==3), f'{path} shot count')
     wave = 0
     for index, (level, seed, seq, before, after, left, result, cast, earned) in enumerate(shots):
         if index and shots[index-1][6] == 'Win':
@@ -76,7 +77,7 @@ def check(root):
         credits.append(coins)
     for mode, budget in [('Rescue',15), ('Precision',12), ('Boss',15), ('Endless',15)]:
         sample(root/'practice'/(mode+'.log'), budget, mode == 'Endless')
-    return f'24 Android shots, four level-1 victories, coin deltas {credits}, no gem awards, Endless wave transition.'
+    return f'{21+len(SHOT.findall((root/"practice/Endless.log").read_text()))} Android shots, four level-1 victories, coin deltas {credits}, no gem awards, Endless wave transition.'
 
 
 if __name__ == '__main__':

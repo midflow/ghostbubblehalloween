@@ -135,6 +135,135 @@ public sealed partial class VillageScreen
     }
 
     bool introduced;
+    RectTransform instruction, callout;
+    int shownTurn=-1, shownSeconds=-1;
+    float hideAt, hideCall;
+    Image pumpkin,king;
+    RectTransform life;
+    int lastLife=-1;
+    TextMeshProUGUI bankText;
+    LineRenderer leftRail,rightRail;
+    Collider2D leftWall,rightWall;
+
+    LineRenderer Rail(string name, out Collider2D wall)
+    {
+        wall=GameObject.Find(name).GetComponent<Collider2D>();
+        var line=new GameObject(name+" amber edge").AddComponent<LineRenderer>();
+        line.transform.SetParent(game.transform,false);
+        line.sharedMaterial=game.Balls.GetComponentInChildren<SpriteRenderer>().sharedMaterial;
+        line.sortingOrder=280;
+        line.positionCount=2;
+        line.widthMultiplier=.035f;
+        line.startColor=new Color(1,.45f,.08f,.76f);
+        line.endColor=new Color(1,.83f,.25f,.94f);
+        return line;
+    }
+
+    void ShowIntro()
+    {
+        leftRail=Rail("LeftBorder",out leftWall);
+        rightRail=Rail("RightBorder",out rightWall);
+        instruction=Node(page,"Opening tip",0,-185,730,158);
+        instruction.gameObject.AddComponent<CanvasGroup>().blocksRaycasts=false;
+        Face("Capsule",instruction,0,0,735,175).raycastTarget=false;
+        string text=Mechanic();
+        if (ChallengeRun.Mode==ChallengeMode.Endless && ChallengeRun.Wave>1)
+        {
+            text=L("Wave ","Đợt ")+ChallengeRun.Wave+L(" • Score "," • Điểm ")+ChallengeRun.TotalScore;
+            Cheer();
+#if DEVELOPMENT_BUILD
+            Debug.Log($"GB_WAVE_CLEAR wave={ChallengeRun.Wave-1} count={ChallengeRun.PreviousCleared} target={ChallengeRun.PreviousTarget} score={ChallengeRun.TotalScore}");
+#endif
+        }
+        if (ChallengeRun.Mode==ChallengeMode.Boss)
+            Picture(instruction,"special_pumpkin_bomb",-260,0,98);
+        bool king=ChallengeRun.Mode==ChallengeMode.Boss;
+        var copy=Label(instruction,text,king?50:0,0,28,king?488:585,Cream,136);
+        copy.textWrappingMode=TextWrappingModes.Normal;
+        hideAt=Time.time+Mathf.Clamp(text.Length/19f,3.5f,8f);
+        if (ChallengeRun.Needed>0)
+        {
+            pumpkin=Picture(score.transform,"special_pumpkin_bomb",-47,0,51);
+            score.rectTransform.anchoredPosition+=Vector2.right*16;
+            score.rectTransform.sizeDelta=new Vector2(90,52);
+        }
+        if (ChallengeRun.Mode==ChallengeMode.Boss)
+        {
+            king=Picture(pouch,"special_pumpkin_bomb",324,20,72);
+            var bar=Face("Capsule",pouch,324,-32,130,34);
+            bar.raycastTarget=false;
+            life=Picture(bar.transform,"button_primary_orange",0,0,1).rectTransform;
+            life.GetComponent<Image>().preserveAspect=false;
+            life.pivot=new Vector2(0,.5f);
+            life.anchoredPosition=new Vector2(-47,0);
+        }
+        if (ChallengeRun.Mode==ChallengeMode.Precision)
+        {
+            callout=Node(page,"Bank direction",0,-42,370,104);
+            callout.gameObject.AddComponent<CanvasGroup>().blocksRaycasts=false;
+            Face("Capsule",callout,0,0,392,110).raycastTarget=false;
+            bankText=Label(callout,"",0,0,47,299,Gold);
+        }
+        RefreshSigns();
+#if DEVELOPMENT_BUILD
+        Debug.Log($"GB_HINT live=True left={leftWall.bounds.max.x} right={rightWall.bounds.min.x}");
+#endif
+    }
+
+    void RefreshSigns()
+    {
+        if (!leftRail) return;
+        float low=game.boxCatapult.transform.position.y;
+        float high=cam.ViewportToWorldPoint(new Vector3(.5f,.9f,0)).y;
+        void Edge(LineRenderer line,float x)
+        {
+            line.SetPosition(0,new Vector3(x,low,-.4f));
+            line.SetPosition(1,new Vector3(x,high,-.4f));
+        }
+        Edge(leftRail,leftWall.bounds.max.x);
+        Edge(rightRail,rightWall.bounds.min.x);
+        bool ready=game.Session.Phase==ShotPhase.Ready;
+        if (instruction && (Time.time>=hideAt || !ready || dialog || ChallengeRun.Finished))
+            Destroy(instruction.gameObject);
+        if (callout && (Time.time>=hideCall || !ready || dialog)) callout.gameObject.SetActive(false);
+        if (ChallengeRun.Timed && shownSeconds!=ChallengeRun.Pressure.Seconds)
+        {
+            shownSeconds=ChallengeRun.Pressure.Seconds;
+            score.text=$"{shownSeconds/60:00}:{shownSeconds%60:00}";
+            score.color=shownSeconds<=10 ? new Color(1,.39f,.19f) : Gold;
+            if (shownSeconds<=5 && !Reduced) StartCoroutine(PopIn(score.rectTransform,0));
+        }
+        if (king && lastLife!=ChallengeRun.Progress)
+        {
+            lastLife=ChallengeRun.Progress;
+            life.sizeDelta=new Vector2(94*Mathf.Clamp01(1f-(float)lastLife/ChallengeRun.Target),12);
+            if (lastLife>0 && !Reduced)
+            {
+                StartCoroutine(PopIn(king.rectTransform,0));
+                for (int i=-1;i<=1;i++)
+                {
+                    var spark=Picture(pouch,i==0?"character_boo_happy":"star_gold",324,20,48);
+                    StartCoroutine(Sparkle(spark.rectTransform,new Vector2(324,20),new Vector2(i*65-47,180-40*i*i)));
+                }
+            }
+        }
+        if (!ready || shownTurn==game.Session.Sequence || ChallengeRun.Finished) return;
+        shownTurn=game.Session.Sequence;
+        if (pumpkin)
+        {
+            score.text=ChallengeRun.Lanterns+"/"+ChallengeRun.Needed;
+            score.color=ChallengeRun.Lanterns==ChallengeRun.Needed ? Mint : Gold;
+            if (!Reduced && shownTurn>0) StartCoroutine(PopIn(pumpkin.rectTransform,0));
+        }
+        if (callout)
+        {
+            bankText.text=ChallengeRun.NextWall==0 ? L("FREE","TỰ DO") : TacticStatus();
+            bankText.color=ChallengeRun.NextWall==0 ? Mint : Gold;
+            hideCall=Time.time+2.1f;
+            callout.gameObject.SetActive(true);
+            if (!Reduced) StartCoroutine(PopIn(callout,0));
+        }
+    }
     bool Freeze()
     {
         if (dialog || !settings || GamePlay.Instance.GameStatus != GameState.Playing) return false;
@@ -149,15 +278,24 @@ public sealed partial class VillageScreen
 
     string Mechanic()
     {
+        string text=RulesText();
+        if (ChallengeRun.Needed==0) return text;
+        return text+L(" Light "," Thắp ")+ChallengeRun.Needed+
+            L(" pumpkins, one per damaging shot."," bí ngô, mỗi cú phá bóng thắp một quả.");
+    }
+
+    string RulesText()
+    {
+        if (ChallengeRun.Mode==ChallengeMode.Boss)
+            return L("Pumpkin King: pop = 1 damage, combo +10. Match beside shields to break them. Drain HP",
+                "Vua Bí Ngô: mỗi bóng gây 1 sát thương, ghép phép +10. Ghép sát khiên để phá. Hạ máu")+
+                (ChallengeRun.Tactics!=null ? L(" and strip all armor."," và phá hết giáp.") : ".");
         var rule=ChallengeRun.Tactics;
         if (rule!=null)
         {
             if (rule.Mode==ChallengeMode.Rescue)
                 return L("II: first hit saves a turn. Free a ghost before the flame goes out to refill it.",
                     "II: phá lớp đầu giữ lửa 1 lượt. Cứu ma trước khi tắt để hồi đầy.");
-            if (rule.Mode==ChallengeMode.Boss)
-                return L("Break all armor and drain HP. Break armor or cast a pair to block the counter.",
-                    "Phá hết giáp và hạ máu. Phá giáp hoặc ghép phép để chặn phản đòn.");
             return L("Get 6 stars. On marked turns hit the named wall first. ",
                      "Thu 6 sao. Lượt có dấu phải dội đúng tường trước. ")+
                 (rule.Elite ? L("No mistakes!","Sai là thua!") : L("One slip allowed.","Được sai 1 lần."));
@@ -176,9 +314,6 @@ public sealed partial class VillageScreen
 
     string BasicMechanic() => ChallengeRun.Mode switch
     {
-        ChallengeMode.Boss => (ChallengeRun.Enraged ? L("Rage! Miss = drop. ","Cuồng nộ! Trượt là hạ. ") : "")+L("Misses lower board. Combo +10. Shield in ",
-            "Trượt làm hạ bàn. Combo +10. Khiên sau ")+
-            (ChallengeRun.ShieldPeriod-game.Session.Sequence%ChallengeRun.ShieldPeriod)+L(" shots."," lượt."),
         ChallengeMode.TimeAttack => L("Clear every bubble before zero. Pop a gold star for +4s, up to +12s.",
             "Dọn sạch trước khi hết giờ. Phá sao vàng để thêm 4 giây, tối đa 12 giây."),
         ChallengeMode.ClearAll => L("Clear every bubble. Match beside ! or hit K with its color.",
@@ -186,8 +321,8 @@ public sealed partial class VillageScreen
             (ChallengeRun.Descending ? L(" Three misses drop the board."," Trượt 3 lần bàn hạ xuống.") : ""),
         ChallengeMode.Survival => L("Stay above the red line. Two rows feed each wave. Pop a star to slow the drop.",
             "Giữ bóng trên vạch đỏ. Mỗi đợt thêm hai hàng. Phá sao để làm chậm."),
-        ChallengeMode.Endless => L("Pop or drop bubbles to fill the quota. Each wave gives you fresh shots.",
-            "Làm nổ hoặc thả rơi đủ bóng. Mỗi đợt mới sẽ cấp lại lượt bắn."),
+        ChallengeMode.Endless => L("Hit a marked bubble to cast its spell. Fill the quota.",
+            "Bắn trúng bóng có dấu để kích phép. Phá đủ số bóng."),
         ChallengeMode.Rescue => L("Match beside, drop or cast at 3 ghosts.",
             "Ghép cạnh, làm rơi hoặc dùng phép cứu 3 ma.")+
             (ChallengeRun.Descending ? L(" Every 2 misses: drop."," Trượt 2 lần bàn hạ.") : ""),
@@ -210,10 +345,13 @@ public sealed partial class VillageScreen
 
     void Brief(bool opening)
     {
-        if (!Freeze()) return;
-        introduced = true;
-        string title = ChallengeRun.Active ? (ChallengeRun.Mode==ChallengeMode.Boss ? L("Boss","Trùm") : goalTitle.text)+" "+ChallengeRun.Wave :
-            (LevelData.mode == ModeGame.Rounded ? L("Orbit ","Quỹ đạo ") : L("Classic ","Cổ điển "))+game.currentLevel;
+        if (!opening && !Freeze()) return;
+        introduced=true;
+        if (opening)
+        {
+            if (GamePlay.Instance.GameStatus != GameState.Playing) { introduced=false; return; }
+            ShowIntro();
+        }
         string targets = goalTitle.text+"  "+objective.text;
         var goals = game.creatorBall.Board.Stage.Goals;
         if (!ChallengeRun.Active && goals.Count > 0)
@@ -237,26 +375,7 @@ public sealed partial class VillageScreen
             Label(dialog,MedalGoal(),-162,-109,24,365,Mint,61).textWrappingMode = TextWrappingModes.Normal;
             ActionButton(dialog,L("Continue","Tiếp tục"),221,-109,331,CloseMagic,true);
         }
-        else
-        {
-            Modal(title);
-            if (ChallengeRun.Active) ModeOpening();
-            else
-            {
-                Label(dialog,targets,0,205,33,605,Gold,190).textWrappingMode = TextWrappingModes.Normal;
-                Label(dialog,shots.text,0,51,36);
-                Label(dialog,Mechanic(),0,-97,29,584,Cream,185).textWrappingMode = TextWrappingModes.Normal;
-                for (int n = 0; n < 3; n++)
-                {
-                    int x = (n - 1) * 196;
-                    int threshold = n == 0 ? LevelData.star1 : n == 1 ? LevelData.star2 : LevelData.star3;
-                    Picture(dialog, "star_gold", x-58, -218, 43);
-                    Label(dialog, threshold.ToString(), x+24, -218, 30, 138, Gold, 50);
-                }
-            }
-            ActionButton(dialog,L("Start","Bắt đầu"),0,-307,510,CloseMagic,true);
-        }
-        backAction = CloseMagic;
+        if (!opening) backAction=CloseMagic;
 #if DEVELOPMENT_BUILD
         if (ChallengeRun.Active && opening)
         {
@@ -381,7 +500,8 @@ public sealed partial class VillageScreen
         if (!tacticalLabel)
         {
             // Dedicated position in the unused booster slot. No overlay on the trajectory.
-            tacticalLabel=Label(pouch,"",326,0,25,118,Gold,98);
+            tacticalLabel=rule.Mode==ChallengeMode.Boss ?
+                Label(pouch,"",293,96,23,205,Gold,61) : Label(pouch,"",326,0,25,118,Gold,98);
             tacticalLabel.textWrappingMode=TextWrappingModes.Normal;
             tacticalLabel.raycastTarget=false;
         }
@@ -394,7 +514,7 @@ public sealed partial class VillageScreen
             _ => game.Session.Sequence%ChallengeRun.ShieldPeriod==ChallengeRun.ShieldPeriod-1
         };
         tacticalLabel.color=danger ? new Color(1,.57f,.28f) : Mint;
-        if (danger && tacticalTurn>0) Alert(status,true);
+        if (danger && tacticalTurn>0 && rule.Mode!=ChallengeMode.Precision) Alert(status,true);
     }
 
     string TacticStatus()
@@ -441,7 +561,7 @@ public sealed partial class VillageScreen
             if (seconds != lastWarning)
             {
                 lastWarning = seconds;
-                shots.text = ChallengeRun.Timed ? $"{seconds/60:00}:{seconds%60:00}" : L("Drop ","Hạ ")+seconds+"s";
+                shots.text = ChallengeRun.Timed ? L("Time  ","Giờ  ")+$"{seconds/60:00}:{seconds%60:00}" : L("Drop ","Hạ ")+seconds+"s";
                 shots.color = seconds<=5 ? new Color(1,.42f,.32f) : Gold;
                 if (seconds is >0 and <=3 && SoundBase.Instance && PlayerPrefs.GetInt("Sound",1)!=0)
                     SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot(SoundBase.Instance.click,.65f);
@@ -485,8 +605,9 @@ public sealed partial class VillageScreen
     {
         if (!score) return;
         int points = ChallengeRun.Active ? ChallengeRun.TotalScore : mainscript.Score;
-        if (previousScore != points) score.text = (previousScore = points).ToString("N0");
+        if (ChallengeRun.Needed==0 && !ChallengeRun.Timed && previousScore != points) score.text = (previousScore = points).ToString("N0");
         PressureHud();
+        RefreshSigns();
         if (game.Cup!=null && tacticalTurn!=game.Session.Sequence && game.Session.Phase==ShotPhase.Ready)
         {
             tacticalTurn=game.Session.Sequence;
@@ -527,7 +648,7 @@ public sealed partial class VillageScreen
                 label.rectTransform.sizeDelta = new Vector2(123,50);
             }
         }
-        // Replace the old animated tutorial with a single gate. Stop releases its game-state lock.
+        // Release the legacy tutorial lock before displaying the non-blocking hint.
         if (!introduced && !Application.isBatchMode && tutorial.isActiveAndEnabled &&
             GamePlay.Instance.GameStatus == GameState.PreTutorial && !game.creatorBall.Moving)
             tutorial.Stop();

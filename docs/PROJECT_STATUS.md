@@ -1,4 +1,7 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
+**PRODUCT-14 · internal QA in progress**
+- Restore original campaign layouts on fresh starts. Preserve versioned saves. Add pumpkin objectives, seeded Wave Run spells, visible collision rails, a shorter clock and non-blocking opening hints. Ship APK separately.
+
 **PRODUCT-13 · 8f37b2bc · internal QA.** [Tactical trials](TACTICAL_TRIALS.csv) · [Proofs](PRODUCT_COVERAGE.csv) · [QA](QA_STATUS.md)
 - Rescue silk and fuse, Precision wall order and Boss armor with three bounded routes after introductory stages. Replace 15 milestone layouts. Optional cups on 19 campaign levels. XML, budgets and progression gates unchanged.
 

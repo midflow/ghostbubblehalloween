@@ -97,7 +97,6 @@ namespace GhostBubble.Campaign
                 bool staged = id > 99;
                 int count = staged ? 0 : linked.Link(id, Resources + "/LegacyLinks.txt");
                 bridges += count;
-                ApplyVillage(id, linked);
                 linked.Validate();
                 string shape = string.Concat(linked.tiles.Select(t => t == 0 ? "." : "x"));
                 if (!shapes.Add(shape) && staged) throw new InvalidDataException($"Duplicate candidate silhouette {id}.");

@@ -40,7 +40,6 @@ shot chapter
 device shell input tap 178 "$((height*253/1000))"
 sleep 5
 shot brief
-device shell input tap 360 "$((height/2+270))"
 sleep 1
 shot hud
 device shell input tap 562 61
@@ -78,8 +77,6 @@ device shell dumpsys meminfo "$pkg" > "$out/memory.txt"
 if [[ "${4:-}" == orbit ]]; then
     device shell input tap 360 "$((height/2+378))"
     sleep 5
-    device shell input tap 360 "$((height/2+270))"
-    sleep 1
     shot orbit
 fi
 device logcat -d --pid="$pid" > "$out/device.log"

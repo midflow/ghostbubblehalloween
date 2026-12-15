@@ -505,6 +505,7 @@ public class ball : MonoBehaviour
                 if (--fireBallLimit <= 0) FinishMiss();
                 return;
             }
+            if (ChallengeRun.Mode==ChallengeMode.Endless) board.TreatContact=hit.Cell;
             ContactBoard(hit.Cell);
         }
         else if (other.gameObject == mainscript.Instance.TopBorder && LevelData.mode == ModeGame.Vertical)

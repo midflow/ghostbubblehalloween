@@ -14,7 +14,7 @@ public sealed partial class VillageScreen
     {
         ChallengeMode.Rescue => Boo,
         ChallengeMode.Precision => "star_gold",
-        ChallengeMode.Boss => "special_thunder_spell",
+        ChallengeMode.Boss => "special_pumpkin_bomb",
         _ => "bubble_blue_moon"
     };
 
@@ -41,33 +41,6 @@ public sealed partial class VillageScreen
         if (ChallengeRun.Survival) return L("Survived ","Sống sót ")+(ChallengeRun.Pressure.tick/20)+"s";
         if (ChallengeRun.Mode==ChallengeMode.Endless) return L("Wave ","Đợt ")+ChallengeRun.Wave;
         return L("3 medals in ","3 huy chương trong ")+ChallengeRun.Par+L(" shots"," lượt");
-    }
-
-    void ModeOpening()
-    {
-        bool wave = ChallengeRun.Mode==ChallengeMode.Endless && ChallengeRun.Wave>1;
-        if (wave)
-        {
-            Label(dialog,L("Wave cleared!  ","Đã vượt đợt ")+(ChallengeRun.Wave-1)+"  •  "+
-                ChallengeRun.PreviousCleared+" / "+ChallengeRun.PreviousTarget,0,283,34,550,Gold);
-            var trophy=Picture(dialog,"score_cup_pumpkin",0,190,125);
-            if (!Reduced) StartCoroutine(PopIn(trophy.rectTransform,0));
-            Label(dialog,ChallengeRun.RecordFailed ? L("Record not saved","Chưa lưu kỷ lục") :
-                L("Total score  ","Tổng điểm  ")+ChallengeRun.TotalScore,0,101,30,554,Mint);
-            Cheer();
-#if DEVELOPMENT_BUILD
-            Debug.Log($"GB_WAVE_CLEAR wave={ChallengeRun.Wave-1} count={ChallengeRun.PreviousCleared} target={ChallengeRun.PreviousTarget} score={ChallengeRun.TotalScore}");
-#endif
-        }
-        else
-        {
-            Picture(dialog,ModeIcon(),0,213,172);
-            Label(dialog,MedalGoal(),0,93,31,570,Mint);
-        }
-        if (ChallengeRun.Tactics!=null)
-            Label(dialog,TacticStatus()+"   •   "+L("Route ","Nhánh ")+(ChallengeRun.Tactics.Variant+1),0,312,31,533,Gold);
-        Label(dialog,ModeProgress()+"   •   "+shots.text,0,18,32,581,Gold);
-        Label(dialog,Mechanic(),0,-117,31,570,Cream,192).textWrappingMode=TextWrappingModes.Normal;
     }
 
     void FlyGhost(Vector3 point)
@@ -102,6 +75,8 @@ public sealed partial class VillageScreen
 
     void ProgressPulse(int delta)
     {
+        if (ChallengeRun.Mode==ChallengeMode.Boss)
+            delta=Mathf.Min(ChallengeRun.Progress,ChallengeRun.Target)-Mathf.Min(previousProgress,ChallengeRun.Target);
         if (delta<=0 || Application.isBatchMode) return;
         bool boss=ChallengeRun.Mode==ChallengeMode.Boss;
         string text=ChallengeRun.Mode switch
@@ -206,7 +181,7 @@ public sealed partial class VillageScreen
             for (int i=0;i<count;i++)
             {
                 int offset=i-count/2;
-                var hero=Picture(dialog,mode==ChallengeMode.Precision ? "score_cup_pumpkin":Boo,
+                var hero=Picture(dialog,mode==ChallengeMode.Precision ? "score_cup_pumpkin":mode==ChallengeMode.Boss ? "special_pumpkin_bomb" : Boo,
                     offset*154,264-31*Mathf.Abs(offset),offset==0 ? 190:137);
                 if (!Reduced) StartCoroutine(PopIn(hero.rectTransform,.12f*i));
             }
@@ -217,7 +192,7 @@ public sealed partial class VillageScreen
             Picture(dialog,ModeIcon(),0,253,154);
             Label(dialog,endless ? L("Wave ","Đợt ")+wave : MedalGoal(),0,125,32,546,Gold);
         }
-        Label(dialog,ModeProgress()+(mode==ChallengeMode.Boss ? "  "+TacticStatus() : ""),0,31,38,572,Mint);
+        Label(dialog,ModeProgress()+(mode==ChallengeMode.Boss ? "  "+TacticStatus() : "")+(ChallengeRun.Needed>0 ? L(" • Pumpkins "," • Bí ngô ")+ChallengeRun.Lanterns+"/"+ChallengeRun.Needed : ""),0,31,38,572,Mint);
         Label(dialog,L("Score ","Điểm ")+points.ToString("N0")+"   •   "+L("Shots used ","Đã bắn ")+game.Session.Sequence,0,-39,30,580);
         string record=ChallengeRun.Survival ? L("Best  ","Kỷ lục  ")+Progress.Current.survivalScore : endless ? L("Best  ","Kỷ lục  ")+Progress.Current.endlessScore :
             L("Best medals  ","Kỷ lục huy chương  ")+Progress.Current.modeStars[Profile.Slot(mode,wave)]+"/3";

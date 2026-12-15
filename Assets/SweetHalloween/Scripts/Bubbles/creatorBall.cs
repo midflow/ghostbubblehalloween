@@ -48,13 +48,13 @@ public class creatorBall : MonoBehaviour
         else if (ChallengeRun.Mode is ChallengeMode.Precision or ChallengeMode.ClearAll) seed=1729;
         LevelData.BeginAttempt(seed, checkpoint?.cursor ?? 0);
         LevelData.LoadDataFromXML(mainscript.Instance.currentLevel, checkpoint?.starVersion ?? LevelData.CurrentStarVersion,
-            checkpoint?.layoutVersion ?? LevelData.CurrentLayoutVersion);
+            checkpoint?.layoutVersion ?? 0);
 
         createMesh();
         Board = new BoardView(squares);
         //LevelData.LoadDataFromLocal(mainscript.Instance.currentLevel);
         var owner=mainscript.Instance;
-        if (!ChallengeRun.Active && CampaignCup.Bit(owner.currentLevel)!=0)
+        if (!ChallengeRun.Active && LevelData.LayoutVersion==1 && CampaignCup.Bit(owner.currentLevel)!=0)
             owner.Cup=new CampaignCup(owner.currentLevel,LevelData.mode==ModeGame.Rounded,
                 checkpoint?.cupCount ?? 0, checkpoint?.cupSide ?? 0);
         if (checkpoint == null) LoadMap(LevelData.map);

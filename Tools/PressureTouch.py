@@ -51,7 +51,7 @@ def test(root,case):
     recordpid=shell('pidof screenrecord || true')
     try:
         started=time.monotonic()
-        tap(360,910,1)
+        time.sleep(.3)
         capture('start')
         if case.endswith('-win'):
             steps=[r.split()[-1].split(',') for r in (root/'touch'/f'{mode}.txt').read_text().splitlines() if r.startswith('WIN_STEP ')]
@@ -68,7 +68,7 @@ def test(root,case):
                 # The phone route detaches the clock without popping it. Wait using
                 # real elapsed time only, then release the final shot near zero.
                 if mode=='TimeAttack' and n==len(steps):
-                    time.sleep(max(0,62.9-(time.monotonic()-started)))
+                    time.sleep(max(0,35.2-(time.monotonic()-started)))
                 shell('input','swipe',360,830,xx,yy,360)
                 wait_for(f'SHOT level=1 seed=1729 seq={n} ',14)
                 require(f'after={step[7]} ' in logs(),'changed board')

@@ -23,7 +23,8 @@ def check(root):
         print(case, 'brief, info, help, pause, resume, victory and Orbit entry')
     for mode in ('Rescue','Precision','Boss','Endless'):
         text = (root/'practice'/(mode+'.log')).read_text(errors='replace')
-        ordered(text, 'GB_BRIEF mode='+mode+' level=1 opening=True', 'label=Start paused=True','SHOT level=1')
+        ordered(text,'GB_HINT live=True left=', 'GB_BRIEF mode='+mode+' level=1 opening=True','SHOT level=1')
+        if 'label=Start paused=True' in text: raise ValueError('blocking intro')
         print(mode,'opened and played')
     folder = root/'interactions'
     ordered((folder/'toggles.txt').read_text(), 'label=Collection','label=Luna','label=Boo','label=Select',

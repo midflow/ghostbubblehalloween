@@ -5,11 +5,15 @@ from pathlib import Path
 from ProbePractice import prepare,inject,require
 from VerifyPractice import execute
 
-def run(out):
+def run(out,phone=False):
     host = prepare(out)
     base = host/'Assets/SweetHalloween'
     ids = mode_ids(host)
-    ids *= 2
+    ids = ids[:1] if phone else ids*2
+    if phone:
+        view=base/'Scripts/GUI/PortraitViewport.cs'
+        inject(view,'var size = new Vector2Int(Screen.width, Screen.height);','var size = new Vector2Int(720,1280);')
+        inject(view,'Rect safeArea = Screen.safeArea;', 'Rect safeArea = new Rect(0,0,720,1280);')
     smoke = base/'Editor/CampaignSmokeCheck.cs'
     driver = base/'Editor/UnityWinSearch.cs'
     inject(driver,'    static int budget;', '''    public static void Advanced()
@@ -38,6 +42,9 @@ def run(out):
     lines = path.read_text(errors='replace').splitlines()
     evidence = [s for s in lines if s.startswith(('CONTACT_','SHOT level=','WAVE_ADVANCE ','PRACTICE ','CAMPAIGN_SMOKE result='))]
     path.with_suffix('.txt').write_text('\n'.join(evidence)+'\n')
+    if phone:
+        require(rc==0 and 'WAVE_ADVANCE stage=1 next=2' in evidence,'phone wave')
+        return True
     count = wins = turns = 0
     for event in evidence:
         if event.startswith('SHOT '):
@@ -49,6 +56,7 @@ def run(out):
                 count += 1
                 turns = 0
                 if fields['result']=='Win':
+                    require(int(fields['seq'])>=min(6,4+(count-1)//8),'single cascade skipped lanterns')
                     wins += 1
                     require(f'WAVE_ADVANCE stage={count} next={count+1}' in evidence,'Missing wave advance')
     summary = f'Endless seed 1729, {wins}/60 wins, {count} terminals, editor exit {rc}'

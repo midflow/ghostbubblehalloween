@@ -33,7 +33,6 @@ for caseName in phone phone-vi tall-vi tall; do
         fi
         sleep 4
         shot start
-        tap 360 "$((mid+270))"
         x=350
         # The center cluster can clear wave one immediately. Keep this shot non-terminal.
         if [[ "$mode" == Endless ]]; then x=100; fi

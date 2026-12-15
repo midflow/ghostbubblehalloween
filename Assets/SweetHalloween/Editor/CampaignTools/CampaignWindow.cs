@@ -69,7 +69,6 @@ namespace GhostBubble.Campaign
                         {
                             var d = CampaignAudit.Load(level);
                             if (level <= 99) d.Link(level, CampaignAudit.Resources + "/LegacyLinks.txt");
-                            CampaignAudit.ApplyVillage(level, d);
                             Replace(d);
                         });
                     }

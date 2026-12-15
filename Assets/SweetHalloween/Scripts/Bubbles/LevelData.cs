@@ -155,7 +155,7 @@ public class LevelData
     public const int CurrentLayoutVersion = 1;
     public static int LayoutVersion { get; private set; }
 
-    public static void LoadDataFromXML(int currentLevel, int starVersion = CurrentStarVersion, int layoutVersion = CurrentLayoutVersion)
+    public static void LoadDataFromXML(int currentLevel, int starVersion = CurrentStarVersion, int layoutVersion = 0)
     {
         requestMissions.Clear();
         LayoutVersion = ChallengeRun.Active ? 0 : layoutVersion;

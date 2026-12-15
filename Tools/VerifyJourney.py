@@ -8,6 +8,11 @@ import xml.etree.ElementTree as ET
 def run(root,inputs):
     prepare(root)
     host=root/'host'
+    # Preserve the v1 campaign checkpoint fixture including its original cup routes.
+    # New attempts on the nine affected levels run separately in VerifyLegacyVillage.
+    from ProbePractice import inject
+    inject(host/'Assets/SweetHalloween/Scripts/Bubbles/creatorBall.cs',
+           'checkpoint?.layoutVersion ?? 0','checkpoint?.layoutVersion ?? LevelData.CurrentLayoutVersion')
     routes=root/'routes'
     routes.mkdir()
     levels=sorted(int(p.stem.split('-')[0]) for p in inputs.glob('???-1729.csv'))

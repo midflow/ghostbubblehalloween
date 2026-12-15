@@ -707,7 +707,6 @@ internal static class CampaignSmokeCheck
             {
                 var draft = GhostBubble.Campaign.CampaignAudit.Load(id);
                 draft.Link(id,GhostBubble.Campaign.CampaignAudit.Resources+"/LegacyLinks.txt");
-                GhostBubble.Campaign.CampaignAudit.ApplyVillage(id, draft);
                 solver = new GhostBubble.Campaign.CampaignSolver(draft,1729);
                 System.IO.Directory.CreateDirectory("Builds/PhysicsReplay");
             }
