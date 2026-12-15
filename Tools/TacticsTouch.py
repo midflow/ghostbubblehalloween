@@ -51,7 +51,14 @@ def run(root):
             require(len(actual)==n and actual[-1]==(str(n),step[5],step[4],step[7],step[10],step[11]),(stage,n,actual[-1:]))
         require(re.search(rf'GB_RESULT mode=Precision stage={stage} won=True .*next=True saved=True',text),stage)
         print('Precision touch',stage,len(steps),flush=True)
-        if stage<5: tap(360,835,5)
+        if stage==4:
+            tap(360,835,.25)
+            for _ in range(40):
+                if 'GB_BRIEF mode=Precision level=8 opening=True' in logs(): break
+                time.sleep(.15)
+        elif stage<5: tap(360,835,5)
+    prompts=re.findall(r'GB_DIRECTION turn=\d+ prompt=(\w+)',text)
+    require(prompts==['RIGHT','FREE','LEFT'],prompts)
     capture('won')
 
 if __name__=='__main__': run(Path(sys.argv[1]))

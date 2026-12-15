@@ -11,6 +11,9 @@ def run(out,phone=False):
     ids = mode_ids(host)
     ids = ids[:1] if phone else ids*2
     if phone:
+        # The final shot triggers a scene switch before the next Tick can emit WIN_STEP.
+        inject(base/'Editor/UnityWinSearch.cs','        pending = $"{angle},{swap},{mask},{Color(loaded)},{hash}";',
+               '        pending = $"{angle},{swap},{mask},{Color(loaded)},{hash}"; Debug.Log($"WAVE_INPUT {pending}");')
         view=base/'Scripts/GUI/PortraitViewport.cs'
         inject(view,'var size = new Vector2Int(Screen.width, Screen.height);','var size = new Vector2Int(720,1280);')
         inject(view,'Rect safeArea = Screen.safeArea;', 'Rect safeArea = new Rect(0,0,720,1280);')

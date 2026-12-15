@@ -43,6 +43,12 @@ for mode in Rescue Precision Boss Endless; do
     device logcat -d --pid="$pid" > "$out/$mode.log"
     if grep -E 'E Unity|ANR in |FATAL EXCEPTION' "$out/$mode.log"; then exit 1; fi
     grep 'SHOT level=' "$out/$mode.log"
-    [[ "$(grep -c 'SHOT level=' "$out/$mode.log")" == 3 ]] || exit 1
+    expected=3
+    if [[ "$mode" == Endless ]]; then
+        expected=$((1+$(grep -c '^SHOT level=1 ' "$out/../phone-routes/wave/Endless.txt")))
+        test "$expected" -ge 5
+        grep -q 'GB_WAVE_CLEAR wave=1 ' "$out/$mode.log"
+    fi
+    test "$(grep -c 'SHOT level=' "$out/$mode.log")" -eq "$expected"
     index=$((index+1))
 done

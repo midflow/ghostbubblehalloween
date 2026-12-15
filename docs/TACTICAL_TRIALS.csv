@@ -2,9 +2,9 @@ policy,mode,stage,seed,turns,result,reason,progress,target
 full,Precision,1,1729,3,Win,clear,7,6
 full,Precision,2,1729,3,Win,clear,7,6
 full,Precision,3,1729,5,Win,clear,6,6
-full,Precision,4,1729,2,Win,clear,6,6
+full,Precision,4,1729,3,Win,clear,8,6
 full,Precision,5,1729,3,Win,clear,6,6
-full,Precision,6,1729,2,Win,clear,6,6
+full,Precision,6,1729,3,Win,clear,8,6
 full,Precision,7,1729,3,Win,clear,10,6
 full,Precision,8,1729,3,Win,clear,9,6
 full,Precision,9,1729,5,Win,clear,6,6
@@ -15,7 +15,7 @@ full,Precision,13,1729,3,Win,clear,9,6
 full,Precision,14,1729,3,Win,clear,8,6
 full,Precision,15,1729,5,Win,clear,10,6
 full,Precision,16,1729,6,Win,clear,11,6
-full,Precision,17,1729,2,Win,clear,6,6
+full,Precision,17,1729,3,Win,clear,8,6
 full,Precision,18,1729,12,Lose,shots,5,6
 full,Precision,19,1729,5,Win,clear,11,6
 full,Precision,20,1729,12,Lose,shots,5,6
@@ -35,12 +35,12 @@ full,Precision,3,42,6,Win,clear,9,6
 full,Precision,4,42,4,Win,clear,6,6
 full,Precision,5,42,6,Win,clear,6,6
 full,Precision,6,42,4,Win,clear,6,6
-full,Precision,7,42,2,Win,clear,6,6
-full,Precision,8,42,2,Win,clear,6,6
+full,Precision,7,42,3,Win,clear,8,6
+full,Precision,8,42,3,Win,clear,8,6
 full,Precision,9,42,4,Win,clear,6,6
 full,Precision,10,42,6,Win,clear,7,6
 full,Precision,11,42,4,Win,clear,6,6
-full,Precision,12,42,2,Win,clear,6,6
+full,Precision,12,42,3,Win,clear,8,6
 full,Precision,13,42,3,Win,clear,7,6
 full,Precision,14,42,4,Win,clear,7,6
 full,Precision,15,42,4,Win,clear,6,6
@@ -51,7 +51,7 @@ full,Precision,19,42,4,Win,clear,6,6
 full,Precision,20,42,11,Win,clear,7,6
 full,Precision,21,42,4,Win,clear,9,6
 full,Precision,22,42,5,Win,clear,6,6
-full,Precision,23,42,2,Win,clear,8,6
+full,Precision,23,42,3,Win,clear,10,6
 full,Precision,24,42,6,Win,clear,7,6
 full,Precision,25,42,9,Win,clear,7,6
 full,Precision,26,42,6,Win,clear,7,6
@@ -65,12 +65,12 @@ full,Precision,3,2026,4,Win,clear,9,6
 full,Precision,4,2026,3,Win,clear,9,6
 full,Precision,5,2026,3,Win,clear,6,6
 full,Precision,6,2026,3,Win,clear,8,6
-full,Precision,7,2026,2,Win,clear,6,6
-full,Precision,8,2026,2,Win,clear,6,6
+full,Precision,7,2026,3,Win,clear,8,6
+full,Precision,8,2026,3,Win,clear,8,6
 full,Precision,9,2026,3,Win,clear,7,6
 full,Precision,10,2026,8,Win,clear,6,6
 full,Precision,11,2026,5,Win,clear,6,6
-full,Precision,12,2026,2,Win,clear,6,6
+full,Precision,12,2026,3,Win,clear,8,6
 full,Precision,13,2026,5,Win,clear,7,6
 full,Precision,14,2026,5,Win,clear,7,6
 full,Precision,15,2026,6,Win,clear,7,6
@@ -81,7 +81,7 @@ full,Precision,19,2026,5,Win,clear,6,6
 full,Precision,20,2026,9,Win,clear,6,6
 full,Precision,21,2026,4,Win,clear,9,6
 full,Precision,22,2026,5,Win,clear,7,6
-full,Precision,23,2026,2,Win,clear,8,6
+full,Precision,23,2026,3,Win,clear,10,6
 full,Precision,24,2026,4,Win,clear,7,6
 full,Precision,25,2026,5,Win,clear,6,6
 full,Precision,26,2026,6,Win,clear,6,6
@@ -95,7 +95,7 @@ full,Rescue,3,1729,4,Win,clear,3,3
 full,Rescue,4,1729,3,Win,clear,3,3
 full,Rescue,5,1729,6,Win,clear,3,3
 full,Rescue,6,1729,4,Win,clear,3,3
-full,Rescue,7,1729,2,Win,clear,3,3
+full,Rescue,7,1729,3,Win,clear,3,3
 full,Rescue,8,1729,4,Win,clear,3,3
 full,Rescue,9,1729,3,Win,clear,3,3
 full,Rescue,10,1729,4,Win,clear,3,3
@@ -120,7 +120,7 @@ full,Rescue,28,1729,6,Win,clear,3,3
 full,Rescue,29,1729,7,Win,clear,3,3
 full,Rescue,30,1729,9,Win,clear,3,3
 full,Rescue,1,42,7,Win,clear,3,3
-full,Rescue,2,42,2,Win,clear,3,3
+full,Rescue,2,42,4,Win,clear,3,3
 full,Rescue,3,42,6,Win,clear,3,3
 full,Rescue,4,42,7,Win,clear,3,3
 full,Rescue,5,42,6,Win,clear,3,3
@@ -195,9 +195,9 @@ full,Boss,13,1729,3,Win,clear,98,72
 full,Boss,14,1729,3,Win,clear,82,76
 full,Boss,15,1729,8,Win,clear,94,81
 full,Boss,1,42,4,Win,clear,42,36
-full,Boss,2,42,2,Win,clear,43,42
+full,Boss,2,42,3,Win,clear,50,42
 full,Boss,3,42,4,Win,clear,74,46
-full,Boss,4,42,2,Win,clear,54,49
+full,Boss,4,42,3,Win,clear,84,49
 full,Boss,5,42,9,Win,clear,104,50
 full,Boss,6,42,3,Win,clear,85,54
 full,Boss,7,42,3,Win,clear,87,57
@@ -210,7 +210,7 @@ full,Boss,13,42,3,Win,clear,83,72
 full,Boss,14,42,3,Win,clear,94,76
 full,Boss,15,42,10,Win,clear,115,81
 full,Boss,1,2026,3,Win,clear,72,36
-full,Boss,2,2026,2,Win,clear,43,42
+full,Boss,2,2026,3,Win,clear,50,42
 full,Boss,3,2026,4,Win,clear,74,46
 full,Boss,4,2026,3,Win,clear,61,49
 full,Boss,5,2026,7,Win,clear,106,50
@@ -315,7 +315,7 @@ limited,Precision,28,2026,9,Win,clear,6,6
 limited,Precision,29,2026,8,Win,clear,6,6
 limited,Precision,30,2026,12,Lose,shots,0,6
 limited,Rescue,1,1729,8,Win,clear,3,3
-limited,Rescue,2,1729,2,Win,clear,3,3
+limited,Rescue,2,1729,3,Win,clear,3,3
 limited,Rescue,3,1729,5,Win,clear,3,3
 limited,Rescue,4,1729,4,Win,clear,3,3
 limited,Rescue,5,1729,10,Lose,fuse,2,3
@@ -345,7 +345,7 @@ limited,Rescue,28,1729,10,Win,clear,3,3
 limited,Rescue,29,1729,7,Win,clear,3,3
 limited,Rescue,30,1729,9,Lose,fuse,1,3
 limited,Rescue,1,42,6,Win,clear,3,3
-limited,Rescue,2,42,2,Win,clear,3,3
+limited,Rescue,2,42,4,Win,clear,3,3
 limited,Rescue,3,42,9,Win,clear,3,3
 limited,Rescue,4,42,8,Win,clear,3,3
 limited,Rescue,5,42,12,Lose,fuse,2,3
@@ -375,7 +375,7 @@ limited,Rescue,28,42,13,Win,clear,3,3
 limited,Rescue,29,42,11,Lose,fuse,2,3
 limited,Rescue,30,42,13,Win,clear,3,3
 limited,Rescue,1,2026,6,Win,clear,3,3
-limited,Rescue,2,2026,2,Win,clear,3,3
+limited,Rescue,2,2026,3,Win,clear,3,3
 limited,Rescue,3,2026,12,Win,clear,3,3
 limited,Rescue,4,2026,10,Win,clear,3,3
 limited,Rescue,5,2026,9,Lose,fuse,1,3
@@ -422,7 +422,7 @@ limited,Boss,15,1729,15,Lose,shots,87,81
 limited,Boss,1,42,7,Win,clear,54,36
 limited,Boss,2,42,3,Win,clear,50,42
 limited,Boss,3,42,4,Win,clear,49,46
-limited,Boss,4,42,3,Win,clear,50,49
+limited,Boss,4,42,5,Win,clear,57,49
 limited,Boss,5,42,12,Win,clear,78,50
 limited,Boss,6,42,7,Win,clear,92,54
 limited,Boss,7,42,4,Win,clear,72,57
@@ -437,7 +437,7 @@ limited,Boss,15,42,13,Win,clear,88,81
 limited,Boss,1,2026,4,Win,clear,48,36
 limited,Boss,2,2026,4,Win,clear,57,42
 limited,Boss,3,2026,6,Win,clear,56,46
-limited,Boss,4,2026,3,Win,clear,51,49
+limited,Boss,4,2026,4,Win,clear,56,49
 limited,Boss,5,2026,15,Lose,shots,82,50
 limited,Boss,6,2026,8,Win,clear,86,54
 limited,Boss,7,2026,3,Win,clear,60,57

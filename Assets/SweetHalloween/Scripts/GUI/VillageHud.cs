@@ -177,8 +177,8 @@ public sealed partial class VillageScreen
         }
         if (ChallengeRun.Mode==ChallengeMode.Boss)
             Picture(instruction,"special_pumpkin_bomb",-260,0,98);
-        bool king=ChallengeRun.Mode==ChallengeMode.Boss;
-        var copy=Label(instruction,text,king?50:0,0,28,king?488:585,Cream,136);
+        bool isBoss=ChallengeRun.Mode==ChallengeMode.Boss;
+        var copy=Label(instruction,text,isBoss?50:0,0,28,isBoss?485:564,Cream,96);
         copy.textWrappingMode=TextWrappingModes.Normal;
         hideAt=Time.time+Mathf.Clamp(text.Length/19f,3.5f,8f);
         if (ChallengeRun.Needed>0)
@@ -237,6 +237,9 @@ public sealed partial class VillageScreen
         {
             lastLife=ChallengeRun.Progress;
             life.sizeDelta=new Vector2(94*Mathf.Clamp01(1f-(float)lastLife/ChallengeRun.Target),12);
+#if DEVELOPMENT_BUILD
+            Debug.Log($"GB_BOSS damage={lastLife} target={ChallengeRun.Target} width={life.sizeDelta.x:F1}");
+#endif
             if (lastLife>0 && !Reduced)
             {
                 StartCoroutine(PopIn(king.rectTransform,0));
@@ -261,6 +264,9 @@ public sealed partial class VillageScreen
             bankText.color=ChallengeRun.NextWall==0 ? Mint : Gold;
             hideCall=Time.time+2.1f;
             callout.gameObject.SetActive(true);
+#if DEVELOPMENT_BUILD
+            Debug.Log($"GB_DIRECTION turn={shownTurn+1} prompt={bankText.text}");
+#endif
             if (!Reduced) StartCoroutine(PopIn(callout,0));
         }
     }
@@ -279,7 +285,7 @@ public sealed partial class VillageScreen
     string Mechanic()
     {
         string text=RulesText();
-        if (ChallengeRun.Needed==0) return text;
+        if (ChallengeRun.Needed==0 || ChallengeRun.Mode==ChallengeMode.Boss) return text;
         return text+L(" Light "," Thắp ")+ChallengeRun.Needed+
             L(" pumpkins, one per damaging shot."," bí ngô, mỗi cú phá bóng thắp một quả.");
     }
@@ -287,9 +293,10 @@ public sealed partial class VillageScreen
     string RulesText()
     {
         if (ChallengeRun.Mode==ChallengeMode.Boss)
-            return L("Pumpkin King: pop = 1 damage, combo +10. Match beside shields to break them. Drain HP",
-                "Vua Bí Ngô: mỗi bóng gây 1 sát thương, ghép phép +10. Ghép sát khiên để phá. Hạ máu")+
-                (ChallengeRun.Tactics!=null ? L(" and strip all armor."," và phá hết giáp.") : ".");
+            return (ChallengeRun.Tactics!=null ?
+                L("Drain HP and armor. Match beside shields.","Hạ máu và giáp. Ghép sát khiên để phá.") :
+                L("Drain HP. Each pop hits for 1, combo +10.","Hạ máu trùm. Mỗi bóng trừ 1, ghép phép +10."))+
+                L(" Light 3 pumpkins with 3 hits."," Đánh trúng 3 lần để thắp 3 bí ngô.");
         var rule=ChallengeRun.Tactics;
         if (rule!=null)
         {

@@ -1,5 +1,6 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 **PRODUCT-14 · internal QA in progress**
+- Fix the unbound Boss health bar found in device review. Assert visible damage and direction changes in Android QA.
 - Restore original campaign layouts on fresh starts. Preserve versioned saves. Add pumpkin objectives, seeded Wave Run spells, visible collision rails, a shorter clock and non-blocking opening hints. Ship APK separately.
 
 **PRODUCT-13 · 8f37b2bc · internal QA.** [Tactical trials](TACTICAL_TRIALS.csv) · [Proofs](PRODUCT_COVERAGE.csv) · [QA](QA_STATUS.md)

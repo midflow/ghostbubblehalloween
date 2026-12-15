@@ -1,5 +1,6 @@
 # Changelog
 ## 2026-12-16 · PRODUCT-14
+- Fix the unbound Boss health bar found in device review. Assert visible damage and direction changes in Android QA.
 - Restore original campaign layouts on fresh starts. Preserve versioned saves. Add pumpkin objectives, seeded Wave Run spells, visible collision rails, a shorter clock and non-blocking opening hints. Ship APK separately.
 
 ## 2026-12-15 · PRODUCT-13 · internal

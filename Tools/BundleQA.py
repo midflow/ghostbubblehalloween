@@ -419,7 +419,7 @@ if (root/'mode-study').exists():
     put('videos/Rescue.mp4',(root/'mode-wins/Rescue.mp4').read_bytes(),'GBQA Android Rescue final shots and result')
     for route in (root/'phone-routes').glob('*.txt'):
         put('evidence/phone-routes/'+route.name,route.read_text(),'Unity 720x1280 input reference')
-    for name in ('Rescue-victory','Rescue-next','Rescue-repeat-victory','Precision-victory','Boss-victory','Endless-wave'):
+    for name in ('Rescue-victory','Rescue-next','Rescue-repeat-victory','Precision-victory','Boss-victory','Boss-wounded','Endless-wave'):
         shot=root/('practice/wave-cleared.png' if name=='Endless-wave' else 'mode-wins/'+name+'.png')
         data=shot.read_bytes()
         if struct.unpack('>II',data[16:24]) != (720,1280): raise ValueError(name)
