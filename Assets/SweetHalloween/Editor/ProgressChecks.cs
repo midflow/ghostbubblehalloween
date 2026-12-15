@@ -17,6 +17,24 @@ public static class ProgressChecks
 #if UNITY_EDITOR
         TestResume();
 #endif
+        var legacy = JsonUtility.FromJson<Checkpoint>("{\"level\":13,\"shots\":7,\"score\":3200}");
+        Check(legacy.starVersion == 0 && legacy.shots == 7 && legacy.score == 3200, "missing version preserves old attempt");
+        // All six complete chapters and the campaign have already paid.
+        var history = new Profile { chapters = 63, campaignReward = true };
+        history.Import(key => key.EndsWith(".StarsCount") ? 3 : key.StartsWith("Score") ? 16000 : 0);
+        history = ProfileStore.Decode(ProfileStore.Encode(history), "guest");
+        var economy = new Economy();
+        for (int id = 1; id <= 99; id++)
+        {
+            history.Record(id, 12000, 1, 0, 1, 99, economy, false);
+            Check(history.cleared[id-1] && history.stars[id-1] == 3 && history.scores[id-1] == 16000 &&
+                history.coins == 0 && history.tokens == 0, $"legacy record {id}");
+        }
+        var improved = new Profile();
+        improved.Import(key => key == "Level.001.StarsCount" ? 2 : 0);
+        for (int repeat = 0; repeat < 2; repeat++)
+            improved.Record(1, 20000, 3, 0, 1, 99, economy, false);
+        Check(improved.coins == economy.starCoins, "only newly earned stars pay once");
         var account = new Profile();
         account.MigrateModes(key=>key=="Practice.v1.Rescue" ? 12 : 0);
         Check(account.modeOpen.SequenceEqual(new[]{12,1,1}),"legacy unlock");

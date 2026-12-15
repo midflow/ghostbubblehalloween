@@ -275,7 +275,7 @@ public class mainscript : MonoBehaviour {
                 Specials.Resolve(Session.Sequence, attachment >= 0, board.Matched, board.Fallen, ComboCount, BankShot);
             bool released = LevelData.mode == ModeGame.Rounded && board.Model.GhostFree();
             bool done = LevelData.mode == ModeGame.Rounded ? released : TargetCounter >= 6;
-            int earnedStars = Score >= LevelData.star3 ? 3 : Score >= LevelData.star2 ? 2 : Score >= LevelData.star1 ? 1 : 0;
+            int earnedStars = LevelData.Rating(Score);
             bool complete = board.Stage.Evaluate(Session.Sequence, Score, earnedStars, done, released,
                 Specials.LastEarned != SpecialKind.None, Specials.LastSecond != SpecialKind.None);
             return board.Stage.Goals.Count == 0 ? done : complete;

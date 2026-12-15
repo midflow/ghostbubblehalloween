@@ -170,6 +170,16 @@ public sealed partial class VillageScreen
         Label(dialog,targets,0,205,33,605,Gold,190).textWrappingMode = TextWrappingModes.Normal;
         Label(dialog,shots.text,0,51,36);
         Label(dialog,Mechanic(),0,-97,29,584,Cream,185).textWrappingMode = TextWrappingModes.Normal;
+        if (!ChallengeRun.Active)
+        {
+            for (int n = 0; n < 3; n++)
+            {
+                int x = (n - 1) * 196;
+                int threshold = n == 0 ? LevelData.star1 : n == 1 ? LevelData.star2 : LevelData.star3;
+                Picture(dialog, "star_gold", x-58, -218, 43);
+                Label(dialog, threshold.ToString(), x+24, -218, 30, 138, Gold, 50);
+            }
+        }
         ActionButton(dialog,opening ? L("Start","Bắt đầu") : L("Continue","Tiếp tục"),0,-307,510,CloseMagic,true);
 #if DEVELOPMENT_BUILD
         Debug.Log($"GB_BRIEF mode={ChallengeRun.Mode} level={game.currentLevel} opening={opening} shots={LevelData.LimitAmount}");
@@ -339,8 +349,7 @@ public sealed partial class VillageScreen
         dialog = Node(root,"Victory",0,0,792,1240);
         Dim(dialog);
         int points = mainscript.Score;
-        int stars = points >= LevelData.star3 ? 3 : points >= LevelData.star2 ? 2 :
-            points >= LevelData.star1 ? 1 : 0;
+        int stars = LevelData.Rating(points);
         var panel = Face("Parchment",dialog,0,-89,795,643);
         Picture(dialog,"character_boo_happy",0,457,348);
         Face("Ribbon",dialog,0,119,668,291);

@@ -219,16 +219,31 @@ public class ball : MonoBehaviour
 
     void ContactBoard(int cell)
     {
-        if (!mainscript.Instance.Specials.Active) { StopBall(cell); return; }
+        if (!mainscript.Instance.Specials.Active)
+        {
+#if UNITY_EDITOR
+            // A normal shot ends at the rail. A side contact in the terminal
+            // step cannot redirect a later step, regardless of callback order.
+            if (cell == -1) mainscript.Instance.ReplayWallContacts = banksBeforeStep;
+#endif
+            StopBall(cell);
+            return;
+        }
         specialContact = SpecialEngine.Contact(specialContact ?? -1, cell);
         mainscript.Instance.PendingImpact = this;
     }
     int exitPortal = -1;
     System.Collections.Generic.HashSet<int> traversed;
 
+#if UNITY_EDITOR
+    int banksBeforeStep;
+#endif
     void FixedUpdate()
     {
         FlushSpecialContact();
+#if UNITY_EDITOR
+        if (launched && setTarget) banksBeforeStep = mainscript.Instance.ReplayWallContacts;
+#endif
         if (!setTarget || !launched) return;
         var body = GetComponent<Rigidbody2D>();
         if (body.linearVelocity.sqrMagnitude > 0)

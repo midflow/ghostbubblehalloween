@@ -22,7 +22,7 @@ namespace GhostBubble
         public float rotation, pivotY;
         public int sequence;
         public int[] stage;
-        public int effects, combo;
+        public int effects, combo, starVersion;
     }
 
     [Serializable]

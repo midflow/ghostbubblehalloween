@@ -315,7 +315,7 @@ namespace GhostBubble
                 rotation = LevelData.mode == ModeGame.Rounded && LockLevelRounded.Instance
                     ? LockLevelRounded.Instance.Destination : game.Balls.parent.eulerAngles.z, seed = LevelData.AttemptSeed,
                 cursor = LevelData.ShotDraws, opening = game.creatorBall.OpeningIndex,
-                sequence = game.Session.Sequence, combo = game.ComboCount,
+                sequence = game.Session.Sequence, combo = game.ComboCount, starVersion = LevelData.StarVersion,
                 stage = game.creatorBall.Board.Stage.Save(),
                 pivotY = game.Balls.parent.position.y - game.BoardLayoutOffset,
                 effects = game.Specials.Save()

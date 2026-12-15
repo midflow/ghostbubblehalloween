@@ -174,7 +174,7 @@ public class GamePlay : MonoBehaviour {
     {
         int level = mainscript.Instance.currentLevel;
         int score = mainscript.Score;
-        int stars = score >= LevelData.star3 ? 3 : score >= LevelData.star2 ? 2 : score >= LevelData.star1 ? 1 : 0;
+        int stars = LevelData.Rating(score);
         GhostBubble.Progress.Victory(level, score, stars, award);
         var progress = new PlayerPrefsMapProgressManager();
         if (stars > progress.LoadLevelStarsCount(level))

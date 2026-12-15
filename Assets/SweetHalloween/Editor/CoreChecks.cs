@@ -92,7 +92,19 @@ internal static class CoreChecks
         Check(first == LevelData.ShotColorIndex(100000), "random streams coupled");
         for (int level = 1; level <= 99; level++)
         {
+            LevelData.LoadDataFromXML(level, 0);
+            var budget = LevelData.LimitAmount;
+            int firstStar = LevelData.star1;
+            Check(LevelData.StarVersion == 0 && (LevelData.star3 == 9000 || LevelData.star3 == 15000), "legacy resume");
             LevelData.LoadDataFromXML(level);
+            Check(LevelData.LimitAmount == budget && LevelData.star1 == firstStar, $"budget or first star {level}");
+            int rating = 0;
+            foreach (int threshold in new[] { LevelData.star1, LevelData.star2, LevelData.star3 })
+            {
+                Check(LevelData.Rating(threshold-1) == rating && LevelData.Rating(threshold) == rating+1,
+                    $"rating boundary {level}/{threshold}");
+                rating++;
+            }
             board = new BoardEngine(70);
             for (int i = 0; i < board.Count; i++)
             {

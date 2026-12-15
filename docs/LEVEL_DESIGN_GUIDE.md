@@ -19,3 +19,23 @@ Each line in Assets/SweetHalloween/Resources/ModeBoards.txt contains mode, stage
 Run Tools/DraftBalance.py in three fresh Builds subdirectories with default options, --limited and --holdout. Run Tools/RateDrafts.py FULL LIMITED --apply after the first two and before the holdout. Group their filtered outputs under full, limited and holdout, then run Tools/CheckBalance.py on the parent. Run Tools/ReplayLosses.py with a fresh Builds host path and the limited folder before CheckBalance.py. Preserve the original non-win exits. Run Tools/DraftCadence.py with a fresh Builds path and the full folder. Preserve every loss. The deliberately restricted policy uses a five-degree grid without swaps or special casts. It is a sensitivity test. It does not estimate a human win rate.
 
 Require identical cumulative scores on every turn of each search/replay pair. Keep the first medal reachable, use the fifth sorted sample for three stars and cap the middle band at the midpoint. Use the settled total including the campaign spare-shot bonus. A Hard tag means at least two restricted losses, or one loss with both wins finishing within one shot of the limit. Review 133, 135, 140 and 149 with players before promotion.
+
+## Original campaign ratings v1
+
+The XML budget, first star and score formula are fixed. New attempts on IDs 1–99 load CampaignStars.txt. A checkpoint without a version uses the XML thresholds until the next attempt. Never recompute historical bests. Additional modes and draft ratings are independent.
+
+For each level sort wins from strategies 0 and 4 on seeds 1729, 42 and 2026. Use index floor(2(n−1)/3), rounded down to 50, for three stars. Preserve the opening tutorial cap of 15000. Two stars cost 75% of that threshold rounded down to 50. No boosts from inventory. Policy 8 uses five-degree increments, no swap or special. It is a contrast group, excluded from fitting. Inspect CAMPAIGN_STARS.csv for sparse wins and tight spreads. A three-star witness is a reachability check only. Compare first attempts and retries from human players before release.
+
+Reproduce from a clean licensed host with private packs and UNITY_EDITOR set. Use empty output folders. For each p in 0, 4, 8, run `python3 -B Tools/StarTrials.py Builds/sample/p$p $p 1729,42,2026 --legacy` after creating the sample parent. The optional two-argument calibration invocation (script and sample root) rewrites thresholds and report. For verification use fresh replay and hold parents, then run:
+
+```sh
+for p in 0 4 8; do
+  python3 -B Tools/StarTrials.py Builds/replay/p$p "$p" 1729,42,2026 Builds/sample/p$p || exit 1
+done
+for p in 2 8; do
+  python3 -B Tools/StarTrials.py Builds/hold/p$p "$p" 1337,314159 || exit 1
+done
+python3 -B Tools/CalibrateStars.py Builds/sample Builds/replay Builds/hold
+```
+
+A batch containing exhausted shots returns Unity exit 1. The trial verifier requires the full terminal set, exact exit status and zero exceptions or contact drift. It compares every replay input, board hash, bank count and running score. Keep failures alongside successes.

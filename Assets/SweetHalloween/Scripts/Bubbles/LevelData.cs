@@ -122,7 +122,37 @@ public class LevelData
         colors = colorsDict.Count;
     }
 
-    public static void LoadDataFromXML(int currentLevel)
+    public static int Rating(int score) =>
+        score >= star3 ? 3 : score >= star2 ? 2 : score >= star1 ? 1 : 0;
+
+    // Version zero belongs to attempts saved before calibration.
+    public const int CurrentStarVersion = 1;
+    public static int StarVersion { get; private set; }
+    static int[,] campaignStars;
+    static int[,] ReadStars()
+    {
+        var rows = Resources.Load<TextAsset>("CampaignStars").text.Split(
+            new[] { '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries);
+        if (rows.Length != 99) throw new FormatException("Expected 99 campaign ratings");
+        var values = new int[100,3];
+        for (int id = 1; id <= 99; id++)
+        {
+            var fields = rows[id-1].Split(' ');
+            if (fields.Length != 4 || int.Parse(fields[0]) != id)
+                throw new FormatException($"Campaign rating id {id}");
+            int previous = 0;
+            for (int n = 0; n < 3; n++)
+            {
+                int value = int.Parse(fields[n+1]);
+                if (value <= previous || value > int.MaxValue / 100)
+                    throw new FormatException($"Invalid campaign rating {id}");
+                values[id,n] = previous = value;
+            }
+        }
+        return values;
+    }
+
+    public static void LoadDataFromXML(int currentLevel, int starVersion = CurrentStarVersion)
     {
         requestMissions.Clear();
         if (ChallengeRun.Active)
@@ -136,6 +166,15 @@ public class LevelData
         //TextReader textReader = new StreamReader( textAsset );
         //TextReader textReader = new TextReader( textAsset );
         ProcessGameDataFromXML( textReader );
+        StarVersion = starVersion;
+        if (currentLevel >= 1 && currentLevel <= 99 && starVersion == CurrentStarVersion)
+        {
+            campaignStars ??= ReadStars();
+            if (campaignStars[currentLevel,0] != star1)
+                throw new FormatException($"Changed first star {currentLevel}");
+            star2 = campaignStars[currentLevel,1];
+            star3 = campaignStars[currentLevel,2];
+        }
         // Preserve the original XML and its palette. Only empty cells may be bridged.
         foreach (string line in Resources.Load<TextAsset>("LegacyLinks").text.Split('\n'))
         {

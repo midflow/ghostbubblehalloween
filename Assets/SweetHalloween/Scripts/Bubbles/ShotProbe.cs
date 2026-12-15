@@ -24,13 +24,19 @@ namespace GhostBubble.Campaign
         Vector2 contact;
         int specialHit = -1;
         int banks, specialBanks;
-        void OnTriggerEnter2D(Collider2D other) => Touch(other);
+        int banksBeforeStep;
+        void OnTriggerEnter2D(Collider2D other)
+        {
+            // The projectile trigger can overlap a wall before the solid circle
+            // reflects. Runtime only counts OnCollisionEnter2D for a bank.
+            if (ids.ContainsKey(other.gameObject)) Touch(other);
+        }
         void OnCollisionEnter2D(Collision2D collision) => Touch(collision.collider);
         void Touch(Collider2D other)
         {
             if (!ids.TryGetValue(other.gameObject, out int index))
             {
-                // Normal shots stop immediately. A special stays live through all
+                // Normal shots stop immediately. Specials collect
                 // contacts in the final physics step until FlushSpecialContact.
                 specialBanks++;
                 if (hit == -2) banks++;
@@ -39,6 +45,8 @@ namespace GhostBubble.Campaign
             specialHit = SpecialEngine.Contact(specialHit,index);
             if (hit != -2) return;
             hit = index;
+            // Normal rail attachment wins ties with a wall in the same step.
+            if (index == -1) banks = banksBeforeStep;
             contact = transform.position;
         }
 
@@ -96,7 +104,10 @@ namespace GhostBubble.Campaign
                     var obj = cells[i].GetComponent<Grid>().Busy;
                     ids.Add(Copy(scene,obj),i);
                 }
-                ids.Add(Copy(scene,game.TopBorder),-1);
+                // Only Vertical attaches at the ceiling. Orbit can bank off it
+                // and reach a bubble even in the very same physics step.
+                var ceiling = Copy(scene,game.TopBorder);
+                if (LevelData.mode == ModeGame.Vertical) ids.Add(ceiling,-1);
                 foreach (var wall in Object.FindObjectsByType<BoxCollider2D>(FindObjectsSortMode.None))
                     if (wall.gameObject.scene == game.gameObject.scene && wall.gameObject.layer == LayerMask.NameToLayer("Border")
                         && !wall.isTrigger && wall.gameObject != game.TopBorder)
@@ -116,6 +127,7 @@ namespace GhostBubble.Campaign
                     for (int i=0;i<Mathf.CeilToInt(8f/Time.fixedDeltaTime) && probe.hit==-2;i++)
                     {
                         body.linearVelocity = body.linearVelocity.normalized*15f;
+                        probe.banksBeforeStep = probe.banks;
                         if (!physics.Simulate(Time.fixedDeltaTime)) throw new System.InvalidOperationException("Physics probe unavailable");
                     }
                     int cell = probe.hit==-2 ? -1 : board.Nearest(probe.contact,probe.hit);

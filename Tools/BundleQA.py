@@ -264,6 +264,17 @@ if 'contacts' in sys.argv[2:]:
 put('external_assets/INPUT.txt','GhostBubble_Consolidated_Handoff_v0.4.zip\n79a0eab27f53d1ee0027615613dcae084ec94ddf6184a0b281e275ca9ddf6615\nNo modified external assets. See Tools/InstallArt.py.','Owner handoff')
 apk_name=archive_name[:-4]+'.apk'
 external=dict(path=apk_name,bytes=len(apk),sha256=digest(apk),source=runtime,kind=apk_kind)
+if (root/'stars').exists():
+    from ScoreParity import compare
+    stars=root/'stars'
+    result=subprocess.check_output([sys.executable,'-B','Tools/CalibrateStars.py',stars/'sample',stars/'replay',stars/'hold'],text=True)
+    put('evidence/stars/results.txt',result,'recomputed from Play Mode rows')
+    put('evidence/stars/thresholds.csv',Path('docs/CAMPAIGN_STARS.csv').read_text(),'fit by level')
+    put('evidence/stars/runtime.txt',Path('Assets/SweetHalloween/Resources/CampaignStars.txt').read_text(),'campaign data at '+runtime)
+    put('evidence/stars/parity.txt',compare(root),'fixed and variable pacing and mode scores')
+    for file in stars.rglob('*'):
+        if file.is_file() and file.suffix in ('.csv','.txt','.exit'):
+            put('evidence/stars/'+file.relative_to(stars).as_posix(),file.read_text(),'filtered Unity trials')
 if (root/'calibration').exists():
     from ScoreParity import compare
     put('evidence/score-parity.txt',compare(root),'every frozen launch')
