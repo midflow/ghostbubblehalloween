@@ -43,6 +43,15 @@ public sealed partial class VillageScreen : MonoBehaviour
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
         Application.targetFrameRate = 60;
+#if DEVELOPMENT_BUILD
+        // A/B the surface cost without changing the device display or saved settings.
+        var args = Environment.GetCommandLineArgs();
+        int cap = Array.IndexOf(args, "-qaRender720") >= 0 ? 720 :
+                  Array.IndexOf(args, "-qaRender900") >= 0 ? 900 : 0;
+        var size = ProbeSize(Screen.width, Screen.height, cap);
+        if (size.x != Screen.width)
+            Screen.SetResolution(size.x, size.y, Screen.fullScreenMode);
+#endif
 #endif
         SceneManager.sceneLoaded -= Install;
         SceneManager.sceneLoaded += Install;
@@ -710,9 +719,34 @@ public sealed partial class VillageScreen : MonoBehaviour
         else if (scene == "map") Go("menu");
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    public static Vector2Int ProbeSize(int width, int height, int cap)
+    {
+        if (width <= cap || height <= width || (cap != 720 && cap != 900))
+            return new Vector2Int(width, height);
+        return new Vector2Int(cap, Mathf.RoundToInt((float)height * cap / width));
+    }
+#endif
+
+#if UNITY_ANDROID && DEVELOPMENT_BUILD && !UNITY_EDITOR
+    float nextSample = 5f;
+    void SampleMemory()
+    {
+        if (Time.timeSinceLevelLoad < nextSample) return;
+        nextSample = Time.timeSinceLevelLoad + 30f;
+        long allocated = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong();
+        long reserved = UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong();
+        long managed = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong();
+        Debug.Log($"GB_PERF scene={scene} render={Screen.width}x{Screen.height} allocated={allocated} reserved={reserved} managed={managed} texture={Texture.currentTextureMemory}");
+    }
+#endif
+
     void LateUpdate()
     {
         if (loading) return;
+#if UNITY_ANDROID && DEVELOPMENT_BUILD && !UNITY_EDITOR
+        SampleMemory();
+#endif
         if (Input.GetKeyDown(KeyCode.Escape)) { HandleBack(); return; }
         if (hero) hero.anchoredPosition = Vector2.up * (Reduced ? 0 : 7*Mathf.Sin(Time.unscaledTime*2f));
         if (lives && previousLives != InitScript.Lifes)

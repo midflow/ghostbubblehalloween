@@ -1,4 +1,7 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
+## Android texture residency and device probes
+Twenty more block-aligned sprites use ETC2 RGBA8 on Android. Handoff integrity and repeat import passed. Added QA-only surface experiments and allocation counters. Native resolution remains the default. Hardware validation pending.
+
 ## Android rendering and memory
 Rescue 17 physical baseline 29.93 FPS over 14.20 s. Request 60 FPS on Android, release scene cache roots before transition and compress three large textures on Android only. Runtime 6500bc36 passed fresh Unity gates and QA APK/AAB builds after a separate Editor shutdown failure. Three matched shots reached 60.24 FPS and P95 16.67 ms. Loaded gameplay PSS fell 15.65 MiB, selection rose 12.24 MiB. Post-play median 386.05 MiB remains above target. See [measurement details](QA_STATUS.md).
 

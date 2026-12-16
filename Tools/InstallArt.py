@@ -51,15 +51,15 @@ def same(path, content):
 
 
 def previous_android_meta(path,content):
-    # Upgrade only the exact prior metadata for the three large originals.
-    if not v04 or path.name not in {"logo_ghost_bubble.png.meta", "menu_pumpkin_village.png.meta",
-                                    "gameplay_pumpkin_village.png.meta"}:
+    # Compare the complete previous template. V02 originally used compression
+    # 1 in its inactive Android block, V04 used 0.
+    if path.suffix != ".meta" or path.parent != target:
         return False
     head,sep,tail=content.partition(b"buildTarget: Android")
-    if not sep:
+    if not sep or b"textureFormat: 47" not in tail:
         return False
     old_tail=tail.replace(b"textureFormat: 47",b"textureFormat: -1",1).replace(
-        b"textureCompression: 1",b"textureCompression: 0",1).replace(
+        b"textureCompression: 1",b"textureCompression: 0" if v04 else b"textureCompression: 1",1).replace(
         b"overridden: 1",b"overridden: 0",1)
     return same(path,head+sep+old_tail)
 
