@@ -3,6 +3,10 @@ from unittest.mock import patch
 from pathlib import Path
 import tempfile
 import MeasureAndroidPlay as probe
+import RescueSoak as soak
+import ReviewRescueSoak as review
+import contextlib
+import io
 from MeasureAndroidPlay import rescue_selected,summarize,window
 
 class AndroidPlay(unittest.TestCase):
@@ -11,6 +15,49 @@ class AndroidPlay(unittest.TestCase):
         for times in ([0,1],[0,1,1],[0,3,2]):
             with self.assertRaises(RuntimeError):
                 summarize(times)
+
+    def test_rescue_guard(self):
+        turns=['GB_LAUNCH seed=1729 origin=613.993,2140.864',soak.BRIEF]
+        for i,(cell,digest) in enumerate([(39,'B36D2198'),(37,'BA0516AC'),(28,'CDBA9D4A')]):
+            self.assertEqual(soak.state(turns),i)
+            turns.append(f'SHOT level=62 seed=1729 seq={i+1} cell={cell} after={digest} result=Ready cast=None')
+        self.assertEqual(soak.state(turns),3)
+        pause='GB_TAP scene=game label=Pause paused=False'
+        restart='GB_TAP scene=game label=Restart paused=True'
+        self.assertEqual(soak.state(turns+[pause,restart]),5)
+        for invalid in [turns+[restart],turns+['GB_END mode=Rescue'],turns+[pause,pause],
+                        turns[:-1]+[turns[-1].replace('28','27')],turns[1:],
+                        [turns[0].replace('1729','42')]+turns[1:], turns+[pause,restart,restart,restart]]:
+            with self.assertRaises(RuntimeError):
+                soak.state(invalid)
+
+    def test_continuous_capture(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder=Path(root)
+            timestamps=[i*1_000_000_000//60 for i in range(72001)]
+            (folder/'frames-ns.txt').write_text(''.join(f'{n}\n' for n in timestamps))
+            minute=window(timestamps[:3601])
+            records=[]
+            events=[]
+            for i in range(1,21):
+                records.append(f'minute={i} shots=3 '+minute)
+                events.append(f'{i} '+soak.BRIEF)
+                for j in range(3):
+                    events.append(f'{i} SHOT level=62 seed=1729 seq={j+1} cell={soak.CELLS[j]} '
+                                  f'after={soak.HASHES[j]} result=Ready cast=None')
+            for i in range(15,1201,15):
+                (folder/f'pss-{i:04d}.txt').write_text('TOTAL PSS: 260000 TOTAL SWAP PSS: 1\n'
+                    'Graphics: 5000\nPrivate Other: 12000\nCode: 5000\nNative Heap: 20000')
+            (folder/'timeline.txt').write_text('\n'.join(events))
+            (folder/'windows.txt').write_text('\n'.join(records))
+            output=io.StringIO()
+            with contextlib.redirect_stdout(output):
+                review.review(folder)
+            self.assertIn('PSS samples >=250 MiB: 80',output.getvalue())
+            for invalid in [records[:2],records[::-1],[records[0].replace('shots=3','shots=4')]+records[1:]]:
+                (folder/'windows.txt').write_text('\n'.join(invalid))
+                with self.assertRaises(RuntimeError):
+                    review.review(folder)
 
     def test_minute(self):
         minute=[i*1_000_000_000//60 for i in range(3601)]

@@ -62,6 +62,10 @@ def measure(out,play,minutes=0):
     out.mkdir()
     pid=shell('pidof',PKG)
     require(pid.isdigit(),'single process required')
+    def snapshot():
+        text=shell('logcat','-d','-v','epoch','--pid='+pid,'-s','Unity:I')
+        require(not re.search(r'E Unity|FATAL EXCEPTION',text),'Unity error')
+        return [line for line in text.splitlines() if re.search(r'Unity\s*:\s*(SHOT level=|GB_(?:LAUNCH|PERF|END|PRESSURE|BRIEF) )',line)]
     def logs():
         text=shell('logcat','-d','--pid='+pid,'-s','Unity:I')
         require(not re.search(r'E Unity|FATAL EXCEPTION',text),'Unity error')
@@ -98,8 +102,7 @@ def measure(out,play,minutes=0):
     if minutes:
         logs()
         # Retain a cursor to distinguish new SHOT records from prior play.
-        cursor=shell('logcat','-d','-v','epoch','--pid='+pid,'-s','Unity:I')
-        seen=set(line for line in cursor.splitlines() if 'SHOT level=' in line)
+        seen=set(snapshot())
         active=0
     while (completed<minutes if minutes else time.monotonic()-start<14):
         if play and turns<3 and time.monotonic()-start>1+4*turns:
@@ -121,11 +124,13 @@ def measure(out,play,minutes=0):
             next_memory+=15
         if minutes and times[-1]-times[first]>=60_000_000_000:
             # No touch injection during a soak. An idle screen is not gameplay.
-            log=shell('logcat','-d','-v','epoch','--pid='+pid,'-s','Unity:I')
-            require(not re.search(r'E Unity|FATAL EXCEPTION',log),'Unity error')
-            shots=set(line for line in log.splitlines() if 'SHOT level=' in line)
-            fresh=len(shots-seen)
-            seen.update(shots)
+            new=[line for line in snapshot() if line not in seen]
+            seen.update(new)
+            # Preserve per-minute events even when the Android log ring rotates.
+            with (out/'timeline.txt').open('a') as f:
+                for line in new:
+                    print(completed+1,re.split(r'Unity\s*:\s*',line,maxsplit=1)[1],file=f)
+            fresh=sum('SHOT level=' in line for line in new)
             completed+=1
             active+=int(fresh>0)
             record=f'minute={completed} shots={fresh} '+window(times[first:])

@@ -1,0 +1,77 @@
+"""Check a continuous Rescue 17 capture independently from the driver."""
+import argparse
+from pathlib import Path
+import re
+import statistics
+
+from MeasureAndroidPlay import require,window,summarize
+from RescueSoak import CELLS,HASHES
+
+
+def check_turns(lines):
+    shots=[]
+    boards=0
+    seq=0
+    for line in lines:
+        if line.startswith('GB_BRIEF '):
+            require((not boards or seq==3) and line.startswith('GB_BRIEF mode=Rescue level=62 '),'partial board or unexpected stage')
+            seq=0
+            boards+=1
+        elif line.startswith('SHOT '):
+            require(boards>0 and seq<3,'unexpected shot')
+            require(line.startswith(f'SHOT level=62 seed=1729 seq={seq+1} ') and
+                    f' cell={CELLS[seq]} ' in line and f' after={HASHES[seq]} ' in line and
+                    ' result=Ready ' in line,'board divergence')
+            shots.append(line)
+            seq+=1
+        elif line.startswith('GB_END '):
+            raise ValueError('unexpected terminal state')
+    require(shots,'no gameplay')
+    return len(shots)
+
+
+def memory(folder):
+    samples=sorted(folder.glob('pss-*.txt'))
+    labels=[int(p.stem[4:]) for p in samples]
+    require(labels and labels==list(range(15,labels[-1]+1,15)) and labels[-1]>=1200,'incomplete PSS cadence')
+    for field in ('TOTAL PSS','Graphics','Private Other','Code','Native Heap','TOTAL SWAP PSS'):
+        values=[]
+        for p in samples:
+            match=re.search(re.escape(field)+r':\s+(\d+)',p.read_text())
+            require(match,'missing '+field)
+            values.append(int(match[1])/1024)
+        print(f'{field} MiB samples={len(values)} min={min(values):.2f} median={statistics.median(values):.2f} '
+              f'max={max(values):.2f} first5min={statistics.median(values[:20]):.2f} last5min={statistics.median(values[-20:]):.2f}')
+        if field=='TOTAL PSS':
+            print(f'PSS samples >=250 MiB: {sum(v>=250 for v in values)}')
+
+
+def review(folder):
+    windows=(folder/'windows.txt').read_text().splitlines()
+    require(len(windows)==20,'need twenty complete minutes')
+    stamps=list(map(int,(folder/'frames-ns.txt').read_text().splitlines()))
+    require(stamps[0]==0,'missing start')
+    timeline=[line.split(' ',1) for line in (folder/'timeline.txt').read_text().splitlines()]
+    require(all(1<=int(n)<=20 for n,_ in timeline),'outside capture')
+    count=check_turns([s for _,s in timeline])
+    start=0
+    fps=[]
+    for i,line in enumerate(windows,1):
+        shots=sum(s.startswith('SHOT ') for n,s in timeline if int(n)==i)
+        prefix=f'minute={i} shots={shots} '
+        require(shots>0 and line.startswith(prefix),'inactive or inconsistent minute')
+        end=start+int(re.search(r'frames=(\d+)',line)[1])-1
+        require(end<len(stamps) and line==prefix+window(stamps[start:end+1]),'frame trace mismatch')
+        fps.append(float(re.search(r'fps=([\d.]+)',line)[1]))
+        start=end
+    require(start==len(stamps)-1,'unexpected extra frames')
+    print(f'active=20/20 shots={count} triplets={count//3} trailing_shots={count%3}')
+    print(summarize(stamps))
+    print(f'minute FPS range {min(fps):.2f} to {max(fps):.2f}')
+    memory(folder)
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('folder',type=Path)
+    review(parser.parse_args().folder)
