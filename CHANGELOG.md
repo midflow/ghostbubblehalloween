@@ -1,6 +1,6 @@
 # Changelog
 ## PRODUCT-16–23 · integration in progress
-- Rescue flame meter and expiry, stable queued ammo, pressure checkpoint boundaries. ProgramChecks and seven Unity wins passed (87 shots, seed 1729). Local ledger restart, duplicate, rollback and refund fixtures passed. Added coin tickets, assisted continues, earned Survival tools and mode statistics. Current-rule replay verified 150 layouts including isolated candidates, 120 pressure runs and 225 mode runs. SDK adapters compiled in an isolated host. No live Play tests. Android controls pending.
+- Rescue flame meter and expiry, stable queued ammo, pressure checkpoint boundaries. ProgramChecks and seven Unity wins passed (87 shots, seed 1729). Local ledger restart, duplicate, rollback and refund fixtures passed. Added coin tickets, assisted continues, earned Survival tools and mode statistics. Current-rule replay verified 150 layouts including isolated candidates, 120 pressure runs and 225 mode runs. SDK adapters compiled in an isolated host. No live Play tests. GBQA verified flood and cold resume, Boss victory, shot and time defeats. Cadence verified 344 score observations. See QA_STATUS for limits.
 
 ## 2026-12-16 · PRODUCT-15
 - Put HP and counted armor layers above the board. Identify each protected bubble by remaining layers. Shorten the default six-star hint.

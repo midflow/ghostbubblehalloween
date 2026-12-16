@@ -1,6 +1,7 @@
 """Cold resume a real survival board after a two-row feed. No state editing."""
 import re,sys,time
 from pathlib import Path
+from CheckAmmo import verify as verify_ammo
 from ModeWins import adb, shell, tap, require
 require(shell('getprop','ro.boot.qemu.avd_name')=='GBQA','isolated GBQA only')
 out=Path(sys.argv[1])/'pressure-device'
@@ -33,6 +34,7 @@ log=wait('rows=2 tier=')
 ammo=re.search(r'GB_AMMO seq=1 current=(\d+) next=(\d+) cursor=(\d+)',log)
 require(ammo,'opening ammo')
 expected=re.search(r'GB_DROP tick=(\d+) rows=2 .*hash=(\w+)',log)
+first=log
 capture('saved')
 tap(662,61,1.2)
 tap(360,600,5)
@@ -49,4 +51,6 @@ after=re.search(r'GB_AMMO seq=2 current=(\d+) next=(\d+) cursor=(\d+)',log)
 require(after and after[1]==ammo[2] and int(after[3])==int(ammo[3])+1,'ammo drift on restore')
 actual=re.search(r'GB_PRESSURE mode=Survival seq=2 tick=(\d+) rows=2',log)
 require(actual and int(expected[1])<=int(actual[1])<int(expected[1])+180 and 'before='+expected[2] in log,'checkpoint drift')
+events=re.findall(r'Unity\s*:\s*((?:GB_AMMO |SHOT level=)[^\r\n]*)',first+'\n'+log)
+verify_ammo('\n'.join(events))
 print('GBQA restored sequence, pressure rows, board hash and active timer',expected.groups(),actual[1])

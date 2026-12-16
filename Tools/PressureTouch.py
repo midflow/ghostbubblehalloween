@@ -1,4 +1,5 @@
 """Normal touches, process-specific log assertions and video on the disposable GBQA AVD."""
+from CheckAmmo import verify as verify_ammo
 from ModeWins import adb, shell, tap, require
 import math, re, sys, subprocess, os, time
 from pathlib import Path
@@ -103,9 +104,7 @@ def test(root,case):
             drops=re.findall(r'GB_DROP tick=(\d+) rows=\d+ .*occupied=(\d+)',data[surge.end():])
             require(len(drops)>=2 and drops[0][0]==drops[1][0] and int(drops[1][1])==int(surge[1])+22,drops)
             data=logs()
-            ammo=re.findall(r'GB_AMMO seq=(\d+) current=(\d+) next=(\d+) cursor=(\d+)',data)
-            require(len(ammo)>=2 and all(a[2]==b[1] and int(a[3])+1==int(b[3])
-                for a,b in zip(ammo,ammo[1:])),ammo)
+            verify_ammo(data)
             require('reason=line ' in data,'expected overflow while shooting')
         elif mode=='Survival':
             shell('input','swipe',360,830,395,300,360)
