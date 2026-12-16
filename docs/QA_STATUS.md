@@ -6,6 +6,8 @@ Activity Manager measured 630/497 ms, not time to interactive. Ten foreground Re
 
 After an interrupted attempt, a fresh offline API 35 GBQA run of RunProductAndroid.sh --rescue-restart exited 0 in one pass. Six cold checks, coin and ticket Continue, replay rewards, 17 Survival launches, line defeat, Vietnamese Home and cold restore (BEBF59C0, two rows, tick 360 → 445) passed. No runtime differences from 95caa911.
 
+CheckPlay.sh exited 0 in a fresh host (Unity IAP 5.6.2, PGS 2.3.0). Offline fixtures covered 36 unlocks, six score boards, account cancellation, order journal recovery, duplicates, refunds, stale disk rejection and daily rollover. A synthetic 5.3 KB profile in the desktop Editor measured P95 load 0.212 ms, ordinary save 1.481 ms, critical save 2.019 ms (100 samples each after five warmups). No device I/O or live Play acceptance implied.
+
 # PRODUCT-17/20/23 · 95caa911 · Rescue and wallet restart QA
 
 - Unity 6000.3.28f1, Android GBQA API 35, 720×1280 offline. QA APK 63,939,699 bytes, SHA-256 `b4e8807d1e26100d8e7e08aa317f8aefd3a6e02c0615d94907f6d69b8b02a478`. Development AAB 49,951,949 bytes. Source, inventory, manifest, packages, Edit, Play smoke, campaign, APK, audit and bundle exited 0. Independent replay matched 153 inputs twice across seven boards at seed 1729. Replay equality includes losses.

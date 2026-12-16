@@ -11,21 +11,21 @@ namespace GhostBubble
     public sealed class PlayCatalog
     {
         readonly StoreController store=UnityIAPServices.StoreController();
-        readonly HashSet<string> confirming=new();
+        readonly Dictionary<string,string> confirming=new();
         readonly Func<PendingOrder,string,string,bool> verified;
-        readonly Func<string,string,PaymentState,PaymentState> write;
+        readonly PlayWallet wallet;
         public string Status {get;private set;}="offline";
 
         public PlayCatalog(Func<PendingOrder,string,string,bool> verifier,
-            Func<string,string,PaymentState,PaymentState> durableWrite)
+            PlayWallet boundWallet)
         {
             verified=verifier;
-            write=durableWrite;
-            store.OnStoreDisconnected+=_=>Status="disconnected";
+            wallet=boundWallet;
+            store.OnStoreDisconnected+=_=>{ confirming.Clear(); Status="disconnected"; };
             store.OnProductsFetchFailed+=_=>Status="catalog unavailable";
             store.OnProductsFetched+=_=>{
                 Status="catalog";
-                if (verified!=null && write!=null) store.FetchPurchases();
+                if (verified!=null && wallet?.Active==true) store.FetchPurchases();
             };
             store.OnPurchasesFetchFailed+=_=>Status="reconciliation failed";
             store.OnPurchasesFetched+=orders=>{
@@ -38,10 +38,13 @@ namespace GhostBubble
                 or PurchaseFailureReason.OrderCancelled ? "cancelled" : "failed";
             store.OnPurchaseConfirmed+=order=>{
                 string key=order.Info?.TransactionID;
-                if (string.IsNullOrEmpty(key) || !confirming.Remove(key)) return;
+                if (string.IsNullOrEmpty(key) || !confirming.TryGetValue(key,out var sku)) return;
+                confirming.Remove(key);
+                if (!wallet.Active) { Status="account changed"; return; }
                 if (order is not ConfirmedOrder) { Status="confirmation failed"; return; }
                 var items=order.CartOrdered.Items();
-                Status=items.Count==1 && write(key,items[0].Product.definition.id,PaymentState.Confirmed)==PaymentState.Confirmed ?
+                Status=items.Count==1 && items[0].Quantity==1 && items[0].Product.definition.id==sku &&
+                    wallet.Write(key,sku,PaymentState.Confirmed)==PaymentState.Confirmed ?
                     "confirmed" : "review";
             };
         }
@@ -66,13 +69,18 @@ namespace GhostBubble
             var items=order.CartOrdered.Items();
             string key=order.Info?.TransactionID;
             if (items.Count!=1 || items[0].Quantity!=1 || string.IsNullOrEmpty(key) ||
-                confirming.Contains(key) || verified==null || write==null) return;
+                confirming.ContainsKey(key) || verified==null || wallet?.Active!=true) return;
             var sku=items[0].Product.definition.id;
             try
             {
                 if ((sku!=StoreLedger.Coins && sku!=StoreLedger.Ticket) || !verified(order,key,sku)) return;
-                if (write(key,sku,PaymentState.Verified)!=PaymentState.Granted) return;
-                confirming.Add(key);
+                var result=wallet.Write(key,sku,PaymentState.Verified);
+                if (result!=PaymentState.Granted || !wallet.Active)
+                {
+                    Status=result==PaymentState.Confirmed ? "already confirmed" : "review";
+                    return;
+                }
+                confirming.Add(key,sku);
                 store.ConfirmPurchase(order);
             }
             catch (Exception) { confirming.Remove(key); Status="retry reconciliation"; }
