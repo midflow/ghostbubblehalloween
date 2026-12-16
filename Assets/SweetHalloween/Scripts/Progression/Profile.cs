@@ -43,6 +43,29 @@ namespace GhostBubble
             coins-=economy.continueCoins;
             return true;
         }
+        // Pending until the restored turn is usable. Record the original cost,
+        // independent of later price changes. A ticket uses -1.
+        public int pendingRelief;
+        public bool ReserveRelief(Economy economy)
+        {
+            if (pendingRelief!=0 || assistedRuns==int.MaxValue) return false;
+            int cost=tickets>0 ? -1 : economy.continueCoins;
+            if (!SpendRelief(economy)) return false;
+            pendingRelief=cost;
+            assistedRuns++;
+            return true;
+        }
+
+        public bool RecoverRelief()
+        {
+            if (pendingRelief==0) return false;
+            if (pendingRelief==-1) tickets=checked(tickets+1);
+            else coins=checked(coins+pendingRelief);
+            assistedRuns--;
+            pendingRelief=0;
+            return true;
+        }
+
         public int cupMask;
         public string owner = "guest";
         public long revision, savedUtc, achievements, lifeDeadline;
@@ -133,6 +156,7 @@ namespace GhostBubble
             endlessWave>=0 && endlessScore>=0 && Array.TrueForAll(modeScores,v=>v>=0) &&
             Array.TrueForAll(modeStars,v=>v is >=0 and <=3) &&
             owner == account && !string.IsNullOrEmpty(owner) && schema == 2 && revision >= 0 &&
+            pendingRelief>=-1 && (pendingRelief==0 || assistedRuns>0) &&
             tickets>=0 && assistedRuns>=0 && modeWins>=0 && modeAttempts>=modeWins &&
             (orders==null || (orders.All(e=>e!=null && !string.IsNullOrEmpty(e.key) &&
                 (e.sku==StoreLedger.Coins || e.sku==StoreLedger.Ticket) &&

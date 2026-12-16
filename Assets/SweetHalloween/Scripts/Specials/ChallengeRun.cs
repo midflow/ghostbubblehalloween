@@ -115,6 +115,7 @@ public static class ChallengeRun
         Finished=false;
         mainscript.Instance.Session.Rescue();
         GamePlay.Instance.GameStatus=GameState.Playing;
+        GhostBubble.Progress.ConfirmRelief();
         return true;
     }
     public static bool Finished { get; private set; }

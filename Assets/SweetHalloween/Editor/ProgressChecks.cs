@@ -114,6 +114,7 @@ public static class ProgressChecks
         {
             TestStore(path);
             TestSave(path);
+            TestRestart(Path.Combine(path,"restart"));
             Debug.Log("PROGRESS_CHECKS passed migration, backup, corruption, resource idempotency, account isolation and simulated campaign");
         }
         finally
@@ -203,6 +204,55 @@ public static class ProgressChecks
         wallet.coins=0;
         Check(!wallet.SpendRelief(rules),"insufficient balance");
         Debug.Log("LEDGER_CHECKS local deferred cancel failure disk rollback grant restart duplicate account confirmation refund ticket cost");
+    }
+
+    static void TestRestart(string path)
+    {
+        var costs=new Economy();
+        var disk=new ProfileStore(path,"guest");
+        var p=disk.Load(()=>new Profile());
+        disk.Save(p);
+        var stale=new ProfileStore(path,"guest");
+        var previous=stale.Load(()=>new Profile());
+        p.FinishMode(ChallengeMode.Rescue,1,2500,3,costs);
+        disk.SaveCritical(p);
+        string newest=Directory.GetFiles(path,"*.b").Single();
+        File.Move(newest,newest+".hidden");
+        var reader=new ProfileStore(path,"guest");
+        var restored=reader.Load(()=>new Profile());
+        Check(restored.modeOpen[0]==2 && restored.coins==costs.clearCoins,"Rescue unlock lost when newest slot unavailable");
+        File.Move(newest+".hidden",newest);
+        try { stale.Save(previous); throw new Exception("Stale writer replaced Rescue unlock"); }
+        catch (InvalidOperationException) { }
+        restored.FinishMode(ChallengeMode.Rescue,1,2000,1,costs);
+        Check(restored.coins==costs.clearCoins && restored.modeStars[0]==3,"duplicate award on cold replay");
+        restored.FinishMode(ChallengeMode.Rescue,2,3000,2,costs);
+        reader.SaveCritical(restored);
+        Check(restored.SpendRelief(costs) && !restored.SpendRelief(costs),"relief affordability");
+        reader.SaveCritical(restored);
+        var cold=new ProfileStore(path,"guest").Load(()=>new Profile());
+        Check(cold.coins==0 && cold.modeOpen[0]==3 && cold.modeStars[1]==2,"cold debit and progression");
+        foreach (bool ticket in new[]{false,true})
+        {
+            var ledger=new ProfileStore(Path.Combine(path,ticket ? "ticket" : "coin"),"guest");
+            var wallet=ledger.Load(()=>new Profile { coins=30,tickets=ticket?1:0 });
+            Check(wallet.ReserveRelief(costs) && !wallet.ReserveRelief(costs),"double reserve");
+            ledger.SaveCritical(wallet);
+            wallet=ledger.Load(()=>new Profile());
+            Check(wallet.RecoverRelief() && !wallet.RecoverRelief() && wallet.coins==30 &&
+                  wallet.tickets==(ticket?1:0) && wallet.assistedRuns==0,"recover once");
+            ledger.SaveCritical(wallet);
+            wallet=ledger.Load(()=>new Profile());
+            Check(!wallet.RecoverRelief() && wallet.ReserveRelief(costs),"durable refund");
+            ledger.SaveCritical(wallet);
+            wallet.pendingRelief=0;
+            ledger.SaveCritical(wallet);
+            wallet=ledger.Load(()=>new Profile());
+            Check(!wallet.RecoverRelief() && wallet.tickets==0 && wallet.coins==(ticket?30:0) &&
+                  wallet.assistedRuns==1,"confirmed relief must stay spent");
+        }
+        Debug.Log("RELIEF_CHECKS coin and ticket interruption, refund once and confirmed restart passed");
+        Debug.Log("RESTART_CHECKS Rescue missing generation, stale writer, replay, reward and debit passed");
     }
 
     static void TestSave(string path)

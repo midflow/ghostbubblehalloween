@@ -22,7 +22,7 @@ namespace GhostBubble
             if (string.IsNullOrWhiteSpace(account)) throw new ArgumentException(nameof(account));
             owner = account;
             string prefix = Path.Combine(directory, "gb-" + Digest(Encoding.UTF8.GetBytes(owner)));
-            slots = new[] { prefix + ".a", prefix + ".b" };
+            slots = new[] { prefix + ".a", prefix + ".b", prefix + ".guard" };
         }
 
         static string Digest(byte[] data)
@@ -69,6 +69,22 @@ namespace GhostBubble
             catch (ArgumentException) { return null; }
         }
 
+        Profile Read(string path)
+        {
+            try
+            {
+                if (new FileInfo(path).Length<=SizeLimit)
+                {
+                    var result=Decode(File.ReadAllBytes(path),owner);
+                    if (result!=null) return result;
+                }
+                Recovered=true;
+                return null;
+            }
+            catch (FileNotFoundException) { return null; }
+            catch (DirectoryNotFoundException) { return null; }
+        }
+
         public Profile Load(Func<Profile> migrate)
         {
             writable = false;
@@ -78,10 +94,8 @@ namespace GhostBubble
             Profile latest = null;
             for (int i = 0; i < slots.Length; i++)
             {
-                if (!File.Exists(slots[i])) continue;
-                var candidate = new FileInfo(slots[i]).Length <= SizeLimit
-                    ? Decode(File.ReadAllBytes(slots[i]), owner) : null;
-                if (candidate == null) { Recovered = true; continue; }
+                var candidate=Read(slots[i]);
+                if (candidate==null) continue;
                 if (latest != null && candidate.revision <= latest.revision) continue;
                 active = i;
                 latest = candidate;
@@ -94,13 +108,22 @@ namespace GhostBubble
             return latest;
         }
 
-        public void Save(Profile value)
+        public void Save(Profile value) => Commit(value,false);
+        public void SaveCritical(Profile value) => Commit(value,true);
+
+        void Commit(Profile value,bool protect)
         {
             if (!writable || value.revision != revision || !value.Valid(owner))
                 throw new InvalidOperationException("Stale, invalid or read-only profile");
+            // Reject an old reader even if another writer committed after Load.
+            // Serialize the revision check and replacement across local writers.
+            Directory.CreateDirectory(Path.GetDirectoryName(slots[0]));
+            using var lease=new FileStream(slots[0]+".lock",FileMode.OpenOrCreate,FileAccess.Write,FileShare.None);
+            for (int i=0;i<slots.Length;i++)
+                if (Read(slots[i])?.revision>revision)
+                    throw new InvalidOperationException("Newer profile on disk. Reload before saving.");
             var next = active == 0 ? 1 : 0;
             string path = slots[next];
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
             string temp = path + ".tmp";
             long oldTime = value.savedUtc;
             try
@@ -108,18 +131,37 @@ namespace GhostBubble
                 value.revision = checked(revision + 1);
                 value.savedUtc = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 byte[] data = Encode(value);
-                using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
+                void Stage(string target)
                 {
-                    file.Write(data, 0, data.Length);
-                    file.Flush(true);
+                    using (var file = new FileStream(target, FileMode.Create, FileAccess.Write, FileShare.None))
+                    {
+                        file.Write(data,0,data.Length);
+                        file.Flush(true);
+                    }
+                    if (Decode(File.ReadAllBytes(target),owner)?.revision!=value.revision)
+                        throw new IOException("Failed to verify saved data");
                 }
-                if (Decode(File.ReadAllBytes(temp), owner)?.revision != value.revision)
-                    throw new IOException("Failed to verify saved data");
-                // Crash between delete and rename leaves the active slot untouched.
+                Stage(temp);
+                string guard=slots[2];
+                if (protect) Stage(guard+".tmp");
+                // Publish one complete transaction first. A mirror error after
+                // this point must never make the caller retry a committed debit.
                 if (File.Exists(path)) File.Delete(path);
-                File.Move(temp, path);
-                active = next;
-                revision = value.revision;
+                File.Move(temp,path);
+                active=next;
+                revision=value.revision;
+                if (protect)
+                {
+                    try
+                    {
+                        if (File.Exists(guard)) File.Delete(guard);
+                        File.Move(guard+".tmp",guard);
+                    }
+                    catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                    {
+                        Debug.LogWarning("Profile committed without redundant copy: "+ex.GetType().Name);
+                    }
+                }
             }
             catch
             {

@@ -47,12 +47,14 @@ namespace GhostBubble
             {
                 store = new ProfileStore(Application.persistentDataPath, "guest");
                 profile = store.Load(() => new Profile());
+                if (profile.RecoverRelief()) store.SaveCritical(profile);
                 profile.Import(key => PlayerPrefs.GetInt(key));
                 profile.MigrateModes(key=>PlayerPrefs.GetInt(key,1));
                 if (profile.revision > 0) RestoreMissingKeys();
                 available = ValidCheckpoint(profile.session);
                 if (!available) profile.session = null;
                 profile.Challenge(Today, LevelData.CampaignLength);
+                TraceProfile(store.Recovered ? "recovered" : "load");
             }
             catch (Exception ex)
             {
@@ -60,6 +62,12 @@ namespace GhostBubble
                 SaveOk = false;
                 Debug.LogWarning($"Progress read-only. {ex.Message}");
             }
+        }
+
+        [System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        static void TraceProfile(string action)
+        {
+            Debug.Log($"GB_PROFILE action={action} revision={profile.revision} rescue={profile.modeOpen[0]} stars={profile.modeStars[0]} coins={profile.coins} tickets={profile.tickets} assisted={profile.assistedRuns} pending={profile.pendingRelief}");
         }
 
         // Preserve the legacy interface while those scenes still own their counters.
@@ -103,7 +111,7 @@ namespace GhostBubble
                 if (rating>0) profile.modeWins++;
                 if (!ChallengeRun.Survival || !ChallengeRun.Assisted)
                     profile.FinishMode(rules.Mode,ChallengeRun.Wave,ChallengeRun.Assisted ? 0 : score,rating,config);
-                if (WriteProfile(true)) return true;
+                if (WriteProfile(true,true)) return true;
             }
             catch (Exception ex) { Debug.LogWarning("Mode record rejected: "+ex.Message); }
             profile = ProfileStore.Decode(snapshot,profile.owner);
@@ -121,19 +129,24 @@ namespace GhostBubble
         internal static bool SpendRelief()
         {
             if (!ChallengeRun.CanContinue || Isolated || store==null) return false;
-            int coins=profile.coins,tickets=profile.tickets;
-            if (!profile.SpendRelief(config)) return false;
-            profile.assistedRuns++;
-            if (WriteProfile(true)) return true;
-            profile.assistedRuns--;
-            profile.coins=coins;
-            profile.tickets=tickets;
+            if (!profile.ReserveRelief(config)) return false;
+            if (WriteProfile(true,true)) return true;
+            profile.RecoverRelief();
             return false;
+        }
+
+        internal static void ConfirmRelief()
+        {
+            if (profile.pendingRelief==0) return;
+            profile.pendingRelief=0;
+            // A failed acknowledgement leaves the durable reservation refundable.
+            // The next successful save in this session also confirms delivery.
+            WriteProfile(true,true);
         }
 
         public static bool SaveSettings() => WriteProfile(true);
 
-        static bool WriteProfile(bool settingsOnly)
+        static bool WriteProfile(bool settingsOnly,bool protect=false)
         {
             Initialize();
             if (Isolated) return true;
@@ -152,7 +165,9 @@ namespace GhostBubble
                 profile.haptic = PlayerPrefs.GetInt("Haptic", 1);
                 profile.reduced = PlayerPrefs.GetInt("ReducedMotion");
                 profile.language = PlayerPrefs.GetInt("Language");
-                store.Save(profile);
+                if (protect) store.SaveCritical(profile);
+                else store.Save(profile);
+                TraceProfile("save");
                 SaveOk = true;
                 return true;
             }
@@ -176,7 +191,7 @@ namespace GhostBubble
                 profile = ProfileStore.Decode(snapshot, profile.owner);
                 return false;
             }
-            if (Save()) return true;
+            if (WriteProfile(false,true)) return true;
             profile = ProfileStore.Decode(snapshot, profile.owner);
             return false;
         }
@@ -248,7 +263,7 @@ namespace GhostBubble
                 return;
             }
             available = false;
-            Save();
+            WriteProfile(false,true);
         }
 
         public static void ClearSession()
