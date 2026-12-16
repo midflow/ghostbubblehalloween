@@ -23,6 +23,26 @@ def summarize(times):
             f'p50_ms={statistics.median(ms):.2f} p95_ms={sorted(ms)[int(.95*(len(ms)-1))]:.2f} '
             f'max_ms={max(ms):.2f} over50ms={sum(x>50 for x in ms)}')
 
+def rescue_selected(text):
+    taps=re.findall(r'GB_TAP scene=([^\r\n]*)',text)
+    return bool(taps and re.match(r'menu label=(Ghost Rescue|Cứu ma)\D*17/30(?:\s|$)',taps[-1])
+                and 'GB_BRIEF mode=' not in text)
+
+def compare_runs(first,second):
+    def read(path):
+        lines=(path/'events.txt').read_text().splitlines()
+        shots=[x for x in lines if x.startswith('SHOT ')]
+        require(len(shots)==3 and all(s.startswith('SHOT level=62 ') for s in shots)
+                and not any(x.startswith('GB_END') for x in lines),'expected Rescue 17 probe')
+        frames=list(map(int,(path/'frames-ns.txt').read_text().splitlines()))
+        require(frames[-1]-frames[0]>=14_000_000_000,'short capture')
+        return shots,summarize(frames)
+    a,b=read(first),read(second)
+    require(a[0]==b[0],'different shot events')
+    print('Three identical shot events including seed, aim, color, cell and board hashes')
+    print(a[1])
+    print(b[1])
+
 def measure(out,play):
     foreground()
     out.mkdir()
@@ -41,11 +61,12 @@ def measure(out,play):
     memory('before')
     if play:
         require(shell('wm','size')=='Physical size: 1220x2712','only calibrated for 1220x2712')
+        require(rescue_selected(shell('logcat','-d','--pid='+pid,'-s','Unity:I')),'select Rescue 17 in a fresh process')
         foreground()
         shell('input','tap','610','1555')
         time.sleep(6)
         lines=logs()
-        require(any(s.startswith('GB_BRIEF mode=Rescue ') for s in lines) and not any(s.startswith(('SHOT ','GB_END')) for s in lines),'fresh Rescue only')
+        require(any(s.startswith('GB_BRIEF mode=Rescue level=62 ') for s in lines) and not any(s.startswith(('SHOT ','GB_END')) for s in lines),'fresh Rescue only')
     memory('loaded')
     layers=re.findall(r'\{([a-fA-F0-9]+ SurfaceView\['+re.escape(PKG)+r'/[\w.]+\]\(BLAST\)#\d+)',shell('dumpsys','SurfaceFlinger','--list'))
     require(len(layers)==1,'expected one Unity SurfaceView')
@@ -78,5 +99,11 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('out',type=Path)
     parser.add_argument('--rescue-three-shots',action='store_true')
+    parser.add_argument('--compare-with',type=Path)
     args=parser.parse_args()
-    measure(args.out,args.rescue_three_shots)
+    if args.compare_with:
+        if args.rescue_three_shots:
+            parser.error('comparison is offline')
+        compare_runs(args.out,args.compare_with)
+    else:
+        measure(args.out,args.rescue_three_shots)

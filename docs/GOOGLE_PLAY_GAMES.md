@@ -18,3 +18,14 @@ PlayServices uses explicit authentication, account checks around callbacks and a
 PlayPublishing consumes a signed-in profile, a liveness check for that same session and two arrays of real resource IDs. Map 36 achievements in Profile.RefreshAchievements bit order. Six high-score boards in order use campaign best, Rounded, Rescue, Boss, Survival and Precision. For Rescue, Boss and Precision take the maximum of each mode's score slots. Survival uses survivalScore, distinct from finite Wave Run. Do not bind guest history automatically. The profile supplies the offline backlog. Retry Flush on the next explicit sync. Within one instance, successful unlocks and unchanged scores are skipped. Restart can repeat a high score or unlock. Use only idempotent achievements and higher-is-better leaderboards.
 
 PlayWallet binds an exact non-guest profile reference and disk store. Invalidate the session before switching accounts. Pending callbacks need separate trusted verification of the account and purchase. Confirmation requires a durable grant, matching SKU and quantity, and the same active session. The local tests use fabricated transaction IDs and MemoryPlatform. The integration project has no checkout, live resource mapping, cloud sync or trusted receipt service. Offline builds include none of these SDK adapters.
+
+### Private QA resource mapping
+Use the [Android XML export](https://developer.android.com/games/pgs/unity/unity-start) for the QA package. Run the following in a private directory outside the checkout with REPO pointing at its root.
+
+```sh
+python3 "$REPO/Tools/PlayIntegration/CheckResources.py" --template > slots.json
+# Edit the values in slots.json to match the Android resource names in games.xml.
+python3 "$REPO/Tools/PlayIntegration/CheckResources.py" --xml games.xml --mapping slots.json --private-output ids.json
+```
+
+Keep the three files private. Never paste OAuth credentials into them. The output has the two ordered arrays for PlayPublishing. Omit --private-output for validation only. This checks names, types, uniqueness, app number format and current QA package. Confirm the project number, meaning of each slot and signing certificate separately in Console. A different package requires a new export and updated validation after the identity decision. The offline APK never reads this file.

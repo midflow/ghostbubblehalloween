@@ -1,6 +1,8 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 ## Android rendering and memory
-Rescue 17 physical baseline 29.93 FPS over 14.20 s. Request 60 FPS on Android, release scene cache roots before transition and compress three large textures on Android only. Import tests passed. Editor shutdown failed after checks, full gate pending.
+Rescue 17 physical baseline 29.93 FPS over 14.20 s. Request 60 FPS on Android, release scene cache roots before transition and compress three large textures on Android only. Runtime 6500bc36 passed fresh Unity gates and QA APK/AAB builds after a separate Editor shutdown failure. Three matched shots reached 60.24 FPS and P95 16.67 ms. Loaded gameplay PSS fell 15.65 MiB, selection rose 12.24 MiB. Post-play median 386.05 MiB remains above target. See [measurement details](QA_STATUS.md).
+
+Isolated SDK compilation, simulated orders and reports passed. Added a private Play resource checker for 36 achievements and six leaderboards. Live login, reporting and billing remain blocked on Console setup and trusted purchase verification.
 
 ## PRODUCT-23 · physical QA
 QA upgrade from PRODUCT-15 preserved the guest save on Android 16. Fresh full offline restart regression passed on GBQA. Added read-only PSS sampling. Rescue selection median 321.55 MiB exceeds budget. See QA_STATUS.

@@ -1,3 +1,24 @@
+# Android performance · runtime 6500bc36
+
+One Android 16 phone, 1220×2712, 4 KB pages, QA Development ARM64. Update in place, same certificate, installed APK digest matched. Both guest files and PlayerPrefs were identical immediately after installation. Latest valid profile fields compared equal after play, including the previous Survival checkpoint. No forced outcome or purchase.
+
+| Rescue 17 · seed 1729 | Prior QA | 6500bc36 |
+|---|---:|---:|
+| Frames / seconds | 428 / 14.18 | 870 / 14.42 |
+| Display FPS | 30.12 | 60.24 |
+| P95 / max interval, ms | 33.26 / 41.48 | 16.67 / 24.92 |
+| Selection PSS KiB | 324911 | 337449 |
+| Loaded PSS KiB | 411637 | 395608 |
+| After shots PSS KiB | 400947 | 397144 |
+| After shots Graphics KiB | 155586 | 160830 |
+| After shots Swap PSS KiB | 94 | 93 |
+
+SurfaceFlinger presentation timestamps and dumpsys meminfo. Three USB swipes produced identical SHOT records, including aim, cells 39/37/28 and final CDBA9D4A. Pressure ticks differed slightly with wall time. The old launch status capture failed, so no startup comparison. Separate seed 42 reached 60.28 FPS and is excluded from the matched comparison. Ten subsequent samples after seed 1729 yielded median 386.05 MiB. An additional idle sample on that board several minutes later measured 60.31 FPS over 14.28 seconds and 380851 KiB PSS at end. Memory budget missed. Scene allocation, OS buffer counts and code residency vary. This short run cannot isolate compression savings or establish sustained FPS.
+
+Use Tools/MeasureAndroidPlay.py with a fresh Rescue 17 selection on this resolution only, --rescue-three-shots and separate output directories. Compare offline with python3 Tools/MeasureAndroidPlay.py OLD --compare-with NEW. Do not use on a live player session. The selection guard was hardened after capture and tested offline.
+
+Initial standalone Editor shutdown failed (132). Fresh source, assets, manifest, packages, Edit, Play, campaign smoke, 99-board structural validation, Android build and APK audit exited 0. One build warning. No 16 KB runtime, long thermal run or real Play transaction.
+
 # PRODUCT-23 · physical upgrade and combined regression · runtime 95caa911
 
 A signed QA-to-QA in-place update from PRODUCT-15 on one Android 16 phone (1220×2712, 4 KB pages) preserved both save generations and PlayerPrefs byte-for-byte before first launch. Two cold launches selected the same unlocked Rescue stage. Campaign, stars, wallet and Survival checkpoint compared equal. No personal play session or live spending tested. This does not validate a Production update.
