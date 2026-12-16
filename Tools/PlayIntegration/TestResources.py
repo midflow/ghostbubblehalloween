@@ -1,9 +1,22 @@
 import unittest
+from CheckClient import parse,check_client,PACKAGE
 import json,tempfile
 from pathlib import Path
 from CheckResources import template,validate,unique,export_private
 
 class ResourceContract(unittest.TestCase):
+    def test_android_client(self):
+        manifest=f"package: name='{PACKAGE}' versionCode='1'"
+        sig='Signer #1 certificate SHA-1 digest: '+'ab'*20+'\nSigner #1 certificate SHA-256 digest: '+'cd'*32
+        actual=parse(sig,manifest)
+        check_client(actual,':'.join(['AB']*20))
+        for wrong in ['aa'*20,'ab'*19,'::'+'ab'*20]:
+            with self.assertRaises(ValueError):
+                check_client(actual,wrong)
+        for bad,info in [(sig,'other'),(sig+'\n'+sig,manifest),('',manifest)]:
+            with self.assertRaises(ValueError):
+                parse(bad,info)
+
     def test_private(self):
         with self.assertRaises(ValueError):
             json.loads('{"boss":"a","boss":"b"}',object_pairs_hook=unique)

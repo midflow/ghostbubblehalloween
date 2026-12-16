@@ -22,6 +22,20 @@ namespace GhostBubble
         }
 
         public bool Active => ReferenceEquals(current(),profile) && profile.owner==owner;
+        // Recovery after the store confirmed but the process died before the
+        // callback. Never grant from purchase history, even on a fresh device.
+        public PaymentState ReconcileConfirmed(string key,string sku,int quantity,Func<bool> trusted)
+        {
+            if (quantity!=1 || string.IsNullOrWhiteSpace(key) || trusted==null ||
+                (sku!=StoreLedger.Coins && sku!=StoreLedger.Ticket)) return PaymentState.Failed;
+            try
+            {
+                if (!Active || profile.pendingRelief!=0 || !trusted()) return PaymentState.Failed;
+                return Write(key,sku,PaymentState.Confirmed);
+            }
+            catch (Exception) { return PaymentState.Failed; }
+        }
+
         public PaymentState Write(string key,string sku,PaymentState state)
         {
             if (!Active || profile.pendingRelief!=0) return PaymentState.Failed;

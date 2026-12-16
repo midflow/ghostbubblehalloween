@@ -29,3 +29,8 @@ python3 "$REPO/Tools/PlayIntegration/CheckResources.py" --xml games.xml --mappin
 ```
 
 Keep the three files private. Never paste OAuth credentials into them. The output has the two ordered arrays for PlayPublishing. Omit --private-output for validation only. This checks names, types, uniqueness, app number format and current QA package. Confirm the project number, meaning of each slot and signing certificate separately in Console. A different package requires a new export and updated validation after the identity decision. The offline APK never reads this file.
+
+### Android client and order recovery
+Run `python3 Tools/PlayIntegration/CheckClient.py QA.apk "$ANDROID_HOME/build-tools/36.0.0" --previous OLD.apk --client-sha1-file PRIVATE_FILE` with JAVA_HOME set. Use a private file containing only the expected test client SHA-1. Omit --previous when comparing different distribution channels. The signer of the installed package matters. Equality across two local builds alone cannot prove OAuth linkage.
+
+The isolated PlayCatalog processes fetched ConfirmedOrders through the same account-bound trusted verifier contract as pending orders. Recovery closes an existing durable grant only. It cannot regrant a consumable or restore a missing purchase record. Unknown keys, account changes, mismatched SKU or quantity, and failed verification require review. Missing history alone is not refund evidence. The offline test uses simulated orders. No checkout or network verification was enabled.

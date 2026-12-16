@@ -12,11 +12,11 @@ namespace GhostBubble
     {
         readonly StoreController store=UnityIAPServices.StoreController();
         readonly Dictionary<string,string> confirming=new();
-        readonly Func<PendingOrder,string,string,bool> verified;
+        readonly Func<Order,string,string,bool> verified;
         readonly PlayWallet wallet;
         public string Status {get;private set;}="offline";
 
-        public PlayCatalog(Func<PendingOrder,string,string,bool> verifier,
+        public PlayCatalog(Func<Order,string,string,bool> verifier,
             PlayWallet boundWallet)
         {
             verified=verifier;
@@ -29,8 +29,22 @@ namespace GhostBubble
             };
             store.OnPurchasesFetchFailed+=_=>Status="reconciliation failed";
             store.OnPurchasesFetched+=orders=>{
+                if (wallet?.Active!=true || verified==null) { Status="account unavailable"; return; }
+                bool review=false;
+                foreach (var order in orders.ConfirmedOrders)
+                {
+                    var key=order.Info?.TransactionID;
+                    var items=order.CartOrdered?.Items();
+                    if (items==null || items.Count!=1) { review=true; continue; }
+                    var sku=items[0]?.Product?.definition?.id;
+                    if (wallet.ReconcileConfirmed(key,sku,items[0]?.Quantity??0,
+                        ()=>verified(order,key,sku))==PaymentState.Confirmed)
+                        confirming.Remove(key);
+                    else review=true;
+                }
                 foreach (var order in orders.PendingOrders) Pending(order);
-                if (orders.DeferredOrders.Count>0) Status="deferred";
+                if (review) Status="review";
+                else if (orders.DeferredOrders.Count>0) Status="deferred";
             };
             store.OnPurchasePending+=Pending;
             store.OnPurchaseDeferred+=_=>Status="deferred";

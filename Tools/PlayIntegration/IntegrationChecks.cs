@@ -22,6 +22,7 @@ public static class IntegrationChecks
         {
             Reports();
             Orders(root);
+            Reconciliation(Path.Combine(root,"history"));
             Daily(Path.Combine(root,"rollover"));
             Bench(Path.Combine(root,"timing"));
         }
@@ -89,6 +90,34 @@ public static class IntegrationChecks
         Check(stale.Write("other",sku,PaymentState.Verified)==PaymentState.Failed &&
               active.coins==100 && active.orders.Length==1,"failed disk grant rollback");
         Debug.Log("ORDER_CHECKS simulated only account switch stale callback relaunch duplicate confirm refund stale disk rollback");
+    }
+
+    static void Reconciliation(string path)
+    {
+        var disk=new ProfileStore(path,"A");
+        Profile Load() => disk.Load(()=>new Profile {owner="A"});
+        var p=Load();
+        var wallet=new PlayWallet(p,disk,()=>p);
+        string sku=StoreLedger.Ticket;
+        Check(wallet.ReconcileConfirmed("history",sku,1,()=>true)==PaymentState.Failed &&
+              p.tickets==0,"no consumable restoration");
+        Check(wallet.Write("history",sku,PaymentState.Verified)==PaymentState.Granted,"durable ticket");
+        p=Load();
+        wallet=new PlayWallet(p,disk,()=>p);
+        var original=p;
+        Check(wallet.ReconcileConfirmed("history",sku,2,()=>true)==PaymentState.Failed &&
+              wallet.ReconcileConfirmed("history",StoreLedger.Coins,1,()=>true)==PaymentState.Failed &&
+              wallet.ReconcileConfirmed("history",sku,1,()=>false)==PaymentState.Failed &&
+              wallet.ReconcileConfirmed("history",sku,1,()=>throw new IOException())==PaymentState.Failed &&
+              wallet.ReconcileConfirmed("history",sku,1,()=>{p=new Profile {owner="B"};return true;})==PaymentState.Failed &&
+              original.orders.Single().state==PaymentState.Granted,"rejected history");
+        p=Load();
+        wallet=new PlayWallet(p,disk,()=>p);
+        for(int i=0;i<2;i++)
+            Check(wallet.ReconcileConfirmed("history",sku,1,()=>true)==PaymentState.Confirmed,"recover missed confirmation");
+        p=Load();
+        Check(p.tickets==1 && p.orders.Single().state==PaymentState.Confirmed,"one grant after relaunch");
+        Debug.Log("ORDER_CHECKS simulated confirmed history missing grant duplicate verifier failure quantity SKU account switch restart");
     }
 
     static void Daily(string path)

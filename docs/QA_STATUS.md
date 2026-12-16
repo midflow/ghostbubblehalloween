@@ -1,3 +1,12 @@
+# Android texture and soak gate · runtime d3801ce3
+
+Fresh Unity Edit, Play, 99-board campaign validation, APK build, binary audit and internal AAB exited 0. The initial Edit attempt failed at Mono shutdown with exit 132 after ProgramChecks. Unity build logs for 20 ETC2 sprites total 4,468.9 KiB versus 17,790 KiB previously. The full group would save 13.02 MiB of texture payload if resident together. No new device result. ADB reported no attached device. The 250 MiB target and sustained 60 FPS remain open.
+
+## Physical soak
+Use a dedicated unlocked QA phone, check the exact installed APK and current save first. Compare native with Development-only Unity arguments -qaRender900 and -qaRender720 in separate launches using the same seed. They cap the short portrait side without changing device settings. Check actual GB_PERF dimensions, touch mapping, legibility, safe area, wall aim, shot hashes and graphics PSS before considering a change to the default. Keep native for the acceptance run.
+
+Run `python3 -B Tools/MeasureAndroidPlay.py Builds/soak-native --observe-minutes 20` with ANDROID_HOME set and game foreground. The observer sends no input. Play continuously through Rescue, pressure, matching, detached groups and VFX. Retain failed captures. Separate pause, background and restart tests from uninterrupted timing. Require a shot each minute as a minimum activity check. Review every minute of SurfaceFlinger intervals and shots, 15-second PSS samples, swap, Unity texture and heap totals. Check worst intervals and thermal drift separately. Do not use a short or idle run as acceptance. The Python test suite uses simulated data only.
+
 # Android performance · runtime 6500bc36
 
 One Android 16 phone, 1220×2712, 4 KB pages, QA Development ARM64. Update in place, same certificate, installed APK digest matched. Both guest files and PlayerPrefs were identical immediately after installation. Latest valid profile fields compared equal after play, including the previous Survival checkpoint. No forced outcome or purchase.

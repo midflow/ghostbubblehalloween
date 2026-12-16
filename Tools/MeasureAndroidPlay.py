@@ -43,7 +43,21 @@ def compare_runs(first,second):
     print(a[1])
     print(b[1])
 
-def measure(out,play):
+def window(times):
+    require(len(times)>=3 and times[-1]-times[0]>=60_000_000_000,'incomplete minute')
+    return summarize(times)
+
+def pss_report(out):
+    samples=[]
+    for path in sorted(out.glob('pss-*.txt')):
+        m=re.search(r'TOTAL PSS:\s+(\d+)',path.read_text())
+        require(m,'missing PSS')
+        samples.append(int(m[1]))
+    require(samples,'no periodic PSS samples')
+    return (f'pss_samples={len(samples)} median_mib={statistics.median(samples)/1024:.2f} '
+            f'peak_mib={max(samples)/1024:.2f} at_or_above_250={sum(x>=250*1024 for x in samples)}')
+
+def measure(out,play,minutes=0):
     foreground()
     out.mkdir()
     pid=shell('pidof',PKG)
@@ -77,7 +91,17 @@ def measure(out,play):
     require(times,'no display timestamps')
     start=time.monotonic()
     turns=0
-    while time.monotonic()-start<14:
+    next_memory=15
+    first=0
+    completed=0
+    last_frame=start
+    if minutes:
+        logs()
+        # Retain a cursor to distinguish new SHOT records from prior play.
+        cursor=shell('logcat','-d','-v','epoch','--pid='+pid,'-s','Unity:I')
+        seen=set(line for line in cursor.splitlines() if 'SHOT level=' in line)
+        active=0
+    while (completed<minutes if minutes else time.monotonic()-start<14):
         if play and turns<3 and time.monotonic()-start>1+4*turns:
             foreground()
             shell('input','swipe','610','1750',str((675,520,700)[turns]),'780','370')
@@ -85,12 +109,43 @@ def measure(out,play):
         time.sleep(.40)
         rows=sample()
         require(times[-1] in rows,'frame ring gap')
+        previous=times[-1]
         times.extend(x for x in rows if x>times[-1])
+        if times[-1]!=previous:
+            last_frame=time.monotonic()
+        require(time.monotonic()-last_frame<5,'display stalled')
+        if minutes and time.monotonic()-start>=next_memory:
+            foreground()
+            require(shell('pidof',PKG)==pid,'process changed')
+            memory('pss-%04d'%next_memory)
+            next_memory+=15
+        if minutes and times[-1]-times[first]>=60_000_000_000:
+            # No touch injection during a soak. An idle screen is not gameplay.
+            log=shell('logcat','-d','-v','epoch','--pid='+pid,'-s','Unity:I')
+            require(not re.search(r'E Unity|FATAL EXCEPTION',log),'Unity error')
+            shots=set(line for line in log.splitlines() if 'SHOT level=' in line)
+            fresh=len(shots-seen)
+            seen.update(shots)
+            completed+=1
+            active+=int(fresh>0)
+            record=f'minute={completed} shots={fresh} '+window(times[first:])
+            print(record,flush=True)
+            with (out/'windows.txt').open('a') as f:
+                print(record,file=f)
+            with (out/'frames-ns.txt').open('a') as f:
+                for stamp in times[first+(completed>1):]:
+                    print(stamp-times[0],file=f)
+            first=len(times)-1
     foreground()
     require(shell('pidof',PKG)==pid,'process changed')
     memory('played')
     (out/'frames-ns.txt').write_text('\n'.join(str(x-times[0]) for x in times)+'\n')
     print(summarize(times),flush=True)
+    if minutes:
+        logs()
+        print(pss_report(out))
+        print(f'minutes_with_shots={active}/{minutes}')
+        require(active==minutes,'inactive minutes cannot establish continuous gameplay')
     if play:
         events=logs()
         require(sum(x.startswith('SHOT ') for x in events)==3 and not any(x.startswith('GB_END') for x in events),'expected three non-terminal shots')
@@ -100,10 +155,13 @@ if __name__=='__main__':
     parser.add_argument('out',type=Path)
     parser.add_argument('--rescue-three-shots',action='store_true')
     parser.add_argument('--compare-with',type=Path)
+    parser.add_argument('--observe-minutes',type=int,choices=range(1,61),metavar='1..60')
     args=parser.parse_args()
+    if args.observe_minutes and (args.compare_with or args.rescue_three_shots):
+        parser.error('manual observation cannot inject input or compare archives')
     if args.compare_with:
         if args.rescue_three_shots:
             parser.error('comparison is offline')
         compare_runs(args.out,args.compare_with)
     else:
-        measure(args.out,args.rescue_three_shots)
+        measure(args.out,args.rescue_three_shots,args.observe_minutes or 0)
