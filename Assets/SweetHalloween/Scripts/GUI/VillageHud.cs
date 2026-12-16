@@ -78,8 +78,15 @@ public sealed partial class VillageScreen
         var top = Node(page,"Status",0,-69,800,114);
         top.anchorMin = top.anchorMax = new Vector2(.5f,1);
         bool classic = LevelData.mode != ModeGame.Rounded;
-        var goalFace = Face("Capsule",top,-273,0,244,99);
-        Picture(top,ChallengeRun.Active ? ModeIcon() : classic ? "star_gold" : "character_boo_happy",-344,0,61);
+        bool boss=ChallengeRun.Mode==ChallengeMode.Boss;
+        if (boss)
+        {
+            life=BossMeter(top,28,"button_primary_orange");
+            armorFill=BossMeter(top,-28,"button_secondary_purple");
+            armorText=Label(top,"",-193,-28,27,345,new Color(.53f,.95f,1));
+        }
+        var goalFace = boss ? null : Face("Capsule",top,-273,0,244,99);
+        if (!boss) Picture(top,ChallengeRun.Active ? ModeIcon() : classic ? "star_gold" : "character_boo_happy",-344,0,61);
         string goal = ChallengeRun.Active ? ChallengeRun.Mode switch
         {
             ChallengeMode.Rescue => L("Rescue","Cứu ma"),
@@ -91,7 +98,7 @@ public sealed partial class VillageScreen
             _ => L("Endless","Vô tận")
         } :
             classic ? L("Stars","Thu sao") : L("Rescue","Cứu Boo");
-        goalTitle = Label(top,goal,-242,2,28,136,Gold);
+        goalTitle = boss ? Label(top,goal,-275,28,28,158) : Label(top,goal,-242,2,28,136,Gold);
         var goals = game.creatorBall.Board.Stage.Goals;
         if (!ChallengeRun.Active && goals.Count > 1)
         {
@@ -104,9 +111,9 @@ public sealed partial class VillageScreen
                 previousTargets = -1;
             });
         }
-        score = Label(top,"",-72,0,34,155);
-        Face("Capsule",top,89,0,155,82);
-        objective = Label(top,"",89,1,29,118,Mint);
+        score = Label(top,"",boss?90:-72,0,34,155);
+        if (!boss) Face("Capsule",top,89,0,155,82);
+        objective = boss ? Label(top,"",-112,28,30,160) : Label(top,"",89,1,29,118,Mint);
         ActionButton(top,L("Pause","Tạm dừng"),337,0,102,PauseGame,false,102,"Round","pause");
         ActionButton(top,"!",224,0,96,()=>Brief(false),false,96,"Round");
         var bottom = pouch = Node(page,"Pouch",0,78,800,114);
@@ -139,7 +146,23 @@ public sealed partial class VillageScreen
     int shownTurn=-1, shownSeconds=-1;
     float hideAt, hideCall;
     Image pumpkin,king;
-    RectTransform life;
+    const int MeterWidth=354;
+    Image life,armorFill;
+    TextMeshProUGUI armorText, floodText;
+    int lastArmor=-1, peakArmor=1, dry=-1, lastRows;
+
+    Image BossMeter(RectTransform parent,int y,string sprite)
+    {
+        var track=Face("Capsule",parent,-193,y,400,61);
+        track.raycastTarget=false;
+        var fill=Picture(track.transform,sprite,0,0,1);
+        fill.preserveAspect=false;
+        fill.rectTransform.sizeDelta=new Vector2(MeterWidth,44);
+        fill.type=Image.Type.Filled;
+        fill.fillMethod=Image.FillMethod.Horizontal;
+        fill.fillOrigin=(int)Image.OriginHorizontal.Left;
+        return fill;
+    }
     int lastLife=-1;
     TextMeshProUGUI bankText;
     LineRenderer leftRail,rightRail;
@@ -190,12 +213,12 @@ public sealed partial class VillageScreen
         if (ChallengeRun.Mode==ChallengeMode.Boss)
         {
             king=Picture(pouch,"special_pumpkin_bomb",324,20,72);
-            var bar=Face("Capsule",pouch,324,-32,130,34);
-            bar.raycastTarget=false;
-            life=Picture(bar.transform,"button_primary_orange",0,0,1).rectTransform;
-            life.GetComponent<Image>().preserveAspect=false;
-            life.pivot=new Vector2(0,.5f);
-            life.anchoredPosition=new Vector2(-47,0);
+        }
+        if (ChallengeRun.Survival)
+        {
+            floodText=Label(pouch,"",321,0,25,142,Gold,103);
+            floodText.textWrappingMode=TextWrappingModes.Normal;
+            lastRows=ChallengeRun.Pressure.rows;
         }
         if (ChallengeRun.Mode==ChallengeMode.Precision)
         {
@@ -233,12 +256,27 @@ public sealed partial class VillageScreen
             score.color=shownSeconds<=10 ? new Color(1,.39f,.19f) : Gold;
             if (shownSeconds<=5 && !Reduced) StartCoroutine(PopIn(score.rectTransform,0));
         }
+        if (armorFill && lastArmor!=game.creatorBall.Board.ArmorLayers)
+        {
+            int layers=game.creatorBall.Board.ArmorLayers;
+            peakArmor=Mathf.Max(peakArmor,layers);
+            armorFill.fillAmount=(float)layers/peakArmor;
+            armorText.text=L("Armor ","Giáp ")+layers+(ChallengeRun.Tactics==null ?
+                L(" • Bonus"," • Thưởng") : L(" • Break all"," • Phá hết"));
+            if (lastArmor>=0 && layers!=lastArmor)
+                Alert(layers==0 ? L("Armor broken!","Đã phá hết giáp!") :
+                    L("Armor ","Giáp ")+(layers>lastArmor ? "+" : "")+(layers-lastArmor),layers>lastArmor);
+            lastArmor=layers;
+#if DEVELOPMENT_BUILD
+            Debug.Log($"GB_ARMOR layers={layers} peak={peakArmor}");
+#endif
+        }
         if (king && lastLife!=ChallengeRun.Progress)
         {
             lastLife=ChallengeRun.Progress;
-            life.sizeDelta=new Vector2(94*Mathf.Clamp01(1f-(float)lastLife/ChallengeRun.Target),12);
+            life.fillAmount=Mathf.Clamp01(1f-(float)lastLife/ChallengeRun.Target);
 #if DEVELOPMENT_BUILD
-            Debug.Log($"GB_BOSS damage={lastLife} target={ChallengeRun.Target} width={life.sizeDelta.x:F1}");
+            Debug.Log($"GB_BOSS damage={lastLife} target={ChallengeRun.Target} width={life.rectTransform.rect.width*life.fillAmount:F1}");
 #endif
             if (lastLife>0 && !Reduced)
             {
@@ -294,8 +332,8 @@ public sealed partial class VillageScreen
     {
         if (ChallengeRun.Mode==ChallengeMode.Boss)
             return (ChallengeRun.Tactics!=null ?
-                L("Drain HP and armor. Match beside shields.","Hạ máu và giáp. Ghép sát khiên để phá.") :
-                L("Drain HP. Each pop hits for 1, combo +10.","Hạ máu trùm. Mỗi bóng trừ 1, ghép phép +10."))+
+                L("Drain HP and break all armor. Match beside blue 2 or 1.","Hạ máu và phá hết giáp. Ghép cạnh bóng xanh số 2 hoặc 1.") :
+                L("Drain HP. Break blue armor for +3 damage.","Hạ máu trùm. Phá giáp xanh để gây thêm 3 sát thương."))+
                 L(" Light 3 pumpkins with 3 hits."," Đánh trúng 3 lần để thắp 3 bí ngô.");
         var rule=ChallengeRun.Tactics;
         if (rule!=null)
@@ -326,8 +364,8 @@ public sealed partial class VillageScreen
         ChallengeMode.ClearAll => L("Clear every bubble. Match beside ! or hit K with its color.",
             "Dọn sạch bàn. Ghép cạnh ! hoặc bắn đúng màu cạnh K.")+
             (ChallengeRun.Descending ? L(" Three misses drop the board."," Trượt 3 lần bàn hạ xuống.") : ""),
-        ChallengeMode.Survival => L("Stay above the red line. Two rows feed each wave. Pop a star to slow the drop.",
-            "Giữ bóng trên vạch đỏ. Mỗi đợt thêm hai hàng. Phá sao để làm chậm."),
+        ChallengeMode.Survival => L("Two shots without a falling bubble add 2 rows! The timer also pushes down. Avoid the red line.",
+            "2 cú liền không làm rơi bóng sẽ thêm 2 hàng! Hết giờ bàn cũng hạ. Chạm vạch đỏ là thua."),
         ChallengeMode.Endless => L("Hit a marked bubble to cast its spell. Fill the quota.",
             "Bắn trúng bóng có dấu để kích phép. Phá đủ số bóng."),
         ChallengeMode.Rescue => L("Match beside, drop or cast at 3 ghosts.",
@@ -347,7 +385,7 @@ public sealed partial class VillageScreen
         11 => L("Hard • Free six stars. Save a spell for the top.", "Khó • Thu 6 sao. Để dành phép cho hàng trên."),
         14 => L("Hard • Free six stars. Open a lane on one side.", "Khó • Thu 6 sao. Mở đường dọc một bên."),
         15 => L("Finale • Free six stars. Combine two spells.", "Màn cuối chương • Thu 6 sao. Thử ghép hai phép."),
-        _ => L("Match three bubbles and collect six stars.","Ghép ba bóng và thu sáu sao.")
+        _ => L("Collect 6 stars.","Thu 6 ngôi sao.")
     };
 
     void Brief(bool opening)
@@ -532,8 +570,7 @@ public sealed partial class VillageScreen
         if (rule.Mode==ChallengeMode.Boss)
         {
             int pulse=ChallengeRun.ShieldPeriod;
-            return L("Armor ","Giáp ")+rule.Armor+(ChallengeRun.Finished ? "" :
-                L(" • Hit "," • Đòn ")+(pulse-game.Session.Sequence%pulse));
+            return ChallengeRun.Finished ? "" : L("Counter in ","Phản đòn sau ")+(pulse-game.Session.Sequence%pulse);
         }
         return ChallengeRun.NextWall switch
         {
@@ -562,6 +599,15 @@ public sealed partial class VillageScreen
         }
         var clock = ChallengeRun.Pressure;
         if (clock==null) return;
+        if (floodText && (dry!=clock.misses || lastRows!=clock.rows))
+        {
+            if (dry==1 && clock.misses==0)
+                Alert(game.creatorBall.Board.Fallen==0 ? L("+2 rows!", "+2 hàng!") : L("Safe!", "Đã gỡ!"), game.creatorBall.Board.Fallen==0);
+            dry=clock.misses;
+            lastRows=clock.rows;
+            floodText.text=dry==1 ? L("1/2 • Risk\n+2 rows","1/2 • Sắp\n+2 hàng") : L("No drop\n0 / 2","Chưa rơi\n0 / 2");
+            floodText.color=dry==1 ? new Color(1,.45f,.2f) : Mint;
+        }
         if (ChallengeRun.Survival || ChallengeRun.Timed)
         {
             int seconds = ChallengeRun.Timed ? clock.Seconds : clock.UntilDrop;
@@ -577,7 +623,7 @@ public sealed partial class VillageScreen
         }
         if (ChallengeRun.Mode==ChallengeMode.Boss)
         {
-            goalTitle.text=ChallengeRun.Enraged ? L("RAGE","CUỒNG") : L("Boss HP","Máu trùm");
+            goalTitle.text=ChallengeRun.Enraged ? L("RAGE HP","Máu • Cuồng") : L("Boss HP","Máu trùm");
             goalTitle.color=ChallengeRun.Enraged ? new Color(1,.45f,.23f) : Gold;
         }
         if (ChallengeRun.Mode==ChallengeMode.Boss && ChallengeRun.Enraged && lastTier<1)

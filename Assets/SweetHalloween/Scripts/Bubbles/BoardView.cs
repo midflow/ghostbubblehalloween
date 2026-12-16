@@ -20,6 +20,12 @@ public sealed class BoardView
     }
 
     readonly HashSet<int> silk = new();
+    // HP and armor have separate goals. A shield takes two hits, ice takes one.
+    public int ArmorLayers { get; private set; }
+    static int Layers(int tile) => CoverRules.Kind(tile) switch
+    {
+        CoverKind.Shield => 2, CoverKind.Frozen => 1, _ => 0
+    };
     public int Armor { get; private set; }
     public void InstallTactics(ModeTactics tactics)
     {
@@ -195,6 +201,7 @@ public sealed class BoardView
         var square = squares[cell].GetComponent<Grid>();
         if (bubble.Cell >= 0 || square.Busy != null || !Model.Place(cell, tile))
             throw new InvalidOperationException($"Invalid occupancy {cell}, tile {tile}");
+        ArmorLayers+=Layers(tile);
         Occupied++;
         views[cell] = bubble;
         bubble.Cell = cell;
@@ -217,6 +224,7 @@ public sealed class BoardView
                 UnityEngine.Object.Instantiate(Resources.Load("Prefabs/TargetStar"), bubble.transform.position, Quaternion.identity);
         }
         NotifyRescue(Model[cell],cell);
+        ArmorLayers-=Layers(Model[cell]);
         Occupied--;
         if (runes.TryGetValue(cell,out var rune))
         {
@@ -271,6 +279,7 @@ public sealed class BoardView
 
     void Replace(int cell, int tile)
     {
+        ArmorLayers+=Layers(tile)-Layers(Model[cell]);
         Model.Remove(cell);
         if (!Model.Place(cell, tile)) throw new InvalidOperationException("Invalid cover transition");
         SpecialDisplay.Cover(views[cell], tile);

@@ -67,19 +67,23 @@ public static class ChallengeRun
         var board = game.creatorBall.Board;
         if (settled)
         {
-            Pressure.Settle(board.Matched==0 && board.Fallen==0 && game.Specials.LastFirst==SpecialKind.None,DropEvery);
             if (Survival)
             {
+                bool surge=Pressure.SurvivalShot(board.Fallen);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                Debug.Log($"GB_SURGE seq={game.Session.Sequence} fallen={board.Fallen} dry={Pressure.misses} feed={surge} occupied={board.Occupied}");
+#endif
                 LevelData.LimitAmount = rules.Shots;
                 if (board.Occupied==0) Pressure.pending = Math.Max(Pressure.pending,2-Pressure.drops);
             }
+            else Pressure.Settle(board.Matched==0 && board.Fallen==0 && game.Specials.LastFirst==SpecialKind.None,DropEvery);
         }
         if (Pressure.Expired) Failure = "time";
         while (Failure==null && Pressure.pending>0)
         {
             Pressure.pending--;
             if (!board.Descend(Pressure, Survival)) Failure = "line";
-            Debug.Log($"GB_DROP tick={Pressure.tick} rows={Pressure.rows} tier={Pressure.tier} wave={Wave} hash={board.Model.Fingerprint():X8}");
+            Debug.Log($"GB_DROP tick={Pressure.tick} rows={Pressure.rows} tier={Pressure.tier} wave={Wave} hash={board.Model.Fingerprint():X8} occupied={board.Occupied}");
         }
         if (Descending && board.Danger) Failure = "line";
         if (Failure==null && game.Session.Phase==ShotPhase.Lose) Failure = "shots";

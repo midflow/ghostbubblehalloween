@@ -50,6 +50,17 @@ public sealed class GameplayPressure
         deadline += extra;
     }
 
+    // A match alone does not cut a support. Two dry shots add a full hex pair.
+    // Queue behind timed descent so a half-fed board keeps its row parity.
+    public bool SurvivalShot(int fallen)
+    {
+        if (fallen>0) { misses=0; return false; }
+        if (++misses<2) return false;
+        misses=0;
+        pending+=2;
+        return true;
+    }
+
     public void Settle(bool miss, int every)
     {
         if (every>0 && miss && ++misses>=every) { pending++; misses=0; }

@@ -78,7 +78,7 @@ def run(root,mode,replay=False,vietnamese=False):
         require(len(actual)==n and actual[-1]==(str(n),step[5],step[4],step[7],step[10],step[11]),(mode,n,actual[-1:]))
     if mode=='Boss':
         bars=[float(v) for v in re.findall(r'GB_BOSS damage=\d+ target=\d+ width=([0-9.]+)',text)]
-        require(bars and bars[0]==94 and bars[-1]==0 and any(0<v<94 for v in bars),bars)
+        require(bars and bars[0]==354 and bars[-1]==0 and any(0<v<354 for v in bars),bars)
     if recorder:
         require(recorder.wait(timeout=24)==0,'video capture')
         data=adb('exec-out','cat',video)

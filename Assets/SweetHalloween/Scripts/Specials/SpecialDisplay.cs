@@ -85,6 +85,12 @@ public static class SpecialDisplay
             CoverKind.Barrier => ("<>", new Color(0.79f, 0.41f, 0.24f)),
             _ => ("", Color.white)
         };
+        if (ChallengeRun.Mode==ChallengeMode.Boss && CoverRules.Kind(tile) is CoverKind.Shield or CoverKind.Frozen)
+        {
+            label.text=CoverRules.Kind(tile)==CoverKind.Shield ? "2" : "1";
+            label.characterSize=.118f;
+            sprite.color=new Color(.14f,.4f,.72f);
+        }
         if (ChallengeRun.Mode==ChallengeMode.Rescue && CoverRules.Kind(tile)==CoverKind.Web)
         {
             var ghost = VillageArt.Load("character_boo_happy");

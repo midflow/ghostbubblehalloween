@@ -219,6 +219,16 @@ public static class SpecialChecks
             idle.Fail();
             Check(!idle.Launch(10) && idle.Phase==ShotPhase.Lose,"reject late shot");
         }
+        var flood=new GameplayPressure(0,true,42);
+        Check(!flood.SurvivalShot(0) && flood.misses==1,"warn on dry shot");
+        Check(!flood.SurvivalShot(1) && flood.misses==0 && flood.pending==0,"cut cancels flood");
+        flood.Advance(9);
+        flood.SurvivalShot(0);
+        var loaded=JsonUtility.FromJson<GameplayPressure>(JsonUtility.ToJson(flood));
+        Check(loaded.SurvivalShot(0) && loaded.pending==3 && loaded.misses==0 &&
+            loaded.nextDrop==flood.nextDrop,"pending feed plus restored flood");
+        Check(!loaded.SurvivalShot(0) && loaded.pending==3,"one feed per pair");
+        Debug.Log("SURGE_CHECKS warning, rescue, resume and simultaneous timer passed");
         var a=new GameplayPressure(0,true,1729);
         a.Advance(9.013);
         Check(a.pending==1,"queued feed");

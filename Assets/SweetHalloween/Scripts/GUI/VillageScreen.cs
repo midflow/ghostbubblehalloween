@@ -294,7 +294,7 @@ public sealed partial class VillageScreen : MonoBehaviour
             L("Time Attack","Đua giờ"),ChallengeRun.Unlocked(ChallengeMode.TimeAttack)),true,100);
         ActionButton(dialog,L("Clear All","Dọn sạch"),177,-298,338,()=>ChooseStage(ChallengeMode.ClearAll,
             L("Clear All","Dọn sạch"),ChallengeRun.Unlocked(ChallengeMode.ClearAll)),true,100);
-        ActionButton(dialog,L("Endless","Vô tận")+" • "+Progress.Current.survivalWave,-144,-412,402,
+        ActionButton(dialog,L("Survival • Flood","Sinh tồn • Tràn bàn")+" • "+Progress.Current.survivalWave,-144,-412,402,
             ()=>StartMode(ChallengeMode.Survival),false,98);
         ActionButton(dialog,L("Back","Quay lại"),199,-412,234,Build,false,98);
         var saved = Progress.Current.pressureSession;
