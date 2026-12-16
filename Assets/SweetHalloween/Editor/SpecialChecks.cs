@@ -230,6 +230,16 @@ public static class SpecialChecks
             idle.Fail();
             Check(!idle.Launch(10) && idle.Phase==ShotPhase.Lose,"reject late shot");
         }
+        for(int choice=0;choice<3;choice++)
+        {
+            var tool=new GameplayPressure(0,true,42);
+            Check(!tool.UseSurvivalAid(choice,2),"early tool");
+            Check(!tool.UseSurvivalAid(1,3),"no push without descent");
+            tool.rows=tool.drops=1;
+            Check(tool.UseSurvivalAid(choice,3) && tool.assisted && !tool.UseSurvivalAid(choice,4),"one tool per run");
+            Check(choice==0 ? tool.nextDrop==280 : choice==1 ? tool.rows==0 && tool.drops==0 : tool.hammer,"tool effect");
+            Check(JsonUtility.FromJson<GameplayPressure>(JsonUtility.ToJson(tool)).assisted,"unranked resume");
+        }
         var flood=new GameplayPressure(0,true,42);
         Check(!flood.SurvivalShot(0) && flood.misses==1,"warn on dry shot");
         Check(!flood.SurvivalShot(1) && flood.misses==0 && flood.pending==0,"cut cancels flood");

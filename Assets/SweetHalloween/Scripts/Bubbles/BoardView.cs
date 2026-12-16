@@ -416,6 +416,13 @@ public sealed class BoardView
     bool detaching;
     public void Fall()
     {
+        if (ChallengeRun.Survival && ChallengeRun.Pressure.hammer)
+        {
+            ChallengeRun.Pressure.hammer=false;
+            int hits=0;
+            for(int cell=Model.Count-1;cell>=0 && hits<3;cell--)
+                if (views[cell]) { Damage(cell,true,0,false); hits++; }
+        }
         HitTreat(TreatContact);
         if (chain.Count>0) ResolveRunes();
         detaching = true;

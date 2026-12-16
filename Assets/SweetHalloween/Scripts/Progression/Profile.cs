@@ -6,6 +6,7 @@ namespace GhostBubble
     [Serializable]
     public sealed class Economy
     {
+        public int continueCoins=30;
         public int dailyCoins = 20, challengeCoins = 35, weeklyCoins = 80;
         public int clearCoins = 15, starCoins = 5, chapterCoins = 100, campaignCoins = 500;
         public int unlockTokens = 4, unlockCoins = 60, weeklyTarget = 5;
@@ -32,6 +33,16 @@ namespace GhostBubble
     {
         public const int Capacity = 150;
         public int schema = 2;
+        public StoreEntry[] orders=Array.Empty<StoreEntry>();
+        public bool reviewRefund;
+        public int tickets, assistedRuns, modeWins, modeAttempts;
+        public bool SpendRelief(Economy economy)
+        {
+            if (tickets>0) { tickets--; return true; }
+            if (economy.continueCoins<=0 || coins<economy.continueCoins) return false;
+            coins-=economy.continueCoins;
+            return true;
+        }
         public int cupMask;
         public string owner = "guest";
         public long revision, savedUtc, achievements, lifeDeadline;
@@ -122,6 +133,12 @@ namespace GhostBubble
             endlessWave>=0 && endlessScore>=0 && Array.TrueForAll(modeScores,v=>v>=0) &&
             Array.TrueForAll(modeStars,v=>v is >=0 and <=3) &&
             owner == account && !string.IsNullOrEmpty(owner) && schema == 2 && revision >= 0 &&
+            tickets>=0 && assistedRuns>=0 && modeWins>=0 && modeAttempts>=modeWins &&
+            (orders==null || (orders.All(e=>e!=null && !string.IsNullOrEmpty(e.key) &&
+                (e.sku==StoreLedger.Coins || e.sku==StoreLedger.Ticket) &&
+                e.state is PaymentState.Deferred or PaymentState.Granted or PaymentState.Confirmed or
+                    PaymentState.Cancelled or PaymentState.Failed or PaymentState.Refunded) &&
+                orders.Select(e=>e.key).Distinct().Count()==orders.Length)) &&
             coins >= 0 && tokens >= 0 && energy >= 0 && lives >= 0 && gems >= 0 &&
             cleared?.Length == Capacity && stars?.Length == Capacity && scores?.Length == Capacity &&
             weekClears?.Length == Capacity && records?.Length == 6 && boosts?.Length == 3 &&

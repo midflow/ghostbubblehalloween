@@ -112,6 +112,7 @@ public static class ProgressChecks
         Directory.CreateDirectory(path);
         try
         {
+            TestStore(path);
             TestSave(path);
             Debug.Log("PROGRESS_CHECKS passed migration, backup, corruption, resource idempotency, account isolation and simulated campaign");
         }
@@ -176,6 +177,32 @@ public static class ProgressChecks
         Check(!profile.PrepareSpell(0, config, pouch) && profile.energy == 40, "full pouch");
         profile.energy = 0;
         Check(!profile.PrepareSpell(0, config, new SpecialInventory()), "insufficient energy");
+    }
+
+    static void TestStore(string path)
+    {
+        var disk=new ProfileStore(Path.Combine(path,"orders"),"guest");
+        var wallet=disk.Load(()=>new Profile());
+        PaymentState Send(PaymentState state) => StoreLedger.Apply(wallet,"guest","test-order",StoreLedger.Coins,state,p=>{ disk.Save(p); return true; });
+        Check(Send(PaymentState.Deferred)==PaymentState.Deferred && wallet.coins==0,"deferred");
+        Check(Send(PaymentState.Cancelled)==PaymentState.Cancelled && wallet.coins==0,"cancel");
+        Check(Send(PaymentState.Failed)==PaymentState.Failed && wallet.coins==0,"failure");
+        Check(Send(PaymentState.Confirmed)==PaymentState.Failed,"confirm before grant");
+        Check(StoreLedger.Apply(wallet,"guest","test-order",StoreLedger.Coins,PaymentState.Verified,_=>false)==PaymentState.Failed && wallet.coins==0,"failed write");
+        Check(Send(PaymentState.Verified)==PaymentState.Granted && wallet.coins==100,"grant");
+        disk=new ProfileStore(Path.Combine(path,"orders"),"guest");
+        wallet=disk.Load(()=>throw new Exception("lost journal"));
+        Check(Send(PaymentState.Verified)==PaymentState.Granted && wallet.coins==100,"redelivery after crash");
+        Check(StoreLedger.Apply(wallet,"other","test-order",StoreLedger.Coins,PaymentState.Verified,_=>true)==PaymentState.Failed,"wrong profile");
+        Check(Send(PaymentState.Confirmed)==PaymentState.Confirmed && Send(PaymentState.Verified)==PaymentState.Confirmed,"duplicate");
+        Check(Send(PaymentState.Refunded)==PaymentState.Refunded && wallet.reviewRefund && Send(PaymentState.Verified)==PaymentState.Refunded,"review refund");
+        Check(StoreLedger.Apply(wallet,"guest","ticket",StoreLedger.Ticket,PaymentState.Verified,p=>{disk.Save(p);return true;})==PaymentState.Granted,"ticket");
+        var rules=new Economy();
+        Check(wallet.SpendRelief(rules) && wallet.coins==100 && wallet.tickets==0,"prefer ticket");
+        Check(wallet.SpendRelief(rules) && wallet.coins==70,"debit once");
+        wallet.coins=0;
+        Check(!wallet.SpendRelief(rules),"insufficient balance");
+        Debug.Log("LEDGER_CHECKS local deferred cancel failure disk rollback grant restart duplicate account confirmation refund ticket cost");
     }
 
     static void TestSave(string path)

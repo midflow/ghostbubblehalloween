@@ -98,11 +98,36 @@ namespace GhostBubble
             try
             {
                 if (ChallengeRun.Expanded) profile.pressureSession=null;
-                profile.FinishMode(rules.Mode,ChallengeRun.Wave,score,rating,config);
+                if (!ChallengeRun.Assisted || ChallengeRun.Survival) profile.modeAttempts++;
+                if (ChallengeRun.Assisted && ChallengeRun.Survival) profile.assistedRuns++;
+                if (rating>0) profile.modeWins++;
+                if (!ChallengeRun.Survival || !ChallengeRun.Assisted)
+                    profile.FinishMode(rules.Mode,ChallengeRun.Wave,ChallengeRun.Assisted ? 0 : score,rating,config);
                 if (WriteProfile(true)) return true;
             }
             catch (Exception ex) { Debug.LogWarning("Mode record rejected: "+ex.Message); }
             profile = ProfileStore.Decode(snapshot,profile.owner);
+            return false;
+        }
+
+        public static int ContinueCost => config.continueCoins;
+        public static bool BuyTicket() => PurchaseOrClaim(p=>{
+            if (p.coins<config.continueCoins || p.tickets==int.MaxValue) return false;
+            p.coins-=config.continueCoins;
+            p.tickets++;
+            return true;
+        });
+
+        internal static bool SpendRelief()
+        {
+            if (!ChallengeRun.CanContinue || Isolated || store==null) return false;
+            int coins=profile.coins,tickets=profile.tickets;
+            if (!profile.SpendRelief(config)) return false;
+            profile.assistedRuns++;
+            if (WriteProfile(true)) return true;
+            profile.assistedRuns--;
+            profile.coins=coins;
+            profile.tickets=tickets;
             return false;
         }
 
@@ -243,9 +268,9 @@ namespace GhostBubble
             var p=save.pressure;
             var rules=new ChallengeRules(mode,save.stageId);
             return rules.Level==save.level && p.seed==save.seed && p.tick>=0 && p.pending>=0 && p.pending<=2 &&
-                p.drops>=0 && p.rows>=0 && p.extension is >=0 and <=240 && (p.deadline==rules.Seconds*20+p.extension ||
-                mode==ChallengeMode.TimeAttack && p.deadline==(65-save.stageId)*20+p.extension) &&
-                !p.Expired && save.shots<=rules.Shots && (mode!=ChallengeMode.Survival ||
+                p.drops>=0 && p.rows>=0 && p.extension is >=0 and <=240 && (p.deadline==rules.Seconds*20+p.extension+(mode==ChallengeMode.TimeAttack && p.assisted ? 200 : 0) ||
+                mode==ChallengeMode.TimeAttack && p.deadline==(65-save.stageId)*20+p.extension+(p.assisted ? 200 : 0)) &&
+                !p.Expired && save.shots<=rules.Shots+(p.assisted ? 3 : 0) && (mode!=ChallengeMode.Survival ||
                     p.nextDrop>p.tick && p.misses is 0 or 1 && p.drops==p.rows%2 && p.tier is >=0 and <=12 &&
                     p.fraction>=-1e-6 && p.fraction<1 && p.frozen is >=0 and <=80) &&
                 Array.TrueForAll(p.runes,v=>v>0 && v/10<save.cells.Length && v%10 is >=1 and <=4 && save.cells[v/10]!=0);

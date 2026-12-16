@@ -72,6 +72,7 @@ public sealed partial class VillageScreen
 
     void Hud()
     {
+        dry=lastWarning=-1;
         page.sizeDelta = Vector2.zero;
         page.anchorMin = Vector2.zero;
         page.anchorMax = Vector2.one;
@@ -670,7 +671,7 @@ public sealed partial class VillageScreen
                 if (seconds is >0 and <=3 && SoundBase.Instance && PlayerPrefs.GetInt("Sound",1)!=0)
                     SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot(SoundBase.Instance.click,.65f);
             }
-            if (ChallengeRun.Survival) goalTitle.text=L("Wave ","Đợt ")+ChallengeRun.Wave;
+            if (ChallengeRun.Survival) goalTitle.text=clock.hammer ? L("Hammer","Búa") : L("Wave ","Đợt ")+ChallengeRun.Wave;
         }
         if (ChallengeRun.Mode==ChallengeMode.Boss)
         {

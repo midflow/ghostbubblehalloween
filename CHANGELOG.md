@@ -1,6 +1,6 @@
 # Changelog
 ## PRODUCT-16–23 · integration in progress
-- Rescue flame meter and expiry, stable queued ammo, pressure checkpoint boundaries. ProgramChecks and seven Unity wins passed (87 shots, seed 1729). Android and Play integration pending.
+- Rescue flame meter and expiry, stable queued ammo, pressure checkpoint boundaries. ProgramChecks and seven Unity wins passed (87 shots, seed 1729). Local ledger restart, duplicate, rollback and refund fixtures passed. Added coin tickets, assisted continues, earned Survival tools and mode statistics. Android and Play checks pending.
 
 ## 2026-12-16 · PRODUCT-15
 - Put HP and counted armor layers above the board. Identify each protected bubble by remaining layers. Shorten the default six-star hint.

@@ -493,7 +493,26 @@ public sealed partial class VillageScreen : MonoBehaviour
         Label(dialog,UnlockCost(),0,-139,24,604,Gold);
         Label(dialog,L("Achievements  ","Thành tích  ")+p.AchievementCount+" / 36",0,-193,28);
         Label(dialog,L("Best score  ","Kỷ lục  ")+p.bestScore,0,-258,28);
-        ActionButton(dialog,L("Back","Quay lại"),0,-385,308,Build);
+        ActionButton(dialog,L("Shop","Cửa hàng"),-143,-380,268,Shop);
+        ActionButton(dialog,L("Back","Quay lại"),143,-380,268,Build);
+    }
+
+    void Shop()
+    {
+        Modal(L("Shop","Cửa hàng"));
+        backAction=Collection;
+        var p=Progress.Current;
+        Label(dialog,L("Coins ","Xu ")+p.coins+L("    Tickets ","    Vé ")+p.tickets,0,273,32,544,Gold);
+        Label(dialog,L("One ticket continues a lost run with extra shots, time or flame. No ranking. Retry is free.",
+            "Một vé giúp chơi tiếp khi hết lượt, giờ hoặc lửa. Không xếp hạng. Chơi lại miễn phí."),0,137,28,541,Cream,144).textWrappingMode=TextWrappingModes.Normal;
+        bool enough=p.coins>=Progress.ContinueCost;
+        var message=Label(dialog,enough ? "" : L("Earn coins from clears and daily gifts.","Kiếm xu khi qua màn và nhận quà ngày."),0,-98,24,539);
+        ActionButton(dialog,L("Buy 1 ticket • ","Mua 1 vé • ")+Progress.ContinueCost+L(" coins"," xu"),0,-2,530,()=>{
+            if (Progress.BuyTicket()) Shop(); else message.text=L("Not saved","Chưa lưu được");
+        },true,enabled:enough);
+        Label(dialog,L("Mode wins ","Thắng chế độ ")+p.modeWins+" / "+p.modeAttempts+L(" • Assists "," • Trợ giúp ")+p.assistedRuns,0,-178,26,545,Mint);
+        Label(dialog,L("Daily wins ","Thắng ngày ")+p.challengeWins+L(" • Weekly rewards "," • Quà tuần ")+p.weeklyRewards,0,-238,25,540);
+        ActionButton(dialog,L("Back","Quay lại"),0,-369,410,Collection);
     }
 
     void Settings()
@@ -525,10 +544,44 @@ public sealed partial class VillageScreen : MonoBehaviour
         ActionButton(dialog,L("Done","Xong"),0,-307,509,backAction,true);
     }
 
+    void SurvivalAid()
+    {
+        Modal(L("Survival tools","Dụng cụ sinh tồn"));
+        backAction=PauseMenu;
+        Label(dialog,L("Choose once • Free • No ranking","Chọn một lần • Miễn phí • Không xếp hạng"),0,290,26,570,Gold);
+        var p=ChallengeRun.Pressure;
+        string[] actions={L("Freeze • Delay drop 5s","Đóng băng • Hoãn hạ 5 giây"),
+            L("Push back • Undo 1 drop","Đẩy lên • Lùi 1 hàng"),
+            L("Hammer • Break lowest 3 next shot","Búa • Phá 3 bóng thấp nhất sau cú tới")};
+        for (int n=0;n<actions.Length;n++)
+        {
+            int choice=n;
+            ActionButton(dialog,actions[n],0,151-n*124,539,()=>{
+                if (!p.UseSurvivalAid(choice,game.Session.Sequence)) return;
+                if (choice==1)
+                {
+                    game.Balls.parent.position+=Vector3.up*.58f;
+                    Physics2D.SyncTransforms();
+                }
+                Progress.Capture(true);
+                PauseMenu();
+            },enabled:n!=1 || p.drops==1);
+        }
+        Label(dialog,L("Push back only between the two row drops.","Chỉ đẩy lên giữa hai lần hạ hàng."),0,-213,24,540);
+        ActionButton(dialog,L("Back","Quay lại"),0,-345,390,PauseMenu);
+    }
+
     void PauseMenu()
     {
         Modal(L("Paused","Tạm dừng"));
         backAction = ResumeGame;
+        if (ChallengeRun.Survival)
+        {
+            bool ready=game.Session.Sequence>=3 && game.Session.Phase==ShotPhase.Ready && !Grid.waitForAnim;
+            ActionButton(dialog,ChallengeRun.Assisted ? L("Tool used","Đã dùng dụng cụ") :
+                ready ? L("Free survival tools","Dụng cụ miễn phí") : L("Tools after 3 shots","Dụng cụ sau 3 lượt"),
+                0,304,485,SurvivalAid,false,88,enabled:ready && !ChallengeRun.Assisted);
+        }
         ActionButton(dialog,L("Settings","Cài đặt"),0,188,509,Settings,glyph:"settings");
         ActionButton(dialog,ChallengeRun.Active ? L("Home","Trang chủ") : L("Save & Home","Lưu về trang chủ"),0,45,509,()=>{
             if (ChallengeRun.Expanded)

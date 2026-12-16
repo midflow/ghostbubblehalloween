@@ -42,6 +42,7 @@ public sealed class ModeTactics
         if (mode==ChallengeMode.Rescue) Fuse=MaxFuse;
     }
     // The outer knot buys one turn, but cannot store time beyond a fresh rescue.
+    internal void Refill() => Fuse=MaxFuse;
     public void CutSilk() => Fuse=Math.Min(Fuse+1,MaxFuse+1);
     public int MaxFuse => (Elite ? 5 : 7)+(Variant==1 ? 1 : 0);
     public int Wall(int turn)

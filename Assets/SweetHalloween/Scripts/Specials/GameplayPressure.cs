@@ -9,6 +9,22 @@ public sealed class GameplayPressure
 {
     public const int Hz = 20;
     public int tick, deadline, rows, pending, tier, seed, nextDrop, drops, frozen, extension, misses;
+    public bool assisted, hammer;
+    public bool UseSurvivalAid(int choice,int shots)
+    {
+        if (nextDrop==0 || assisted || shots<3 || pending!=0 || choice<0 || choice>2) return false;
+        if (choice==0) nextDrop+=5*Hz;
+        if (choice==1)
+        {
+            // Only an unpaired descent can be reversed without deleting cells.
+            if (drops!=1 || rows<1) return false;
+            drops=0;
+            rows--;
+        }
+        if (choice==2) hammer=true;
+        assisted=true;
+        return true;
+    }
     public double fraction;
     public int[] runes;
     public int Seconds => Math.Max(0, deadline - tick + Hz-1)/Hz;

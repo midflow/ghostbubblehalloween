@@ -151,6 +151,35 @@ public sealed partial class VillageScreen
 #endif
     }
 
+    void ReliefOffer()
+    {
+        Modal(L("Continue","Tiếp tục"));
+        void Back() => ModeResult(ChallengeRun.TotalScore);
+        backAction=Back;
+        string effect=ChallengeRun.Failure switch {
+            "time"=>L("+10 seconds","+10 giây"),
+            "fuse"=>L("Flame potion • Full flame","Thuốc lửa • Hồi đầy lửa"),
+            _=>L("+3 shots","+3 lượt bắn")
+        };
+        var wallet=Progress.Current;
+        bool ticket=wallet.tickets>0;
+        Label(dialog,effect,0,240,37,540,Gold);
+        Label(dialog,L("Once per run • 1 medal max • No ranking","Một lần mỗi ván • Tối đa 1 huy chương • Không xếp hạng"),0,138,27,540,Cream,91).textWrappingMode=TextWrappingModes.Normal;
+        var status=Label(dialog,L("Coins ","Xu ")+wallet.coins+L("   Tickets ","   Vé ")+wallet.tickets,0,10,29,556);
+        bool enough=ticket || wallet.coins>=Progress.ContinueCost;
+        ActionButton(dialog,ticket ? L("Use 1 ticket","Dùng 1 vé") : enough ?
+            L("Spend ","Dùng ")+Progress.ContinueCost+L(" coins"," xu") :
+            L("Need ","Cần ")+Progress.ContinueCost+L(" coins"," xu"),0,-134,514,()=>{
+                if (!ChallengeRun.Continue()) { status.text=L("Could not save","Không lưu được"); return; }
+                backAction=null;
+                ResetPanel(ref dialog);
+                shownTurn=tacticalTurn=lastTurn=-1;
+                previousShots=-1;
+                Alert(effect);
+            },true,enabled:enough);
+        ActionButton(dialog,L("Back","Quay lại"),0,-293,409,Back);
+    }
+
     void ModeResult(int points)
     {
         bool won=ChallengeRun.Won;
@@ -204,7 +233,10 @@ public sealed partial class VillageScreen
         void Retry() => StartMode(mode,endless ? 1 : wave);
         if (next) ActionButton(dialog,L("Next","Tiếp theo")+"  "+(wave+1),0,-217,507,()=>StartMode(mode,wave+1),true);
         else ActionButton(dialog,L("Retry","Chơi lại"),0,-217,507,Retry,true,glyph:"retry");
-        ActionButton(dialog,L("Home","Trang chủ"),next ? -142 : 0,-353,next ? 266 : 424,()=>Go("menu"),glyph:"home");
+        bool aid=ChallengeRun.CanContinue;
+        ActionButton(dialog,L("Home","Trang chủ"),next || aid ? -142 : 0,-353,next || aid ? 266 : 424,()=>Go("menu"),glyph:"home");
+        if (aid) ActionButton(dialog,L("Continue","Tiếp tục"),142,-353,266,ReliefOffer);
+        if (ChallengeRun.Assisted) Label(dialog,L("Assisted • Local only","Có trợ giúp • Không xếp hạng"),0,348,23,540,Gold);
         if (next) ActionButton(dialog,L("Retry","Chơi lại"),142,-353,266,Retry,glyph:"retry");
 #if DEVELOPMENT_BUILD
         Debug.Log($"GB_RESULT mode={mode} stage={wave} won={won} progress={ChallengeRun.Progress} target={ChallengeRun.Target} rating={ChallengeRun.Rating} award={ChallengeRun.Award} next={next} saved={!ChallengeRun.RecordFailed}");

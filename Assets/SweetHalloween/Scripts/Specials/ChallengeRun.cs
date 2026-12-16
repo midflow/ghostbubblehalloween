@@ -100,6 +100,23 @@ public static class ChallengeRun
     public static bool Enraged => rules.Enraged;
     public static int Level => rules.Level;
     public static int TotalScore => carriedScore + mainscript.Score;
+    public static bool Assisted => Pressure?.assisted==true;
+    public static bool CanContinue => Finished && !Won && !RecordFailed && !Assisted && Pressure!=null &&
+        Mode is not (ChallengeMode.Endless or ChallengeMode.Survival or ChallengeMode.Precision) &&
+        Failure is "shots" or "time" or "fuse" && (Failure!="fuse" || LevelData.LimitAmount>0);
+    public static bool Continue()
+    {
+        if (!CanContinue || !GhostBubble.Progress.SpendRelief()) return false;
+        if (Failure=="fuse") Tactics.Refill();
+        else if (Failure=="time") Pressure.deadline+=10*GameplayPressure.Hz;
+        else LevelData.LimitAmount+=3;
+        Pressure.assisted=true;
+        Failure=null;
+        Finished=false;
+        mainscript.Instance.Session.Rescue();
+        GamePlay.Instance.GameStatus=GameState.Playing;
+        return true;
+    }
     public static bool Finished { get; private set; }
     public static bool Won { get; private set; }
     public static int Progress => Expanded ? Remaining : Mode == ChallengeMode.Precision && mainscript.Instance
@@ -161,7 +178,7 @@ public static class ChallengeRun
     {
         GamePlay.Instance.GameStatus = GameState.WaitForPopup;
         if (Finished) return;
-        Rating = rules.Medal(mainscript.Instance.Session.Sequence,won);
+        Rating = Assisted ? (won ? 1 : 0) : rules.Medal(mainscript.Instance.Session.Sequence,won);
         if (!Application.isBatchMode)
         {
             int coins = GhostBubble.Progress.Current.coins;
