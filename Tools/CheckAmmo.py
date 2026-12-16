@@ -5,6 +5,8 @@ from pathlib import Path
 from CheckPhysicsReplay import require
 
 def verify(text):
+    # PressureTouch supplies raw logcat, PressureResume supplies filtered events.
+    text=re.sub(r'^.*?\bUnity\s*:\s*(?=SHOT level=|GB_AMMO )','',text,flags=re.M)
     slots=re.findall(r'GB_AMMO seq=(\d+) current=(\d+) next=(\d+) cursor=(\d+)',text)
     shots=re.findall(r'^SHOT level=\d+ seed=(\d+) seq=(\d+) color=(\d+) ',text,re.M)
     require(len(slots)==len(shots)>=2,'missing shot or ammo snapshots')

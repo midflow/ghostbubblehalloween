@@ -6,7 +6,11 @@ base=${1:?QA run}
 base=$(cd "$base" && pwd)
 [[ "$base" == "$PWD"/Builds/* ]] || exit 2
 (cd "$base" && test "$(shasum -a 256 qa.apk | cut -d ' ' -f 1)" = "$(cut -d ' ' -f 1 sha256.txt)")
-if [[ -d "$base/mode-study" ]]; then
+if [[ "${2:-}" == --rescue-restart ]]; then
+    python3 -B Tools/PhoneModes.py "$base/phone-flame" --flame
+    mkdir -p "$base/touch"
+    cp -n Tools/Campaign/BossTouch1729.txt "$base/touch/Boss.txt"
+elif [[ -d "$base/mode-study" ]]; then
     python3 -B Tools/PhoneModes.py "$base/phone-routes"
 fi
 export ANDROID_AVD_HOME="$base/avds"
@@ -33,6 +37,14 @@ source Tools/GBQADevice.sh
 # Only this disposable emulator. Confirm the Android fullscreen tutorial before UI taps.
 device shell settings put secure immersive_mode_confirmations confirmed
 test "$(device shell settings get secure immersive_mode_confirmations | tr -d '\r')" = confirmed
+if [[ "${2:-}" == --rescue-restart ]]; then
+    trap 'deviceqa emu kill; wait "$pid" || true' EXIT
+    python3 -B Tools/RescueRestart.py "$base"
+    python3 -B Tools/CheckRescueRestart.py "$base"
+    python3 -B Tools/PressureTouch.py "$base" Survival-flood
+    python3 -B Tools/PressureResume.py "$base"
+    exit 0
+fi
 for entry in phone phone-vi tall-vi tall; do
     height=1280; case "$entry" in tall*) height=1600;; esac
     mode=keep; case "$entry" in phone-vi|tall) mode=switch;; esac
