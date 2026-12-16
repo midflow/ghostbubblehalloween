@@ -50,9 +50,23 @@ def same(path, content):
     return path.read_bytes() == content
 
 
+def previous_android_meta(path,content):
+    # Upgrade only the exact prior metadata for the three large originals.
+    if not v04 or path.name not in {"logo_ghost_bubble.png.meta", "menu_pumpkin_village.png.meta",
+                                    "gameplay_pumpkin_village.png.meta"}:
+        return False
+    head,sep,tail=content.partition(b"buildTarget: Android")
+    if not sep:
+        return False
+    old_tail=tail.replace(b"textureFormat: 47",b"textureFormat: -1",1).replace(
+        b"textureCompression: 1",b"textureCompression: 0",1).replace(
+        b"overridden: 1",b"overridden: 0",1)
+    return same(path,head+sep+old_tail)
+
+
 for path, content in pending.items():
     for existing in ((path,) if v04 else (path, old / path.name)):
-        if existing.is_symlink() or (existing.exists() and not same(existing, content)):
+        if existing.is_symlink() or (existing.exists() and not same(existing, content) and not previous_android_meta(existing, content)):
             raise FileExistsError(existing)
 target.mkdir(exist_ok=True)
 for path, content in pending.items():
@@ -61,6 +75,8 @@ for path, content in pending.items():
         if path.exists():
             raise FileExistsError(f"Duplicate asset {path}")
         prior.rename(path)
+    elif path.exists() and not same(path,content) and previous_android_meta(path,content):
+        path.write_bytes(content)
     elif not path.exists():
         with path.open("xb") as output:
             output.write(content)

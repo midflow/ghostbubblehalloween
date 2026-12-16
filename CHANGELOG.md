@@ -1,4 +1,7 @@
 # Changelog
+## Android rendering and memory
+Rescue 17 physical baseline 29.93 FPS over 14.20 s. Request 60 FPS on Android, release scene cache roots before transition and compress three large textures on Android only. Import tests passed. Editor shutdown failed after checks, full gate pending.
+
 ## PRODUCT-23 · physical QA
 QA upgrade from PRODUCT-15 preserved the guest save on Android 16. Fresh full offline restart regression passed on GBQA. Added read-only PSS sampling. Rescue selection median 321.55 MiB exceeds budget. See QA_STATUS.
 

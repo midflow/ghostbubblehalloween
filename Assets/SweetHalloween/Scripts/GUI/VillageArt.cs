@@ -15,6 +15,10 @@ public static class VillageArt
         _ => null
     };
 
+    // Drop static roots before a single-scene load. Unity keeps sprites still
+    // referenced by the outgoing scene until that scene is actually unloaded.
+    public static void ReleaseSceneArt() => cache.Clear();
+
     public static Sprite Load(string id)
     {
         if (!cache.TryGetValue(id, out var sprite) || sprite == null)

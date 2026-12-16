@@ -41,6 +41,9 @@ public sealed partial class VillageScreen : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Register()
     {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        Application.targetFrameRate = 60;
+#endif
         SceneManager.sceneLoaded -= Install;
         SceneManager.sceneLoaded += Install;
     }
@@ -48,7 +51,7 @@ public sealed partial class VillageScreen : MonoBehaviour
     static void Install(Scene scene, LoadSceneMode mode)
     {
         if ((scene.name is "menu" or "map" or "game") && VillageArt.Load("shooter_pumpkin") &&
-            VillageArt.Load("logo_ghost_bubble") && VillageArt.Load("button_primary_orange"))
+            (scene.name != "menu" || VillageArt.Load("logo_ghost_bubble")) && VillageArt.Load("button_primary_orange"))
             GameObject.Find("Canvas").AddComponent<VillageScreen>();
     }
 
@@ -358,6 +361,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         Dim(root);
         Picture(root,"character_boo_happy",0,80,240);
         Label(root,L("Loading…","Đang tải…"),0,-100,38);
+        VillageArt.ReleaseSceneArt();
         SceneManager.LoadSceneAsync(next);
     }
 

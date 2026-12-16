@@ -92,6 +92,12 @@ public sealed class VillageImport : AssetPostprocessor, IPreprocessBuildWithRepo
                 sprite.texture.isReadable || sprite.texture.mipmapCount != 1 || sprite.texture.filterMode != FilterMode.Bilinear)
                 throw new Exception("Invalid sprite " + path);
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (Path.GetFileName(path) is "menu_pumpkin_village.png" or "gameplay_pumpkin_village.png" or "logo_ghost_bubble.png")
+            {
+                var android=importer.GetPlatformTextureSettings("Android");
+                if (!android.overridden || android.format!=TextureImporterFormat.ETC2_RGBA8)
+                    throw new Exception("Android texture budget " + path);
+            }
             if (importer.textureShape != TextureImporterShape.Texture2D || !importer.sRGBTexture ||
                 !importer.alphaIsTransparency || importer.spriteImportMode != SpriteImportMode.Single)
                 throw new Exception("Texture settings " + path);
