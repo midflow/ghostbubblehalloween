@@ -56,7 +56,15 @@ def previous_android_meta(path,content):
     if path.suffix != ".meta" or path.parent != target:
         return False
     head,sep,tail=content.partition(b"buildTarget: Android")
-    if not sep or b"textureFormat: 47" not in tail:
+    if not sep:
+        return False
+    # V04 backgrounds and logo migrated from the original template through
+    # ETC2 to ASTC. Match the entire prior Android block before upgrading.
+    if v04 and b"textureFormat: 48" in tail:
+        tail=tail.replace(b"textureFormat: 48",b"textureFormat: 47",1)
+        if same(path,head+sep+tail):
+            return True
+    if b"textureFormat: 47" not in tail:
         return False
     old_tail=tail.replace(b"textureFormat: 47",b"textureFormat: -1",1).replace(
         b"textureCompression: 1",b"textureCompression: 0" if v04 else b"textureCompression: 1",1).replace(

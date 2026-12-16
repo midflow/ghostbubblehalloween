@@ -1,4 +1,7 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
+## Native soak and surface comparison · d3801ce3
+Xiaomi 14T completed 1204.12 seconds with 116 shots, 59.95 FPS and 360.27 MiB median PSS. All 80 samples missed budget. At 720 the matched short probe still measured 344.97 MiB. Native remains default. Android importer inspection found two backgrounds and the logo were RGBA32 despite ETC2. Testing ASTC 4×4 at original dimensions.
+
 ## Xiaomi 14T · interrupted physical soak
 Installed d3801ce3 in place and verified saved files before relaunch. Native Rescue 17 matched all three shot records. Two complete minutes at 59.94 and 59.95 FPS, PSS median 339.85 MiB across nine samples. USB disconnected after the 135 s sample. Twenty-minute gate incomplete and PSS budget missed. Added guarded restart input, per-minute event capture and an independent trace checker. Six Python tests passed.
 

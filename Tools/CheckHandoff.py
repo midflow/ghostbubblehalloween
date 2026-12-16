@@ -39,6 +39,15 @@ with tempfile.TemporaryDirectory(dir='Builds') as work:
     for path in paths:
         assert path.read_bytes()==(Path('Assets/SweetHalloween/Resources')/path.relative_to(assets)).read_bytes()
     file=assets/'GlossyV04/logo_ghost_bubble.png'
+    meta=file.with_suffix('.png.meta')
+    current=meta.read_bytes()
+    assert b'textureFormat: 48' in current
+    prior=current.replace(b'textureFormat: 48',b'textureFormat: 47')
+    meta.write_bytes(prior)
+    assert install(src).returncode==0 and meta.read_bytes()==current
+    meta.write_bytes(prior+b'# local edit')
+    assert b'FileExistsError' in install(src).stderr and meta.read_bytes()==prior+b'# local edit'
+    meta.write_bytes(current)
     file.write_bytes(b'local')
     assert b'FileExistsError' in install(src).stderr and file.read_bytes()==b'local'
     print('PASS single-zip install in empty art tree, byte parity for 81 sprites, repeat install, invalid input, local edit preservation')

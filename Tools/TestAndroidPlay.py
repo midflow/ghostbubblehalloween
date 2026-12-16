@@ -5,6 +5,7 @@ import tempfile
 import MeasureAndroidPlay as probe
 import RescueSoak as soak
 import ReviewRescueSoak as review
+import CompareAndroidRender as render
 import contextlib
 import io
 from MeasureAndroidPlay import rescue_selected,summarize,window
@@ -58,6 +59,29 @@ class AndroidPlay(unittest.TestCase):
                 (folder/'windows.txt').write_text('\n'.join(invalid))
                 with self.assertRaises(RuntimeError):
                     review.review(folder)
+
+    def test_render_comparison(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder=Path(root)
+            for label,h in [('native',2712),('900',2001),('720',1601)]:
+                run=folder/label
+                run.mkdir()
+                w='1220' if label=='native' else label
+                rows=[f'GB_PERF scene=game render={w}x{h} allocated=42',soak.BRIEF]
+                for i in range(3):
+                    rows.append(f'SHOT level=62 seed=1729 seq={i+1} aim=0.1,4 cell={soak.CELLS[i]} '
+                                f'after={soak.HASHES[i]} result=Ready cast=None')
+                (run/'events.txt').write_text('\n'.join(rows))
+                (run/'frames-ns.txt').write_text(''.join(f'{i*1000000000//60}\n' for i in range(841)))
+                for name in ['loaded','played']:
+                    (run/(name+'.txt')).write_text('\n'.join(f'{key}: 1024' for key in render.FIELDS))
+            with contextlib.redirect_stdout(io.StringIO()):
+                render.compare(folder)
+                for old,new in [('720x1601','1220x2712'),('720x1601','720x1280'),
+                                ('seq=3','seq=1'),('cast=None','cast=Rocket')]:
+                    (run/'events.txt').write_text('\n'.join(rows).replace(old,new))
+                    with self.assertRaises(RuntimeError):
+                        render.compare(folder)
 
     def test_minute(self):
         minute=[i*1_000_000_000//60 for i in range(3601)]

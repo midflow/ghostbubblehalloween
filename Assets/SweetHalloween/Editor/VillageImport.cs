@@ -96,7 +96,13 @@ public sealed class VillageImport : AssetPostprocessor, IPreprocessBuildWithRepo
                 Path.GetFileName(path) is "menu_pumpkin_village.png" or "gameplay_pumpkin_village.png" or "logo_ghost_bubble.png")
             {
                 var android=importer.GetPlatformTextureSettings("Android");
-                if (!android.overridden || android.format!=TextureImporterFormat.ETC2_RGBA8)
+                // The two backgrounds and logo have widths not divisible by
+                // four. ETC2 silently produced RGBA32 despite the override.
+                bool aligned = entry.canvas_px[0] % 4 == 0 && entry.canvas_px[1] % 4 == 0;
+                var requested = aligned ? TextureImporterFormat.ETC2_RGBA8 : TextureImporterFormat.ASTC_4x4;
+                var expected = aligned ? TextureFormat.ETC2_RGBA8 : TextureFormat.ASTC_4x4;
+                if (!android.overridden || android.format != requested ||
+                    (EditorUserBuildSettings.activeBuildTarget == BuildTarget.Android && sprite.texture.format != expected))
                     throw new Exception("Android texture budget " + path);
             }
             if (importer.textureShape != TextureImporterShape.Texture2D || !importer.sRGBTexture ||
