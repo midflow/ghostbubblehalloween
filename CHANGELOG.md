@@ -1,4 +1,8 @@
 # Changelog
+## 2026-12-16 · PRODUCT-15
+- Put HP and counted armor layers above the board. Identify each protected bubble by remaining layers. Shorten the default six-star hint.
+- Survival now inserts two rows after two consecutive shots without detached bubbles. Keep timed descent independent. Android touch evidence and recovery details in QA_STATUS.
+
 ## 2026-12-16 · PRODUCT-14
 - Android API 35 touch tests passed. Time Attack fired at tick 777 and won at 780. Timeout lost at 780. Clear All won and exhausted shots on separate runs. Survival lost on the danger line and restored two rows and board 82739BFE in the restart test. Precision 5 rejected the wrong bank and won on RIGHT, FREE, LEFT.
 - The original combined command retained exit 1 for the Editor crash. Sequential recovery, mode probes and Android each exited 0.

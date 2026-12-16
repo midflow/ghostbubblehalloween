@@ -1,4 +1,7 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
+**PRODUCT-15 · 63731f07 · internal Android QA**
+- Boss gauges, six-star hint and Survival flood verified in focused QA. See [QA status](QA_STATUS.md). No campaign layout or reward changes.
+
 **PRODUCT-14 · 140935bc · COMPLETE_WITH_BLOCKERS · internal QA**
 - Android API 35 touch tests passed. Time Attack fired at tick 777 and won at 780. Timeout lost at 780. Clear All won and exhausted shots on separate runs. Survival lost on the danger line and restored two rows and board 82739BFE in the restart test. Precision 5 rejected the wrong bank and won on RIGHT, FREE, LEFT.
 - The original combined command retained exit 1 for the Editor crash. Sequential recovery, mode probes and Android each exited 0.

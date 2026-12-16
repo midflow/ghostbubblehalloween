@@ -1,3 +1,9 @@
+# PRODUCT-15 · 63731f07 · focused offline Android QA
+
+- Inventory initially exited 1 due to stale script sizes. Updated seven entries. Edit exited 132 on Mono class lookup during shutdown after checks. Root cause unconfirmed. One-worker Run-QA exited 0 including 99 boards, Play smoke, build and audit. Development APK 63,915,789 bytes, SHA-256 `7febf91cbd1a8cee18689120c3aff2a3768c2546ca459dc84996e8997f44b0ef`.
+- On clean GBQA API 35 use PRODUCT-14 Boss input in touch/Boss.txt. Run PressureTouch.py with Boss-win Survival-flood then PressureResume.py. EN 720×1280 Boss 1 HP 36 → 26 → 17 → 0 and layers 5 → 4 → 6 → 5. Initial two stages allow armor to remain. From stage 3 every armored bubble must be released.
+- Survival seed 1729 inserted 22 bubbles at tick 144 (44 → 66) before first scheduled drop. Shot three detached four. Danger loss on shot 11. Cold restart restored C04D17BA and a one-shot warning. Second shot inserted 22 (66 → 88). Checked VI 720×1600 campaign info. Development watermark near lower warning. Hardware, broader mode balance and full replay matrix pending.
+
 # PRODUCT-14 · 140935bc · internal QA
 - Android API 35 touch tests passed. Time Attack fired at tick 777 and won at 780. Timeout lost at 780. Clear All won and exhausted shots on separate runs. Survival lost on the danger line and restored two rows and board 82739BFE in the restart test. Precision 5 rejected the wrong bank and won on RIGHT, FREE, LEFT.
 - The original combined command retained exit 1 for the Editor crash. Sequential recovery, mode probes and Android each exited 0.
