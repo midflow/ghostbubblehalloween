@@ -73,12 +73,33 @@ def test(root,case):
                 wait_for(f'SHOT level=1 seed=1729 seq={n} ',14)
                 require(f'after={step[7]} ' in logs(),'changed board')
                 time.sleep(2.2)
+                if mode=='Boss' and n==1: capture('wounded')
+            if mode=='Boss':
+                bars=[float(v) for v in re.findall(r'GB_BOSS damage=\d+ target=\d+ width=([0-9.]+)',logs())]
+                layers=[int(v) for v in re.findall(r'GB_ARMOR layers=(\d+)',logs())]
+                require(bars[0]==354 and bars[-1]==0 and any(0<v<354 for v in bars),bars)
+                require(layers[0]==5 and min(layers)<5,layers)
         elif mode=='ClearAll':
             for n in range(1,11):
                 shell('input','swipe',360,830,360,310,360)
                 wait_for(f'SHOT level=1 seed=1729 seq={n} ',8)
                 if 'GB_END' in logs(): break
                 time.sleep(1)
+        elif case=='Survival-flood':
+            for n in range(1,14):
+                shell('input','swipe',360,830,395,300,360)
+                wait_for(f'GB_SURGE seq={n} ',10)
+                data=logs()
+                if 'GB_END' in data: break
+                if n==1: capture('warning')
+                if n==2: capture('feed')
+                time.sleep(.8)
+            require('GB_SURGE seq=1 fallen=0 dry=1 feed=False' in data,'no warning')
+            surge=re.search(r'GB_SURGE seq=2 fallen=0 dry=0 feed=True occupied=(\d+)',data)
+            require(surge,'no active surge')
+            drops=re.findall(r'GB_DROP tick=(\d+) rows=\d+ .*occupied=(\d+)',data[surge.end():])
+            require(len(drops)>=2 and drops[0][0]==drops[1][0] and int(drops[1][1])==int(surge[1])+22,drops)
+            require('reason=line ' in data,'expected overflow while shooting')
         elif mode=='Survival':
             shell('input','swipe',360,830,395,300,360)
             wait_for('GB_DROP ',20)
