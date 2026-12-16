@@ -1,0 +1,28 @@
+#!/bin/bash
+# Isolated compile and local checks only. Never attach SDKs to the offline QA APK.
+set -euo pipefail
+: "${UNITY_EDITOR:?Use Unity 6000.3.28f1}"
+package=${1:?Official GooglePlayGamesPlugin-2.3.0.unitypackage}
+test "$(shasum -a 256 "$package"|cut -d' ' -f1)" = 1b0ecc5e2fd5437e1c26863f63367f5c983452afc4eeae8a1e5dcaa07b9e7518
+host=$(mktemp -d "$PWD/Builds/PlayCheck.XXXXXX")
+echo "$host"
+cp -R Assets Packages ProjectSettings docs "$host/"
+mkdir -p "$host/Tools" "$host/Assets/Editor"
+cp -R Tools/Campaign "$host/Tools/"
+cp Tools/PlayIntegration/InstallPlay.cs "$host/Assets/Editor/"
+python3 - "$host" <<'PY'
+import json,sys
+from pathlib import Path
+p=Path(sys.argv[1])/'Packages/manifest.json'
+data=json.loads(p.read_text())
+data['dependencies']['com.unity.modules.unitywebrequesttexture']='1.0.0'
+p.write_text(json.dumps(data,indent=2))
+PY
+editor=("$UNITY_EDITOR" -batchmode -nographics -projectPath "$host" -buildTarget Android)
+"${editor[@]}" -executeMethod InstallPlay.Run -logFile "$host/install.log"
+grep -q '"com.unity.purchasing": "5.6.2"' "$host/Packages/manifest.json"
+"${editor[@]}" -quit -importPackage "$package" -logFile "$host/import.log"
+cp Tools/PlayIntegration/{PlayCatalog,PlayServices}.cs "$host/Assets/"
+"${editor[@]}" -quit -executeMethod ProgramChecks.Run -campaignSeed 1729 -logFile "$host/local.log"
+grep '^PROGRAM_CHECKS passed' "$host/local.log"
+test -s "$host/Library/ScriptAssemblies/Google.Play.Games.dll"

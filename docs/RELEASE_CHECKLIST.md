@@ -4,3 +4,13 @@
 - Validate migration for in-place upgrades or explicitly communicate separate storage. Test offline, account changes, conflict recovery, interrupted writes and claim deduplication.
 - Run the local gate and approved self-hosted checks. Inspect all evidence. Test a release-like candidate on low and mid-range Android, including pause, ANR, memory pressure, cold startup, long play and thermal stability.
 - Confirm playable campaign, accessibility, localization, storefront, support and rollback plan. Complete internal testing before an owner-authorized launch. No production actions in this sprint.
+
+## PRODUCT-23 · Owner checklist for external dependencies
+- [ ] Select the store identity. For a legacy update, establish original key availability and verify the update path first. For a new app, confirm the identifier and isolated Android storage implications. No automatic save transfer.
+- [ ] Confirm Play App Signing enrollment, upload key custody and recovery, next version code, Play app signing and test certificate fingerprints. Keep private material outside Git and QA.
+- [ ] Provide test Play Games project linkage, Android OAuth registrations for the actual test package and certificates, game resource IDs, 36 achievement IDs and six leaderboard IDs. Add test accounts. Keep services unpublished until sign-off.
+- [ ] Confirm test-only catalog IDs and quantities, territories, tax and pricing. Set up internal test access and license testers. Approve a trusted verification and refund path before fulfillment. No paid infrastructure or live charges authorized.
+- [ ] Confirm commercial rights for art, fonts and audio. Supply privacy and support URLs, audience, data safety, content rating, account policy and store disclosures matching the final SDK build.
+- [ ] Arrange physical low and mid-range phones and a 16 KB runtime. Accept playtest evidence and review the final signed candidate separately before any publication.
+
+Engineering must still verify real account switching, store pending/cancel/refund/relaunch, offline recovery, API and Billing deadlines, merged permissions, signing fingerprint, ARM64 zip/ELF alignment, data migration, ANR, frame times and memory. A local test result never closes a Play or hardware gate.

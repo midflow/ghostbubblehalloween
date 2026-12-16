@@ -18,6 +18,9 @@ def run(root):
     rules=host/'Assets/SweetHalloween/Scripts/Specials/ChallengeRules.cs'
     originals={p:p.read_bytes() for p in (data,rules)}
     try:
+        from LegacyAmmo import install
+        source,old=install(host)
+        originals[source]=old
         # This snapshot predates both the mode catalogue and descent. Keep its original
         # scroll curve. PracticeSeeds independently replays the current Rescue 12.
         inject(rules,'ChallengeMode.Rescue when Wave>=8 => 2,',

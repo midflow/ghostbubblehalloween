@@ -13,6 +13,9 @@ def run(root,inputs):
     from ProbePractice import inject
     inject(host/'Assets/SweetHalloween/Scripts/Bubbles/creatorBall.cs',
            'checkpoint?.layoutVersion ?? 0','checkpoint?.layoutVersion ?? LevelData.CurrentLayoutVersion')
+    if '--historical-ammo' in sys.argv:
+        from LegacyAmmo import install
+        install(host)
     routes=root/'routes'
     routes.mkdir()
     levels=sorted(int(p.stem.split('-')[0]) for p in inputs.glob('???-1729.csv'))

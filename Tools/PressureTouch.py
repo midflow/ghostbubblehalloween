@@ -86,7 +86,10 @@ def test(root,case):
                 if 'GB_END' in logs(): break
                 time.sleep(1)
         elif case=='Survival-flood':
-            for n in range(1,14):
+            # A detachment can extend the run. Require the danger line itself,
+            # and a stable reserve after every launch, independent of shot count.
+            for n in range(1,51):
+                if 'GB_END' in logs(): break
                 shell('input','swipe',360,830,395,300,360)
                 wait_for(f'GB_SURGE seq={n} ',10)
                 data=logs()
@@ -99,6 +102,10 @@ def test(root,case):
             require(surge,'no active surge')
             drops=re.findall(r'GB_DROP tick=(\d+) rows=\d+ .*occupied=(\d+)',data[surge.end():])
             require(len(drops)>=2 and drops[0][0]==drops[1][0] and int(drops[1][1])==int(surge[1])+22,drops)
+            data=logs()
+            ammo=re.findall(r'GB_AMMO seq=(\d+) current=(\d+) next=(\d+) cursor=(\d+)',data)
+            require(len(ammo)>=2 and all(a[2]==b[1] and int(a[3])+1==int(b[3])
+                for a,b in zip(ammo,ammo[1:])),ammo)
             require('reason=line ' in data,'expected overflow while shooting')
         elif mode=='Survival':
             shell('input','swipe',360,830,395,300,360)

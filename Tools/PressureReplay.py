@@ -1,6 +1,6 @@
 """Reopen a fresh Unity host for previously observed pressure routes. Never run the search."""
 from pathlib import Path
-import sys,csv
+import sys,csv,re
 from ProbePractice import prepare,require
 from VerifyPractice import execute
 from ScoreParity import trace
@@ -11,6 +11,9 @@ def replay(root):
     require(len(pins)==936,'unexpected pressure pin count')
     out=root/'replay'
     host=prepare(out)
+    if '--historical-ammo' in sys.argv:
+        from LegacyAmmo import install
+        install(host)
     for mode in ('TimeAttack','ClearAll'):
         routes=out/mode
         routes.mkdir()
@@ -33,6 +36,10 @@ def replay(root):
             require(rc==0 and not any(s.startswith('WIN_PLAN ') or 'Exception:' in s for s in lines),'verification failed')
             actual=[s for s in lines if s.startswith(('GB_PRESSURE ','GB_RUNE ','GB_DROP ','GB_END ','SCORE_STEP '))]
             log.with_suffix('.events').write_text('\n'.join(actual)+'\n')
+            if '--historical-ammo' in sys.argv:
+                # PRODUCT-15 added the occupied count after the entire old event.
+                # Retain raw lines in .events. Require every original field and hash.
+                lines=[re.sub(r' occupied=\d+$','',s) if s.startswith('GB_DROP ') else s for s in lines]
             for prefix in ('WIN_STEP ','SCORE_STEP ','GB_PRESSURE ','GB_DROP ','GB_END ','GB_RUNE '):
                 source=reference if prefix=='WIN_STEP ' else events
                 require([s for s in source if s.startswith(prefix)]==[s for s in lines if s.startswith(prefix)],name+' drift '+prefix)

@@ -11,3 +11,6 @@ Engineering replaced per-frame palette polling and collider-based graph reconstr
 S02–09 authorized through preparation only. Use Art Starter v0.1 as a visual reference. Engineering keeps uncleared source pixels local because this repository is public. Replace the temporary rectangular UI and prototype materials with the cleared art batches. The archived billing SDK supersedes the S01 packaging decision. No changes to identity or production keys.
 
 Visual Pack v0.2 supersedes v0.1 for the four Owner-approved screens. Preserve the nine gameplay GUIDs, restore the pack locally and use TMP essentials from the existing Unity package. The concept and sprite sheets are excluded. Victory only displays positive balance changes, and replay has no implied currency grant.
+
+## PRODUCT-16–23
+Owner requested a single private delivery including the QA APK. The separate APK delivery from PRODUCT-15 is superseded. Production, real payments, signing changes, costs and unreviewed merges remain prohibited. Store and PGS development occur in an isolated dependency host. The offline QA APK stays free of billing. Stable ammo replaces automatic palette correction. Keep historical fixtures versioned and separate from current proof. Continue cost and tool timing are provisional engineering choices.
