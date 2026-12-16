@@ -1,4 +1,7 @@
 # Changelog
+## PRODUCT-23 · physical QA
+QA upgrade from PRODUCT-15 preserved the guest save on Android 16. Fresh full offline restart regression passed on GBQA. Added read-only PSS sampling. Rescue selection median 321.55 MiB exceeds budget. See QA_STATUS.
+
 ## PRODUCT-17/20/23 · Rescue persistence
 Unity reproduced an older unlock after withholding the latest generation. Redundant critical saves and stale-writer protection passed the same test. Coin and ticket interruption checks passed. Six offline Android restart checks passed for Rescue unlocks, no repeat rewards, coin Continue, ticket purchase and use. See QA_STATUS for evidence and limitations.
 

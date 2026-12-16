@@ -1,3 +1,11 @@
+# PRODUCT-23 · physical upgrade and combined regression · runtime 95caa911
+
+A signed QA-to-QA in-place update from PRODUCT-15 on one Android 16 phone (1220×2712, 4 KB pages) preserved both save generations and PlayerPrefs byte-for-byte before first launch. Two cold launches selected the same unlocked Rescue stage. Campaign, stars, wallet and Survival checkpoint compared equal. No personal play session or live spending tested. This does not validate a Production update.
+
+Activity Manager measured 630/497 ms, not time to interactive. Ten foreground Rescue selection samples on the Development build yielded median 321.55 MiB PSS, range 321.43–327.65 MiB, Graphics roughly 109 MiB. Memory target missed. No thermal or frame-time acceptance.
+
+After an interrupted attempt, a fresh offline API 35 GBQA run of RunProductAndroid.sh --rescue-restart exited 0 in one pass. Six cold checks, coin and ticket Continue, replay rewards, 17 Survival launches, line defeat, Vietnamese Home and cold restore (BEBF59C0, two rows, tick 360 → 445) passed. No runtime differences from 95caa911.
+
 # PRODUCT-17/20/23 · 95caa911 · Rescue and wallet restart QA
 
 - Unity 6000.3.28f1, Android GBQA API 35, 720×1280 offline. QA APK 63,939,699 bytes, SHA-256 `b4e8807d1e26100d8e7e08aa317f8aefd3a6e02c0615d94907f6d69b8b02a478`. Development AAB 49,951,949 bytes. Source, inventory, manifest, packages, Edit, Play smoke, campaign, APK, audit and bundle exited 0. Independent replay matched 153 inputs twice across seven boards at seed 1729. Replay equality includes losses.
