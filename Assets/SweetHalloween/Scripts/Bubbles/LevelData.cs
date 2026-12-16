@@ -56,7 +56,7 @@ public class LevelData
 
     public static void BeginAttempt() => BeginAttempt(null, 0);
 
-    public static void BeginAttempt(int? restoredSeed, int cursor)
+    public static void BeginAttempt(int? restoredSeed, int cursor, bool checkpoint=false)
     {
         AttemptSeed = restoredSeed ?? Environment.TickCount;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -66,7 +66,7 @@ public class LevelData
         int option = Array.IndexOf(arguments, "-campaignSeed");
         if (option >= 0 && option + 1 < arguments.Length && int.TryParse(arguments[option + 1], out int seed))
         {
-            AttemptSeed = seed;
+            if (!checkpoint) AttemptSeed = seed;
             TestSeed = seed;
         }
 #endif

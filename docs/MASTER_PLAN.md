@@ -15,3 +15,17 @@ Owner scope, December 2026. Build an offline-first premium casual puzzle game on
 |09 Release|Owner-approved identity and signing, internal QA and launch decision|
 
 S02–09 are authorized for autonomous engineering through release preparation. ChatGPT owns creative direction and product design. Engineering owns runtime, integration, QA and delivery. Premium Glossy 3D Halloween supersedes the earlier direction. See PROJECT_STATUS for observed results. No quota justifies shipping unverified levels.
+
+## PRODUCT-16–23 · integrated acceptance gates
+Extends S02–09. No release authority. Status and evidence live in PROJECT_STATUS and QA_STATUS.
+
+|Product|Player outcome and required proof|
+|---|---|
+|16 Flame|Rescue 4–30 explains loss, silk and refill in EN/VI. Meter, warnings, pause, last rescue and retry verified by play.|
+|17 Survival|Queue survives feed, swap and cold resume. Two dry shots still flood. Timed pushes and flight settle deterministically. Verify long runs, cadence, collision and loss.|
+|18 Play Games|Official v2 adapter, optional authentication, account isolation, achievements and six boards tested on Play. Keep saves local pending explicit conflict handling.|
+|19 IAP|Store-sourced prices, durable idempotent fulfillment before confirmation, reconciliation, refund and license tests. No real orders.|
+|20 Economy|Free retries and earned items. Explicit cost, bounded relief, assisted scores excluded. Test interrupted spends and recovery.|
+|21 UX|Phone and tall EN/VI playthrough of controls, feedback, settings, accessible warnings and all result flows.|
+|22 Progression|Verify daily and weekly boundaries, statistics, records, album, rewards and unlock persistence offline.|
+|23 RC|Full campaign and modes, actual phones, service tests, compliance and owner checklist in RELEASE_CHECKLIST. One private ZIP including APK.|

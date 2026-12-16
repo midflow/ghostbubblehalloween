@@ -252,6 +252,11 @@ public class mainscript : MonoBehaviour {
         attachment = -1;
         before = creatorBall.Board.Model.Fingerprint();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (ChallengeRun.Survival)
+        {
+            var spare=boxSecond.GetComponent<Grid>().Busy;
+            Debug.Log($"GB_AMMO seq={Session.Sequence} current={shotColor} next={(spare ? (int)spare.GetComponent<ColorBallScript>().mainColor : 0)} cursor={LevelData.ShotDraws}");
+        }
         if (ChallengeRun.Active)
             Debug.Log($"GB_PRESSURE mode={ChallengeRun.Mode} seq={Session.Sequence} tick={ChallengeRun.Pressure.tick} rows={ChallengeRun.Pressure.rows} remaining={ChallengeRun.Remaining} seed={LevelData.AttemptSeed}");
 #endif
@@ -311,7 +316,6 @@ public class mainscript : MonoBehaviour {
             board.BossResponse(Session.Sequence);
         newBall = newBall2 = checkBall = null;
         GetColorsInGame();
-        SetColorsForNewBall();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         Debug.Log(System.FormattableString.Invariant($"SHOT level={currentLevel} seed={LevelData.AttemptSeed} seq={Session.Sequence} color={shotColor} aim={shotAim.x:R},{shotAim.y:R} cell={attachment} before={before:X8} after={board.Model.Fingerprint():X8} left={LevelData.LimitAmount} result={Session.Phase} cast={Specials.LastFirst}+{Specials.LastSecond} earned={Specials.LastEarned}"));
 #endif
@@ -463,21 +467,6 @@ public class mainscript : MonoBehaviour {
 	    waitTime = Time.time + Random.Range(minimumWaitTime, maximumWaitTime);
 	}
 	
-    public void SetColorsForNewBall()
-    {
-        Refresh(boxCatapult);
-        Refresh(boxSecond);
-
-        void Refresh(GameObject slot)
-        {
-            var bubble = slot.GetComponent<Grid>().Busy;
-            if (bubble == null || colorsDict.Count == 0 || bubble.CompareTag("Ball")) return;
-            var color = bubble.GetComponent<ColorBallScript>();
-            if (!colorsDict.ContainsValue(color.mainColor))
-                color.SetColor(colorsDict[LevelData.ShotColorIndex(colorsDict.Count)]);
-        }
-    }
-
     public void GetColorsInGame()
     {
         colorsDict.Clear();

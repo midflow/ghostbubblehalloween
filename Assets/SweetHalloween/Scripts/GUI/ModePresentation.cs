@@ -190,7 +190,10 @@ public sealed partial class VillageScreen
         else
         {
             Picture(dialog,ModeIcon(),0,253,154);
-            Label(dialog,endless ? L("Wave ","Đợt ")+wave : MedalGoal(),0,125,32,546,Gold);
+            if (ChallengeRun.Failure=="fuse")
+                Label(dialog,L("Flame reached 0. Rescue a ghost to refill it before it runs out.",
+                    "Lửa đã về 0. Cứu một ma trước khi lửa tắt để hồi đầy."),0,120,28,544,Gold,81).textWrappingMode=TextWrappingModes.Normal;
+            else Label(dialog,endless ? L("Wave ","Đợt ")+wave : MedalGoal(),0,125,32,546,Gold);
         }
         Label(dialog,ModeProgress()+(mode==ChallengeMode.Boss ? "  "+TacticStatus() : "")+(ChallengeRun.Needed>0 ? L(" • Pumpkins "," • Bí ngô ")+ChallengeRun.Lanterns+"/"+ChallengeRun.Needed : ""),0,31,38,572,Mint);
         Label(dialog,L("Score ","Điểm ")+points.ToString("N0")+"   •   "+L("Shots used ","Đã bắn ")+game.Session.Sequence,0,-39,30,580);

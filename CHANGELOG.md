@@ -1,4 +1,7 @@
 # Changelog
+## PRODUCT-16–23 · integration in progress
+- Rescue flame meter and expiry, stable queued ammo, pressure checkpoint boundaries. ProgramChecks and seven Unity wins passed (87 shots, seed 1729). Android and Play integration pending.
+
 ## 2026-12-16 · PRODUCT-15
 - Put HP and counted armor layers above the board. Identify each protected bubble by remaining layers. Shorten the default six-star hint.
 - Survival now inserts two rows after two consecutive shots without detached bubbles. Keep timed descent independent. Android touch evidence and recovery details in QA_STATUS.

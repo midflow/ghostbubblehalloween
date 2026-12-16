@@ -81,12 +81,15 @@ public sealed partial class VillageScreen
         bool boss=ChallengeRun.Mode==ChallengeMode.Boss;
         if (boss)
         {
+            lastArmor=lastLife=-1;
             life=BossMeter(top,28,"button_primary_orange");
             armorFill=BossMeter(top,-28,"button_secondary_purple");
             armorText=Label(top,"",-193,-28,27,345,new Color(.53f,.95f,1));
         }
-        var goalFace = boss ? null : Face("Capsule",top,-273,0,244,99);
-        if (!boss) Picture(top,ChallengeRun.Active ? ModeIcon() : classic ? "star_gold" : "character_boo_happy",-344,0,61);
+        bool flame=ChallengeRun.Tactics?.Mode==ChallengeMode.Rescue;
+        if (flame) FlameMeter(top);
+        var goalFace = boss || flame ? null : Face("Capsule",top,-273,0,244,99);
+        if (!boss && !flame) Picture(top,ChallengeRun.Active ? ModeIcon() : classic ? "star_gold" : "character_boo_happy",-344,0,61);
         string goal = ChallengeRun.Active ? ChallengeRun.Mode switch
         {
             ChallengeMode.Rescue => L("Rescue","Cứu ma"),
@@ -99,6 +102,7 @@ public sealed partial class VillageScreen
         } :
             classic ? L("Stars","Thu sao") : L("Rescue","Cứu Boo");
         goalTitle = boss ? Label(top,goal,-275,28,28,158) : Label(top,goal,-242,2,28,136,Gold);
+        if (flame) goalTitle.gameObject.SetActive(false);
         var goals = game.creatorBall.Board.Stage.Goals;
         if (!ChallengeRun.Active && goals.Count > 1)
         {
@@ -111,9 +115,10 @@ public sealed partial class VillageScreen
                 previousTargets = -1;
             });
         }
-        score = Label(top,"",boss?90:-72,0,34,155);
-        if (!boss) Face("Capsule",top,89,0,155,82);
-        objective = boss ? Label(top,"",-112,28,30,160) : Label(top,"",89,1,29,118,Mint);
+        score = Label(top,"",boss?90:flame?74:-72,flame?-26:0,flame?26:34,155);
+        if (flame) Picture(top,"character_boo_happy",39,25,48);
+        else if (!boss) Face("Capsule",top,89,0,155,82);
+        objective = boss ? Label(top,"",-112,28,30,160) : Label(top,"",flame?108:89,flame?25:1,29,flame?90:118,Mint);
         ActionButton(top,L("Pause","Tạm dừng"),337,0,102,PauseGame,false,102,"Round","pause");
         ActionButton(top,"!",224,0,96,()=>Brief(false),false,96,"Round");
         var bottom = pouch = Node(page,"Pouch",0,78,800,114);
@@ -150,6 +155,50 @@ public sealed partial class VillageScreen
     Image life,armorFill;
     TextMeshProUGUI armorText, floodText;
     int lastArmor=-1, peakArmor=1, dry=-1, lastRows;
+
+    Image flameFill;
+    TextMeshProUGUI flameCount;
+    int lastFlame=-1;
+    void FlameMeter(RectTransform top)
+    {
+        lastFlame=-1;
+        var track=Face("Capsule",top,-194,0,405,100);
+        track.raycastTarget=false;
+        flameFill=Picture(track.transform,"button_primary_orange",0,-17,1);
+        flameFill.preserveAspect=false;
+        flameFill.rectTransform.sizeDelta=new Vector2(310,29);
+        flameFill.type=Image.Type.Filled;
+        flameFill.fillMethod=Image.FillMethod.Horizontal;
+        flameFill.fillOrigin=(int)Image.OriginHorizontal.Left;
+        flameCount=Label(track.transform,"",0,15,29,330);
+    }
+
+    void RefreshFlame(ModeTactics rule)
+    {
+        if (!flameFill || lastFlame==rule.Fuse) return;
+        int left=rule.Fuse;
+        bool low=left<=2;
+        flameFill.fillAmount=Mathf.Clamp01((float)left/rule.MaxFuse);
+        flameFill.color=low ? new Color(1,.32f,.23f) : Color.white;
+        flameCount.text=L("Flame ","Lửa ")+left+"/"+rule.MaxFuse+L(" turns"," lượt");
+        flameCount.color=low ? new Color(1,.55f,.34f) : Gold;
+        if (lastFlame>=0 && left>0 && !ChallengeRun.Finished)
+        {
+            if (left>lastFlame) Alert(L("Flame refilled!","Lửa đã hồi đầy!"));
+            else if (low)
+            {
+                Alert(left==1 ? L("Rescue now or lose!","Cứu ma ngay kẻo thua!") :
+                    L("2 turns to rescue!","Còn 2 lượt cứu ma!"),true);
+#if UNITY_ANDROID && !UNITY_EDITOR
+                if (PlayerPrefs.GetInt("Haptic",1)!=0) Handheld.Vibrate();
+#endif
+            }
+        }
+        lastFlame=left;
+#if DEVELOPMENT_BUILD
+        Debug.Log($"GB_FLAME stage={ChallengeRun.Wave} left={left} max={rule.MaxFuse}");
+#endif
+    }
 
     Image BossMeter(RectTransform parent,int y,string sprite)
     {
@@ -324,6 +373,7 @@ public sealed partial class VillageScreen
     {
         string text=RulesText();
         if (ChallengeRun.Needed==0 || ChallengeRun.Mode==ChallengeMode.Boss) return text;
+        if (ChallengeRun.Tactics?.Mode==ChallengeMode.Rescue) return text+L(" Light 3 pumpkins."," Thắp 3 bí ngô.");
         return text+L(" Light "," Thắp ")+ChallengeRun.Needed+
             L(" pumpkins, one per damaging shot."," bí ngô, mỗi cú phá bóng thắp một quả.");
     }
@@ -339,8 +389,8 @@ public sealed partial class VillageScreen
         if (rule!=null)
         {
             if (rule.Mode==ChallengeMode.Rescue)
-                return L("II: first hit saves a turn. Free a ghost before the flame goes out to refill it.",
-                    "II: phá lớp đầu giữ lửa 1 lượt. Cứu ma trước khi tắt để hồi đầy.");
+                return L("Each shot costs 1 flame. Hit II to save 1. Rescue to refill. Zero ends the run.",
+                    "Mỗi cú mất 1 lửa. Phá II giữ 1 lượt. Cứu ma hồi đầy. Hết lửa là thua.");
             return L("Get 6 stars. On marked turns hit the named wall first. ",
                      "Thu 6 sao. Lượt có dấu phải dội đúng tường trước. ")+
                 (rule.Elite ? L("No mistakes!","Sai là thua!") : L("One slip allowed.","Được sai 1 lần."));
@@ -539,6 +589,7 @@ public sealed partial class VillageScreen
     void UpdateTactics()
     {
         var rule=ChallengeRun.Tactics;
+        if (flameFill) { RefreshFlame(rule); return; }
         if (rule==null || tacticalTurn==game.Session.Sequence ||
             game.Session.Phase!=ShotPhase.Ready) return;
         tacticalTurn=game.Session.Sequence;
@@ -566,7 +617,7 @@ public sealed partial class VillageScreen
     {
         var rule=ChallengeRun.Tactics;
         if (rule==null) return "";
-        if (rule.Mode==ChallengeMode.Rescue) return L("Fuse ","Lửa ")+rule.Fuse;
+        if (rule.Mode==ChallengeMode.Rescue) return L("Flame ","Lửa ")+rule.Fuse;
         if (rule.Mode==ChallengeMode.Boss)
         {
             int pulse=ChallengeRun.ShieldPeriod;

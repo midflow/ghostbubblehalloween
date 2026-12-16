@@ -89,6 +89,17 @@ public static class SpecialChecks
         Check(rescue.Fuse==1 && rescue.Settle(5,0,1,false)==null && rescue.Fuse==5,"last moment rescue");
         for (int i=6;i<10;i++) rescue.Settle(i,0,1,false);
         Check(rescue.Settle(10,0,1,false)=="fuse","same rescue cannot refill");
+        for(int stage=4;stage<=30;stage++)
+        foreach(int seed in new[]{1729,42,2026})
+        {
+            var flame=new ModeTactics(ChallengeMode.Rescue,stage,seed);
+            for(int shot=1;shot<flame.MaxFuse;shot++) Check(flame.Settle(shot,0,0,false)==null,"early defeat");
+            Check(flame.Fuse==1 && flame.Settle(flame.MaxFuse,0,0,false)=="fuse","flame expiry");
+            var lastRescue=new ModeTactics(ChallengeMode.Rescue,stage,seed);
+            for(int shot=1;shot<lastRescue.MaxFuse;shot++) lastRescue.Settle(shot,0,0,false);
+            Check(lastRescue.Settle(lastRescue.MaxFuse,0,3,true)==null && lastRescue.Fuse==lastRescue.MaxFuse,"final rescue wins");
+        }
+        Debug.Log("FLAME_CHECKS 27 Rescue stages x 3 seeds expiry and last rescue");
         var knot=new ModeTactics(ChallengeMode.Rescue,15,1729);
         knot.CutSilk();
         knot.CutSilk();

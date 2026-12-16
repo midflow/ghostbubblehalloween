@@ -245,7 +245,9 @@ namespace GhostBubble
             return rules.Level==save.level && p.seed==save.seed && p.tick>=0 && p.pending>=0 && p.pending<=2 &&
                 p.drops>=0 && p.rows>=0 && p.extension is >=0 and <=240 && (p.deadline==rules.Seconds*20+p.extension ||
                 mode==ChallengeMode.TimeAttack && p.deadline==(65-save.stageId)*20+p.extension) &&
-                !p.Expired && save.shots<=rules.Shots && (mode!=ChallengeMode.Survival || p.nextDrop>p.tick) &&
+                !p.Expired && save.shots<=rules.Shots && (mode!=ChallengeMode.Survival ||
+                    p.nextDrop>p.tick && p.misses is 0 or 1 && p.drops==p.rows%2 && p.tier is >=0 and <=12 &&
+                    p.fraction>=-1e-6 && p.fraction<1 && p.frozen is >=0 and <=80) &&
                 Array.TrueForAll(p.runes,v=>v>0 && v/10<save.cells.Length && v%10 is >=1 and <=4 && save.cells[v/10]!=0);
         }
 
@@ -289,8 +291,8 @@ namespace GhostBubble
 
         public static Checkpoint Enter(int level)
         {
-            if (ChallengeRun.Active) return ChallengeRun.Resume;
             lastSequence = -1;
+            if (ChallengeRun.Active) return ChallengeRun.Resume;
             if (Isolated && !pendingResume)
             {
                 Current.session = null;
@@ -316,7 +318,8 @@ namespace GhostBubble
             bool pressure = ChallengeRun.Expanded;
             if (ChallengeRun.Active && (!pressure || ChallengeRun.Finished) || !initialized || (Isolated ? !force : store == null)) return;
             var game = mainscript.Instance;
-            if (!force && game != null && lastSequence == game.Session.Sequence) return;
+            if (!force && game != null && lastSequence == game.Session.Sequence &&
+                (!pressure || profile.pressureSession?.pressure?.rows==ChallengeRun.Pressure?.rows)) return;
             if (game == null || GamePlay.Instance == null || game.Session.Phase != ShotPhase.Ready ||
                 (GamePlay.Instance.GameStatus != GameState.Playing && GamePlay.Instance.GameStatus != GameState.Pause) ||
                 game.creatorBall == null || game.creatorBall.Board == null || game.creatorBall.Moving ||
@@ -354,9 +357,10 @@ namespace GhostBubble
                 snapshot.stageId = ChallengeRun.StageId;
                 snapshot.pressure = JsonUtility.FromJson<GameplayPressure>(JsonUtility.ToJson(ChallengeRun.Pressure));
                 snapshot.pressure.runes = game.creatorBall.Board.SaveRunes();
+                var previous=profile.pressureSession;
                 profile.pressureSession = snapshot;
-                lastSequence = game.Session.Sequence;
-                WriteProfile(true);
+                if (WriteProfile(true)) lastSequence=game.Session.Sequence;
+                else profile.pressureSession=previous;
                 return;
             }
             profile.session = snapshot;

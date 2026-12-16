@@ -46,7 +46,7 @@ public class creatorBall : MonoBehaviour
         if (ModeTactics.Enabled(ChallengeRun.Mode, ChallengeRun.Wave))
             seed = ModeTactics.DrawSeed(ChallengeRun.Mode,ChallengeRun.Wave);
         else if (ChallengeRun.Mode is ChallengeMode.Precision or ChallengeMode.ClearAll) seed=1729;
-        LevelData.BeginAttempt(seed, checkpoint?.cursor ?? 0);
+        LevelData.BeginAttempt(seed, checkpoint?.cursor ?? 0, checkpoint!=null);
         LevelData.LoadDataFromXML(mainscript.Instance.currentLevel, checkpoint?.starVersion ?? LevelData.CurrentStarVersion,
             checkpoint?.layoutVersion ?? 0);
 

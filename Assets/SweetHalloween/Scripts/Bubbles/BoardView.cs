@@ -142,7 +142,6 @@ public sealed class BoardView
             }
             Mark(11+pressure.Wave%11,(BoardRune)(1+pressure.Wave%4));
             game.GetColorsInGame();
-            game.SetColorsForNewBall();
         }
         Physics2D.SyncTransforms();
         return !Danger;
