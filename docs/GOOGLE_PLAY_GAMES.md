@@ -49,3 +49,19 @@ Before commercial use, review consent, age treatment, network disclosures, servi
 Build through CheckPlay.sh in the disposable host. IntegrationChecks explicitly selects Google Play for Android and emits BillingMode.json there. Without this file Unity Purchasing 5.6.2 can select FakeStore. A previous device run displayed its $0.01 metadata for all four SKUs. Reject all prices without GooglePlay provenance. Check the GB_STORE provider and product response separately. Store connection alone does not establish catalog access. Never purchase on this build.
 
 On a dedicated QA phone, verify the package and certificate first. Update in place, record unlocked Rescue stage and balances. In Shop → Test ads, enable sample units. Check the banner, then use Full screen and Video. Video on that page tests the SDK callback twice against a disposable ledger. It must never touch the saved balance. Do not tap ad destinations. Turn samples off afterwards. The separate Shop video uses the saved guest profile. Check Collection → Profile for the unconfigured Games fallback. Never include raw logcat, device IDs, accounts, personal save files or signing information in evidence.
+
+### Read-only sandbox preflight
+
+From the private directory used for mapping, set JAVA_HOME and ANDROID_HOME. Use the certificate of the installed test package. Supply the linked Games project number as plain digits and the tester's actual Play country. The example uses VN. Use an existing authorized export of the [one-time product list](https://developers.google.com/android-publisher/api-ref/rest/v3/monetization.onetimeproducts/list) outside Git. If paginated, combine the oneTimeProducts arrays from all pages first. Keep API tokens out of these files.
+
+```sh
+python3 "$REPO/Tools/PlayIntegration/CheckSandbox.py" guest.apk "$ANDROID_HOME/build-tools/36.0.0" \
+  --client-sha1-file client.txt --project-number-file number.txt --xml games.xml \
+  --mapping slots.json --products products.json --region VN
+```
+
+Missing inputs block their respective checks. The tool compares the four consumables in the build sources with [active buy options and regional availability](https://developers.google.com/android-publisher/api-ref/rest/v3/monetization.onetimeproducts). Multi-quantity must be off because the ledger supports one unit per order. The check cannot establish tester enrollment, correct currency conversion, account access or live prices. It never configures the APK. Guest explicitly omits Games auto-init and the application ID. A separate privately configured test build and test account remain necessary.
+
+### Measuring sample ads
+
+Capture each format separately with `python3 Tools/PlayIntegration/MeasureGuestMemory.py banner.csv --seconds 12` starting just before the tap. Repeat with unique output names for Full screen, Video and return. This samples the foreground game PID about once per second. Maxima are observed samples, not instantaneous peaks. Report TOTAL PSS as emitted by Android, without adding swap or browser subprocesses. Compare equivalent flows at the same render size. The ordered session check requires one banner release before one interstitial request, no automatic reload and a single isolated reward.

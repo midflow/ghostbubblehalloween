@@ -10,6 +10,14 @@ def require(ok, name):
         raise ValueError(name)
 
 
+def check_lifecycle(ads):
+    events = ('label=Enable samples ', 'banner requested', 'label=Full screen ',
+              'banner released', 'interstitial requested', 'interstitial shown',
+              'interstitial closed', 'label=Video ', 'video earned', 'label=Turn off ')
+    actual = [event for line in ads for event in events if event in line]
+    require(actual == list(events), 'unexpected ad request, overlap or release order')
+
+
 def verify(root):
     digest = hashlib.sha256((root/'guest.apk').read_bytes()).hexdigest()
     require(digest == (root/'installed2.txt').read_text().strip(), 'installed package mismatch')
@@ -19,6 +27,7 @@ def verify(root):
                 for session in (ads, cold)]
     require(len(profiles[0]) == 1 and profiles[0] == profiles[1], 'guest profile changed')
     require(any('Ghost Rescue • 17/30' in line for line in cold), 'missing Rescue unlock')
+    check_lifecycle(ads)
     cursor = iter(ads)
     for tag in ('GB_STORE default=GooglePlay requested=GooglePlay', 'GB_STORE connected=GooglePlay',
                 'label=Enable samples ', 'interstitial shown', 'interstitial closed',

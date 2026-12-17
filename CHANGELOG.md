@@ -1,5 +1,6 @@
 # Changelog
 ## GB-FINAL-04
+Check tester-region catalog exports against ledger and Unity IAP definitions. Sample foreground Guest memory and verify the ad release order.
 Release the demo banner before a full-screen request. Load interstitials only on demand or at the eligible result. Ignore stale callbacks when leaving.
 ## GB-FINAL-03
 Require a Google Play catalog origin for prices. Add opt-in interstitial and isolated rewarded previews in Test ads. No purchase entry point.
