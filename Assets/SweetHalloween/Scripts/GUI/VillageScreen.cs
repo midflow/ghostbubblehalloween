@@ -291,30 +291,47 @@ public sealed partial class VillageScreen : MonoBehaviour
     void Modes()
     {
         Modal(L("Modes","Chế độ"));
-        string[] names = { L("Ghost Rescue","Cứu ma"), L("Precision Puzzle","Chính xác"), L("Boss Battle","Đấu trùm"), L("Wave Run","Theo đợt") };
-        for (int i=0;i<names.Length;i++)
-        {
-            var mode = (ChallengeMode)(i+1);
-            string title = names[i];
-            string count = mode == ChallengeMode.Endless ? "∞ • "+Progress.Current.endlessWave : ChallengeRun.Unlocked(mode)+"/"+ChallengeRules.Count(mode);
-            ActionButton(dialog,title+" • "+count,0,244-139*i,540,()=>{
-                if (mode == ChallengeMode.Endless) StartMode(mode);
-                else ChooseStage(mode,title,ChallengeRun.Unlocked(mode));
-            });
-        }
-        ActionButton(dialog,L("Time Attack","Đua giờ"),-177,-298,338,()=>ChooseStage(ChallengeMode.TimeAttack,
-            L("Time Attack","Đua giờ"),ChallengeRun.Unlocked(ChallengeMode.TimeAttack)),true,100);
-        ActionButton(dialog,L("Clear All","Dọn sạch"),177,-298,338,()=>ChooseStage(ChallengeMode.ClearAll,
-            L("Clear All","Dọn sạch"),ChallengeRun.Unlocked(ChallengeMode.ClearAll)),true,100);
-        ActionButton(dialog,L("Survival • Flood","Sinh tồn • Tràn bàn")+" • "+Progress.Current.survivalWave,-144,-412,402,
-            ()=>StartMode(ChallengeMode.Survival),false,98);
-        ActionButton(dialog,L("Back","Quay lại"),199,-412,234,Build,false,98);
+        string[] names = { L("Ghost Rescue","Cứu ma"), L("Precision Puzzle","Chính xác"),
+            L("Boss Battle","Đấu trùm"), L("Wave Run","Theo đợt"), L("Time Attack","Đua giờ"),
+            L("Clear All","Dọn sạch"), L("Survival","Sinh tồn") };
+        string[] icons = { Boo,"star_gold","special_pumpkin_bomb","special_thunder_spell",
+            "special_witch_rocket","special_rainbow_orb","special_inferno_ball" };
         var saved = Progress.Current.pressureSession;
         if (Progress.ValidPressure(saved))
-            ActionButton(dialog,L("Resume","Tiếp tục"),0,350,372,()=>{
+        {
+            string detail = names[saved.mode-1];
+            if (saved.mode!=(int)ChallengeMode.Survival) detail+=" "+saved.stageId;
+            var resume=ActionButton(dialog,L("Resume","Tiếp tục")+" • "+detail,0,300,566,()=>{
                 ChallengeRun.Begin((ChallengeMode)saved.mode,saved.stageId,saved);
                 Go("game");
-            },true,84);
+            },true,90,glyph:"play");
+            Caption(resume.transform).fontSizeMax=30;
+        }
+        else Label(dialog,L("Choose a challenge","Chọn thử thách"),0,301,31,540,Gold);
+
+        for (int i=0;i<names.Length;i++)
+        {
+            var mode=(ChallengeMode)(i+1);
+            string title=names[i];
+            bool survival=mode==ChallengeMode.Survival;
+            bool infinite=mode==ChallengeMode.Endless || survival;
+            int best=survival ? Progress.Current.survivalWave : Progress.Current.endlessWave;
+            string count=infinite ? "∞ • "+best : ChallengeRun.Unlocked(mode)+"/"+ChallengeRules.Count(mode);
+            string detail=infinite ? L("Best wave ","Kỷ lục ")+best : L("Level ","Màn ")+count;
+            var tile=ActionButton(dialog,i<4 ? title+" • "+count : title,survival ? 0 : i%2==0 ? -157 : 157,
+                survival ? -208 : 176-126*(i/2),survival ? 560 : 304,()=>{
+                    if (infinite) StartMode(mode);
+                    else ChooseStage(mode,title,ChallengeRun.Unlocked(mode));
+                },survival,120);
+            Picture(tile.transform,icons[i],survival ? -166 : -96,0,survival ? 88 : 61);
+            var name=Caption(tile.transform);
+            name.text=title;
+            name.rectTransform.sizeDelta=new Vector2(survival ? 320 : 189,42);
+            name.rectTransform.anchoredPosition=new Vector2(26,18);
+            name.fontSize=name.fontSizeMax=survival ? 35 : 27;
+            Label(tile.transform,detail,26,-17,23,survival ? 324 : 182,Gold);
+        }
+        ActionButton(dialog,L("Back","Quay lại"),0,-376,334,Build,false,98,glyph:"arrow_left");
     }
 
     void ChooseStage(ChallengeMode mode,string title,int stage)
@@ -340,9 +357,9 @@ public sealed partial class VillageScreen : MonoBehaviour
                 for (int j=0;j<stars;j++) Picture(tile.transform,"star_gold",(j-(stars-1)*.5f)*22,-33,24);
         }
         ActionButton(dialog,L("Play ","Chơi ")+stage,0,-87,490,()=>StartMode(mode,stage),true,glyph:"play");
-        ActionButton(dialog,"‹",-225,-228,102,()=>ChooseStage(mode,title,offset),enabled:offset>0);
+        ActionButton(dialog,"‹",-225,-228,102,()=>ChooseStage(mode,title,offset),h:102,skin:"Round",glyph:"arrow_left",enabled:offset>0);
         Label(dialog,(offset+1)+" – "+Math.Min(offset+10,count)+" / "+count,0,-228,30,300);
-        ActionButton(dialog,"›",225,-228,102,()=>ChooseStage(mode,title,offset+11),enabled:offset+10<max);
+        ActionButton(dialog,"›",225,-228,102,()=>ChooseStage(mode,title,offset+11),h:102,skin:"Round",glyph:"arrow_right",enabled:offset+10<max);
         var selected = new ChallengeRules(mode,stage);
         string tactic=ModeTactics.Enabled(mode,stage) ? mode switch
         {
@@ -637,7 +654,11 @@ public sealed partial class VillageScreen : MonoBehaviour
                 Label(dialog,L("Discard this run?","Bỏ tiến trình lượt này?"),0,124,29);
                 ActionButton(dialog,L("Restart","Chơi lại"),0,-48,446,()=>{
                     settings.gameObject.SetActive(false);
-                    StartMode(ChallengeRun.Mode,ChallengeRun.StageId);
+                    if (LevelData.mode==ModeGame.Vertical && game.Session.Phase==ShotPhase.Ready &&
+                        !game.creatorBall.Moving && !Grid.waitForAnim && !mainscript.StopControl &&
+                        !InitScript.Instance.BoostActivated && !ChallengeRun.Finished)
+                        StartCoroutine(RestartBoard());
+                    else StartMode(ChallengeRun.Mode,ChallengeRun.StageId);
                 });
                 ActionButton(dialog,L("Cancel","Hủy"),0,-217,410,PauseMenu,true);
             },glyph:"retry");
@@ -645,6 +666,29 @@ public sealed partial class VillageScreen : MonoBehaviour
     }
 
     System.Action backAction;
+    System.Collections.IEnumerator RestartBoard()
+    {
+        loading=true;
+        backAction=null;
+        GamePlay.Instance.GameStatus=GameState.BlockedGame;
+        ChallengeRun.Begin(ChallengeRun.Mode,ChallengeRun.StageId);
+        game.ResetAttempt();
+        ResetPanel(ref page);
+        // Finish delayed Destroy calls before spawning the next board.
+        yield return null;
+        game.creatorBall.Initialize(true);
+        yield return null;
+        introduced=false;
+        previousProgress=shownTurn=tacticalTurn=lastTurn=lastTier=lastFlame=shownSeconds=-1;
+        celebrateAfter=0;
+        peakArmor=1;
+        Build();
+        loading=false;
+#if DEVELOPMENT_BUILD
+        Debug.Log("GB_RESTART reused grid");
+#endif
+    }
+
     void ResumeGame()
     {
         settings.gameObject.SetActive(false);

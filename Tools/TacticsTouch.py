@@ -24,7 +24,7 @@ def run(root):
     def capture(label):
         (out/f'{label}.png').write_bytes(adb('exec-out','screencap','-p'))
     tap(490,989)
-    tap(360,545)
+    tap(501,482)
     tap(155,480)
     tap(360,716,5)
     data=(root/'phone-routes/banks.txt').read_text().splitlines()

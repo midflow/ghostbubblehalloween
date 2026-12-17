@@ -205,8 +205,27 @@ public class mainscript : MonoBehaviour {
 
     }
 
-    public readonly GameSession Session = new();
-    public readonly SpecialInventory Specials = new();
+    public GameSession Session { get; private set; } = new();
+    public SpecialInventory Specials { get; private set; } = new();
+
+    internal void ResetAttempt()
+    {
+        StopAllCoroutines();
+        Session=new GameSession();
+        Specials=new SpecialInventory();
+        Score=stars=TargetCounter=SpareShots=FirstWall=ImpactAxis=0;
+        BankShot=StopControl=Grid.waitForAnim=false;
+        stage=1;
+        RestoreCombo(0);
+        PendingImpact=null;
+        newBall=newBall2=checkBall=null;
+        boxCatapult.GetComponent<Grid>().Busy=null;
+        boxSecond.GetComponent<Grid>().Busy=null;
+        animTable.Clear();
+        arrows.SetActive(false);
+        creatorBall.ClearAttempt(this);
+    }
+
     internal bool BankShot;
     public int FirstWall { get; internal set; }
 #if UNITY_EDITOR

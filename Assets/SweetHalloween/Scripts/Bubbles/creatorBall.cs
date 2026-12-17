@@ -33,8 +33,28 @@ public class creatorBall : MonoBehaviour
     public BoardView Board { get; private set; }
     public bool Moving { get; private set; }
 
-    // Use this for initialization
-    void Start()
+    Vector3 boardOrigin;
+    void Start() => Initialize(false);
+
+    // Only called between shots on the same vertical challenge. Never pool
+    // bubble scripts, physics bodies, or references to the previous model.
+    internal void ClearAttempt(mainscript game)
+    {
+        foreach (var bubble in FindObjectsByType<ball>(FindObjectsInactive.Include,FindObjectsSortMode.None))
+        {
+            if (bubble.gameObject.scene!=game.gameObject.scene) continue;
+            bubble.gameObject.SetActive(false);
+            Destroy(bubble.gameObject);
+        }
+        foreach (var star in openingStars) if (star) Destroy(star.gameObject);
+        openingStars.Clear();
+        restoredShots.Clear();
+        openingShotIndex=0;
+        foreach (var cell in squares) cell.GetComponent<Grid>().Busy=null;
+        game.Balls.parent.position=boardOrigin+Vector3.up*game.BoardLayoutOffset;
+    }
+
+    internal void Initialize(bool reuse)
     {
         Instance = this;
         ball = ball_hd;
@@ -50,7 +70,12 @@ public class creatorBall : MonoBehaviour
         LevelData.LoadDataFromXML(mainscript.Instance.currentLevel, checkpoint?.starVersion ?? LevelData.CurrentStarVersion,
             checkpoint?.layoutVersion ?? 0);
 
-        createMesh();
+        if (!reuse)
+        {
+            var game=mainscript.Instance;
+            boardOrigin=game.Balls.parent.position-Vector3.up*game.BoardLayoutOffset;
+            createMesh();
+        }
         Board = new BoardView(squares);
         //LevelData.LoadDataFromLocal(mainscript.Instance.currentLevel);
         var owner=mainscript.Instance;
@@ -62,7 +87,7 @@ public class creatorBall : MonoBehaviour
         ChallengeRun.InstallPressure(Board);
         if( LevelData.mode == ModeGame.Vertical || LevelData.mode == ModeGame.Animals )
         {
-            var art = VillageArt.Load("anchor_rail");
+            var art = reuse ? null : VillageArt.Load("anchor_rail");
             // Repeat at native aspect so the center jewel stays below the status bar.
             for (int group = -1; art && group <= 1; group++)
             {
@@ -116,7 +141,7 @@ public class creatorBall : MonoBehaviour
             GamePlay.Instance.GameStatus = checkpoint == null ? GameState.PreTutorial : GameState.Playing;
         }
         mainscript.Instance.GetColorsInGame();
-        ShowBugs();
+        if (!reuse) ShowBugs();
     }
 
 
@@ -342,20 +367,6 @@ public class creatorBall : MonoBehaviour
         }
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
-
-    public void OffGridColliders()
-    {
-        foreach( GameObject item in squares )
-        {
-            item.GetComponent<BoxCollider2D>().enabled = false;
-        }
-    }
-
     public void createRow( int j )
     {
         float offset = 0;
@@ -510,27 +521,26 @@ public class creatorBall : MonoBehaviour
     {
 
         GameObject Meshes = GameObject.Find( "-Meshes" );
-        float offset = 0;
-
-        for( int j = 0; j < rows + 1; j++ )
+        // Logical slots only need a Transform and Busy. The old prefab's
+        // BoxCollider2D was disabled immediately for all 781 cells.
+        squares.Capacity = (rows+1)*columns;
+        Vector3 size=thePrefab.transform.localScale;
+        for (int row=0;row<=rows;row++)
         {
-            for( int i = 0; i < columns; i++ )
+            float offset=row%2==0 ? 0 : offsetStep;
+            for (int col=0;col<columns;col++)
             {
-                if( j % 2 == 0 ) offset = 0; else offset = offsetStep;
-                GameObject b = Instantiate( thePrefab, transform.position, transform.rotation ) as GameObject;
-                Vector3 v = new Vector3( transform.position.x + i * b.transform.localScale.x + offset, transform.position.y - j * b.transform.localScale.y, transform.position.z );
-                b.transform.parent = Meshes.transform;
-                b.transform.localPosition = v;
-                b.name += squares.Count.ToString();
-                var slot = b.GetComponent<Grid>();
-                slot.offset = offset;
-                slot.enabled = false; // Only launcher and reserve need Grid.Update.
-                squares.Add( b );
-                lastRow = j;
+                var cell=new GameObject("Cell "+squares.Count);
+                cell.transform.SetParent(Meshes.transform,false);
+                cell.transform.localPosition=transform.position+new Vector3(col*size.x+offset,-row*size.y,0);
+                cell.transform.localScale=size;
+                var slot=cell.AddComponent<Grid>();
+                slot.offset=offset;
+                slot.enabled=false;
+                squares.Add(cell);
             }
+            lastRow=row;
         }
-        creatorBall.Instance.OffGridColliders();
-
     }
 
     public GameObject GetSquare( int row, int col )

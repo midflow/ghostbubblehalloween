@@ -32,7 +32,8 @@ public static class ChallengeRun
             board.InstallTactics(Tactics);
         }
         Lanterns=0;
-        Pressure = Resume?.pressure ?? new GameplayPressure(rules.Seconds, Survival, LevelData.AttemptSeed);
+        Pressure = Resume?.pressure == null ? new GameplayPressure(rules.Seconds, Survival, LevelData.AttemptSeed)
+            : JsonUtility.FromJson<GameplayPressure>(JsonUtility.ToJson(Resume.pressure));
         if (Mode==ChallengeMode.Endless) board.InstallTreat(LevelData.AttemptSeed,Wave);
         if (Resume==null) board.InstallRunes(rules.Runes);
         else board.RestoreRunes(Pressure.runes);
@@ -70,6 +71,7 @@ public static class ChallengeRun
             if (Survival)
             {
                 bool surge=Pressure.SurvivalShot(board.Fallen);
+                if (surge) Pressure.ScheduleFlood();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                 Debug.Log($"GB_SURGE seq={game.Session.Sequence} fallen={board.Fallen} dry={Pressure.misses} feed={surge} occupied={board.Occupied}");
 #endif

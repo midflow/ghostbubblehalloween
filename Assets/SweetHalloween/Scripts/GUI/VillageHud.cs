@@ -141,7 +141,10 @@ public sealed partial class VillageScreen
         Label(hint,tip,-67,0,27,525,Cream,109).textWrappingMode = TextWrappingModes.Normal;
         ActionButton(hint,"OK",286,0,137,()=>tutorial.Stop(),true);
         if (ChallengeRun.Mode == ChallengeMode.Rescue)
+        {
+            game.creatorBall.Board.GhostFreed -= FlyGhost;
             game.creatorBall.Board.GhostFreed += FlyGhost;
+        }
         previousScore = previousTargets = inventory = -1;
         previousShots = -1;
         RefreshGame();
@@ -663,13 +666,23 @@ public sealed partial class VillageScreen
         if (ChallengeRun.Survival || ChallengeRun.Timed)
         {
             int seconds = ChallengeRun.Timed ? clock.Seconds : clock.UntilDrop;
-            if (seconds != lastWarning)
+            bool frozen = ChallengeRun.Survival && clock.frozen>0;
+            int display = frozen ? -10-(clock.frozen+GameplayPressure.Hz-1)/GameplayPressure.Hz : seconds;
+            if (display != lastWarning)
             {
-                lastWarning = seconds;
+                lastWarning = display;
+                if (frozen)
+                {
+                    shots.text=L("Frozen ","Đóng băng ")+(-10-display)+"s";
+                    shots.color=Mint;
+                }
+                else
+                {
                 shots.text = ChallengeRun.Timed ? L("Time  ","Giờ  ")+$"{seconds/60:00}:{seconds%60:00}" : L("Drop ","Hạ ")+seconds+"s";
                 shots.color = seconds<=5 ? new Color(1,.42f,.32f) : Gold;
                 if (seconds is >0 and <=3 && SoundBase.Instance && PlayerPrefs.GetInt("Sound",1)!=0)
                     SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot(SoundBase.Instance.click,.65f);
+                }
             }
             if (ChallengeRun.Survival) goalTitle.text=clock.hammer ? L("Hammer","Búa") : L("Wave ","Đợt ")+ChallengeRun.Wave;
         }

@@ -52,7 +52,7 @@ def run(root,mode,replay=False,vietnamese=False):
         tap(360,806)
         tap(360,910)
     tap(490,989)
-    tap(360,420+125*['Rescue','Precision','Boss'].index(mode))
+    tap(*{'Rescue':(219,482),'Precision':(501,482),'Boss':(219,595)}[mode])
     tap(155,480)
     tap(360,716,5)
     text=logs()

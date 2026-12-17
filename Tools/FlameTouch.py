@@ -26,7 +26,7 @@ def run(root,start=1):
     def capture(label):
         (out/f'{label}.png').write_bytes(adb('exec-out','screencap','-p'))
     tap(490,989)
-    tap(360,420)
+    tap(219,482)
     tap(155+102*(start-1),480)
     tap(360,716,6)
     data=(root/'phone-flame/Rescue.txt').read_text().splitlines()

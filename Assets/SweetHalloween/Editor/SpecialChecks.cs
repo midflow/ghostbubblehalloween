@@ -249,6 +249,19 @@ public static class SpecialChecks
         Check(loaded.SurvivalShot(0) && loaded.pending==3 && loaded.misses==0 &&
             loaded.nextDrop==flood.nextDrop,"pending feed plus restored flood");
         Check(!loaded.SurvivalShot(0) && loaded.pending==3,"one feed per pair");
+        loaded.ScheduleFlood();
+        Check(loaded.pending==2 && loaded.nextDrop==flood.nextDrop,"timer counted within pair");
+        var edge=new GameplayPressure(0,true,33){rows=2};
+        edge.Advance(8.95);
+        edge.SurvivalShot(0);
+        Check(edge.SurvivalShot(0),"dry pair before timer");
+        edge.ScheduleFlood();
+        Check(edge.tier==1 && edge.pending==2 && edge.UntilDrop==2,"flood grace and escalation");
+        var replay=JsonUtility.FromJson<GameplayPressure>(JsonUtility.ToJson(edge));
+        replay.Advance(1.95);
+        Check(replay.pending==2,"grace survives restore");
+        replay.Advance(.05);
+        Check(replay.pending==3 && replay.nextDrop==replay.tick+replay.Period,"pressure resumes");
         Debug.Log("SURGE_CHECKS warning, rescue, resume and simultaneous timer passed");
         var a=new GameplayPressure(0,true,1729);
         a.Advance(9.013);

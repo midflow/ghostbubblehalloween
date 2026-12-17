@@ -77,6 +77,15 @@ public sealed class GameplayPressure
         return true;
     }
 
+    // Count a simultaneous timed step toward the announced pair. Leave at least
+    // two seconds to aim after a flood, without shortening a clock bonus.
+    public void ScheduleFlood()
+    {
+        pending = Math.Min(pending,2);
+        tier = Math.Min(12,(rows+pending)/4);
+        nextDrop = Math.Max(nextDrop,tick+2*Hz);
+    }
+
     public void Settle(bool miss, int every)
     {
         if (every>0 && miss && ++misses>=every) { pending++; misses=0; }

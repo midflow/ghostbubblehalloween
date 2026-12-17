@@ -1,4 +1,7 @@
 # Changelog
+## Android gameplay and mode selection
+Group mode choices and restore shortcuts. Isolate live pressure from the save, show freeze time, count coincident drops within the pair and guard recovery time. Reuse settled challenge grids and omit unused cell colliders.
+
 ## Xiaomi 14T · be147e3
 Second continuous Rescue capture at 720×1601 completed 1,205.25 s with 115 active shots, 59.91 FPS and P95 16.71 ms. All 80 samples still above budget, median 273.62 MiB. All 39 slow intervals clustered around Restart. Native remains default. See QA_STATUS for paired probes and limitations. Production blocked.
 

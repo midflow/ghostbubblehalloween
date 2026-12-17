@@ -50,7 +50,7 @@ def cold(root,name,stage,coins,tickets,assisted,shop=False,buy=False):
     else:
         tap(490,989)
         capture('-menu')
-        tap(360,420)
+        tap(219,482)
         capture('-tiles')
         require(re.search(r'label=(Ghost Rescue|Cứu ma) • '+str(stage)+'/30 ',read()),'menu unlock')
         tap(360,716,6)

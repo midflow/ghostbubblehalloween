@@ -34,7 +34,7 @@ def test(root,case):
         raise ValueError(tag)
     tap(490,989,2)
     capture('menu')
-    tap(*{'ClearAll':(520,908),'TimeAttack':(201,908),'Survival':(230,1011),'Boss':(360,670)}[mode])
+    tap(*{'ClearAll':(501,708),'TimeAttack':(219,708),'Survival':(360,827),'Boss':(219,595)}[mode])
     if mode!='Survival':
         tap(155,480,2.5)
         tap(360,716,2)
