@@ -98,7 +98,7 @@ public sealed partial class VillageScreen
             ChallengeMode.Boss => L("Boss HP","Máu trùm"),
             ChallengeMode.TimeAttack => L("Timed","Đua giờ"),
             ChallengeMode.ClearAll => L("Clear","Dọn sạch"),
-            ChallengeMode.Endless => L("Waves","Theo đợt"),
+            ChallengeMode.Endless => L("Wave ","Đợt ")+ChallengeRun.Wave,
             _ => L("Endless","Vô tận")
         } :
             classic ? L("Stars","Thu sao") : L("Rescue","Cứu Boo");
@@ -120,6 +120,7 @@ public sealed partial class VillageScreen
         if (flame) Picture(top,"character_boo_happy",39,25,48);
         else if (!boss) Face("Capsule",top,89,0,155,82);
         objective = boss ? Label(top,"",-112,28,30,160) : Label(top,"",flame?108:89,flame?25:1,29,flame?90:118,Mint);
+        if (ChallengeRun.Mode==ChallengeMode.Endless) objective.rectTransform.sizeDelta=new Vector2(129,54);
         ActionButton(top,L("Pause","Tạm dừng"),337,0,102,PauseGame,false,102,"Round","pause");
         ActionButton(top,"!",224,0,96,()=>Brief(false),false,96,"Round");
         var bottom = pouch = Node(page,"Pouch",0,78,800,114);
@@ -245,7 +246,7 @@ public sealed partial class VillageScreen
         string text=Mechanic();
         if (ChallengeRun.Mode==ChallengeMode.Endless && ChallengeRun.Wave>1)
         {
-            text=L("Wave ","Đợt ")+ChallengeRun.Wave+L(" • Score "," • Điểm ")+ChallengeRun.TotalScore;
+            text=L("Wave cleared! ","Đã vượt đợt! ")+ChallengeRun.TotalScore+L(" points\n"," điểm\n")+WaveGoal();
             Cheer();
 #if DEVELOPMENT_BUILD
             Debug.Log($"GB_WAVE_CLEAR wave={ChallengeRun.Wave-1} count={ChallengeRun.PreviousCleared} target={ChallengeRun.PreviousTarget} score={ChallengeRun.TotalScore}");
@@ -375,12 +376,18 @@ public sealed partial class VillageScreen
 
     string Mechanic()
     {
+        if (ChallengeRun.Mode==ChallengeMode.Endless)
+            return WaveGoal()+L("\n3 hits in a row earn +1 shot once. Hit the rune for a spell.",
+                "\n3 cú phá liên tiếp tặng 1 lượt, một lần mỗi đợt. Bắn vào dấu phép để kích hoạt.");
         string text=RulesText();
         if (ChallengeRun.Needed==0 || ChallengeRun.Mode==ChallengeMode.Boss) return text;
         if (ChallengeRun.Tactics?.Mode==ChallengeMode.Rescue) return text+L(" Light 3 pumpkins."," Thắp 3 bí ngô.");
         return text+L(" Light "," Thắp ")+ChallengeRun.Needed+
             L(" pumpkins, one per damaging shot."," bí ngô, mỗi cú phá bóng thắp một quả.");
     }
+
+    string WaveGoal() => L("Pop ","Phá ")+ChallengeRun.Target+L(" bubbles in at least "," bóng trong ít nhất ")+
+        ChallengeRun.Needed+L(" damaging shots"," cú phá bóng");
 
     string RulesText()
     {
@@ -645,7 +652,11 @@ public sealed partial class VillageScreen
             lastTurn=game.Session.Sequence;
             if (lastTurn>0)
             {
-                if (game.Specials.LastSecond!=SpecialKind.None) Alert(L("Double spell!","Phép kết hợp!"));
+                if (ChallengeRun.Mode==ChallengeMode.Endless && ChallengeRun.BonusTurn==lastTurn)
+                    Alert(L("3 hits! +1 shot","3 cú liên tiếp! +1 lượt"));
+                else if (ChallengeRun.Mode==ChallengeMode.Endless && ChallengeRun.Streak is 1 or 2)
+                    Alert(L("Streak ","Liên tiếp ")+ChallengeRun.Streak+"/3");
+                else if (game.Specials.LastSecond!=SpecialKind.None) Alert(L("Double spell!","Phép kết hợp!"));
                 else if (game.Specials.LastEarned!=SpecialKind.None) Alert(L("Spell ready!","Đã nhận phép!"));
                 else if (game.ComboCount>=2) Alert("Combo ×"+game.ComboCount);
                 else if (LevelData.mode==ModeGame.Rounded && game.BankShot) Alert(L("Bank shot!","Dội tường!"));
@@ -743,7 +754,7 @@ public sealed partial class VillageScreen
             if (ChallengeRun.Active && !ChallengeRun.Expanded && count > 0 && previousProgress >= 0)
                 ProgressPulse(count - previousProgress);
             previousProgress = count;
-            objective.text = ChallengeRun.Active ? Counter() :
+            objective.text = ChallengeRun.Active ? (ChallengeRun.Mode==ChallengeMode.Endless ? L("Pop ","Phá ")+Counter() : Counter()) :
                 custom ? count+" / "+goals[goalIndex].Amount :
                 LevelData.mode == ModeGame.Rounded ? (game.creatorBall.Board.Model.GhostFree() ? "1 / 1" : "0 / 1") :
                 Mathf.Min(6,count)+" / 6";

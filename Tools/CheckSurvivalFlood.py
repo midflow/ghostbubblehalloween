@@ -12,11 +12,17 @@ def verify(text):
     turns = dry = rows = pairs = cuts = 0
     pending = None
     end = None
+    roof = None
     earliest_timer = 0
     last = -1
-    for event, payload in re.findall(r'\bGB_(SURGE|DROP|END) ([^\r\n]+)', text):
+    for event, payload in re.findall(r'\bGB_(SURGE|ROOF|DROP|END) ([^\r\n]+)', text):
         require(end is None, 'events after terminal')
         data = dict(item.split('=', 1) for item in payload.split() if '=' in item)
+        if event == 'ROOF':
+            require(roof is None and data['added']=='11' and data['detached']=='0', 'invalid roof')
+            require(data['shifted']==str(rows%2==0),'roof parity')
+            roof=int(data['moved'])
+            continue
         if event == 'SURGE':
             require(pending is None, 'incomplete surge before next shot')
             turns += 1
@@ -38,13 +44,15 @@ def verify(text):
             require(pending is None or pending[2] == tick, 'missing terminal descent')
             end = tick
             continue
+        require(roof is not None and int(data['occupied'])==roof+11, 'feed occupancy')
+        roof=None
         rows += 1
         require(int(data['rows']) == rows and int(data['wave']) == 1 + rows // 2, 'row parity')
         if pending is None:
             require(tick >= earliest_timer, 'extra timer step during recovery')
         else:
             start, occupied, first = pending
-            require(int(data['occupied']) == occupied + 22 * (rows // 2 - start // 2), 'feed occupancy')
+            require(int(data['occupied']) == occupied + 11 * (rows - start), 'feed occupancy')
             if first is None:
                 pending = (start, occupied, tick)
             else:

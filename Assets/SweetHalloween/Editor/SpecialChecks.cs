@@ -12,6 +12,29 @@ public static class SpecialChecks
     public static void Run()
     {
         CheckPressure();
+        var original=new BoardEngine(10);
+        var shifted=new BoardEngine(10);
+        shifted.SetShifted(true);
+        for (int i=0;i<88;i++)
+        {
+            foreach (int next in original.Neighbors(i))
+                Check(shifted.Neighbors(i+11).Contains(next+11),"feed changed adjacency");
+            foreach (int next in shifted.Neighbors(i))
+                Check(original.Neighbors(i+11).Contains(next+11),"second feed changed adjacency");
+        }
+        var loose=new System.Collections.Generic.List<int>();
+        shifted.Place(0,1);
+        shifted.Place(12,2);
+        shifted.Detached(false,loose);
+        Check(loose.Count==0,"offset roof must support right diagonal");
+        shifted.SetShifted(false);
+        shifted.Detached(false,loose);
+        Check(loose.SequenceEqual(new[]{12}),"loose diagonal in standard layout");
+        var waveRule=new ChallengeRules(ChallengeMode.Endless,1);
+        Check(!waveRule.ChargeWave(true) && !waveRule.ChargeWave(false) && waveRule.Streak==0,"broken streak");
+        Check(!waveRule.ChargeWave(true) && !waveRule.ChargeWave(true) && waveRule.ChargeWave(true) &&
+            !waveRule.ChargeWave(true),"single streak reward");
+        Debug.Log("ROOF_CHECKS alternating adjacency, detached diagonal and Wave streak passed");
         for (int wave=1;wave<=60;wave++)
             Check(new ChallengeRules(ChallengeMode.Endless,wave).LanternTarget==Math.Min(6,4+(wave-1)/8),"wave lantern curve");
         foreach (var mode in new[]{ChallengeMode.Precision,ChallengeMode.Rescue,ChallengeMode.Boss})

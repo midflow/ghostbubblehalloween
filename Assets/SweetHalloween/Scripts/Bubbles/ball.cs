@@ -307,6 +307,17 @@ public class ball : MonoBehaviour
         }
         setTarget = false;
         transform.SetParent( null );
+        if (ChallengeRun.Survival)
+        {
+            // A just-attached rigidbody may already be queued for destruction.
+            // Detached pieces are visual only and cannot wedge between live cells.
+            falling=true;
+            GetComponent<CircleCollider2D>().enabled=false;
+            GetComponent<BoxCollider2D>().enabled=false;
+            if (TryGetComponent<Rigidbody2D>(out var body)) body.simulated=false;
+            StartCoroutine(LoosePiece());
+            return;
+        }
         gameObject.layer = 13;
         gameObject.tag = "Ball";
         if( gameObject.GetComponent<Rigidbody2D>() == null ) gameObject.AddComponent<Rigidbody2D>();
@@ -319,6 +330,17 @@ public class ball : MonoBehaviour
         gameObject.GetComponent<CircleCollider2D>().radius = 0.3f;
         GetComponent<ball>().falling = true;
 
+    }
+
+    IEnumerator LoosePiece()
+    {
+        var start=transform.position;
+        for (float t=0;t<1.35f;t+=Time.deltaTime)
+        {
+            transform.position=start+Vector3.down*(12f*t*t);
+            yield return null;
+        }
+        Destroy(gameObject);
     }
 
     IEnumerator FlyToTarget()
@@ -374,7 +396,9 @@ public class ball : MonoBehaviour
             LockLevelRounded.Instance.Rotate(target, transform.position);
         var animations = mainscript.Instance.animTable;
         animations.Clear();
-        PlayHitAnim(transform.position, animations);
+        // Legacy recoil writes the collider transform back over a later feed.
+        // Survival keeps the collision root fixed to its bound cell.
+        if (!ChallengeRun.Survival) PlayHitAnim(transform.position, animations);
     }
 
     void FinishMiss()
@@ -669,7 +693,7 @@ public class ball : MonoBehaviour
         if( mesh != null )
             explosion.transform.parent = mesh.transform;
         //   if( !isPaused )
-        CheckNearCloud();
+        if (!ChallengeRun.Survival) CheckNearCloud();
 
         if( LevelData.mode == ModeGame.Vertical && isTarget )
         {
@@ -679,7 +703,9 @@ public class ball : MonoBehaviour
         {
            // Instantiate( Resources.Load( "Prefabs/TargetStar" ), gameObject.transform.position, Quaternion.identity );
         }
-        Destroy( gameObject, 1 );
+        // Do not leave a popped sprite over a newly inserted roof for a second.
+        if (ChallengeRun.Survival) Destroy(gameObject);
+        else Destroy( gameObject, 1 );
 
     }
     void CheckNearCloud()

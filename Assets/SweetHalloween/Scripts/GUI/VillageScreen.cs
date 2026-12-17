@@ -601,6 +601,43 @@ public sealed partial class VillageScreen : MonoBehaviour
         ActionButton(dialog,L("Back","Quay lại"),0,-345,390,PauseMenu);
     }
 
+    void SpellOffer()
+    {
+        Modal(L("Special bubble","Bóng đặc biệt"));
+        backAction=PauseMenu;
+        var wallet=Progress.Current;
+        bool ticket=wallet.tickets>0;
+        string cost=ticket ? L("1 ticket","1 vé") : Progress.ContinueCost+L(" coins"," xu");
+        Label(dialog,L("Choose one • ","Chọn một • ")+cost,0,295,32,550,Gold);
+        Label(dialog,L("Replaces Continue • Unranked • At most 1 medal","Thay quyền tiếp tục • Không xếp hạng • Tối đa 1 huy chương"),
+            0,222,24,532,Cream,74).textWrappingMode=TextWrappingModes.Normal;
+        string[] names={L("Bomb","Bom"),L("Rocket","Tên lửa"),L("Thunder","Sét"),L("Rainbow","Cầu vồng"),L("Ghost","Ma"),L("Inferno","Lửa")};
+        Label(dialog,L("Tickets ","Vé ")+wallet.tickets+L("   Coins ","   Xu ")+wallet.coins,0,-245,26,560,Gold);
+        for (int i=0;i<names.Length;i++)
+        {
+            var spell=(SpecialKind)(i+1);
+            string name=names[i];
+            var button=ActionButton(dialog,name,i%2==0?-151:151,112-126*(i/2),294,()=>{
+                Modal(name);
+                backAction=SpellOffer;
+                Picture(dialog,VillageArt.Special(spell),0,178,178);
+                Label(dialog,L("Equip for ","Trang bị với ")+cost+"?",0,27,31,500);
+                var result=Label(dialog,"",0,-40,24,500,Gold);
+                ActionButton(dialog,L("Equip","Trang bị"),0,-139,431,()=>{
+                    if (ChallengeRun.Equip(spell)) ResumeGame();
+                    else result.text=L("Unavailable • No charge","Không khả dụng • Chưa trừ");
+                },true);
+                ActionButton(dialog,L("Cancel","Hủy"),0,-300,360,SpellOffer);
+            },h:113,enabled:ticket || wallet.coins>=Progress.ContinueCost);
+            Picture(button.transform,VillageArt.Special(spell),-88,0,65);
+            var caption=Caption(button.transform);
+            caption.rectTransform.anchoredPosition=new Vector2(31,0);
+            caption.rectTransform.sizeDelta=new Vector2(165,50);
+            caption.fontSizeMax=29;
+        }
+        ActionButton(dialog,L("Back","Quay lại"),0,-371,338,PauseMenu);
+    }
+
     void PauseMenu()
     {
         Modal(L("Paused","Tạm dừng"));
@@ -612,6 +649,10 @@ public sealed partial class VillageScreen : MonoBehaviour
                 ready ? L("Free survival tools","Dụng cụ miễn phí") : L("Tools after 3 shots","Dụng cụ sau 3 lượt"),
                 0,304,485,SurvivalAid,false,88,enabled:ready && !ChallengeRun.Assisted);
         }
+        if (ChallengeRun.Mode is ChallengeMode.Rescue or ChallengeMode.Boss or ChallengeMode.Endless or ChallengeMode.Precision)
+            ActionButton(dialog,ChallengeRun.Assisted ? L("Aid used","Đã dùng hỗ trợ") :
+                ChallengeRun.CanEquip ? L("Special bubble","Bóng đặc biệt") : L("Need a free slot and ready shot","Cần ô trống và sẵn sàng bắn"),
+                0,303,502,SpellOffer,false,88,enabled:ChallengeRun.CanEquip);
         ActionButton(dialog,L("Settings","Cài đặt"),0,188,509,Settings,glyph:"settings");
         ActionButton(dialog,ChallengeRun.Active ? L("Home","Trang chủ") : L("Save & Home","Lưu về trang chủ"),0,45,509,()=>{
             if (ChallengeRun.Expanded)
@@ -654,6 +695,7 @@ public sealed partial class VillageScreen : MonoBehaviour
                 Label(dialog,L("Discard this run?","Bỏ tiến trình lượt này?"),0,124,29);
                 ActionButton(dialog,L("Restart","Chơi lại"),0,-48,446,()=>{
                     settings.gameObject.SetActive(false);
+                    if (ChallengeRun.Mode==ChallengeMode.Endless) { StartMode(ChallengeMode.Endless); return; }
                     if (LevelData.mode==ModeGame.Vertical && game.Session.Phase==ShotPhase.Ready &&
                         !game.creatorBall.Moving && !Grid.waitForAnim && !mainscript.StopControl &&
                         !InitScript.Instance.BoostActivated && !ChallengeRun.Finished)

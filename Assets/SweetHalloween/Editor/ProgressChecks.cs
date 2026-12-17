@@ -203,6 +203,13 @@ public static class ProgressChecks
         Check(wallet.SpendRelief(rules) && wallet.coins==70,"debit once");
         wallet.coins=0;
         Check(!wallet.SpendRelief(rules),"insufficient balance");
+        Check(StoreLedger.VerifiedVideo(wallet,"other","evt",_=>true)==PaymentState.Failed,"video wrong owner");
+        Check(StoreLedger.VerifiedVideo(wallet,"guest","",_=>true)==PaymentState.Failed,"video missing ID");
+        Check(StoreLedger.VerifiedVideo(wallet,"guest","evt",_=>false)==PaymentState.Failed && wallet.tickets==0,"video rollback");
+        Check(StoreLedger.VerifiedVideo(wallet,"guest","evt",p=>{disk.Save(p);return true;})==PaymentState.Granted,"video ticket");
+        Check(StoreLedger.VerifiedVideo(wallet,"guest","evt",_=>throw new Exception("duplicate write"))==PaymentState.Granted &&
+            wallet.tickets==1,"video once");
+        Debug.Log("VIDEO_CHECKS offline verified callback contract only");
         Debug.Log("LEDGER_CHECKS local deferred cancel failure disk rollback grant restart duplicate account confirmation refund ticket cost");
     }
 

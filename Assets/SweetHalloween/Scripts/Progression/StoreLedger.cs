@@ -18,6 +18,14 @@ namespace GhostBubble
     public static class StoreLedger
     {
         public const string Coins="gb.coins.100", Ticket="gb.continue.1";
+        // The provider must verify completion before calling this method. A close,
+        // skip, impression or network retry is never an entitlement by itself.
+        public static PaymentState VerifiedVideo(Profile profile,string owner,string completionId,Func<Profile,bool> persist)
+        {
+            if (string.IsNullOrWhiteSpace(completionId)) return PaymentState.Failed;
+            return Apply(profile,owner,"reward-video:"+completionId,Ticket,PaymentState.Verified,persist);
+        }
+
         public static PaymentState Apply(Profile p,string owner,string token,string sku,PaymentState eventState,Func<Profile,bool> persist)
         {
             if (p==null || owner!=p.owner || string.IsNullOrWhiteSpace(token) ||

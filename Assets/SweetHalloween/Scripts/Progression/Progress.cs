@@ -106,16 +106,25 @@ namespace GhostBubble
             try
             {
                 if (ChallengeRun.Expanded) profile.pressureSession=null;
-                if (!ChallengeRun.Assisted || ChallengeRun.Survival) profile.modeAttempts++;
+                if (!ChallengeRun.Assisted || ChallengeRun.Survival || ChallengeRun.Pressure.spellAid) profile.modeAttempts++;
                 if (ChallengeRun.Assisted && ChallengeRun.Survival) profile.assistedRuns++;
                 if (rating>0) profile.modeWins++;
-                if (!ChallengeRun.Survival || !ChallengeRun.Assisted)
+                if (!ChallengeRun.Assisted || rules.Mode is not (ChallengeMode.Endless or ChallengeMode.Survival))
                     profile.FinishMode(rules.Mode,ChallengeRun.Wave,ChallengeRun.Assisted ? 0 : score,rating,config);
                 if (WriteProfile(true,true)) return true;
             }
             catch (Exception ex) { Debug.LogWarning("Mode record rejected: "+ex.Message); }
             profile = ProfileStore.Decode(snapshot,profile.owner);
             return false;
+        }
+
+        // Adapter boundary for a future verified reward provider. No ad SDK
+        // is loaded and no video button is offered without a provider.
+        internal static PaymentState CreditVerifiedVideo(string owner,string completionId)
+        {
+            Initialize();
+            if (Isolated || store==null || profile.pendingRelief!=0) return PaymentState.Failed;
+            return StoreLedger.VerifiedVideo(profile,owner,completionId,_=>WriteProfile(true,true));
         }
 
         public static int ContinueCost => config.continueCoins;
@@ -126,9 +135,10 @@ namespace GhostBubble
             return true;
         });
 
-        internal static bool SpendRelief()
+        // Call only from the settled challenge flow after validating eligibility.
+        internal static bool ReserveAid()
         {
-            if (!ChallengeRun.CanContinue || Isolated || store==null) return false;
+            if (!ChallengeRun.Active || ChallengeRun.Assisted || Isolated || store==null) return false;
             if (!profile.ReserveRelief(config)) return false;
             if (WriteProfile(true,true)) return true;
             profile.RecoverRelief();
@@ -303,6 +313,7 @@ namespace GhostBubble
                 save.reserve < 1 || save.reserve > 5 || save.cells?.Length != (creatorBall.rows + 1) * BoardEngine.Width ||
                 !float.IsFinite(save.rotation)) return false;
             var model = new BoardEngine(creatorBall.rows + 1);
+            if (save.mode==(int)ChallengeMode.Survival && save.pressure?.shifted==true) model.SetShifted(true);
             int centers = 0;
             for (int i = 0; i < model.Count; i++)
             {

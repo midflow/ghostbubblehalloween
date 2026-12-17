@@ -104,47 +104,99 @@ public sealed class BoardView
             mainscript.Instance.PopupScore(GameSession.PopScore(Stage.Removed-before),squares[0].transform.position);
     }
 
+    // Toggle the roof offset without moving the rail or shifting old columns.
+    internal void SetStagger(bool shifted)
+    {
+        if (Model.Shifted==shifted) return;
+        Model.SetShifted(shifted);
+        for (int i=0;i<squares.Count;i++)
+        {
+            var slot=squares[i].GetComponent<Grid>();
+            float offset=.33f-slot.offset;
+            var delta=Vector3.right*(offset-slot.offset);
+            slot.transform.localPosition+=delta;
+            if (i==0)
+                foreach (Transform child in slot.transform) child.localPosition-=delta;
+            slot.offset=offset;
+        }
+    }
+
     public bool Descend(GameplayPressure pressure,bool feed)
     {
-        var game = mainscript.Instance;
-        var pivot = game.Balls.parent;
+        var game=mainscript.Instance;
+        var pivot=game.Balls.parent;
         pressure.rows++;
-        pressure.drops++;
-        pivot.position += Vector3.down*.58f;
-        if (feed && pressure.drops==2)
+        if (!feed)
         {
-            for (int i=Model.Count-22;i<Model.Count;i++) if (views[i]) return false;
-            pivot.position += Vector3.up*1.16f;
-            pressure.drops=0;
-            for (int i=Model.Count-23;i>=0;i--)
-            {
-                if (!views[i]) continue;
-                int next=i+22;
-                int tile=Model[i];
-                Model.Remove(i);
-                if (!Model.Place(next,tile)) throw new InvalidOperationException("Pressure collision");
-                var view=views[i];
-                views[i]=null;
-                views[next]=view;
-                view.Cell=next;
-                view.isTarget=false;
-                view.transform.position=squares[next].transform.position;
-                squares[i].GetComponent<Grid>().Busy=null;
-                squares[next].GetComponent<Grid>().Busy=view.gameObject;
-                if (runes.TryGetValue(i,out var kind)) { runes.Remove(i); runes.Add(next,kind); }
-            }
-            for (int i=0;i<22;i++)
-            {
-                int row=pressure.rows-1-i/11;
-                int color=pressure.Color(row,i%11,ChallengeRules.Template(row,i%11));
-                var bubble=game.creatorBall.createBall(squares[i].transform.position,(BallColor)color,false,1).GetComponent<ball>();
-                Bind(i,bubble,color);
-            }
-            Mark(11+pressure.Wave%11,(BoardRune)(1+pressure.Wave%4));
-            game.GetColorsInGame();
+            pressure.drops++;
+            pivot.position+=Vector3.down*.58f;
+        }
+        else
+        {
+            // Previous versions lowered the pivot on the odd tick, leaving one
+            // unfilled row. Push Back does the inverse. Normalize once.
+            int lines=1+pressure.drops-(pressure.shifted ? 1 : 0);
+            int shift=lines*BoardEngine.Width;
+            for (int i=Model.Count-shift;i<Model.Count;i++) if (views[i]) return false;
+            pressure.drops=pressure.rows%2;
+            pressure.shifted=pressure.drops==1;
+            SetStagger(pressure.shifted);
+            pivot.position+=Vector3.up*((lines-1)*.58f);
+            if (shift>0) InsertRoof(pressure,shift);
         }
         Physics2D.SyncTransforms();
         return !Danger;
+    }
+
+    void InsertRoof(GameplayPressure pressure,int shift)
+    {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        int moved=Occupied;
+#endif
+        for (int i=Model.Count-shift-1;i>=0;i--)
+        {
+            var view=views[i];
+            if (!view) continue;
+            int next=i+shift;
+            int tile=Model[i];
+            Model.Remove(i);
+            if (!Model.Place(next,tile)) throw new InvalidOperationException("Pressure collision");
+            views[i]=null;
+            views[next]=view;
+            view.Cell=next;
+            var destination=squares[next].transform.position;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            var expected=view.transform.position+Vector3.down*(.58f*(shift/BoardEngine.Width));
+            if (((Vector2)(destination-expected)).sqrMagnitude>.00001f ||
+                (int)view.GetComponent<ColorBallScript>().mainColor!=tile ||
+                view.GetComponent<SpriteRenderer>().sprite!=VillageArt.Bubble((BallColor)tile))
+                throw new InvalidOperationException($"Survival movement mismatch {i} -> {next}");
+#endif
+            view.transform.position=destination;
+            squares[i].GetComponent<Grid>().Busy=null;
+            squares[next].GetComponent<Grid>().Busy=view.gameObject;
+            if (runes.TryGetValue(i,out var kind)) { runes.Remove(i); runes.Add(next,kind); }
+        }
+        var game=mainscript.Instance;
+        for (int i=0;i<shift;i++)
+        {
+            int row=pressure.rows-1-i/BoardEngine.Width;
+            int color=pressure.Color(row,i%11,ChallengeRules.Template(row,i%11));
+            var bubble=game.creatorBall.createBall(squares[i].transform.position,(BallColor)color,false,1).GetComponent<ball>();
+            Bind(i,bubble,color);
+        }
+        // Mark the first row of each pair as it enters, never a surviving bubble.
+        if (pressure.shifted || shift==22)
+        {
+            int wave=pressure.rows/2+(pressure.shifted ? 2 : 1);
+            Mark(shift-11+wave%11,(BoardRune)(1+wave%4));
+        }
+        game.GetColorsInGame();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        Model.Detached(false,group);
+        if (group.Count!=0 || Occupied!=moved+shift) throw new InvalidOperationException("Detached Survival feed");
+        Debug.Log($"GB_ROOF moved={moved} added={shift} shifted={pressure.shifted} detached={group.Count}");
+#endif
     }
 
     public readonly BoardEngine Model;

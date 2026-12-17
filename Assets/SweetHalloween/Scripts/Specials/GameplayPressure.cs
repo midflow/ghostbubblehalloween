@@ -3,13 +3,13 @@ using System;
 public enum BoardRune { None, Clock, Bomb, Line, Prism, Chain, Curse }
 
 // 20 Hz active-play clock. Motion waits for the accepted shot to settle.
-// A two-row feed preserves odd-row adjacency and leaves existing bodies in world space.
+// Shifted is persisted separately so pre-migration half drops keep their geometry.
 [Serializable]
 public sealed class GameplayPressure
 {
     public const int Hz = 20;
     public int tick, deadline, rows, pending, tier, seed, nextDrop, drops, frozen, extension, misses;
-    public bool assisted, hammer;
+    public bool assisted, hammer, shifted, spellAid;
     public bool UseSurvivalAid(int choice,int shots)
     {
         if (nextDrop==0 || assisted || shots<3 || pending!=0 || choice<0 || choice>2) return false;

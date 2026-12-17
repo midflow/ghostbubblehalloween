@@ -1,4 +1,7 @@
 # Changelog
+## Roof continuity and Wave Run
+Feed Survival from the roof one row at a time and keep surviving sprites on their cells. Add one Wave streak bonus, optional spell selection and Wave Continue. Compress seven legacy Android textures.
+
 ## Android gameplay and mode selection
 Group mode choices and restore shortcuts. Isolate live pressure from the save, show freeze time, count coincident drops within the pair and guard recovery time. Reuse settled challenge grids and omit unused cell colliders. Added paired frame and Survival trace checks. Xiaomi 14T focused restart probes had no gaps above 50 ms. Memory budget remains unmet.
 

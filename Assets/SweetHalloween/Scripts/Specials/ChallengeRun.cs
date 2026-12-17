@@ -7,6 +7,9 @@ public static class ChallengeRun
 {
     static ChallengeRules rules;
     static int carriedScore;
+    static bool waveAssisted;
+    public static int Streak => rules?.Streak ?? 0;
+    public static int BonusTurn { get; private set; }
     public static ModeTactics Tactics { get; private set; }
     public static int NextWall => Tactics?.Wall(mainscript.Instance.Session.Sequence+1) ?? 0;
     public static GameplayPressure Pressure { get; private set; }
@@ -32,6 +35,7 @@ public static class ChallengeRun
             board.InstallTactics(Tactics);
         }
         Lanterns=0;
+        BonusTurn=0;
         Pressure = Resume?.pressure == null ? new GameplayPressure(rules.Seconds, Survival, LevelData.AttemptSeed)
             : JsonUtility.FromJson<GameplayPressure>(JsonUtility.ToJson(Resume.pressure));
         if (Mode==ChallengeMode.Endless) board.InstallTreat(LevelData.AttemptSeed,Wave);
@@ -68,6 +72,12 @@ public static class ChallengeRun
         var board = game.creatorBall.Board;
         if (settled)
         {
+            if (rules.ChargeWave(board.Damaged))
+            {
+                BonusTurn=game.Session.Sequence;
+                LevelData.LimitAmount++;
+                game.Session.Rescue();
+            }
             if (Survival)
             {
                 bool surge=Pressure.SurvivalShot(board.Fallen);
@@ -102,13 +112,34 @@ public static class ChallengeRun
     public static bool Enraged => rules.Enraged;
     public static int Level => rules.Level;
     public static int TotalScore => carriedScore + mainscript.Score;
-    public static bool Assisted => Pressure?.assisted==true;
+    public static bool Assisted => waveAssisted || Pressure?.assisted==true || Pressure?.spellAid==true;
+    public static bool CanEquip => Mode is ChallengeMode.Rescue or ChallengeMode.Boss or ChallengeMode.Endless or ChallengeMode.Precision &&
+        !Finished && !Assisted && Pressure!=null && mainscript.Instance &&
+        GamePlay.Instance.GameStatus==GameState.Pause && mainscript.Instance.Session.Phase==ShotPhase.Ready &&
+        !Grid.waitForAnim && !mainscript.Instance.creatorBall.Moving && !mainscript.Instance.Specials.Pending &&
+        (mainscript.Instance.Specials[0]==SpecialKind.None || mainscript.Instance.Specials[1]==SpecialKind.None);
+
+    public static bool Equip(SpecialKind kind)
+    {
+        if (!CanEquip) return false;
+        var pouch=mainscript.Instance.Specials;
+        int previous=pouch.Save();
+        if (!pouch.Grant(kind)) return false;
+        if (!GhostBubble.Progress.ReserveAid())
+        {
+            pouch.Restore(previous);
+            return false;
+        }
+        Pressure.spellAid=true;
+        GhostBubble.Progress.ConfirmRelief();
+        return true;
+    }
     public static bool CanContinue => Finished && !Won && !RecordFailed && !Assisted && Pressure!=null &&
-        Mode is not (ChallengeMode.Endless or ChallengeMode.Survival or ChallengeMode.Precision) &&
+        Mode is not (ChallengeMode.Survival or ChallengeMode.Precision) &&
         Failure is "shots" or "time" or "fuse" && (Failure!="fuse" || LevelData.LimitAmount>0);
     public static bool Continue()
     {
-        if (!CanContinue || !GhostBubble.Progress.SpendRelief()) return false;
+        if (!CanContinue || !GhostBubble.Progress.ReserveAid()) return false;
         if (Failure=="fuse") Tactics.Refill();
         else if (Failure=="time") Pressure.deadline+=10*GameplayPressure.Hz;
         else LevelData.LimitAmount+=3;
@@ -136,6 +167,7 @@ public static class ChallengeRun
         Resume = null;
         Failure = null;
         carriedScore = 0;
+        waveAssisted=false;
         Finished = Won = RecordFailed = false;
         PreviousCleared = PreviousTarget = Rating = Award = 0;
         SceneManager.sceneLoaded -= SceneChanged;
@@ -181,7 +213,8 @@ public static class ChallengeRun
     {
         GamePlay.Instance.GameStatus = GameState.WaitForPopup;
         if (Finished) return;
-        Rating = Assisted ? (won ? 1 : 0) : rules.Medal(mainscript.Instance.Session.Sequence,won);
+        if (Mode==ChallengeMode.Endless) waveAssisted=Assisted;
+        Rating = Assisted ? (won && Mode!=ChallengeMode.Endless ? 1 : 0) : rules.Medal(mainscript.Instance.Session.Sequence,won);
         if (!Application.isBatchMode)
         {
             int coins = GhostBubble.Progress.Current.coins;

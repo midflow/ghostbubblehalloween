@@ -50,6 +50,7 @@ public class creatorBall : MonoBehaviour
         openingStars.Clear();
         restoredShots.Clear();
         openingShotIndex=0;
+        Board.SetStagger(false);
         foreach (var cell in squares) cell.GetComponent<Grid>().Busy=null;
         game.Balls.parent.position=boardOrigin+Vector3.up*game.BoardLayoutOffset;
     }
@@ -148,6 +149,7 @@ public class creatorBall : MonoBehaviour
     void Restore(GhostBubble.Checkpoint saved)
     {
         var game = mainscript.Instance;
+        if (ChallengeRun.Survival && saved.pressure.shifted) Board.SetStagger(true);
         Board.Stage.Covers.Clear();
         foreach (int cell in Board.Stage.Portals.Keys.ToArray())
             if (CoverRules.Kind(saved.cells[cell]) != CoverKind.Portal)

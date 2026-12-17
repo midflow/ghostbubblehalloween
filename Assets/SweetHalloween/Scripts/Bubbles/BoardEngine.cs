@@ -8,7 +8,16 @@ public sealed class BoardEngine
     public const int Center = 7;
     public const int Stone = 20;
     readonly int[] tiles;
-    readonly int[][] neighbors;
+    int[][] neighbors;
+    readonly int[][] standard;
+    int[][] reversed;
+    public bool Shifted => neighbors != standard;
+
+    // Inserting one row changes which rows face right. Keep column IDs fixed.
+    public void SetShifted(bool value)
+    {
+        neighbors=value ? (reversed ??= BuildNeighbors(true)) : standard;
+    }
     readonly bool[] visited;
     readonly Queue<int> pending = new();
     public int Count => tiles.Length;
@@ -20,10 +29,16 @@ public sealed class BoardEngine
         if (rows < 1) throw new ArgumentOutOfRangeException(nameof(rows));
         tiles = new int[checked(rows * Width)];
         visited = new bool[Count];
-        neighbors = new int[Count][];
+        neighbors = standard = BuildNeighbors(false);
+    }
+
+    int[][] BuildNeighbors(bool shifted)
+    {
+        int rows=Count/Width;
+        var result = new int[Count][];
         for (int i = 0; i < Count; i++)
         {
-            int r = i / Width, c = i % Width, shift = 2 * (r & 1) - 1;
+            int r = i / Width, c = i % Width, shift = 2 * ((r + (shifted ? 1 : 0)) & 1) - 1;
             var adjacent = new List<int>(6);
             void Add(int row, int col)
             {
@@ -35,8 +50,9 @@ public sealed class BoardEngine
             Add(r - 1, c + shift);
             Add(r + 1, c);
             Add(r + 1, c + shift);
-            neighbors[i] = adjacent.ToArray();
+            result[i] = adjacent.ToArray();
         }
+        return result;
     }
 
     public bool Place(int cell, int tile)

@@ -24,6 +24,17 @@ public sealed class ChallengeRules
         if (boards.Count!=145) throw new FormatException("Incomplete challenge catalogue");
         return boards;
     }
+    public int Streak { get; private set; }
+    public bool EarnedShot { get; private set; }
+    public bool ChargeWave(bool damage)
+    {
+        if (Mode!=ChallengeMode.Endless || EarnedShot) return false;
+        Streak=damage ? Streak+1 : 0;
+        if (Streak<3) return false;
+        EarnedShot=true;
+        return true;
+    }
+
     public readonly string Cells;
     public readonly int Seconds;
     // A lantern is lit by a damaging turn, never by stalling or a large single cascade.
