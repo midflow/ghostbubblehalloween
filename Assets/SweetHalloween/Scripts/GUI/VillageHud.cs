@@ -227,12 +227,15 @@ public sealed partial class VillageScreen
     LineRenderer leftRail,rightRail;
     Collider2D leftWall,rightWall;
 
-    LineRenderer Rail(string name, out Collider2D wall)
+    // A vertical restart replaces the HUD page but keeps the game transform.
+    public static LineRenderer EnsureRail(Transform owner, Transform balls, string wallName)
     {
-        wall=GameObject.Find(name).GetComponent<Collider2D>();
-        var line=new GameObject(name+" amber edge").AddComponent<LineRenderer>();
-        line.transform.SetParent(game.transform,false);
-        line.sharedMaterial=game.Balls.GetComponentInChildren<SpriteRenderer>().sharedMaterial;
+        string id=wallName+" amber edge";
+        var existing=owner.Find(id);
+        if (existing && existing.TryGetComponent<LineRenderer>(out var cached)) return cached;
+        var line=new GameObject(id).AddComponent<LineRenderer>();
+        line.transform.SetParent(owner,false);
+        line.sharedMaterial=balls.GetComponentInChildren<SpriteRenderer>().sharedMaterial;
         line.sortingOrder=280;
         line.positionCount=2;
         line.widthMultiplier=.035f;
@@ -243,8 +246,10 @@ public sealed partial class VillageScreen
 
     void ShowIntro()
     {
-        leftRail=Rail("LeftBorder",out leftWall);
-        rightRail=Rail("RightBorder",out rightWall);
+        if (!leftWall) leftWall=GameObject.Find("LeftBorder").GetComponent<Collider2D>();
+        if (!rightWall) rightWall=GameObject.Find("RightBorder").GetComponent<Collider2D>();
+        leftRail=EnsureRail(game.transform,game.Balls,"LeftBorder");
+        rightRail=EnsureRail(game.transform,game.Balls,"RightBorder");
         instruction=Node(page,"Opening tip",0,-185,730,158);
         instruction.gameObject.AddComponent<CanvasGroup>().blocksRaycasts=false;
         Face("Capsule",instruction,0,0,735,175).raycastTarget=false;

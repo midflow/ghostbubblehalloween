@@ -42,6 +42,17 @@ class AndroidPlay(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 soak.state(invalid)
 
+    def test_unity_memory_trend(self):
+        row = 'GB_PERF scene=game render=720x1601 allocated={} reserved=4194304 managed=100 texture=33'
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            review.unity_memory(['GB_PERF scene=menu', row.format(1048576), row.format(2097152),
+                                 'SHOT level=62', row.format(1572864)])
+        self.assertIn('first=1.00 last=1.50 delta=+0.50 increases=1/2', output.getvalue())
+        self.assertIn('Unity reserved MiB samples=3 first=4.00 last=4.00', output.getvalue())
+        with self.assertRaises(RuntimeError):
+            review.unity_memory([row.format('unknown')])
+
     def test_continuous_capture(self):
         with tempfile.TemporaryDirectory() as root:
             folder=Path(root)

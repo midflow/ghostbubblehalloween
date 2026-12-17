@@ -1,4 +1,7 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
+## GB-FINAL-05
+Xiaomi retest of efe8c7c stopped after 16 complete windows when the game left foreground. Guest files unchanged. Unity allocated memory rose 8.19 MiB while graphics stayed within 0.5 MiB. Fixed redundant wall guide creation and verified two guides after 40 Editor reinitializations. Android verification pending.
+
 ## GB-FINAL-04
 **efe8c7c • BLOCKED.** [Physical and emulator evidence](QA_STATUS.md). Xiaomi capture interrupted after seven complete windows. 29/29 PSS samples exceeded budget. Reconnect USB for a new continuous 20-minute run and physical sample-ad measurements. GBQA verified ad sequencing and offline fallback. Private Play inputs still required for the [sandbox checks](RELEASE_CHECKLIST.md). No release, checkout or automatic Games sign-in.
 

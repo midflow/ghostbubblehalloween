@@ -1,4 +1,7 @@
 # Changelog
+## GB-FINAL-05
+Reuse the two wall guides across vertical restarts. Separate Unity allocation trends from Android PSS in the endurance review.
+
 ## GB-FINAL-04
 Diagnose foreground loss on interrupted frame captures. Support isolated GBQA memory sampling and retain separate physical and emulator results.
 Check tester-region catalog exports against ledger and Unity IAP definitions. Sample foreground Guest memory and verify the ad release order.

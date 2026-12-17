@@ -30,6 +30,26 @@ def check_turns(lines):
     return len(shots)
 
 
+def unity_memory(lines):
+    """Unity counters are bytes, independent of Android PSS and swap."""
+    samples = []
+    for line in lines:
+        if not line.startswith('GB_PERF scene=game '):
+            continue
+        match = re.fullmatch(r'GB_PERF scene=game render=\d+x\d+ allocated=(\d+) '
+                             r'reserved=(\d+) managed=(\d+) texture=(\d+)', line)
+        require(match, 'malformed Unity memory sample')
+        samples.append(tuple(map(int, match.groups())))
+    if len(samples) < 2:
+        print('Unity memory trend unavailable')
+        return
+    for key, values in zip(('allocated', 'reserved', 'managed', 'texture'), zip(*samples)):
+        mib = [value / 1048576 for value in values]
+        rises = sum(a < b for a, b in zip(values, values[1:]))
+        print(f'Unity {key} MiB samples={len(values)} first={mib[0]:.2f} last={mib[-1]:.2f} '
+              f'delta={mib[-1]-mib[0]:+.2f} increases={rises}/{len(values)-1}')
+
+
 def memory(folder):
     samples=sorted(folder.glob('pss-*.txt'))
     labels=[int(p.stem[4:]) for p in samples]
@@ -81,6 +101,7 @@ def review(folder,width=None):
     print(summarize(stamps))
     print(f'minute FPS range {min(fps):.2f} to {max(fps):.2f}')
     memory(folder)
+    unity_memory(s for _,s in timeline)
 
 
 if __name__=='__main__':
