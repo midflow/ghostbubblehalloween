@@ -1,4 +1,7 @@
 # Changelog
+## Android graphics and run recovery
+Add optional 720 and 900 render widths on restart. Store Wave Run separately, accept earned final shots and protect clean Survival refills. Replace per-cell neighbor arrays with packed ranges.
+
 ## Roof continuity and Wave Run
 Feed Survival from the roof one row at a time and keep surviving sprites on their cells. Add one Wave streak bonus, optional spell selection and Wave Continue. Compress seven legacy Android textures. Verified roof movement and ammo on two Android targets. Added cold-debit and Wave touch tests plus per-category memory reporting. Xiaomi six-Restart retest matched 21 shots at 60.19 FPS in the measured window. PSS median 341.42 MiB missed the target.
 

@@ -35,6 +35,15 @@ public sealed class ChallengeRules
         return true;
     }
 
+    public void RestoreWave(int streak)
+    {
+        if (Mode!=ChallengeMode.Endless || streak is <0 or >3)
+            throw new ArgumentOutOfRangeException(nameof(streak));
+        Streak=streak;
+        EarnedShot=streak==3;
+        Goal.Progress=Stage.Removed;
+    }
+
     public readonly string Cells;
     public readonly int Seconds;
     // A lantern is lit by a damaging turn, never by stalling or a large single cascade.
@@ -85,7 +94,7 @@ public sealed class ChallengeRules
     public int Medal(int used,bool won)
     {
         if (Mode==ChallengeMode.Survival || (!won && used==0)) return 0;
-        if (used < 1 || used > Shots) throw new ArgumentOutOfRangeException(nameof(used));
+        if (used < 1 || used > Shots + (EarnedShot ? 1 : 0)) throw new ArgumentOutOfRangeException(nameof(used));
         if (!won || Mode==ChallengeMode.Endless) return 0;
         return used<=Par ? 3 : used<=Par+2 ? 2 : 1;
     }

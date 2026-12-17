@@ -34,6 +34,13 @@ public static class SpecialChecks
         Check(!waveRule.ChargeWave(true) && !waveRule.ChargeWave(false) && waveRule.Streak==0,"broken streak");
         Check(!waveRule.ChargeWave(true) && !waveRule.ChargeWave(true) && waveRule.ChargeWave(true) &&
             !waveRule.ChargeWave(true),"single streak reward");
+        Check(waveRule.Medal(waveRule.Shots+1,true)==0 && waveRule.Medal(waveRule.Shots+1,false)==0,
+            "last earned shot must settle on win and loss");
+        var unearned = new ChallengeRules(ChallengeMode.Endless,1);
+        bool rejected=false;
+        try { unearned.Medal(unearned.Shots+1,false); }
+        catch (ArgumentOutOfRangeException) { rejected=true; }
+        Check(rejected,"unearned bonus");
         Debug.Log("ROOF_CHECKS alternating adjacency, detached diagonal and Wave streak passed");
         for (int wave=1;wave<=60;wave++)
             Check(new ChallengeRules(ChallengeMode.Endless,wave).LanternTarget==Math.Min(6,4+(wave-1)/8),"wave lantern curve");
@@ -262,6 +269,13 @@ public static class SpecialChecks
             Check(tool.UseSurvivalAid(choice,3) && tool.assisted && !tool.UseSurvivalAid(choice,4),"one tool per run");
             Check(choice==0 ? tool.nextDrop==280 : choice==1 ? tool.rows==0 && tool.drops==0 : tool.hammer,"tool effect");
             Check(JsonUtility.FromJson<GameplayPressure>(JsonUtility.ToJson(tool)).assisted,"unranked resume");
+        }
+        foreach (int parity in new[]{0,1})
+        {
+            var clean=new GameplayPressure(0,true,42){rows=parity,drops=parity,misses=1};
+            clean.Advance(8.95);
+            Check(!clean.SurvivalShot(0,true) && clean.misses==0 && clean.pending==2-parity &&
+                clean.UntilDrop==2 && clean.ClearedLast,"sweep refunds dry counter and protects refill");
         }
         var flood=new GameplayPressure(0,true,42);
         Check(!flood.SurvivalShot(0) && flood.misses==1,"warn on dry shot");

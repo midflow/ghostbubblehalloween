@@ -106,6 +106,7 @@ namespace GhostBubble
             try
             {
                 if (ChallengeRun.Expanded) profile.pressureSession=null;
+                if (rules.Mode==ChallengeMode.Endless) profile.waveSession=null;
                 if (!ChallengeRun.Assisted || ChallengeRun.Survival || ChallengeRun.Pressure.spellAid) profile.modeAttempts++;
                 if (ChallengeRun.Assisted && ChallengeRun.Survival) profile.assistedRuns++;
                 if (rating>0) profile.modeWins++;
@@ -149,6 +150,14 @@ namespace GhostBubble
         {
             if (profile.pendingRelief==0) return;
             profile.pendingRelief=0;
+            // Never publish a pre-aid Wave save with an already debited balance.
+            if (ChallengeRun.Mode==ChallengeMode.Endless)
+            {
+                profile.waveSession=null;
+                Capture(true, true);
+                if (profile.waveSession!=null) return;
+                lastSequence=-1;
+            }
             // A failed acknowledgement leaves the durable reservation refundable.
             // The next successful save in this session also confirms delivery.
             WriteProfile(true,true);
@@ -285,6 +294,38 @@ namespace GhostBubble
             Save();
         }
 
+        public static Checkpoint RunSave => ChallengeRun.Mode==ChallengeMode.Endless ?
+            Current.waveSession : Current.pressureSession;
+
+        public static bool ValidWave(Checkpoint save)
+        {
+            if (save==null || save.mode!=(int)ChallengeMode.Endless || save.stageId<1 ||
+                save.stageId==int.MaxValue || save.pressure?.runes==null || !ValidCheckpoint(save)) return false;
+            var p=save.pressure;
+            var rules=new ChallengeRules(ChallengeMode.Endless,save.stageId);
+            int budget=rules.Shots+(save.streak==3 ? 1 : 0)+(p.assisted ? 3 : 0);
+            return save.level==rules.Level && p.seed==save.seed && p.rows==0 && p.pending==0 &&
+                p.nextDrop==0 && p.deadline==0 && !p.shifted && !p.hammer &&
+                (!p.assisted || save.sequence>=rules.Shots) && !(p.assisted && p.spellAid) && !(save.previousAid && (p.assisted || p.spellAid)) &&
+                save.carriedScore>=0 && save.carriedScore<=int.MaxValue-save.score &&
+                save.streak is >=0 and <=3 && save.lanterns>=save.streak &&
+                save.lanterns<=Math.Min(save.sequence,rules.LanternTarget) &&
+                (save.lanterns<rules.LanternTarget || save.stage[0]<rules.Goal.Amount) &&
+                save.shots==budget-save.sequence && p.runes.Length<=1 && ValidRunes(save);
+        }
+
+        static bool ValidRunes(Checkpoint save)
+        {
+            var seen=new System.Collections.Generic.HashSet<int>();
+            foreach (int value in save.pressure.runes)
+            {
+                int cell=value/10;
+                if (value<=0 || cell>=save.cells.Length || value%10 is <1 or >4 ||
+                    save.cells[cell]==0 || !seen.Add(cell)) return false;
+            }
+            return true;
+        }
+
         public static bool ValidPressure(Checkpoint save)
         {
             if (save==null || save.mode<5 || save.mode>7 || save.pressure?.runes==null) return false;
@@ -298,7 +339,7 @@ namespace GhostBubble
                 !p.Expired && save.shots<=rules.Shots+(p.assisted ? 3 : 0) && (mode!=ChallengeMode.Survival ||
                     p.nextDrop>p.tick && p.misses is 0 or 1 && p.drops==p.rows%2 && p.tier is >=0 and <=12 &&
                     p.fraction>=-1e-6 && p.fraction<1 && p.frozen is >=0 and <=80) &&
-                Array.TrueForAll(p.runes,v=>v>0 && v/10<save.cells.Length && v%10 is >=1 and <=4 && save.cells[v/10]!=0);
+                ValidRunes(save);
         }
 
         public static bool ValidCheckpoint(Checkpoint save)
@@ -363,14 +404,14 @@ namespace GhostBubble
         }
 
         // Snapshot only stable shot boundaries. Never resume a half-applied purchase or a flight.
-        public static void Capture(bool force = false)
+        public static void Capture(bool force = false, bool protect = false)
         {
             // Batch scene tests may explicitly capture in RAM, never touch the personal slots.
-            bool pressure = ChallengeRun.Expanded;
+            bool pressure = ChallengeRun.SavesRun;
             if (ChallengeRun.Active && (!pressure || ChallengeRun.Finished) || !initialized || (Isolated ? !force : store == null)) return;
             var game = mainscript.Instance;
             if (!force && game != null && lastSequence == game.Session.Sequence &&
-                (!pressure || profile.pressureSession?.pressure?.rows==ChallengeRun.Pressure?.rows)) return;
+                (!pressure || ChallengeRun.Mode==ChallengeMode.Endless || profile.pressureSession?.pressure?.rows==ChallengeRun.Pressure?.rows)) return;
             if (game == null || GamePlay.Instance == null || game.Session.Phase != ShotPhase.Ready ||
                 (GamePlay.Instance.GameStatus != GameState.Playing && GamePlay.Instance.GameStatus != GameState.Pause) ||
                 game.creatorBall == null || game.creatorBall.Board == null || game.creatorBall.Moving ||
@@ -408,6 +449,19 @@ namespace GhostBubble
                 snapshot.stageId = ChallengeRun.StageId;
                 snapshot.pressure = JsonUtility.FromJson<GameplayPressure>(JsonUtility.ToJson(ChallengeRun.Pressure));
                 snapshot.pressure.runes = game.creatorBall.Board.SaveRunes();
+                if (ChallengeRun.Mode==ChallengeMode.Endless)
+                {
+                    snapshot.lanterns=ChallengeRun.Lanterns;
+                    snapshot.streak=ChallengeRun.Streak;
+                    snapshot.carriedScore=ChallengeRun.CarriedScore;
+                    snapshot.previousAid=ChallengeRun.PreviousAid;
+                    if (!ValidWave(snapshot)) return;
+                    var oldWave=profile.waveSession;
+                    profile.waveSession=snapshot;
+                    if (WriteProfile(true,protect)) lastSequence=game.Session.Sequence;
+                    else profile.waveSession=oldWave;
+                    return;
+                }
                 var previous=profile.pressureSession;
                 profile.pressureSession = snapshot;
                 if (WriteProfile(true)) lastSequence=game.Session.Sequence;

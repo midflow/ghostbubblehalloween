@@ -39,7 +39,7 @@ first=log
 capture('saved')
 tap(662,61,1.2)
 tap(360,600,5)
-wait('label=Trang chủ paused=True' if 'vi=True' in log else 'label=Home paused=True')
+wait('label=Lưu về trang chủ paused=True' if 'vi=True' in log else 'label=Save & Home paused=True')
 pid=launch()
 capture('menu')
 tap(360,370,1.5)

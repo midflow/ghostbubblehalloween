@@ -25,6 +25,8 @@ namespace GhostBubble
         public int[] stage;
         public int effects, combo, starVersion, layoutVersion;
         public int mode, stageId;
+        public int lanterns, streak, carriedScore;
+        public bool previousAid;
         public GameplayPressure pressure;
     }
 
@@ -73,7 +75,7 @@ namespace GhostBubble
         // Fixed offsets prevent newly added modes from shifting saved IDs.
         public int[] modeScores = new int[115], modeStars = new int[115], modeOpen = new[] {1,1,1,1,1};
         public int endlessWave, endlessScore, survivalWave, survivalScore;
-        public Checkpoint pressureSession;
+        public Checkpoint pressureSession, waveSession;
         public static int ModeKey(ChallengeMode mode) => (int)mode-(mode>=ChallengeMode.TimeAttack ? 2 : 1);
 
         public static int Slot(ChallengeMode mode,int stage)

@@ -68,8 +68,19 @@ public sealed class GameplayPressure
 
     // A match alone does not cut a support. Two dry shots add a full hex pair.
     // Queue behind timed descent so a half-fed board keeps its row parity.
-    public bool SurvivalShot(int fallen)
+    public bool ClearedLast { get; private set; }
+    public bool SurvivalShot(int fallen, bool cleared = false)
     {
+        ClearedLast = cleared;
+        // A clean sweep is a success even if every bubble popped directly.
+        // Rebuild to the next complete pair, without also charging a dry hit.
+        if (cleared)
+        {
+            misses = 0;
+            pending = Math.Max(pending, 2 - drops);
+            ScheduleFlood();
+            return false;
+        }
         if (fallen>0) { misses=0; return false; }
         if (++misses<2) return false;
         misses=0;

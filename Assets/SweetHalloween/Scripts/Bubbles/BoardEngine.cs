@@ -8,9 +8,9 @@ public sealed class BoardEngine
     public const int Center = 7;
     public const int Stone = 20;
     readonly int[] tiles;
-    int[][] neighbors;
-    readonly int[][] standard;
-    int[][] reversed;
+    Adjacency neighbors;
+    readonly Adjacency standard;
+    Adjacency reversed;
     public bool Shifted => neighbors != standard;
 
     // Inserting one row changes which rows face right. Keep column IDs fixed.
@@ -22,7 +22,7 @@ public sealed class BoardEngine
     readonly Queue<int> pending = new();
     public int Count => tiles.Length;
     public int this[int cell] => tiles[cell];
-    public IReadOnlyList<int> Neighbors(int cell) => neighbors[cell];
+    public ArraySegment<int> Neighbors(int cell) => neighbors.At(cell);
 
     public BoardEngine(int rows)
     {
@@ -32,17 +32,31 @@ public sealed class BoardEngine
         neighbors = standard = BuildNeighbors(false);
     }
 
-    int[][] BuildNeighbors(bool shifted)
+    // Fixed six-slot ranges avoid a List, backing array and copy per cell.
+    // Keep order stable for the solver, tie-breaking and chain reactions.
+    sealed class Adjacency
+    {
+        readonly int[] cells;
+        readonly byte[] lengths;
+        public Adjacency(int count)
+        {
+            cells = new int[checked(count * 6)];
+            lengths = new byte[count];
+        }
+        public void Add(int cell, int next) => cells[cell * 6 + lengths[cell]++] = next;
+        public ArraySegment<int> At(int cell) => new(cells, cell * 6, lengths[cell]);
+    }
+
+    Adjacency BuildNeighbors(bool shifted)
     {
         int rows=Count/Width;
-        var result = new int[Count][];
+        var result = new Adjacency(Count);
         for (int i = 0; i < Count; i++)
         {
             int r = i / Width, c = i % Width, shift = 2 * ((r + (shifted ? 1 : 0)) & 1) - 1;
-            var adjacent = new List<int>(6);
             void Add(int row, int col)
             {
-                if ((uint)row < rows && (uint)col < Width) adjacent.Add(row * Width + col);
+                if ((uint)row < rows && (uint)col < Width) result.Add(i, row * Width + col);
             }
             Add(r, c - 1);
             Add(r, c + 1);
@@ -50,7 +64,6 @@ public sealed class BoardEngine
             Add(r - 1, c + shift);
             Add(r + 1, c);
             Add(r + 1, c + shift);
-            result[i] = adjacent.ToArray();
         }
         return result;
     }
@@ -79,7 +92,7 @@ public sealed class BoardEngine
         {
             int cell = pending.Dequeue();
             group?.Add(cell);
-            foreach (int next in neighbors[cell])
+            foreach (int next in Neighbors(cell))
                 if (!visited[next] && tiles[next] != 0 && (color == 0 || tiles[next] == color))
                     Visit(next);
         }

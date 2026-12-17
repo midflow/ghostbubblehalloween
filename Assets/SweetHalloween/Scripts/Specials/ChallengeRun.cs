@@ -15,6 +15,9 @@ public static class ChallengeRun
     public static GameplayPressure Pressure { get; private set; }
     public static GhostBubble.Checkpoint Resume { get; private set; }
     public static bool Expanded => Mode is ChallengeMode.Survival or ChallengeMode.TimeAttack or ChallengeMode.ClearAll;
+    public static bool SavesRun => Expanded || Mode==ChallengeMode.Endless;
+    public static int CarriedScore => carriedScore;
+    public static bool PreviousAid => waveAssisted;
     public static bool Survival => Mode==ChallengeMode.Survival;
     public static bool Timed => Mode==ChallengeMode.TimeAttack;
     public static string Failure { get; private set; }
@@ -38,7 +41,17 @@ public static class ChallengeRun
         BonusTurn=0;
         Pressure = Resume?.pressure == null ? new GameplayPressure(rules.Seconds, Survival, LevelData.AttemptSeed)
             : JsonUtility.FromJson<GameplayPressure>(JsonUtility.ToJson(Resume.pressure));
-        if (Mode==ChallengeMode.Endless) board.InstallTreat(LevelData.AttemptSeed,Wave);
+        if (Mode==ChallengeMode.Endless)
+        {
+            if (Resume==null) board.InstallTreat(LevelData.AttemptSeed,Wave);
+            else
+            {
+                Lanterns=Resume.lanterns;
+                rules.RestoreWave(Resume.streak);
+                carriedScore=Resume.carriedScore;
+                waveAssisted=Resume.previousAid;
+            }
+        }
         if (Resume==null) board.InstallRunes(rules.Runes);
         else board.RestoreRunes(Pressure.runes);
     }
@@ -80,13 +93,12 @@ public static class ChallengeRun
             }
             if (Survival)
             {
-                bool surge=Pressure.SurvivalShot(board.Fallen);
+                bool surge=Pressure.SurvivalShot(board.Fallen, board.Occupied==0);
                 if (surge) Pressure.ScheduleFlood();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                 Debug.Log($"GB_SURGE seq={game.Session.Sequence} fallen={board.Fallen} dry={Pressure.misses} feed={surge} occupied={board.Occupied}");
 #endif
                 LevelData.LimitAmount = rules.Shots;
-                if (board.Occupied==0) Pressure.pending = Math.Max(Pressure.pending,2-Pressure.drops);
             }
             else Pressure.Settle(board.Matched==0 && board.Fallen==0 && game.Specials.LastFirst==SpecialKind.None,DropEvery);
         }
@@ -188,14 +200,18 @@ public static class ChallengeRun
 
     public static void Begin(ChallengeMode mode, int stage = 1, GhostBubble.Checkpoint resume = null)
     {
-        if (stage < 1 || stage > ChallengeRules.Count(mode))
+        if (resume!=null && mode==ChallengeMode.Endless &&
+            (!GhostBubble.Progress.ValidWave(resume) || resume.stageId!=stage))
+            throw new ArgumentException("Invalid Wave Run checkpoint");
+        bool resumingWave=mode==ChallengeMode.Endless && resume!=null;
+        if (stage < 1 || (!resumingWave && stage > ChallengeRules.Count(mode)))
             throw new ArgumentOutOfRangeException(nameof(stage));
 #if UNITY_EDITOR
         bool probe = Application.isBatchMode;
 #else
         const bool probe = false;
 #endif
-        if (!probe && stage>Unlocked(mode)) throw new InvalidOperationException("Locked stage");
+        if (!probe && !resumingWave && stage>Unlocked(mode)) throw new InvalidOperationException("Locked stage");
         var next = new ChallengeRules(mode, stage);
         End();
         rules = next;
@@ -225,6 +241,7 @@ public static class ChallengeRun
         {
             PreviousCleared = Progress;
             PreviousTarget = Target;
+            Resume = null;
             carriedScore = TotalScore;
             mainscript.Score = 0;
             rules = new ChallengeRules(Mode, Wave + 1);

@@ -63,6 +63,7 @@ namespace GhostBubble
                     value.modeOpen[3] = value.modeOpen[4] = 1;
                 }
                 if (value.pressureSession?.mode==0) value.pressureSession=null;
+                if (value.waveSession?.mode==0) value.waveSession=null;
                 if (value.session?.level == 0) value.session = null;
                 return value.Valid(owner) ? value : null;
             }

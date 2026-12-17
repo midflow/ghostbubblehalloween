@@ -1,4 +1,7 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
+## Wave checkpoints and Android memory
+Independent Wave saves, earned final shots, Survival clean sweeps, compact adjacency and device-local render widths are under verification. Standalone allocation probe passed. No PSS or endurance signoff.
+
 ## Roof continuity and Wave Run
 Runtime cd13484a passed 22 Survival roof insertions across Xiaomi and GBQA, both cold restore parities on GBQA, Wave streak and advance, and an earned Pumpkin purchase through cold relaunch. See QA_STATUS for coverage. Six Rescue restarts matched all 21 shots. Native PSS median 341.42 MiB remains above budget. Next verify Wave Continue on loss and after resume, isolate graphics and private memory and run endurance. RC blocked. No SDK or paid transactions.
 

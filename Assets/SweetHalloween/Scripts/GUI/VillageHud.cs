@@ -72,7 +72,8 @@ public sealed partial class VillageScreen
 
     void Hud()
     {
-        dry=lastWarning=-1;
+        dry=lastWarning=displayedWave=-1;
+        lastTurn=ChallengeRun.Resume?.sequence ?? -1;
         page.sizeDelta = Vector2.zero;
         page.anchorMin = Vector2.zero;
         page.anchorMax = Vector2.one;
@@ -244,7 +245,7 @@ public sealed partial class VillageScreen
         instruction.gameObject.AddComponent<CanvasGroup>().blocksRaycasts=false;
         Face("Capsule",instruction,0,0,735,175).raycastTarget=false;
         string text=Mechanic();
-        if (ChallengeRun.Mode==ChallengeMode.Endless && ChallengeRun.Wave>1)
+        if (ChallengeRun.Mode==ChallengeMode.Endless && ChallengeRun.Wave>1 && ChallengeRun.Resume==null)
         {
             text=L("Wave cleared! ","Đã vượt đợt! ")+ChallengeRun.TotalScore+L(" points\n"," điểm\n")+WaveGoal();
             Cheer();
@@ -643,7 +644,7 @@ public sealed partial class VillageScreen
     }
 
     LineRenderer dangerLine;
-    int lastWarning = -1;
+    int lastWarning = -1, displayedWave = -1;
     void PressureHud()
     {
         if (alert && clearAlert<Time.time) alert.text="";
@@ -667,7 +668,9 @@ public sealed partial class VillageScreen
         if (clock==null) return;
         if (floodText && (dry!=clock.misses || lastRows!=clock.rows))
         {
-            if (dry==1 && clock.misses==0)
+            if (dry==1 && clock.misses==0 && clock.ClearedLast)
+                Alert(L("Board cleared!","Đã dọn sạch!"));
+            else if (dry==1 && clock.misses==0)
                 Alert(game.creatorBall.Board.Fallen==0 ? L("+2 rows!", "+2 hàng!") : L("Safe!", "Đã gỡ!"), game.creatorBall.Board.Fallen==0);
             dry=clock.misses;
             lastRows=clock.rows;
@@ -695,7 +698,15 @@ public sealed partial class VillageScreen
                     SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot(SoundBase.Instance.click,.65f);
                 }
             }
-            if (ChallengeRun.Survival) goalTitle.text=clock.hammer ? L("Hammer","Búa") : L("Wave ","Đợt ")+ChallengeRun.Wave;
+            if (ChallengeRun.Survival)
+            {
+                int wave=clock.hammer ? 0 : clock.Wave;
+                if (wave!=displayedWave)
+                {
+                    displayedWave=wave;
+                    goalTitle.text=clock.hammer ? L("Hammer","Búa") : L("Wave ","Đợt ")+wave;
+                }
+            }
         }
         if (ChallengeRun.Mode==ChallengeMode.Boss)
         {

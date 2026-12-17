@@ -114,7 +114,7 @@ namespace GhostBubble
             // Different claimed first clears cannot safely be merged by wallet maxima.
             a.modeStars.Select(v=>v>0).SequenceEqual(b.modeStars.Select(v=>v>0)) &&
             (a.orders?.Length??0)==0 && (b.orders?.Length??0)==0 && a.tickets==b.tickets &&
-            a.pressureSession==null && b.pressureSession==null &&
+            a.pressureSession==null && b.pressureSession==null && a.waveSession==null && b.waveSession==null &&
             a.coins == b.coins && a.tokens == b.tokens && a.energy == b.energy && a.albumMask == b.albumMask &&
             a.gems == b.gems && a.lives == b.lives && a.lifeDeadline == b.lifeDeadline &&
             a.claimDay == b.claimDay && a.challengeDay == b.challengeDay && a.chapters == b.chapters &&

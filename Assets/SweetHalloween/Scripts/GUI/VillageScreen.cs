@@ -43,15 +43,18 @@ public sealed partial class VillageScreen : MonoBehaviour
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
         Application.targetFrameRate = 60;
+        // Device-local preference. Apply once before the camera and UI lay out.
+        int cap = PlayerPrefs.GetInt("RenderWidth",0);
 #if DEVELOPMENT_BUILD
-        // A/B the surface cost without changing the device display or saved settings.
+        // Explicit probes override the preference without persisting it.
         var args = Environment.GetCommandLineArgs();
-        int cap = Array.IndexOf(args, "-qaRender720") >= 0 ? 720 :
-                  Array.IndexOf(args, "-qaRender900") >= 0 ? 900 : 0;
+        if (Array.IndexOf(args, "-qaRender720") >= 0) cap=720;
+        else if (Array.IndexOf(args, "-qaRender900") >= 0) cap=900;
+        else if (Array.IndexOf(args, "-qaRenderNative") >= 0) cap=0;
+#endif
         var size = ProbeSize(Screen.width, Screen.height, cap);
         if (size.x != Screen.width)
             Screen.SetResolution(size.x, size.y, Screen.fullScreenMode);
-#endif
 #endif
         SceneManager.sceneLoaded -= Install;
         SceneManager.sceneLoaded += Install;
@@ -309,6 +312,8 @@ public sealed partial class VillageScreen : MonoBehaviour
         }
         else Label(dialog,L("Choose a challenge","Chọn thử thách"),0,301,31,540,Gold);
 
+        var waveSave=Progress.Current.waveSession;
+        bool resumeWave=Progress.ValidWave(waveSave);
         for (int i=0;i<names.Length;i++)
         {
             var mode=(ChallengeMode)(i+1);
@@ -318,9 +323,12 @@ public sealed partial class VillageScreen : MonoBehaviour
             int best=survival ? Progress.Current.survivalWave : Progress.Current.endlessWave;
             string count=infinite ? "∞ • "+best : ChallengeRun.Unlocked(mode)+"/"+ChallengeRules.Count(mode);
             string detail=infinite ? L("Best wave ","Kỷ lục ")+best : L("Level ","Màn ")+count;
+            if (mode==ChallengeMode.Endless && resumeWave)
+                detail=L("Resume • ","Tiếp tục • ")+waveSave.stageId;
             var tile=ActionButton(dialog,i<4 ? title+" • "+count : title,survival ? 0 : i%2==0 ? -157 : 157,
                 survival ? -208 : 176-126*(i/2),survival ? 560 : 304,()=>{
-                    if (infinite) StartMode(mode);
+                    if (mode==ChallengeMode.Endless && resumeWave) WaveChoice(waveSave);
+                    else if (infinite) StartMode(mode);
                     else ChooseStage(mode,title,ChallengeRun.Unlocked(mode));
                 },survival,120);
             Picture(tile.transform,icons[i],survival ? -166 : -96,0,survival ? 88 : 61);
@@ -332,6 +340,21 @@ public sealed partial class VillageScreen : MonoBehaviour
             Label(tile.transform,detail,26,-17,23,survival ? 324 : 182,Gold);
         }
         ActionButton(dialog,L("Back","Quay lại"),0,-376,334,Build,false,98,glyph:"arrow_left");
+    }
+
+    void WaveChoice(Checkpoint saved)
+    {
+        Modal(L("Wave Run","Theo đợt"));
+        backAction=Modes;
+        Label(dialog,L("Wave ","Đợt ")+saved.stageId+"   •   "+saved.shots+L(" shots left"," lượt còn lại"),0,254,34,515,Gold);
+        Label(dialog,L("Score ","Điểm ")+(saved.carriedScore+saved.score).ToString("N0"),0,180,32,515);
+        ActionButton(dialog,L("Resume","Tiếp tục"),0,60,484,()=>{
+            ChallengeRun.Begin(ChallengeMode.Endless,saved.stageId,saved);
+            Go("game");
+        },true,glyph:"play");
+        Label(dialog,L("A new run replaces this save.","Ván mới sẽ thay thế ván đã lưu."),0,-47,26,552);
+        ActionButton(dialog,L("Start over","Chơi từ đầu"),0,-147,484,()=>StartMode(ChallengeMode.Endless),glyph:"retry");
+        ActionButton(dialog,L("Back","Quay lại"),0,-302,380,Modes);
     }
 
     void ChooseStage(ChallengeMode mode,string title,int stage)
@@ -571,7 +594,33 @@ public sealed partial class VillageScreen : MonoBehaviour
                 Label(row.transform,suffix.Trim(),153,3,34,105,on ? Mint : Cream);
             }
         }
-        ActionButton(dialog,L("Done","Xong"),0,-307,509,backAction,true);
+        ActionButton(dialog,L("Done","Xong"),0,-302,509,backAction,true,96);
+#if UNITY_ANDROID
+        ActionButton(dialog,L("Graphics","Đồ họa"),0,-409,432,GraphicsOptions,false,88);
+#endif
+    }
+
+    void GraphicsOptions()
+    {
+        Modal(L("Graphics","Đồ họa"));
+        backAction=Settings;
+        Label(dialog,L("Choose a maximum render width. Lower values use less graphics memory. Applies next launch.",
+            "Chọn chiều rộng tối đa. Mức thấp tiết kiệm bộ nhớ đồ họa. Áp dụng khi mở lại game."),
+            0,252,28,522,Cream,142).textWrappingMode=TextWrappingModes.Normal;
+        int selected=PlayerPrefs.GetInt("RenderWidth",0);
+        int y=103;
+        foreach (int width in new[]{0,900,720})
+        {
+            string option=width==0 ? L("Native","Gốc") : width+" px";
+            bool active=selected==width;
+            ActionButton(dialog,option+(active ? L(" • Selected"," • Đã chọn") : ""),0,y,518,()=>{
+                PlayerPrefs.SetInt("RenderWidth",width);
+                PlayerPrefs.Save();
+                GraphicsOptions();
+            },active,96);
+            y-=114;
+        }
+        ActionButton(dialog,L("Back","Quay lại"),0,-322,402,Settings);
     }
 
     void SurvivalAid()
@@ -654,13 +703,19 @@ public sealed partial class VillageScreen : MonoBehaviour
                 ChallengeRun.CanEquip ? L("Special bubble","Bóng đặc biệt") : L("Need a free slot and ready shot","Cần ô trống và sẵn sàng bắn"),
                 0,303,502,SpellOffer,false,88,enabled:ChallengeRun.CanEquip);
         ActionButton(dialog,L("Settings","Cài đặt"),0,188,509,Settings,glyph:"settings");
-        ActionButton(dialog,ChallengeRun.Active ? L("Home","Trang chủ") : L("Save & Home","Lưu về trang chủ"),0,45,509,()=>{
-            if (ChallengeRun.Expanded)
+        ActionButton(dialog,ChallengeRun.Active && !ChallengeRun.SavesRun ? L("Home","Trang chủ") : L("Save & Home","Lưu về trang chủ"),0,45,509,()=>{
+            if (ChallengeRun.SavesRun)
             {
-                var previous = Progress.Current.pressureSession;
+                var previous = Progress.RunSave;
                 Progress.Capture(true);
-                if (!Progress.SaveOk || previous==Progress.Current.pressureSession)
-                    Label(dialog,L("Resume, then save between shots.","Tiếp tục và lưu giữa hai lượt."),0,308,24);
+                if (!Progress.SaveOk || previous==Progress.RunSave)
+                {
+                    Modal(L("Save unavailable","Chưa thể lưu"));
+                    backAction=PauseMenu;
+                    Label(dialog,Progress.SaveOk ? L("Resume, then save between shots.","Tiếp tục và lưu giữa hai lượt.") :
+                        L("Check storage and retry.","Kiểm tra bộ nhớ rồi thử lại."),0,82,28,560);
+                    ActionButton(dialog,L("Back","Quay lại"),0,-108,365,PauseMenu);
+                }
                 else Go("menu");
                 return;
             }
@@ -805,14 +860,12 @@ public sealed partial class VillageScreen : MonoBehaviour
         else if (scene == "map") Go("menu");
     }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
     public static Vector2Int ProbeSize(int width, int height, int cap)
     {
         if (width <= cap || height <= width || (cap != 720 && cap != 900))
             return new Vector2Int(width, height);
         return new Vector2Int(cap, Mathf.RoundToInt((float)height * cap / width));
     }
-#endif
 
 #if UNITY_ANDROID && DEVELOPMENT_BUILD && !UNITY_EDITOR
     float nextSample = 5f;

@@ -16,6 +16,7 @@ public static class ProgressChecks
     {
 #if UNITY_EDITOR
         TestResume();
+        TestWaveSave();
 #endif
         var legacy = JsonUtility.FromJson<Checkpoint>("{\"level\":13,\"shots\":7,\"score\":3200}");
         Check(legacy.layoutVersion == 0 && legacy.starVersion == 0 && legacy.shots == 7 && legacy.score == 3200, "missing version preserves old attempt");
@@ -124,6 +125,38 @@ public static class ProgressChecks
     }
 
 #if UNITY_EDITOR
+    static void TestWaveSave()
+    {
+        var rules=new ChallengeRules(ChallengeMode.Endless,31);
+        var save=new Checkpoint {
+            level=rules.Level, mode=(int)ChallengeMode.Endless, stageId=31, seed=42,
+            cells=new int[(creatorBall.rows+1)*BoardEngine.Width], primary=3, reserve=2,
+            shots=rules.Shots-2, sequence=3, lanterns=3, streak=3, carriedScore=1200,
+            stage=new[]{9,0,0,0,0,3,9,0,0,0,0}, previousAid=true,
+            pressure=new GameplayPressure(0,false,42){runes=new[]{2}}
+        };
+        save.cells[0]=1;
+        var data=new Profile{waveSession=save,pressureSession=new Checkpoint{mode=7,seed=19}};
+        var recovered=ProfileStore.Decode(ProfileStore.Encode(data),"guest");
+        Check(recovered.pressureSession.seed==19 && Progress.ValidWave(recovered.waveSession),
+            "separate Wave and Survival saves after layout cycle");
+        rules.Stage.Restore(save.stage);
+        rules.RestoreWave(save.streak);
+        Check(rules.Goal.Progress==9 && !rules.ChargeWave(true) && rules.EarnedShot,"restore quota, no duplicate reward");
+        save.shots++;
+        Check(!Progress.ValidWave(save),"reject extra ammo");
+        save.shots--;
+        save.pressure.assisted=true;
+        Check(!Progress.ValidWave(save),"reject double aid");
+        save.previousAid=false;
+        save.sequence=save.stage[5]=rules.Shots+1;
+        save.shots=3;
+        Check(Progress.ValidWave(save),"continue on earned last shot");
+        save.pressure.runes=new[]{2,2};
+        Check(!Progress.ValidWave(save),"reject duplicate treat");
+        Debug.Log("WAVE_SAVE_CHECKS separate slots, budget, carry, continue and rune checks passed");
+    }
+
     static void TestResume()
     {
         LevelData.BeginAttempt(12482, 0);
