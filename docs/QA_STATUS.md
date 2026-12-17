@@ -1,3 +1,29 @@
+# Xiaomi 14T · paired Android measurements · 2026-12-17
+
+Two uninterrupted Rescue 17 sessions, seed 1729, same Android 16 phone. Normal USB swipes, Pause and free Restart. No forced result. Timing from SurfaceFlinger and [Android meminfo](https://developer.android.com/tools/dumpsys). Each run has 20 active one-minute windows and 80 PSS samples. Independent frame and shot review exited 0 on both. Memory gate FAILED on both.
+
+| Runtime / game surface | Seconds | Shots | Mean FPS | Minute FPS | P95 / max ms | PSS min / median / max MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| d3801ce3 / 1220×2712 | 1204.12 | 116 | 59.95 | 59.87–60.00 | 16.71 / 91.44 | 348.61 / 360.27 / 387.24 |
+| be147e3 / 720×1601 | 1205.25 | 115 | 59.91 | 59.84–59.95 | 16.71 / 91.53 | 271.54 / 273.62 / 288.84 |
+
+Both include 39 intervals above 50 ms. In the second run all 39 ended 68–88 ms before a GB_LAUNCH event. Matched 126 consecutive SurfaceFlinger timestamps to align elapsed time with Android monotonic event markers. This localizes stalls to the restart transition without identifying the specific main-thread cost. Temperature status 0 at sampled points. The long runs differ in both runtime and resolution. Do not attribute the difference to texture compression alone.
+
+## Same APK comparisons · be147e3
+
+Run Tools/CompareAndroidRender.py ROOT after placing MeasureAndroidPlay outputs in native, 900, 720 and optional control subdirectories. Physical display stays 1220×2712. Samples after the same three shots (14–15 seconds each), identical non-aim fields, max absolute aim coordinate difference 0.001286, cells 39/37/28 and end hash CDBA9D4A. All measured PSS values below are in MiB.
+
+| Width | FPS | PSS after shooting | Graphics | Code | Swap PSS |
+|---|---:|---:|---:|---:|---:|
+| 1220 | 60.04 | 338.69 | 139.70 | 29.84 | 22.12 |
+| 900 | 60.03 | 326.47 | 116.74 | 48.11 | 0.08 |
+| 720 | 60.07 | 287.86 | 83.37 | 43.59 | 0.08 |
+| 1220 repeat | 60.09 | 367.54 | 138.15 | 71.71 | 0.08 |
+
+Do not add the categories together. Code residency and swap varied. Smaller render surfaces reduce graphics memory but none met budget. Preserve native sharpness pending a broader device comparison. The 900 and latest native samples are short probes only. No long coverage outside Rescue. After each soak progress, currency, boosts and existing Survival checkpoint compared equal.
+
+The Editor and APK showed two backgrounds and the logo were RGBA32 despite ETC2 settings. ASTC 4×4 retained dimensions. Unity texture bytes on the phone dropped from 21,719,075 to 13,000,931 in menu and from 34,205,356 to 29,490,316 in game. Original art and GUIDs unchanged. Test non-ASTC devices before release. Standalone Editor import and isolated format probe exited 132 during Mono shutdown. Subsequent complete Unity QA, APK audit, Development AAB and seven Python tests exited 0.
+
 # Android texture and soak gate · runtime d3801ce3
 
 Fresh Unity Edit, Play, 99-board campaign validation, APK build, binary audit and internal AAB exited 0. The initial Edit attempt failed at Mono shutdown with exit 132 after ProgramChecks. Unity build logs for 20 ETC2 sprites total 4,468.9 KiB versus 17,790 KiB previously. The full group would save 13.02 MiB of texture payload if resident together. Initial device attempt had no ADB connection. See the subsequent physical results below. The 250 MiB target and sustained 60 FPS remain open.
