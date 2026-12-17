@@ -1,6 +1,6 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 ## GB-FINAL-02
-Focused offline and SDK compile checks exited 0 before packaging. Android interaction checks pending. Keep live payments and production advertising disabled.
+4cb9917 passed 150 campaign routes, 120 timed/clear routes, 60 Wave trials and Android odd/even checkpoint restores. On Android the last Survival result covered the moving board. CheckPresentation reproduced it. Recheck after the HUD fix. Keep live payments and production advertising disabled.
 
 ## GB-FINAL-01
 **83f705ce • COMPLETE_WITH_ENGINEERING_BLOCKERS.** Offline and SDK Guest APKs and offline internal AAB built. [Regression evidence](QA_STATUS.md) and [Wave groups](FINAL_WAVES.csv). Live authentication, account UI, cloud and trusted checkout remain blocked. PSS exceeded 250 MiB on Xiaomi despite lower managed allocation. Next measure graphics residency across restarts and repeat the physical multi-mode soak on an available QA device. Keep the 51 candidates isolated. No RC or release authority.

@@ -46,13 +46,22 @@ def run(root):
     for turn,(angle,swap,mask,board,left) in enumerate([
             (-16,1,0,'39CE8116',14),(-6,1,0,'7727F3F8',13),
             (39,0,1,'8F618E9D',13),(-15,0,0,'75E6755B',12)],1):
-        if turn==4:
-            video='/sdcard/GBQA-wave.mp4'
+        if turn in (3,4):
+            clip='Cups' if turn==3 else 'Wave'
+            video='/sdcard/GBQA-'+clip+'.mp4'
             recorder=subprocess.Popen([os.environ['ANDROID_HOME']+'/platform-tools/adb','-s','emulator-5582',
-                'shell','screenrecord','--time-limit','10',video])
+                'shell','screenrecord','--time-limit','6' if turn==3 else '10',video])
         shoot([angle,swap,mask],*origin)
         require(re.search(rf'SHOT level=1 seed=1729 seq={turn} .*after={board} left={left} ',log()),f'turn {turn}')
+        if turn in (3,4):
+            if turn==4: capture('transition')
+            require(recorder.wait(timeout=20)==0,clip+' video')
+            data=adb('exec-out','cat',video)
+            require(b'moov' in data and b'mdat' in data,'incomplete recording')
+            (out/(clip+'.mp4')).write_bytes(data)
         if turn==3:
+            catches=re.findall(r'GB_CATCH cup=(\d+) points=(\d+)',log())
+            require(sorted(catches)==[('100','100'),('500','500')],('cup mismatch',catches))
             capture('bonus')
             tap(662,61,1.2)
             tap(360,600,5)
@@ -74,11 +83,6 @@ def run(root):
                     'GB_WAVE_CLEAR' not in restored,'restore on third earned turn')
             capture('restored')
         if turn==4:
-            capture('transition')
-            require(recorder.wait(timeout=20)==0,'wave video')
-            data=adb('exec-out','cat',video)
-            require(b'moov' in data and b'mdat' in data,'incomplete recording')
-            (out/'Wave.mp4').write_bytes(data)
             require('GB_WAVE_BREAK wave=1 ' in log(),'missing wave intermission')
             require('before=8F618E9D after=75E6755B' in log(),'broken Wave checkpoint chain')
     for _ in range(25):

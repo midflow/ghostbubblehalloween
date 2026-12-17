@@ -837,6 +837,13 @@ public sealed partial class VillageScreen
         if (ChallengeRun.Active)
         {
             if (!ChallengeRun.Finished) return;
+            // A timer-driven overflow can finish without another shot event.
+            // Leave the actual crossing visible before the modal covers the board.
+            if (ChallengeRun.Survival && game.creatorBall.Moving)
+            {
+                celebrateAfter=Mathf.Max(celebrateAfter,Time.unscaledTime+.35f);
+                return;
+            }
             if (Time.unscaledTime >= celebrateAfter) ModeResult(points);
             return;
         }

@@ -1,6 +1,6 @@
 """Separate audit. The offline build still uses AuditAndroid.py unchanged."""
 from pathlib import Path
-import re,sys,subprocess
+import re,sys,subprocess,zipfile
 apk,tools,host=map(Path,sys.argv[1:])
 def dump(kind,*args):
     return subprocess.check_output([tools/'aapt','dump',kind,apk,*args],text=True)
@@ -16,6 +16,9 @@ check(permissions=={'android.permission.INTERNET','android.permission.ACCESS_NET
       'android.permission.VIBRATE','com.android.vending.BILLING','android.permission.WAKE_LOCK',
       'android.permission.FOREGROUND_SERVICE',package+'.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'},str(sorted(permissions)))
 check('ca-app-pub-3940256099942544~3347511713' in manifest,'Google sample application only')
+with zipfile.ZipFile(apk) as archive:
+    check(any(b'Lcom/midflow/qa/GuestAds;' in archive.read(path) for path in archive.namelist()
+              if path.endswith('.dex')), 'sample bridge in DEX')
 check('PlayGamesInitProvider' not in manifest and 'games.APP_ID' not in manifest,'guest excludes auto init and app ID')
 check('GamesResolutionActivity' in manifest and 'ProxyBillingActivity' in manifest and '9.0.0' in manifest,'Games and Billing 9 manifest')
 check("native-code: 'arm64-v8a'" in info,'ARM64')

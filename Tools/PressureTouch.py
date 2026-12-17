@@ -123,6 +123,9 @@ def test(root,case):
             tap(558,1211)
         wait_for('GB_RESULT mode=',145)
         time.sleep(2)
+        if case=='Survival-flood':
+            from CheckPresentation import check
+            print(check(logs()))
         capture('end')
         reason='clear' if case.endswith('-win') else {'TimeAttack':'time','Survival':'line','ClearAll':'shots'}[mode]
         require('reason='+reason+' ' in logs() and 'saved=True' in logs(),case)
