@@ -1,3 +1,18 @@
+# Restart and Survival · d9a96114 · 2026-12-17
+
+Unity 6000.3.28f1 Run-QA (nine gates), internal bundle, GBQA flood and cold resume all exited 0. A separate earlier pre-import process exited 132 at shutdown. Package and QA certificate unchanged, saved generations and preferences identical across install. APK SHA-256 `35e92f16d8010ca91b077349bad2e09e47e000149b0fcc22465219231fae8531`.
+
+Xiaomi 14T Rescue 17, seed 1729. First three active minutes per capture, 17 shots per window. Six complete restarts per driver including its tail. Initial triple and six repeats matched all 21 cells and hashes per surface. Physical navigation included Modes, stage selection, Pause, Settings, Home and Album. No owner Survival checkpoint was used.
+
+| Surface and previous runtime | FPS | P95 / max ms | >50 ms before → after | Median PSS before → after MiB |
+|---|---:|---:|---:|---:|
+| Native 1220×2712 d3801ce3 | 60.18 | 16.71 / 33.24 | 6 → 0 | 386.25 → 337.64 |
+| 720×1601 be147e32 | 60.16 | 16.69 / 33.17 | 6 → 0 | 287.23 → 301.11 |
+
+All 24 periodic samples missed budget. Different builds, swap and code residency limit attribution. No new full 20-minute result. In-flight and unstable restarts retain the scene reload fallback.
+
+Offline GBQA 720×1280 verified 17 shots, six full feeds, two cuts and wave 9 overflow. The first pair at tick 161 added 22 cells. Next timed drop at tick 201. Another session restored hash A3A16325 at two rows, next color and cursor matched. Vietnamese 720×1600 settings, Modes, Rescue and Back exercised on the emulator. Not a hardware Survival pass.
+
 # Xiaomi 14T · paired Android measurements · 2026-12-17
 
 Two uninterrupted Rescue 17 sessions, seed 1729, same Android 16 phone. Normal USB swipes, Pause and free Restart. No forced result. Timing from SurfaceFlinger and [Android meminfo](https://developer.android.com/tools/dumpsys). Each run has 20 active one-minute windows and 80 PSS samples. Independent frame and shot review exited 0 on both. Memory gate FAILED on both.

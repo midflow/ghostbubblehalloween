@@ -1,6 +1,6 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
-## Android restart and Survival QA
-Focused device regression pending. Stable vertical challenge restarts reuse the grid. In-flight or transitioning boards reload normally. Verify the paired flood boundary, cold resume, launch hashes and physical frame gaps before acceptance.
+## Android restart and Survival · d9a96114
+Xiaomi 14T completed six Pause restarts per surface with identical Rescue 17 cell and board results. No interval over 50 ms in either three-minute capture. PSS still above 250 MiB throughout. Native median 337.64 MiB, 720 median 301.11 MiB. GBQA flood and cold resume passed. Profile graphics and anonymous memory before repeating endurance. Do not promote to RC.
 
 ## Xiaomi 14T · be147e3
 Second continuous Rescue capture at 720×1601 completed 1,205.25 s with 115 active shots, 59.91 FPS and P95 16.71 ms. All 80 samples still above budget, median 273.62 MiB. All 39 slow intervals clustered around Restart. Native remains default. See QA_STATUS for paired probes and limitations. Production blocked.
