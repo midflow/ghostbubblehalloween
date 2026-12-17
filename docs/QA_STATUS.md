@@ -1,3 +1,13 @@
+# GB-FINAL-03 • Guest runtime 722ccdd • COMPLETE_WITH_BLOCKERS
+
+Physical Xiaomi 2406APNFAG, Android API 36, 1220×2712, Wi-Fi, sideloaded development APK. SHA-256 05be94db7bd90c56ba625cd9a6fe2bec50aac04e5af3ce77e93aaa21a77d1ecf, 80,749,118 bytes matched installed base. Same QA signer. Five build warnings including legacy icons. Fixed cross-assembly visibility after first compile error. ProgramChecks, integration checks, price provenance, three local resource tests and Guest audit passed.
+
+- Banner seen. Interstitial preview shown and dismissed. Rewarded preview earned a real sample callback. Duplicate delivery to the in-memory test ledger yielded one ticket. No grant to player wallet. Samples turned off. In-game interstitial frequency and persistent video fulfillment NOT_RUN.
+- GooglePlay selected and connected. Four SKUs unavailable instead of previous fallback $0.01. Account eligibility, store publication and sandbox catalog require Play-side verification. No checkout, charge or live reconciliation. PGS unconfigured, guest records and local achievements checked. No login, cloud save or remote score claim.
+- Cold relaunch retained Rescue 17/30. Both guest generations and guard byte-identical before and after. Three Rescue shots, seed 42. SurfaceFlinger recorded 864 frames over 14.33 seconds, 60.23 FPS, P95 16.68 ms, max 24.92 ms. No 20-minute acceptance claim.
+- PSS in MiB at menu 333.20, after price request 337.95, with banner 415.97, rewarded screen 535.65, after close 429.06, profile after opt-out 443.05. After a cold restart and three shots 382.25. No causal attribution from point samples. Memory gate failed. Compare a fresh no-SDK process at matching resolution and separate graphics, WebView and swap before tuning.
+- Run Tools/PlayIntegration/CheckGuestSession.py on the local capture folder. Inspect screenshots independently. No player files, device identifiers, payment details or raw logcat in the evidence archive.
+
 # GB-FINAL-02 • runtime 68aa5cea • COMPLETE_WITH_BLOCKERS
 
 Unity 6000.3.28f1. All nine Run-QA gates returned zero. No changes to Player Settings, signing configuration, campaign XML or shot budgets. APK sizes and SHA-256 below. Guest and offline are alternate QA installs with the same package.

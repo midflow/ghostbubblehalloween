@@ -1,6 +1,7 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 ## GB-FINAL-03
-Physical Guest QA found fallback pricing in the earlier SDK host. Pin Google Play, reject unrelated metadata, and exercise demo placements without spending or changing the player wallet. Device recheck pending.
+**722ccdd • COMPLETE_WITH_BLOCKERS.** [Physical Guest evidence](QA_STATUS.md). Google sample ads and Billing connection worked on device. SKU prices were unavailable. No live payments or sign-in. See [owner checklist](RELEASE_CHECKLIST.md) for sandbox linkage. Physical memory misses the 250 MiB target. Next profile graphics and ad lifecycle, then repeat the 20-minute active run.
+
 ## GB-FINAL-02
 **68aa5cea • COMPLETE_WITH_BLOCKERS.** [Evidence and artifact hashes](QA_STATUS.md). The Android recheck preserved 40 ticks of recovery on Guest and 43 on offline. HUD labels clear Swap and new rows fade in below the anchor. Shop and demo placements remain QA-only for Play services. Next test consent, store sandbox, account linkage, real audio/haptics and the physical performance soak. No release approval.
 
