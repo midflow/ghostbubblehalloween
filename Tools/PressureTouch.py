@@ -32,7 +32,11 @@ def test(root,case):
             time.sleep(.55)
         capture('failure')
         raise ValueError(tag)
+    # Cold install can still be loading at the first tap. Require the menu
+    # and its activation before tapping a coordinate shared with Play.
+    wait_for('GB_PERF scene=menu ',35)
     tap(490,989,2)
+    wait_for('GB_TAP scene=menu label=Modes ',8)
     capture('menu')
     tap(*{'ClearAll':(501,708),'TimeAttack':(219,708),'Survival':(360,827),'Boss':(219,595)}[mode])
     if mode!='Survival':

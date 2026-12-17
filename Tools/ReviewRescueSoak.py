@@ -46,13 +46,25 @@ def memory(folder):
             print(f'PSS samples >=250 MiB: {sum(v>=250 for v in values)}')
 
 
-def review(folder):
+def check_surface(lines, width):
+    sizes={tuple(map(int, match.groups())) for line in lines
+           if (match:=re.match(r'GB_PERF scene=game render=(\d+)x(\d+) ',line))}
+    require(len(sizes)==1,'missing or unstable gameplay surface')
+    w,h=sizes.pop()
+    require(w==width and abs(h-width*2712/1220)<=1, 'unexpected game render dimensions')
+    return f'{w}x{h}'
+
+
+def review(folder,width=None):
     windows=(folder/'windows.txt').read_text().splitlines()
     require(len(windows)==20,'need twenty complete minutes')
     stamps=list(map(int,(folder/'frames-ns.txt').read_text().splitlines()))
     require(stamps[0]==0,'missing start')
     timeline=[line.split(' ',1) for line in (folder/'timeline.txt').read_text().splitlines()]
     require(all(1<=int(n)<=20 for n,_ in timeline),'outside capture')
+    if width:
+        size=check_surface([s for _,s in timeline],width)
+        print('verified gameplay surface',size)
     count=check_turns([s for _,s in timeline])
     start=0
     fps=[]
@@ -74,4 +86,6 @@ def review(folder):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('folder',type=Path)
-    review(parser.parse_args().folder)
+    parser.add_argument('--width',type=int,choices=(720,900,1220))
+    args=parser.parse_args()
+    review(args.folder,args.width)

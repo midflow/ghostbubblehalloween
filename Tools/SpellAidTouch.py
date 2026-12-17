@@ -30,7 +30,11 @@ def exercise(root):
     require('coins=30 tickets=0 assisted=0 pending=0' in read('earned'),'need two earned clears')
     tap(490,989,2)
     tap(501,595,8)
-    require('GB_BRIEF mode=Endless level=1 ' in read('select'),'wave launch')
+    if 'GB_BRIEF mode=Endless level=1 ' not in read('select'):
+        require('label=Wave Run' in read('select'),'wave selection')
+        tap(360,772,7)
+        require('label=Start over paused=False' in read('restart'),'replace saved wave')
+    require('GB_BRIEF mode=Endless level=1 ' in read('launch'),'wave launch')
     tap(662,61,1)
     tap(360,367,1)
     capture('available')

@@ -44,7 +44,29 @@ def run(root):
             (39,0,1,'8F618E9D',13),(-15,0,0,'75E6755B',12)],1):
         shoot([angle,swap,mask],*origin)
         require(re.search(rf'SHOT level=1 seed=1729 seq={turn} .*after={board} left={left} ',log()),f'turn {turn}')
-        if turn==3: capture('bonus')
+        if turn==3:
+            capture('bonus')
+            tap(662,61,1.2)
+            tap(360,600,5)
+            require('label=Save & Home paused=True' in log(),'save at bonus')
+            (out/'Wave-before.txt').write_bytes((out/'Wave.txt').read_bytes())
+            shell('am','force-stop',pkg)
+            # No seed override on restore. Preserve the earned turn and spent rune.
+            shell('am','start','-W','-n',pkg+'/com.unity3d.player.UnityPlayerActivity')
+            time.sleep(10)
+            pid=shell('pidof',pkg)
+            require(pid.isdigit(),'relaunch')
+            tap(490,989,2)
+            tap(501,595,1.5)
+            capture('choice')
+            tap(360,586,6)
+            restored=log()
+            require('label=Resume paused=False' in restored and
+                    'GB_BRIEF mode=Endless level=1 opening=True shots=13' in restored and
+                    'GB_WAVE_CLEAR' not in restored,'restore on third earned turn')
+            capture('restored')
+        if turn==4:
+            require('before=8F618E9D after=75E6755B' in log(),'broken Wave checkpoint chain')
     for _ in range(25):
         if 'GB_BRIEF mode=Endless level=3 ' in log(): break
         time.sleep(.5)
@@ -54,7 +76,7 @@ def run(root):
     tap(360,367,1)
     capture('spells')
     require('label=Special bubble paused=True' in log(),'spell menu')
-    print('GBQA Wave Run opening, streak, transition and spell menu passed')
+    print('GBQA Wave Run opening, streak, cold resume, transition and spell menu passed')
 
 
 if __name__=='__main__':

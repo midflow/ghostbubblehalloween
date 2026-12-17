@@ -1,3 +1,15 @@
+# Android endurance and Wave recovery · 6daa0000 · 2026-12-17
+
+Unity 6000.3.28f1, nine local gates, internal development bundle, APK signature, installed digest and pre/post-install private profile comparison passed. No production release. APK SHA-256 `80c69582746dadb19e56d1641143b079af2875a21f80746dad6e30a675e304e0`.
+
+Xiaomi 14T, Rescue 17 seed 1729, physical 1220×2712, game 720×1601. Two earlier attempts interrupted by loss of foreground were discarded. Long run independently checked using ReviewRescueSoak. Every minute had gameplay. 115 shots, 72,517 display intervals over 1,205.09 s. 60.17 FPS (minute averages 60.11–60.25), P95 16.66 ms. One 66.37 ms interval at +836.045 s, cause unverified. Full driver trace including probe and tail matched all 120 shot records through 39 Pause restarts. Previous be147e3 at the same width had 39 intervals over 50 ms. No claim of universal smoothness.
+
+Three matched Rescue shots on this build, native vs 720. Graphics 121.04 vs 80.04 MiB, PSS 351.07 vs 305.40 MiB after ~14 s. Input projection differed slightly, all other shot fields matched.
+
+Memory gate FAILED. 80 PSS samples, min/median/peak 272.75/277.03/304.33 MiB. Prior 720 endurance median 273.62. Comparing against native three-minute measurements would overstate savings. Five-minute PSS medians 287.94, 274.61, 276.45, 278.16. Graphics stable at 84.18–84.52. Swap PSS rose from 19.80 to 89.22 between first and last windows. No isolated leak identified. A separate .NET 6 allocation probe of 500 board builds and full matches per parity showed 112,928 → 27,040 and 218,424 → 46,648 bytes per board with unchanged order. These are temporary allocations.
+
+GBQA verified Graphics 1080 → 720 → 900 → 1080 after cold launches, Survival overflow after 10 rows and both staggered cold resumes. Wave cleared after a three-hit streak and cold restore. Seed 1729 cleared 60 Unity waves on 30 layouts. Four attempts to find a losing route won first. After 14 identical shots, cell 68 won and 64 lost with zero ammo. A single earned 30-coin Continue restored 3 shots and the exact board after relaunch. Turn 16 won. Separate earned spell, cancel and cold debit also passed. No live transactions.
+
 # Roof continuity and Wave Run · cd13484a · 2026-12-17
 
 Unity 6000.3.28f1 local nine gates and internal bundle exited 0 after fixing two pre-import compile failures. APK SHA-256 `f780fac01625b55d6b3cf3d037bb3a5f96aacb4819ea7a854c8328e72b089688`. Same QA certificate. Private generations and preferences compared equal immediately after in-place update.
