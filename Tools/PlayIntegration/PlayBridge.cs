@@ -11,7 +11,7 @@ public sealed partial class VillageScreen
 {
     static bool demoEnabled;
     static int results;
-    bool bannerVisible,watching,fetching;
+    bool bannerVisible,watching,fetching,preparing;
     string request;
     TMP_Text adState;
 
@@ -86,9 +86,16 @@ public sealed partial class VillageScreen
     }
     partial void HideBanner()
     {
-        if (!bannerVisible) return;
+        if (!bannerVisible && !preparing) return;
+        preparing=false;
         bannerVisible=false;
         try { AdCall("shop",false); } catch (Exception) { Debug.LogWarning("Guest banner unavailable"); }
+    }
+    partial void PrepareResultBreak()
+    {
+        if (!demoEnabled || (results+1)%3!=0 || watching) return;
+        try { preparing=true; AdCall("prepare"); }
+        catch (Exception) { HideBanner(); }
     }
     partial void ResultBreak()
     {
@@ -97,17 +104,31 @@ public sealed partial class VillageScreen
     }
     void PreviewBreak()
     {
-        if (watching) return;
-        try
+        if (watching || preparing) return;
+        HideBanner();
+        try { preparing=true; AdCall("prepare"); }
+        catch (Exception) { HideBanner(); adState.text=L("Unavailable","Chưa sẵn sàng"); return; }
+        StartCoroutine(WaitForBreak(adState));
+    }
+
+    System.Collections.IEnumerator WaitForBreak(TMP_Text status)
+    {
+        status.text=L("Loading…","Đang tải…");
+        for (int i=0;i<60;i++)
         {
-            if (AdRead("breakState")!="ready")
-            {
-                adState.text=L("Not ready yet","Chưa sẵn sàng");
-                return;
-            }
-            AdCall("atBreak");
+            yield return new WaitForSecondsRealtime(.25f);
+            if (!preparing || !status) yield break;
+            string state;
+            try { state=AdRead("breakState"); } catch (Exception) { break; }
+            if (state=="idle") break;
+            if (state!="ready") continue;
+            try { AdCall("atBreak"); } catch (Exception) { break; }
+            preparing=false;
+            status.text=L("Preview only","Chỉ xem thử");
+            yield break;
         }
-        catch (Exception) { adState.text=L("Unavailable","Chưa sẵn sàng"); }
+        HideBanner();
+        if (status) status.text=L("Unavailable","Chưa sẵn sàng");
     }
     void Watch(TMP_Text status,Action refresh) => StartVideo(status,refresh,false);
     void StartVideo(TMP_Text status,Action refresh,bool preview)
@@ -118,6 +139,7 @@ public sealed partial class VillageScreen
             status.text=L("Offline • No video","Ngoại tuyến • Không có video");
             return;
         }
+        HideBanner();
         var owner=Progress.Current;
         string id=Guid.NewGuid().ToString("N");
         try { AdCall("video",id); }

@@ -14,7 +14,7 @@ public final class GuestAds {
     private static AdView banner;
     private static InterstitialAd interstitial;
     private static long loadedAt;
-    private static boolean loading;
+    private static int generation;
     private static volatile String pending="";
     private static volatile String result="";
     private static volatile String bannerState="off";
@@ -24,12 +24,14 @@ public final class GuestAds {
         if (banner==null) return;
         if (banner.getParent() instanceof ViewGroup) ((ViewGroup)banner.getParent()).removeView(banner);
         banner.destroy();
+        event("banner released");
         banner=null;
     }
 
     public static String bannerState() { return bannerState; }
     public static void shop(Activity a,boolean show) {
         a.runOnUiThread(()->{
+            discard();
             remove();
             bannerState="off";
             if (!show || !usable(a)) return;
@@ -48,24 +50,38 @@ public final class GuestAds {
                 });
                 a.addContentView(view,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL));
                 view.loadAd(new AdRequest.Builder().build());
-                preload(a);
+                event("banner requested");
             } catch (RuntimeException e) { bannerState="failed"; remove(); }
         });
     }
-    private static void preload(Activity a) {
-        if (loading || interstitial!=null) return;
-        loading=true;
+    // UI thread only. Invalidate late callbacks on navigation or a new format.
+    private static void discard() {
+        generation++;
+        interstitial=null;
+        fullscreen="idle";
+    }
+    public static void prepare(Activity a) {
+        a.runOnUiThread(()->{
+            if (!usable(a) || !pending.isEmpty() || !"idle".equals(fullscreen)) return;
+            remove();
+            fullscreen="loading";
+            preload(a,++generation);
+        });
+    }
+    private static void preload(Activity a,final int ticket) {
+        event("interstitial requested");
         try {
             InterstitialAd.load(a,TEST+"1033173712",new AdRequest.Builder().build(),new InterstitialAdLoadCallback(){
                 @Override public void onAdLoaded(InterstitialAd ad) {
-                    loading=false;
+                    if (ticket!=generation) return;
+                    if (!usable(a)) { discard(); return; }
                     interstitial=ad;
                     fullscreen="ready";
                     loadedAt=android.os.SystemClock.elapsedRealtime();
                 }
-                @Override public void onAdFailedToLoad(LoadAdError error) { loading=false; }
+                @Override public void onAdFailedToLoad(LoadAdError error) { if (ticket==generation) discard(); }
             });
-        } catch (RuntimeException e) { loading=false; }
+        } catch (RuntimeException e) { if (ticket==generation) discard(); }
     }
     private static volatile String fullscreen="idle";
     public static String breakState() { return fullscreen; }
@@ -74,9 +90,8 @@ public final class GuestAds {
         a.runOnUiThread(()->{
             if (!usable(a) || !pending.isEmpty()) return;
             InterstitialAd ad=interstitial;
-            interstitial=null;
-            fullscreen="idle";
-            if (ad==null || android.os.SystemClock.elapsedRealtime()-loadedAt>3300000) { preload(a); return; }
+            discard();
+            if (ad==null || !a.hasWindowFocus() || android.os.SystemClock.elapsedRealtime()-loadedAt>3300000) return;
             ad.setFullScreenContentCallback(new FullScreenContentCallback() {
                 @Override public void onAdShowedFullScreenContent() { event("interstitial shown"); }
                 @Override public void onAdDismissedFullScreenContent() { event("interstitial closed"); }
@@ -97,6 +112,8 @@ public final class GuestAds {
     public static void video(Activity a,String id) {
         a.runOnUiThread(()->{
             if (!pending.isEmpty() || !usable(a)) return;
+            remove();
+            discard();
             pending=id;
             result="";
             try {

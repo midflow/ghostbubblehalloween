@@ -185,6 +185,7 @@ public sealed partial class VillageScreen
         ActionButton(dialog,L("Back","Quay lại"),0,video!=null && !ticket ? -365 : -293,409,Back);
     }
 
+    partial void PrepareResultBreak();
     void ModeResult(int points)
     {
         bool won=ChallengeRun.Won;
@@ -207,6 +208,7 @@ public sealed partial class VillageScreen
             _ => L("Out of shots","Hết lượt bắn")
         };
         Modal(title);
+        PrepareResultBreak();
         if (won)
         {
             Cheer();

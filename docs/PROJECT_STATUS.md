@@ -1,4 +1,6 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
+## GB-FINAL-04
+Guest ad lifecycle under device verification. Reproduce through CheckPlay.sh, then run the physical Rescue soak. Live store and account access still separate.
 ## GB-FINAL-03
 **722ccdd • COMPLETE_WITH_BLOCKERS.** [Physical Guest evidence](QA_STATUS.md). Google sample ads and Billing connection worked on device. SKU prices were unavailable. No live payments or sign-in. See [owner checklist](RELEASE_CHECKLIST.md) for sandbox linkage. Physical memory misses the 250 MiB target. Next profile graphics and ad lifecycle, then repeat the 20-minute active run.
 
