@@ -2,7 +2,7 @@
 import hashlib,json,sys,zipfile
 from pathlib import Path
 
-def verify(path,apk):
+def verify(path,apk,guest=None,bundle=None):
     with zipfile.ZipFile(path) as archive:
         def check(ok,msg):
             if not ok: raise ValueError(msg)
@@ -22,14 +22,27 @@ def verify(path,apk):
                 check(files[name]['bytes']==len(data) and files[name]['sha256']==digest,name)
         builds=[s for s in names if s.lower().endswith('.apk')]
         if 'external_apk' in index:
+            check(guest is None,'unexpected extra APK')
             actual=hashlib.sha256(apk.read_bytes()).hexdigest()
             check(not builds and index['external_apk']==dict(path=apk.name,bytes=apk.stat().st_size,
                   sha256=actual,source=index['runtime']) and apk.stem==path.stem,'external APK mismatch')
         else:
+            if guest:
+                check(len(builds)==2 and 'build/guest.apk' in builds and
+                      archive.read('build/guest.apk')==guest.read_bytes(),'Guest APK mismatch')
+                builds.remove('build/guest.apk')
             check(len(builds)==1 and builds[0].startswith('build/') and archive.read(builds[0])==apk.read_bytes(),'APK mismatch')
+        if bundle:
+            check([n for n in names if n.lower().endswith('.aab')]==['build/internal.aab'] and
+                  archive.read('build/internal.aab')==bundle.read_bytes(),'AAB mismatch')
+        if guest:
+            for name in ('build/guest.apk','build/qa.apk','build/internal.aab'):
+                check(files[name]['source']==index['runtime'],'build provenance')
         print(index['runtime'],index['head'],len(names),'entries',len(checks),'hashes',sum(n.endswith('.mp4') for n in names),'videos')
         print(apk.name,apk.stat().st_size,hashlib.sha256(apk.read_bytes()).hexdigest())
     print(path,path.stat().st_size,hashlib.sha256(path.read_bytes()).hexdigest())
 
 if __name__=='__main__':
-    verify(Path(sys.argv[1]),Path(sys.argv[2]))
+    if len(sys.argv) not in (3,5):
+        raise SystemExit('archive offline_apk [guest_apk internal_aab]')
+    verify(*map(Path,sys.argv[1:]))

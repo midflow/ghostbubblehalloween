@@ -1,13 +1,16 @@
-# Platform roadmap
-IPlatformService and IPurchaseService have an offline provider with explicit unavailable results. No SDK selection, authentication, network requests or cloud writes in this sprint. Before device integration pin supported official versions after checking current Unity and Android compatibility. Verify the chosen identity and signing certificate before OAuth configuration.
+# Google Play integration
+The regular APK has no Play SDK. The separate Android Guest APK runs the same game with the official [PGS 2.3.0 package](https://github.com/playgameservices/play-games-plugin-for-unity/releases/tag/v2.3.0) and [Unity IAP 5.6.2](https://packages.unity.com/com.unity.purchasing). The SDKs are packaged for compatibility checks. Play login, account adoption, cloud writes and live ordering are disabled in this artifact.
 
-After Save 2.0, offer optional PGS v2 authentication and Saved Games. Keep play local on cancel, failure or disconnect. Bind requests to account and revision. Discard late callbacks after sign-out or switching. Reject cross-profile snapshots. On conflict merge monotonic campaign progress and best scores by maximum and owned collection IDs by union. Reconcile spends, purchases and rewards through their ledger. If ambiguous keep both snapshots for explicit recovery, never sum balances or lives.
+## Guest APK
+Set UNITY_EDITOR to Unity 6000.3.28f1. Restore the local art and run the existing host command below with a second argument `--guest-apk`. The first output line is HOST. In HOST/Library/Bee/Android/Prj/IL2CPP/Gradle, use Unity's JDK and Gradle to write `:launcher:dependencies --configuration debugRuntimeClasspath` to HOST/graph.txt. From the repository run
 
-Propose 36 achievements across campaign, precision, rescues, collections and streaks. Six boards cover campaign score, Orbit, Rescue, Boss, Endless and Precision. Queue idempotent unlocks offline. Verify event support separately. Client scores are untrusted and cloud saves cannot verify receipts.
+```sh
+python3 Tools/PlayIntegration/AuditGuest.py "$HOST/guest.apk" "$ANDROID_HOME/build-tools/36.0.0" "$HOST"
+```
 
-S07 prototype implements MemoryPlatform and ProfileSync for offline, stale-write and account-conflict fixtures. Production SDK, cloud download and live achievement submission remain disconnected. Use the [official Unity setup](https://developer.android.com/games/pgs/unity/unity-start) for the selected identity once test credentials are available.
+The plugin's unconfigured androidlib lacks a namespace. Guest.gradle supplies a QA library namespace. GuestBuild removes PlayGamesInitProvider in the high-priority launcher manifest since a library-only directive left the provider in the merged manifest. Reject builds with an app ID or automatic initialization. This isolated build does not change Player Settings or the offline manifest.
 
-Candidate reviewed against the [official plugin release](https://github.com/playgameservices/play-games-plugin-for-unity/releases/tag/v2.3.0). v2.3.0 references play-services-games-v2 22.1.0. No dependency installed or compatibility claim made. Test with the selected Android identity and test certificate in a separate integration build before pinning.
+Collection → Profile shows six local records and pages through 36 milestones. PlayPublishing consumes the same score array. The Guest store has no connected catalog, prices or checkout. A separate configured build must replace the guest overlay with the official setup, supply the checked IDs and initialize the SDK only after linkage is verified. ConfigurePlay is a code boundary, not a runtime credentials reader. SignIn can identify the current account and PlayPublishing can retry from durable achievements and bests. Current Progress initializes guest only. A bound profile selector, cancellation and switching UI, reloading the correct account on resume, and Saved Games conflict resolution are still required. No credential or resource export belongs in QA evidence.
 
 ## PRODUCT-18/19 isolated integration
 Use a restored checkout and run `bash Tools/PlayIntegration/CheckPlay.sh /absolute/path/GooglePlayGamesPlugin-2.3.0.unitypackage` with UNITY_EDITOR set. The isolated host uses [v2.3.0](https://github.com/playgameservices/play-games-plugin-for-unity/releases/tag/v2.3.0) at 2d6ccb6f, Games v2 22.1.0, UnityWebRequestTexture and Unity IAP 5.6.2 (Billing 9.0.0 dependency declaration). No SDK binary, test ID or payment permission enters the offline build. No live checkout in these adapters.

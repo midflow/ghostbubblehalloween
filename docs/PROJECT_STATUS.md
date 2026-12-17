@@ -1,6 +1,6 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 ## GB-FINAL-01
-Wave pressure discovery cleared 60 stages on each of 1729, 42 and 2026 in Unity. Guest host passed simulated order and profile checks. Android gates, live accounts, billing, asset rights and memory acceptance remain open.
+**83f705ce • COMPLETE_WITH_ENGINEERING_BLOCKERS.** Offline and SDK Guest APKs and offline internal AAB built. [Regression evidence](QA_STATUS.md) and [Wave groups](FINAL_WAVES.csv). Live authentication, account UI, cloud and trusted checkout remain blocked. PSS exceeded 250 MiB on Xiaomi despite lower managed allocation. Next measure graphics residency across restarts and repeat the physical multi-mode soak on an available QA device. Keep the 51 candidates isolated. No RC or release authority.
 
 ## Wave checkpoints and Android memory
 6daa0000 completed 20 active Xiaomi minutes, 60.17 FPS at 720, one 66.37 ms interval. PSS median 277.03 MiB, all 80 samples over budget. GBQA passed Wave checkpoint, earned Continue, spell, Survival and graphics selection. Next isolate native allocation ownership and swap pressure, investigate the frame outlier and retune early Wave routes with more seeds. RC blocked.

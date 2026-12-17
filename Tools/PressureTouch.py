@@ -48,6 +48,9 @@ def test(root,case):
     x,y,sx,sy=map(float,m.groups())
     time.sleep(1)
     capture('brief')
+    if (root/"measure").exists():
+        from ModeMemory import capture as sample_memory
+        sample_memory(root,case)
     require(not shell('pidof screenrecord || true'),'busy recorder')
     video='/sdcard/gb12-'+str(time.time_ns())+'.mp4'
     recorder=subprocess.Popen([os.environ['ANDROID_HOME']+'/platform-tools/adb','-s','emulator-5582',

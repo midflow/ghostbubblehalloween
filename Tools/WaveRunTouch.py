@@ -38,6 +38,9 @@ def run(root):
     m=re.search(r'GB_LAUNCH seed=1729 origin=([\d.]+),([\d.]+) swap=([\d.]+),([\d.]+)',log())
     require(m and 'GB_BRIEF mode=Endless level=1 ' in log(),'wave launch')
     origin=list(map(float,m.groups()))
+    if (root/"measure").exists():
+        from ModeMemory import capture as sample_memory
+        sample_memory(root,'Wave')
     # Previously earned touch route. The third damaging turn now refunds one shot.
     for turn,(angle,swap,mask,board,left) in enumerate([
             (-16,1,0,'39CE8116',14),(-6,1,0,'7727F3F8',13),

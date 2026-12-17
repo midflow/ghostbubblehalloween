@@ -45,7 +45,7 @@ tap 222 496
 capture companion
 tap 360 837
 capture selection
-tap 360 986
+tap 488 980
 tap 205 1142
 for y in 401 503 605 706; do tap 360 "$y"; done
 capture muted

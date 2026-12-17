@@ -66,3 +66,21 @@ Use PressureResume.py with and without --odd on disposable GBQA after Survival-f
 After a three-shot Rescue 17 probe on the one calibrated USB Xiaomi (seed 1729), run `bash Tools/RunRescueEndurance.sh Builds/<new-name> 720`. Select 720, 900 or 1220 according to the actual game surface. The script checks dimensions before input and again across the captured timeline. Keep the device dedicated and unlocked for 21 minutes. Do not combine interrupted sessions. Review sample cadence, min/median/max PSS, swap, rendered frames, slow intervals and gameplay continuity independently. Run the .NET console probe in Tools/BoardAllocationProbe.cs with BoardEngine.cs outside the Unity project to measure managed allocations independently of Android PSS.
 
 On offline GBQA run WaveRunTouch.py to restore a streak and a cleared rune before the fourth shot. Use a separate fresh emulator with phone-routes/Precision.txt and Boss.txt for WaveContinueTouch.py. After earning two clears the loss fixture aims −17 degrees 13 times and +19 twice. For the control, change only the final aim to −17. Retain the win trace even though the loss fixture stops. Run `python3 -B Tools/ReviewWaveContinue.py WIN_TRACE LOSS_TRACE COLD_TRACE`. Compare all 14 inputs, last turn outcomes and wallet transitions. Never seed currency on a player device.
+
+## GB-FINAL-01 reproduction
+Start from a clean checkout, local licensed art, Unity 6000.3.28f1 and a new QA directory. Run the README gates. CheckPlay.sh --guest-apk usage and the merged dependency audit are in GOOGLE_PLAY_GAMES.md. The offline audit still rejects billing permissions. Run AuditNative.py with the two APKs and AAB, then VerifyDelivery.py with the archive and those three paths in offline, guest, bundle order.
+
+For the additional Wave checks run from the project root, with Q set to a new Builds subdirectory and UNITY_EDITOR set.
+
+```bash
+python3 -B Tools/ProbeEndless.py "$Q/w1729" 1729 30
+python3 -B Tools/ProbeEndless.py "$Q/w42" 42 60
+python3 -B Tools/ProbeEndless.py "$Q/w2026" 2026 120
+python3 -B Tools/ReviewWavePressure.py "$Q"
+python3 -B Tools/WaveSkillStudy.py "$Q/study"
+python3 -B Tools/WaveGroups.py "$Q"
+```
+
+WaveSkillStudy ends each stage at the result so subsequent stages can be measured after losses. No budgets or board data are edited. The constrained policy uses 5-degree directions and no swap or active spell. A child process exiting 1 must have a complete sequence with at least one confirmed defeat and no contact drift or exception. The parent fails incomplete sessions.
+
+Use separate disposable GBQA API 35 AVDs with airplane mode on, Wi-Fi off and the system immersive tutorial dismissed. Install exactly one verified APK per AVD. Put the portrait Boss and Precision input files from PhoneModes.py into phone-routes under the corresponding variant directory. Run `bash Tools/GuestRegression.sh "$Q/offline" offline` and then `bash Tools/GuestRegression.sh "$Q/guest" guest`. Read each exit file. Run ReviewGuestModes.py against Q. Do not run Android batch Editors during ADB taps. Do not compare SwiftShader PSS directly to a phone. For fresh campaign interactions use RunProductAndroid.sh with portrait Wave fixtures. Preserve failed attempts separately.

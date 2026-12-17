@@ -1,5 +1,7 @@
 # Changelog
 ## GB-FINAL-01
+Add paired Android measurements, multilingual profile and shop checks, constrained Wave trials and artifact audits. Correct the Album Back touch coordinate. Physical memory and live services remain open.
+
 Add Wave pressure peaks, recovery waves, checkpoint checks, shared read-only game adjacency, local records and milestone pages, four consumable definitions and a separate Play Guest build path.
 
 ## Android graphics and run recovery

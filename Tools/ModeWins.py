@@ -60,6 +60,9 @@ def run(root,mode,replay=False,vietnamese=False):
     if replay: require('vi=True' in text,'Vietnamese replay')
     require(m and f'GB_BRIEF mode={mode} level=1 opening=True' in text,'expected a seeded first stage')
     x,y,sx,sy=map(float,m.groups())
+    if (root/"measure").exists():
+        from ModeMemory import capture as sample_memory
+        sample_memory(root,name)
     path=root/f'phone-routes/{mode}.txt'
     routes=[s.split()[-1].split(',') for s in path.read_text().splitlines() if s.startswith('WIN_STEP level=1 ')]
     require(routes and routes[-1][-1]=='Win','missing proof')
