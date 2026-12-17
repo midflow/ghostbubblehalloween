@@ -1,5 +1,6 @@
 # Changelog
 ## GB-FINAL-04
+Diagnose foreground loss on interrupted frame captures. Support isolated GBQA memory sampling and retain separate physical and emulator results.
 Check tester-region catalog exports against ledger and Unity IAP definitions. Sample foreground Guest memory and verify the ad release order.
 Release the demo banner before a full-screen request. Load interstitials only on demand or at the eligible result. Ignore stale callbacks when leaving.
 ## GB-FINAL-03

@@ -22,13 +22,16 @@ def read_memory(text):
     return values
 
 
-def shell(*args):
+def shell(target, *args):
     return subprocess.check_output([Path(os.environ['ANDROID_HOME'])/'platform-tools/adb',
-                                    '-d', 'shell', *args], timeout=10, text=True).strip()
+                                    *target, 'shell', *args], timeout=10, text=True).strip()
 
 
-def sample(output, seconds):
-    pid = shell('pidof', PACKAGE)
+def sample(output, seconds, gbqa=False):
+    target = ['-s', 'emulator-5582'] if gbqa else ['-d']
+    if gbqa and shell(target, 'getprop', 'ro.boot.qemu.avd_name') != 'GBQA':
+        raise RuntimeError('expected isolated GBQA')
+    pid = shell(target, 'pidof', PACKAGE)
     if not pid.isdigit():
         raise RuntimeError('expected one guest process')
     with output.open('x', newline='') as out:
@@ -37,10 +40,10 @@ def sample(output, seconds):
         start = time.monotonic()
         samples = []
         while time.monotonic() - start < seconds:
-            if PACKAGE + '/' not in shell('dumpsys window | grep mCurrentFocus'):
+            if PACKAGE + '/' not in shell(target, 'dumpsys window | grep mCurrentFocus'):
                 raise RuntimeError('game not focused')
-            values = read_memory(shell('dumpsys', 'meminfo', pid))
-            if shell('pidof', PACKAGE) != pid:
+            values = read_memory(shell(target, 'dumpsys', 'meminfo', pid))
+            if shell(target, 'pidof', PACKAGE) != pid:
                 raise RuntimeError('guest process changed')
             writer.writerow([round((time.monotonic()-start)*1000), *values])
             out.flush()
@@ -55,7 +58,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
     parser.add_argument('--seconds', type=int, default=10)
+    parser.add_argument('--gbqa', action='store_true', help='use isolated emulator-5582 instead of USB')
     args = parser.parse_args()
     if not 1 <= args.seconds <= 180:
         parser.error('expected 1 to 180 seconds')
-    sample(args.output, args.seconds)
+    sample(args.output, args.seconds, args.gbqa)

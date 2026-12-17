@@ -11,6 +11,16 @@ import io
 from MeasureAndroidPlay import rescue_selected,summarize,window
 
 class AndroidPlay(unittest.TestCase):
+    def test_interrupted_capture(self):
+        with patch.object(probe, 'shell', return_value='topResumedActivity=other/private') as command:
+            probe.require_overlap(10, [10, 11])
+            command.assert_not_called()
+            with self.assertRaisesRegex(RuntimeError, '^game not foreground$'):
+                probe.require_overlap(10, [])
+            command.return_value='topResumedActivity='+probe.PKG+'/UnityPlayerActivity'
+            with self.assertRaisesRegex(RuntimeError, '^frame ring gap while game foreground$'):
+                probe.require_overlap(10, [11])
+
     def test_sequence(self):
         self.assertIn('fps=50.00',summarize([0,20000000,40000000]))
         for times in ([0,1],[0,1,1],[0,3,2]):

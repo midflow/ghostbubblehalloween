@@ -1,3 +1,25 @@
+# GB-FINAL-04 • Guest runtime efe8c7c • BLOCKED
+
+Unity 6000.3.28f1 ARM64 development APK 64,356,243 bytes, SHA-256 960a207f2edae5413ff0b2f25ad42d5a4fe4b87ae8e4ea3c01983dd2857486e9. Installed digest matched on both targets. Same QA certificate as 722ccdd. Four build warnings. Guest manifest, dependencies, 16 KiB ZIP and ELF alignment, ProgramChecks, price provenance, simulated orders, 99-board structural check and 18 focused Python cases passed. Initial broad unittest discovery attempted three CLI-only validators without their required fixtures. Those device and cadence checks do not count as passes.
+
+- Xiaomi API 36, 720×1601 render override for this launch. In-place update loaded the prior Guest revision and Rescue 17 unlock. Probe and repeated Pause → Restart, seed 1729, cells 39/37/28, final CDBA9D4A. Seven complete windows, 39 shots, 422.43 seconds, 60.13 FPS, P95 16.66 ms, max 33.38 ms. The frame ring lost overlap during minute eight. The app was in the background on inspection. The driver stopped and USB later disconnected. Exit 1. No continuous 20-minute or post-test cold-restore pass. Do not splice captures.
+- All 29 physical TOTAL PSS samples exceeded 250 MiB, median 324.54, max 328.23. No ads requested in this run. Recheck ad loads and session stability on the phone before drawing conclusions about physical gains.
+- Disposable GBQA API 35, sample banner visible, released before explicit interstitial request, shown and dismissed, one rewarded preview callback for one isolated ticket. Shop remained at zero. Airplane mode gave four unavailable prices and offline video feedback with no second reward. Real catalog access, account switching, checkout, refunds and remote sync remain unverified. Guest omits Games auto-init and checkout.
+- Private sandbox preflight exited 1 after signature verification. Missing linked client fingerprint, Games project and resource mapping, tester-region product export. See [external checklist](RELEASE_CHECKLIST.md).
+
+### Banner comparison on GBQA
+
+Install in place, cold launch, Shop → Test ads, 1080×2400, SwiftShader. Use MeasureGuestMemory.py with --gbqa --seconds 24. Enable at about three seconds. Each installed digest matched. Base is median of first three samples, tail is median of last eight. Values in MiB.
+
+| Build in run order | Base | Max sampled | Rise | Tail |
+|---|---:|---:|---:|---:|
+| 722ccdd | 202.28 | 258.34 | 56.06 | 257.33 |
+| efe8c7c | 190.24 | 243.96 | 53.72 | 240.65 |
+| efe8c7c | 190.27 | 242.90 | 52.63 | 240.99 |
+| 722ccdd | 202.77 | 261.42 | 58.64 | 257.37 |
+
+Lower observed growth in both pairs. Native library sizes and pre-ad baselines differ. Graphics reported zero on this emulator. Do not attribute the entire peak difference to ad sequencing or apply it to the physical gate.
+
 # GB-FINAL-03 • Guest runtime 722ccdd • COMPLETE_WITH_BLOCKERS
 
 Physical Xiaomi 2406APNFAG, Android API 36, 1220×2712, Wi-Fi, sideloaded development APK. SHA-256 05be94db7bd90c56ba625cd9a6fe2bec50aac04e5af3ce77e93aaa21a77d1ecf, 80,749,118 bytes matched installed base. Same QA signer. Five build warnings including legacy icons. Fixed cross-assembly visibility after first compile error. ProgramChecks, integration checks, price provenance, three local resource tests and Guest audit passed.

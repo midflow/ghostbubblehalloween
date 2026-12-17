@@ -15,6 +15,14 @@ def foreground():
     require(any(PKG+'/' in line for line in shell('dumpsys','activity','activities').splitlines()
                 if 'topResumedActivity' in line or 'mResumedActivity' in line),'game not foreground')
 
+def require_overlap(previous, rows):
+    if previous in rows:
+        return
+    # Never bridge missing presentation timestamps. Diagnose interruptions without
+    # storing another application's name or any window content in the evidence.
+    foreground()
+    raise RuntimeError('frame ring gap while game foreground')
+
 def summarize(times):
     require(len(times)>2,'too few frames')
     ms=[(b-a)/1e6 for a,b in zip(times,times[1:])]
@@ -111,7 +119,7 @@ def measure(out,play,minutes=0):
             turns+=1
         time.sleep(.40)
         rows=sample()
-        require(times[-1] in rows,'frame ring gap')
+        require_overlap(times[-1],rows)
         previous=times[-1]
         times.extend(x for x in rows if x>times[-1])
         if times[-1]!=previous:
