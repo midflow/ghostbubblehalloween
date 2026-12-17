@@ -1,6 +1,8 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from CheckGuestSession import check_lifecycle
+from CheckGuestSession import check_lifecycle, review_trace
 from MeasureGuestMemory import read_memory
 
 
@@ -16,6 +18,20 @@ class GuestMemory(unittest.TestCase):
         for bad in [raw*2, raw.replace('Graphics:', 'Unknown:')]:
             with self.assertRaises(ValueError):
                 read_memory(bad)
+
+    def test_peak_includes_graphics_from_same_sample(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/'video.csv'
+            text = ('elapsed_ms,total_pss_kib,graphics_kib\n'
+                    '100,2048,1024\n1100,2048,1024\n2100,3072,1024\n'
+                    '3100,8192,4096\n4100,7168,6144\n')
+            path.write_text(text)
+            self.assertIn('delta_mib=+6.00 graphics_at_max_mib=4.00 graphics_delta_mib=+3.00',
+                          review_trace(path))
+            for time in ('3100', '6200'):
+                path.write_text(text.replace('4100', time))
+                with self.assertRaises(ValueError):
+                    review_trace(path)
 
     def test_lifecycle(self):
         events = ['label=Enable samples paused=False', 'banner requested',

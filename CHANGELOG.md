@@ -1,5 +1,6 @@
 # Changelog
 ## GB-FINAL-05
+Measure ad preview peaks and simultaneous graphics deltas against the pre-tap baseline. Record Xiaomi physical evidence and incomplete runs.
 Reuse the two wall guides across vertical restarts. Separate Unity allocation trends from Android PSS in the endurance review.
 
 ## GB-FINAL-04

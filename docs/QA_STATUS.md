@@ -1,3 +1,27 @@
+# GB-FINAL-05 • Guest runtime a8bf279 • BLOCKED
+
+Xiaomi 2406APNFAG, API 36. Installed ARM64 Guest SHA-256 28163b8a493428834cf25db6ed57093a559a403d510ef3c633b250212123f0cc matched the 64,356,243-byte APK. Same QA signer. Two build warnings. ProgramChecks, 40 guide reinitializations, simulated order checks, 20 focused Python cases, 99-board structural checks, manifest, ZIP and ELF alignment passed.
+
+### Physical store and sample ads
+
+Native 1220×2712. Guest connected to Google Play. All four prices unavailable. Profile showed unconfigured Games. Test banner released before interstitial request. One isolated video reward. Cold launch retained Rescue 17 and the original balance. All three guest files matched byte-for-byte. The first session validator failed after old logcat entries rotated out. Capturing immediately at stage selection fixed the missing evidence. No checkout, live order, PGS authentication or remote sync. Private sandbox inputs remain outstanding.
+
+| Format in order | Pre-tap median PSS | Max sampled PSS | Graphics at PSS peak | Graphics increase |
+|---|---:|---:|---:|---:|
+| Banner | 324.03 | 402.95 | 105.38 | 10.12 |
+| Interstitial | 403.48 | 504.67 | 196.22 | 89.72 |
+| Rewarded preview | 443.56 | 746.44 | 420.45 | 283.30 |
+
+MiB, one foreground process, about 1 Hz. Use MeasureGuestMemory.py for banner.csv, full.csv and video.csv. Tap after three seconds. CheckGuestSession.py now validates the three traces together when present. The video point sample was 534.04 MiB and missed the 13.293 s spike. After opt-out PSS was 455.66 MiB. No attribution to a specific graphics buffer without a graphics trace.
+
+### Restart investigation
+
+Before the fix, efe8c7c completed 16 windows and 93 matched shots before foreground loss. Unity allocated memory increased by 8.19 MiB. Each vertical restart retained the game transform and appended two wall guides. Reusing the guides removed this duplication. Further allocation growth persists.
+
+On a8bf279, 720×1601 render override, Rescue 17 seed 1729, the first capture stopped after four windows. The second lost foreground after 38 cycles and 78 of 80 samples. Its 19 complete windows covered 110 verified shots in 1,144.02 seconds at 59.97 FPS. P95 16.70 ms. One 191.34 ms interval at 881.766 seconds. PSS median 326.77 MiB, max 338.44 MiB, all samples over budget. Unity allocated memory climbed 45.96 → 55.78 MiB across 34 samples. Reserved and texture counters stayed flat. Capture native allocations and renderer counts across repeated restarts. Keep each interrupted run separate.
+
+USB later disconnected. Continuous 20-minute acceptance remains blocked. No RC.
+
 # GB-FINAL-04 • Guest runtime efe8c7c • BLOCKED
 
 Unity 6000.3.28f1 ARM64 development APK 64,356,243 bytes, SHA-256 960a207f2edae5413ff0b2f25ad42d5a4fe4b87ae8e4ea3c01983dd2857486e9. Installed digest matched on both targets. Same QA certificate as 722ccdd. Four build warnings. Guest manifest, dependencies, 16 KiB ZIP and ELF alignment, ProgramChecks, price provenance, simulated orders, 99-board structural check and 18 focused Python cases passed. Initial broad unittest discovery attempted three CLI-only validators without their required fixtures. Those device and cadence checks do not count as passes.
