@@ -177,7 +177,12 @@ public sealed partial class VillageScreen
                 previousShots=-1;
                 Alert(effect);
             },true,enabled:enough);
-        ActionButton(dialog,L("Back","Quay lại"),0,-293,409,Back);
+        System.Action<TMP_Text,System.Action> video=null;
+        System.Action banner=null;
+        DemoAds(ref video,ref banner);
+        if (video!=null && !ticket)
+            ActionButton(dialog,L("Watch video • +1 ticket","Xem video • +1 vé"),0,-249,509,()=>video(status,ReliefOffer),h:90);
+        ActionButton(dialog,L("Back","Quay lại"),0,video!=null && !ticket ? -365 : -293,409,Back);
     }
 
     void ModeResult(int points)
@@ -234,7 +239,7 @@ public sealed partial class VillageScreen
         if (next) ActionButton(dialog,L("Next","Tiếp theo")+"  "+(wave+1),0,-217,507,()=>StartMode(mode,wave+1),true);
         else ActionButton(dialog,L("Retry","Chơi lại"),0,-217,507,Retry,true,glyph:"retry");
         bool aid=ChallengeRun.CanContinue;
-        ActionButton(dialog,L("Home","Trang chủ"),next || aid ? -142 : 0,-353,next || aid ? 266 : 424,()=>Go("menu"),glyph:"home");
+        ActionButton(dialog,L("Home","Trang chủ"),next || aid ? -142 : 0,-353,next || aid ? 266 : 424,()=>{ ResultBreak(); Go("menu"); },glyph:"home");
         if (aid) ActionButton(dialog,L("Continue","Tiếp tục"),142,-353,266,ReliefOffer);
         if (ChallengeRun.Assisted) Label(dialog,L("Assisted • Local only","Có trợ giúp • Không xếp hạng"),0,348,23,540,Gold);
         if (next) ActionButton(dialog,L("Retry","Chơi lại"),142,-353,266,Retry,glyph:"retry");

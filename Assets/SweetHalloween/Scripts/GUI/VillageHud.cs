@@ -36,12 +36,16 @@ public sealed partial class VillageScreen
             if (!Glyph(swap,"swap",146,47))
                 Label(swap,L("Swap","Đổi"),146,2,24,103);
         }
-        foreach (var pot in cam.GetComponentsInChildren<Pot>())
+        game.scorePots=cam.GetComponentsInChildren<Pot>();
+        System.Array.Sort(game.scorePots,(a,b)=>a.transform.position.x.CompareTo(b.transform.position.x));
+        foreach (var pot in game.scorePots)
         {
             if (!pot.label) continue;
             pot.label.enabled = false;
             Picture(pot.label.transform,"score_cup_pumpkin",0,26,153);
             pot.Caption = Label(pot.label.transform,"",0,0,43,140,Gold);
+            pot.Bonus = Label(pot.label.transform,"",0,93,56,230,Gold);
+            pot.Bonus.raycastTarget=false;
         }
         var back = GameObject.Find("Background").GetComponent<SpriteRenderer>();
         foreach (var sr in FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None))
@@ -248,7 +252,6 @@ public sealed partial class VillageScreen
         if (ChallengeRun.Mode==ChallengeMode.Endless && ChallengeRun.Wave>1 && ChallengeRun.Resume==null)
         {
             text=L("Wave ","Đợt ")+(ChallengeRun.Wave-1)+L(" cleared!\n"," đã qua!\n")+WaveGoal();
-            Cheer();
 #if DEVELOPMENT_BUILD
             Debug.Log($"GB_WAVE_CLEAR wave={ChallengeRun.Wave-1} count={ChallengeRun.PreviousCleared} target={ChallengeRun.PreviousTarget} score={ChallengeRun.TotalScore}");
 #endif
@@ -385,6 +388,30 @@ public sealed partial class VillageScreen
         if (ChallengeRun.Tactics?.Mode==ChallengeMode.Rescue) return text+L(" Light 3 pumpkins."," Thắp 3 bí ngô.");
         return text+L(" Light "," Thắp ")+ChallengeRun.Needed+
             L(" pumpkins, one per damaging shot."," bí ngô, mỗi cú phá bóng thắp một quả.");
+    }
+
+    internal void WaveCleared(System.Action advance)
+    {
+        loading=true;
+        StartCoroutine(WaveBreak(advance));
+    }
+
+    System.Collections.IEnumerator WaveBreak(System.Action advance)
+    {
+        int wave=ChallengeRun.Wave;
+        yield return new WaitForSecondsRealtime(.85f);
+        Modal(L("Wave cleared!","Vượt đợt!"));
+        Picture(dialog,"score_cup_pumpkin",0,181,206);
+        Label(dialog,L("Wave ","Đợt ")+wave,0,34,45,510,Gold);
+        Label(dialog,ChallengeRun.PreviousCleared+L(" popped • "," bóng • ")+ChallengeRun.TotalScore+L(" points"," điểm"),0,-61,32,560);
+        Label(dialog,L("Next wave  ","Đợt kế tiếp  ")+(wave+1),0,-215,38,540,Mint);
+        Cheer();
+        Celebrate();
+#if DEVELOPMENT_BUILD
+        Debug.Log($"GB_WAVE_BREAK wave={wave} score={ChallengeRun.TotalScore}");
+#endif
+        yield return new WaitForSecondsRealtime(2.35f);
+        advance();
     }
 
     string WaveGoal() => L("Pop ","Phá ")+ChallengeRun.Target+L(" bubbles in at least "," bóng trong ít nhất ")+

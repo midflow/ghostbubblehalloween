@@ -106,7 +106,7 @@ public class DrawLine : MonoBehaviour
             CancelAim();
             aiming = GamePlay.Instance != null && GamePlay.Instance.GameStatus == GameState.Playing
                 && !Grid.waitForAnim && Camera.main.pixelRect.Contains(Input.mousePosition) && !PointerOverUi()
-                && !creatorBall.Instance.Moving && mainscript.Instance.Session.Aim();
+                && !mainscript.Instance.BoardBusy && mainscript.Instance.Session.Aim();
         }
         if (GamePlay.Instance == null || GamePlay.Instance.GameStatus != GameState.Playing) CancelAim();
 

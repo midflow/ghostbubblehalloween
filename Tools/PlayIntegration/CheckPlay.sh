@@ -33,6 +33,8 @@ if [[ "${2:-}" == "--guest-apk" ]]; then
     lib="$host/Assets/Plugins/Android/GooglePlayGamesManifest.androidlib"
     test ! -e "$lib/AndroidManifest.xml"
     cp Tools/PlayIntegration/GuestManifest.xml "$lib/AndroidManifest.xml"
+    mkdir -p "$lib/src/main/java/com/midflow/qa"
+    cp Tools/PlayIntegration/GuestAds.java "$lib/src/main/java/com/midflow/qa/"
     cp Tools/PlayIntegration/Guest.gradle "$lib/build.gradle"
     cp Tools/PlayIntegration/GuestBuild.cs "$host/Assets/Editor/"
     "$UNITY_EDITOR" -batchmode -quit -projectPath "$host" -buildTarget Android \

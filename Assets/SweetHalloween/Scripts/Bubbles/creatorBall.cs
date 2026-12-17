@@ -32,6 +32,32 @@ public class creatorBall : MonoBehaviour
     readonly Queue<BallColor> restoredShots = new();
     public BoardView Board { get; private set; }
     public bool Moving { get; private set; }
+    internal void ShowFeed(int rowsAdded)
+    {
+        DrawLine.CancelAim();
+        if (PlayerPrefs.GetInt("ReducedMotion",0)==0)
+            StartCoroutine(SlideFeed(rowsAdded));
+    }
+
+    IEnumerator SlideFeed(int count)
+    {
+        // Logical attachment is already final. Keep the camera, aim rail and launcher fixed.
+        Moving=true;
+        var grid=Board;
+        float duration=count==1 ? .36f : .55f;
+        for (float elapsed=0;elapsed<duration;elapsed+=Time.deltaTime)
+        {
+            if (grid!=Board) { Moving=false; yield break; }
+            grid.ShowOffset(.58f*count*(1-Mathf.SmoothStep(0,1,elapsed/duration)));
+            yield return null;
+        }
+        grid.ShowOffset(0);
+        Physics2D.SyncTransforms();
+        Moving=false;
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+        Debug.Log($"GB_FEED_LANDED rows={count}");
+#endif
+    }
 
     Vector3 boardOrigin;
     void Start() => Initialize(false);

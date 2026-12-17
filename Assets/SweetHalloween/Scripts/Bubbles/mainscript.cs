@@ -43,6 +43,10 @@ public class mainscript : MonoBehaviour {
     private static int score;
 
     public int SpareShots { get; private set; }
+    internal Pot[] scorePots;
+    internal float impactUntil;
+    internal bool HoldFeed => ChallengeRun.Survival && Time.time < impactUntil;
+    internal bool BoardBusy => HoldFeed || creatorBall.Moving;
 
     public static int Score
     {
@@ -218,6 +222,7 @@ public class mainscript : MonoBehaviour {
         stage=1;
         RestoreCombo(0);
         PendingImpact=null;
+        impactUntil=0;
         newBall=newBall2=checkBall=null;
         boxCatapult.GetComponent<Grid>().Busy=null;
         boxSecond.GetComponent<Grid>().Busy=null;
@@ -236,7 +241,7 @@ public class mainscript : MonoBehaviour {
 
     public void ToggleSpecial(int slot)
     {
-        if (Session.Phase != ShotPhase.Ready || Grid.waitForAnim || StopControl ||
+        if (Session.Phase != ShotPhase.Ready || BoardBusy || Grid.waitForAnim || StopControl ||
             GamePlay.Instance.GameStatus != GameState.Playing || InitScript.Instance.BoostActivated) return;
         Specials.Toggle(slot);
     }
@@ -253,7 +258,7 @@ public class mainscript : MonoBehaviour {
     public bool BeginShot(ball bubble, Vector2 aim)
     {
         if (ChallengeRun.Pressure?.Expired==true || GamePlay.Instance.GameStatus != GameState.Playing || Grid.waitForAnim || StopControl ||
-            creatorBall.Moving || boxCatapult.GetComponent<Grid>().Busy != bubble.gameObject ||
+            BoardBusy || boxCatapult.GetComponent<Grid>().Busy != bubble.gameObject ||
             !Session.Launch((int)LevelData.LimitAmount)) return false;
         FirstWall = 0;
         BankShot = false;
@@ -313,6 +318,9 @@ public class mainscript : MonoBehaviour {
                 Specials.LastEarned != SpecialKind.None, Specials.LastSecond != SpecialKind.None);
             return ChallengeRun.Objective(board.Stage.Goals.Count == 0 ? done : complete,board);
         }, (int)LevelData.LimitAmount);
+        // Keep the pressure clock running. Only the actual insertion waits for impact and catches.
+        if (ChallengeRun.Survival)
+            impactUntil=Time.time+(board.Fallen>0 ? .89f : .36f);
         ChallengeRun.Boundary(this,true);
         Cup?.Shot(Session.Sequence,launchSide,FirstWall,
             Specials.LastSecond!=SpecialKind.None ? 2 : Specials.LastFirst!=SpecialKind.None ? 1 : 0);
@@ -526,7 +534,7 @@ public class mainscript : MonoBehaviour {
     public void ChangeBoost()
     {
         DrawLine.CancelAim();
-        if (Grid.waitForAnim || StopControl || Session.Phase != ShotPhase.Ready || GamePlay.Instance.GameStatus != GameState.Playing)
+        if (Grid.waitForAnim || StopControl || BoardBusy || Session.Phase != ShotPhase.Ready || GamePlay.Instance.GameStatus != GameState.Playing)
             return;
 
         var launcher = boxCatapult.GetComponent<Grid>();

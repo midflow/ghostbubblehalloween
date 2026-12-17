@@ -66,6 +66,7 @@ namespace GhostBubble
         {
             try
             {
+                Status="connecting";
                 await store.Connect();
                 store.FetchProducts(new List<ProductDefinition>{
                     new(StoreLedger.Coins,ProductType.Consumable),new(StoreLedger.Ticket,ProductType.Consumable),

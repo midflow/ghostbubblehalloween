@@ -270,6 +270,7 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     void Build()
     {
+        HideBanner();
         tiles.Clear();
         ResetPanel(ref page);
         ResetPanel(ref dialog);
@@ -281,6 +282,11 @@ public sealed partial class VillageScreen : MonoBehaviour
 
         hero = Band(Picture(page,"logo_ghost_bubble",0,0,742).rectTransform,.306f);
         ScaleArt();
+        var shop=ActionButton(page,L("Shop","Cửa hàng"),228,0,250,()=>OpenShop(true),h:90);
+        Band((RectTransform)shop.transform,.068f);
+        Picture(shop.transform,"coin_gold",-88,0,51);
+        Caption(shop.transform).rectTransform.anchoredPosition=new Vector2(20,3);
+        Caption(shop.transform).rectTransform.sizeDelta=new Vector2(134,65);
         var play = ActionButton(page,L("Play","Chơi"),0,0,520,()=>Go("map"),true,170,glyph:"play");
         Band((RectTransform)play.transform,.648f);
         bool resume = Progress.CanResume;
@@ -374,6 +380,16 @@ public sealed partial class VillageScreen : MonoBehaviour
             var tile=ActionButton(dialog,id.ToString(),(n%5-2)*115,178-n/5*112,106,
                 ()=>ChooseStage(mode,title,id),id==stage,103,skin:"Round",enabled:id<=max);
             var number = Caption(tile.transform);
+            if (id>max)
+            {
+                tile.image.sprite=VillageArt.Load("level_tile_locked_purple");
+                tile.image.color=new Color(.78f,.72f,.88f);
+                number.rectTransform.sizeDelta=new Vector2(55,40);
+                number.rectTransform.anchoredPosition=new Vector2(-25,28);
+                number.fontSize=number.fontSizeMax=22;
+                continue;
+            }
+            if (id==max && stars==0) tile.image.sprite=VillageArt.Load("level_tile_available_purple");
             number.color = id==stage ? Gold : Cream;
             number.fontSize = number.fontSizeMax = 38;
             if (stars>0)
@@ -495,6 +511,7 @@ public sealed partial class VillageScreen : MonoBehaviour
     static Sprite frame;
     void Modal(string title)
     {
+        HideBanner();
         backAction = null;
         ResetPanel(ref dialog);
         dialog = Node(root,"Dialog",0,0,720,1100);
@@ -545,7 +562,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         }
         Label(dialog,UnlockCost(),0,-139,24,604,Gold);
         ActionButton(dialog,L("Profile • ","Hồ sơ • ")+p.AchievementCount+"/36",0,-240,507,ProfilePanel,true);
-        ActionButton(dialog,L("Shop","Cửa hàng"),-143,-380,268,Shop);
+        ActionButton(dialog,L("Shop","Cửa hàng"),-143,-380,268,()=>OpenShop(false));
         ActionButton(dialog,L("Back","Quay lại"),143,-380,268,Build);
     }
 
@@ -605,32 +622,66 @@ public sealed partial class VillageScreen : MonoBehaviour
 #endif
     }
 
+    // All money and ad entry points are absent from the offline player.
+    partial void DemoAds(ref System.Action<TMP_Text,System.Action> video, ref System.Action banner);
+    partial void HideBanner();
+    partial void ResultBreak();
+    partial void FetchPrices(TMP_Text status, System.Action refresh);
+    bool shopFromHome;
+    void OpenShop(bool home) { shopFromHome=home; Shop(); }
+
     void Shop()
     {
         Modal(L("Shop","Cửa hàng"));
-        backAction=Collection;
+        backAction=shopFromHome ? Build : Collection;
         var p=Progress.Current;
-        Label(dialog,L("Coins ","Xu ")+p.coins+L("    Tickets ","    Vé ")+p.tickets,0,273,32,544,Gold);
-        Label(dialog,L("One ticket continues a lost run with extra shots, time or flame. No ranking. Retry is free.",
-            "Một vé giúp chơi tiếp khi hết lượt, giờ hoặc lửa. Không xếp hạng. Chơi lại miễn phí."),0,137,28,541,Cream,144).textWrappingMode=TextWrappingModes.Normal;
+        Picture(dialog,"coin_gold",-220,285,64);
+        Label(dialog,p.coins+L(" coins"," xu"),-105,285,30,181,Gold);
+        Picture(dialog,"score_cup_pumpkin",58,285,66);
+        Label(dialog,p.tickets+L(" tickets"," vé"),168,285,29,155,Mint);
+        Label(dialog,L("One ticket • Choose one rescue","Một vé • Chọn một trợ giúp"),0,203,30,553);
+        string[] names={L("+3 shots","+3 lượt"),L("+10 sec","+10 giây"),L("Refill flame","Hồi lửa")};
+        string[] art={"bubble_blue_moon","special_thunder_spell","special_inferno_ball"};
+        for (int i=0;i<3;i++)
+        {
+            Picture(dialog,art[i],(i-1)*166,114,90);
+            Label(dialog,names[i],(i-1)*166,42,24,158,Gold);
+        }
+        Label(dialog,L("Effect depends on mode. Retry is always free.","Tùy chế độ. Chơi lại luôn miễn phí."),0,-11,23,548);
         bool enough=p.coins>=Progress.ContinueCost;
-        var message=Label(dialog,enough ? "" : L("Earn coins from clears and daily gifts.","Kiếm xu khi qua màn và nhận quà ngày."),0,-98,24,539);
-        ActionButton(dialog,L("Buy 1 ticket • ","Mua 1 vé • ")+Progress.ContinueCost+L(" coins"," xu"),0,-2,530,()=>{
+        var message=Label(dialog,enough ? L("Assisted runs stay off the rankings.","Ván dùng trợ giúp không xếp hạng.") :
+            L("Earn coins from clears and daily gifts.","Kiếm xu khi qua màn và nhận quà ngày."),0,-169,23,552);
+        ActionButton(dialog,L("1 ticket • ","1 vé • ")+Progress.ContinueCost+L(" coins"," xu"),0,-92,494,()=>{
             if (Progress.BuyTicket()) Shop(); else message.text=L("Not saved","Chưa lưu được");
-        },true,enabled:enough);
-        Label(dialog,L("Mode wins ","Thắng chế độ ")+p.modeWins+" / "+p.modeAttempts+L(" • Assists "," • Trợ giúp ")+p.assistedRuns,0,-178,26,545,Mint);
-        Label(dialog,L("Daily wins ","Thắng ngày ")+p.challengeWins+L(" • Weekly rewards "," • Quà tuần ")+p.weeklyRewards,0,-238,25,540);
-        Action<TMP_Text> login=null;
-        Func<string,string> price=null;
-        string storeState="";
-        PlayOptions(ref login,ref price,ref storeState);
-        if (price!=null)
-            ActionButton(dialog,L("Play prices","Giá Play"),-137,-369,254,()=>Prices(price));
-        else Label(dialog,L("Real purchases off","Tắt mua bằng tiền thật"),0,-294,21,532);
-        ActionButton(dialog,L("Back","Quay lại"),price==null ? 0 : 137,-369,price==null ? 410 : 254,Collection);
+        },true,99,enabled:enough);
+        System.Action<TMP_Text> login=null;
+        System.Func<string,string> price=null;
+        string state="";
+        PlayOptions(ref login,ref price,ref state);
+        System.Action<TMP_Text,System.Action> video=null;
+        System.Action banner=null;
+        DemoAds(ref video,ref banner);
+        if (video!=null)
+        {
+            ActionButton(dialog,L("Video • +1 ticket","Video • +1 vé"),-138,-250,270,()=>video(message,Shop),h:87);
+            ActionButton(dialog,L("Test ads","QC thử"),138,-250,238,banner,h:87);
+        }
+        else ActionButton(dialog,L("Ticket guide","Cách dùng vé"),0,-249,459,TicketGuide,h:88);
+        if (price!=null) ActionButton(dialog,L("Play prices","Giá Play"),-137,-369,254,()=>Prices(price));
+        ActionButton(dialog,L("Back","Quay lại"),price==null ? 0 : 137,-369,price==null ? 410 : 254,backAction);
     }
 
-    void Prices(Func<string,string> lookup)
+    void TicketGuide()
+    {
+        Modal(L("Tickets","Vé trợ giúp"));
+        backAction=Shop;
+        for(int i=0;i<6;i++) Picture(dialog,VillageArt.Special((SpecialKind)(i+1)),(i-2.5f)*87,204,80);
+        Label(dialog,L("Pause in Rescue, Precision, Boss or Wave Run. Pick a spell with an empty slot.","Tạm dừng khi giải cứu, bắn chính xác, đấu trùm hoặc chơi theo đợt. Chọn phép khi có ô trống."),0,48,27,525,Cream,166).textWrappingMode=TextWrappingModes.Normal;
+        Label(dialog,L("Or choose Continue after a loss when offered. One aid per run. No ranking.","Hoặc chọn Tiếp tục sau khi thua nếu có. Mỗi ván một trợ giúp. Không xếp hạng."),0,-150,27,520,Gold,166).textWrappingMode=TextWrappingModes.Normal;
+        ActionButton(dialog,L("Back","Quay lại"),0,-362,407,Shop);
+    }
+
+    void Prices(System.Func<string,string> lookup)
     {
         Modal("Google Play");
         backAction=Shop;
@@ -638,12 +689,16 @@ public sealed partial class VillageScreen : MonoBehaviour
         string[] names={L("100 coins","100 xu"),L("500 coins","500 xu"),L("1 ticket","1 vé"),L("5 tickets","5 vé")};
         for (int i=0;i<4;i++)
         {
-            Label(dialog,names[i],-135,210-i*99,29,210);
-            Label(dialog,lookup(skus[i]) ?? L("Unavailable","Chưa có giá"),115,210-i*99,25,291,Mint);
+            int y=255-i*102;
+            Picture(dialog,i<2 ? "coin_gold" : "score_cup_pumpkin",-216,y,72);
+            Label(dialog,names[i],-96,y,27,166);
+            Label(dialog,lookup(skus[i]) ?? L("Unavailable","Chưa có giá"),133,y,25,248,Mint);
         }
-        Label(dialog,L("Purchases disabled. Earn coins by playing.","Tắt thanh toán. Chơi để nhận xu."),0,-225,24,556,Gold);
+        var status=Label(dialog,L("QA only • Purchases disabled","Bản thử • Tắt thanh toán"),0,-153,25,552,Gold);
+        ActionButton(dialog,L("Check Play prices","Tra giá Google Play"),0,-250,506,()=>FetchPrices(status,()=>Prices(lookup)),h:93);
         ActionButton(dialog,L("Back","Quay lại"),0,-369,410,Shop);
     }
+
 
     void Settings()
     {

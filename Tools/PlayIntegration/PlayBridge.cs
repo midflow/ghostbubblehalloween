@@ -9,6 +9,157 @@ using UnityEngine.Scripting;
 // the validated mapping and account profile before any submission can run.
 public sealed partial class VillageScreen
 {
+    static bool demoEnabled;
+    static int results;
+    bool bannerVisible,watching,fetching;
+    string request;
+    TMP_Text adState;
+
+    // QA code is copied only into the SDK host. No ad identifier comes from player data.
+    static void AdCall(string method,params object[] args)
+    {
+        using var player=new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+        using var activity=player.GetStatic<AndroidJavaObject>("currentActivity");
+        using var ads=new AndroidJavaClass("com.midflow.qa.GuestAds");
+        var all=new object[args.Length+1];
+        all[0]=activity;
+        args.CopyTo(all,1);
+        ads.CallStatic(method,all);
+    }
+    static string AdRead(string method)
+    {
+        using var ads=new AndroidJavaClass("com.midflow.qa.GuestAds");
+        return ads.CallStatic<string>(method);
+    }
+
+    partial void DemoAds(ref Action<TMP_Text,Action> video,ref Action banner)
+    {
+        video=Watch;
+        banner=DemoPanel;
+    }
+    void DemoPanel()
+    {
+        Modal(L("Test ads","QC thử"));
+        backAction=Shop;
+        Picture(dialog,"character_boo_happy",0,210,172);
+        Label(dialog,L("Sample banner here. A full-screen sample can appear every third return from a mode result. No ads during shots.",
+            "Banner mẫu tại đây. QC toàn màn hình có thể hiện mỗi ba lần về từ kết quả chế độ. Không hiện khi bắn."),0,25,26,522,Cream,179).textWrappingMode=TMPro.TextWrappingModes.Normal;
+        adState=Label(dialog,"",0,-115,25,514,Gold);
+        ActionButton(dialog,demoEnabled ? L("Turn off","Tắt QC thử") : L("Enable samples","Bật QC thử"),0,-212,492,()=>{
+            demoEnabled=!demoEnabled;
+            results=0;
+            DemoPanel();
+        },true);
+        ActionButton(dialog,L("Back","Quay lại"),0,-351,399,Shop);
+        if (!demoEnabled) return;
+        if (Application.internetReachability==NetworkReachability.NotReachable)
+        {
+            adState.text=L("Offline","Ngoại tuyến");
+            return;
+        }
+        try
+        {
+            bannerVisible=true;
+            AdCall("shop",true);
+            StartCoroutine(BannerStatus(adState));
+        }
+        catch (Exception) { adState.text=L("Unavailable","Chưa sẵn sàng"); }
+    }
+    System.Collections.IEnumerator BannerStatus(TMP_Text status)
+    {
+        status.text=L("Loading…","Đang tải…");
+        for (int i=0;i<30 && status && bannerVisible;i++)
+        {
+            yield return new WaitForSecondsRealtime(.5f);
+            if (!status || !bannerVisible) yield break;
+            var state=AdRead("bannerState");
+            if (state=="ready") { status.text=L("Test banner","Banner mẫu"); yield break; }
+            if (state=="failed") break;
+        }
+        if (status) status.text=L("Unavailable","Chưa sẵn sàng");
+    }
+    partial void HideBanner()
+    {
+        if (!bannerVisible) return;
+        bannerVisible=false;
+        try { AdCall("shop",false); } catch (Exception) { Debug.LogWarning("Guest banner unavailable"); }
+    }
+    partial void ResultBreak()
+    {
+        if (!demoEnabled || ++results%3!=0) return;
+        try { AdCall("atBreak"); } catch (Exception) { Debug.LogWarning("Guest break unavailable"); }
+    }
+    void Watch(TMP_Text status,Action refresh)
+    {
+        if (watching) return;
+        if (Application.internetReachability==NetworkReachability.NotReachable)
+        {
+            status.text=L("Offline • No video","Ngoại tuyến • Không có video");
+            return;
+        }
+        var owner=Progress.Current;
+        string id=Guid.NewGuid().ToString("N");
+        try { AdCall("video",id); }
+        catch (Exception) { status.text=L("Video unavailable","Video chưa sẵn sàng"); return; }
+        request=id;
+        watching=true;
+        status.text=L("Loading test video…","Đang tải video mẫu…");
+        StartCoroutine(AwaitVideo(id,owner,status,refresh));
+    }
+    void CancelRequest()
+    {
+        if (request==null) return;
+        try { AdCall("cancel",request); } catch (Exception) { Debug.LogWarning("Guest video unavailable"); }
+        request=null;
+        watching=false;
+    }
+    void OnDestroy() { HideBanner(); CancelRequest(); }
+    System.Collections.IEnumerator AwaitVideo(string id,Profile profile,TMP_Text status,Action refresh)
+    {
+        string state="";
+        for (int i=0;i<450 && status;i++)
+        {
+            yield return new WaitForSecondsRealtime(.2f);
+            try { state=AdRead("outcome"); } catch (Exception) { break; }
+            if (state.StartsWith(id+":",StringComparison.Ordinal)) break;
+        }
+        CancelRequest();
+        if (!status || !ReferenceEquals(profile,Progress.Current)) yield break;
+        if (state!=id+":earned")
+        {
+            status.text=L("No reward • Video incomplete","Chưa nhận vé • Video chưa xong");
+            yield break;
+        }
+        // Only the sample SDK's earned callback can reach the QA journal.
+        // Do not treat this local check as production verification.
+        if (Progress.CreditVerifiedVideo(profile.owner,id)==PaymentState.Granted) refresh();
+        else status.text=L("Ticket not saved","Chưa lưu được vé");
+    }
+    partial void FetchPrices(TMP_Text status,Action refresh) => RequestPrices(status,refresh);
+    async void RequestPrices(TMP_Text status,Action refresh)
+    {
+        if (fetching) return;
+        if (Application.internetReachability==NetworkReachability.NotReachable)
+        {
+            status.text=L("Offline • Try again later","Ngoại tuyến • Thử lại sau");
+            return;
+        }
+        fetching=true;
+        status.text=L("Checking prices…","Đang tra giá…");
+        try
+        {
+            catalog??=new PlayCatalog(null,null);
+            var connect=catalog.Connect();
+            for (int i=0;i<75 && status && catalog.Status=="connecting";i++)
+                await System.Threading.Tasks.Task.Delay(200);
+            if (!status) return;
+            if (catalog.Status=="catalog" && catalog.Price(StoreLedger.Coins)!=null) { refresh(); return; }
+        }
+        catch (Exception) { Debug.LogWarning("Play catalog unavailable"); }
+        finally { fetching=false; }
+        if (status) status.text=L("Play prices unavailable","Google Play chưa có giá");
+    }
+
     static PlayCatalog catalog;
     static string[] achievements, leaderboards;
     static bool connecting;

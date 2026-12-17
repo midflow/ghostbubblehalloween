@@ -205,11 +205,16 @@ public sealed class GameSession
         if (Phase == ShotPhase.Lose) Phase = ShotPhase.Ready;
     }
     // Resolve logical lanes before detaching views. Physics is presentation only.
+    public static int CupLane(int cell)
+    {
+        if (cell<0) throw new ArgumentOutOfRangeException(nameof(cell));
+        return (cell%BoardEngine.Width) switch { <2 => 0, <4 => 1, <7 => 2, <9 => 3, _ => 4 };
+    }
+
     public static int DropScore(int cell, int combo)
     {
         if (cell < 0 || combo < 0) throw new ArgumentOutOfRangeException();
-        int column = cell % BoardEngine.Width;
-        int cup = column switch { 0 or 1 or 9 or 10 => 100, 4 or 5 or 6 => 1000, _ => 500 };
+        int cup = CupLane(cell) switch { 0 or 4 => 100, 2 => 1000, _ => 500 };
         int creature = 25 * Math.Min(combo, 3);
         return cup * (combo >= 6 ? 2 : 1) + creature;
     }

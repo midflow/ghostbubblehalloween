@@ -153,6 +153,12 @@ public sealed class BoardView
         return !Danger;
     }
 
+    internal void ShowOffset(float offset)
+    {
+        for (int i=0;i<views.Length;i++)
+            if (views[i]) views[i].transform.position=squares[i].transform.position+Vector3.up*offset;
+    }
+
     void InsertRoof(GameplayPressure pressure,int shift)
     {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -489,11 +495,13 @@ public sealed class BoardView
         var game = mainscript.Instance;
         foreach (int cell in group)
         {
-            bonus += GameSession.DropScore(cell,game.ComboCount);
-            views[cell].StartFall();
+            int points=GameSession.DropScore(cell,game.ComboCount);
+            bonus+=points;
+            var pots=game.scorePots;
+            views[cell].DropTo(pots?.Length==5 ? pots[GameSession.CupLane(cell)] : null,points);
         }
         detaching = false;
-        if (bonus > 0) game.PopupScore(bonus,squares[group[0]].transform.position);
+        if (bonus>0) mainscript.Score=checked(mainscript.Score+bonus); // catches are visual only
         // Snapshot before moving so one barrier cannot move twice during the same tick.
         group.Clear();
         for (int id = 0; id < Model.Count; id++)

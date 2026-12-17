@@ -102,6 +102,8 @@ public static class ChallengeRun
             }
             else Pressure.Settle(board.Matched==0 && board.Fallen==0 && game.Specials.LastFirst==SpecialKind.None,DropEvery);
         }
+        if (game.HoldFeed) return;
+        int initialRows=Pressure.rows;
         if (Pressure.Expired) Failure = "time";
         while (Failure==null && Pressure.pending>0)
         {
@@ -110,6 +112,8 @@ public static class ChallengeRun
             Debug.Log($"GB_DROP tick={Pressure.tick} rows={Pressure.rows} tier={Pressure.tier} wave={Wave} hash={board.Model.Fingerprint():X8} occupied={board.Occupied}");
         }
         if (Descending && board.Danger) Failure = "line";
+        if (Survival && Pressure.rows>initialRows)
+            game.creatorBall.ShowFeed(Pressure.rows-initialRows);
         if (Failure==null && game.Session.Phase==ShotPhase.Lose) Failure = "shots";
         if (Failure==null) return;
         game.Session.Fail();
@@ -241,15 +245,27 @@ public static class ChallengeRun
         {
             PreviousCleared = Progress;
             PreviousTarget = Target;
-            Resume = null;
-            carriedScore = TotalScore;
-            mainscript.Score = 0;
-            rules = new ChallengeRules(Mode, Wave + 1);
-            SceneManager.LoadSceneAsync("game");
+            Finished=Won=true;
+            if (!Application.isBatchMode)
+            {
+                var ui=UnityEngine.Object.FindFirstObjectByType<VillageScreen>();
+                if (ui) { ui.WaveCleared(AdvanceWave); return; }
+            }
+            AdvanceWave();
             return;
         }
         Debug.Log($"GB_END mode={Mode} stage={Wave} tick={Pressure?.tick} reason={Failure ?? "clear"} score={TotalScore}");
         Won = won;
         Finished = true;
+    }
+
+    static void AdvanceWave()
+    {
+        Finished=Won=false;
+        Resume = null;
+        carriedScore = TotalScore;
+        mainscript.Score = 0;
+        rules = new ChallengeRules(Mode, Wave + 1);
+        SceneManager.LoadSceneAsync("game");
     }
 }

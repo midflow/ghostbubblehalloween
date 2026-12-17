@@ -25,6 +25,9 @@ internal static class CoreChecks
             "41 legacy settled rail");
         Check(Mathf.Abs(15.5429f-12.18f*creatorBall.ScrollLimit(15.5429f-6.28f,-12.18f)-6.1254f)<.0001f,
             "32 legacy settled rail");
+        var lanes=new[]{0,0,1,1,2,2,2,3,3,4,4};
+        for(int cell=0;cell<781;cell++)
+            Check(GameSession.CupLane(cell)==lanes[cell%11],"cup lane order");
         Check(GameSession.DropScore(0,0)==100 && GameSession.DropScore(12,1)==125 &&
               GameSession.DropScore(9,6)==275 && GameSession.DropScore(2,3)==575 &&
               GameSession.DropScore(5,6)==2075 && GameSession.DropScore(16,7)==2075 &&

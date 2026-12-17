@@ -292,6 +292,15 @@ public class ball : MonoBehaviour
         growUp();
     }
 
+    Pot destinationPot;
+    int settledPoints;
+    internal void DropTo(Pot pot,int points)
+    {
+        destinationPot=pot;
+        settledPoints=points;
+        StartFall();
+    }
+
     public void StartFall()
     {
         if (falling || Destroyed) return;
@@ -307,7 +316,7 @@ public class ball : MonoBehaviour
         }
         setTarget = false;
         transform.SetParent( null );
-        if (ChallengeRun.Survival)
+        if (destinationPot || ChallengeRun.Survival)
         {
             // A just-attached rigidbody may already be queued for destruction.
             // Detached pieces are visual only and cannot wedge between live cells.
@@ -335,11 +344,19 @@ public class ball : MonoBehaviour
     IEnumerator LoosePiece()
     {
         var start=transform.position;
-        for (float t=0;t<1.35f;t+=Time.deltaTime)
+        float duration=destinationPot ? Mathf.Clamp(.3f+(start.y-destinationPot.transform.position.y)*.046f,.36f,.81f) : 1.35f;
+        for (float t=0;t<duration;t+=Time.deltaTime)
         {
-            transform.position=start+Vector3.down*(12f*t*t);
+            if (destinationPot)
+            {
+                float p=t/duration;
+                Vector3 end=destinationPot.transform.position+Vector3.up*.32f;
+                transform.position=new Vector3(Mathf.SmoothStep(start.x,end.x,p),Mathf.Lerp(start.y,end.y,p*p),start.z);
+            }
+            else transform.position=start+Vector3.down*(12f*t*t);
             yield return null;
         }
+        if (destinationPot) destinationPot.Catch(settledPoints);
         Destroy(gameObject);
     }
 
