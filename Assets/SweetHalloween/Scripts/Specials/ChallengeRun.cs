@@ -41,18 +41,18 @@ public static class ChallengeRun
         BonusTurn=0;
         Pressure = Resume?.pressure == null ? new GameplayPressure(rules.Seconds, Survival, LevelData.AttemptSeed)
             : JsonUtility.FromJson<GameplayPressure>(JsonUtility.ToJson(Resume.pressure));
-        if (Mode==ChallengeMode.Endless)
+        if (Mode==ChallengeMode.Endless && Resume!=null)
         {
-            if (Resume==null) board.InstallTreat(LevelData.AttemptSeed,Wave);
-            else
-            {
-                Lanterns=Resume.lanterns;
-                rules.RestoreWave(Resume.streak);
-                carriedScore=Resume.carriedScore;
-                waveAssisted=Resume.previousAid;
-            }
+            Lanterns=Resume.lanterns;
+            rules.RestoreWave(Resume.streak);
+            carriedScore=Resume.carriedScore;
+            waveAssisted=Resume.previousAid;
         }
-        if (Resume==null) board.InstallRunes(rules.Runes);
+        if (Resume==null)
+        {
+            board.InstallRunes(rules.Runes);
+            if (Mode==ChallengeMode.Endless) board.InstallTreat(LevelData.AttemptSeed,Wave);
+        }
         else board.RestoreRunes(Pressure.runes);
     }
 

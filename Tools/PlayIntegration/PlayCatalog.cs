@@ -68,7 +68,8 @@ namespace GhostBubble
             {
                 await store.Connect();
                 store.FetchProducts(new List<ProductDefinition>{
-                    new(StoreLedger.Coins,ProductType.Consumable),new(StoreLedger.Ticket,ProductType.Consumable)});
+                    new(StoreLedger.Coins,ProductType.Consumable),new(StoreLedger.Ticket,ProductType.Consumable),
+                    new(StoreLedger.CoinsLarge,ProductType.Consumable),new(StoreLedger.Tickets,ProductType.Consumable)});
             }
             catch (Exception) { Status="offline"; }
         }
@@ -87,7 +88,7 @@ namespace GhostBubble
             var sku=items[0].Product.definition.id;
             try
             {
-                if ((sku!=StoreLedger.Coins && sku!=StoreLedger.Ticket) || !verified(order,key,sku)) return;
+                if (!StoreLedger.Known(sku) || !verified(order,key,sku)) return;
                 var result=wallet.Write(key,sku,PaymentState.Verified);
                 if (result!=PaymentState.Granted || !wallet.Active)
                 {

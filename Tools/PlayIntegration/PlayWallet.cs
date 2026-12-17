@@ -27,7 +27,7 @@ namespace GhostBubble
         public PaymentState ReconcileConfirmed(string key,string sku,int quantity,Func<bool> trusted)
         {
             if (quantity!=1 || string.IsNullOrWhiteSpace(key) || trusted==null ||
-                (sku!=StoreLedger.Coins && sku!=StoreLedger.Ticket)) return PaymentState.Failed;
+                !StoreLedger.Known(sku)) return PaymentState.Failed;
             try
             {
                 if (!Active || profile.pendingRelief!=0 || !trusted()) return PaymentState.Failed;

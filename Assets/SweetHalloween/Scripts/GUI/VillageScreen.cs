@@ -544,10 +544,65 @@ public sealed partial class VillageScreen : MonoBehaviour
             caption.textWrappingMode = TextWrappingModes.Normal;
         }
         Label(dialog,UnlockCost(),0,-139,24,604,Gold);
-        Label(dialog,L("Achievements  ","Thành tích  ")+p.AchievementCount+" / 36",0,-193,28);
-        Label(dialog,L("Best score  ","Kỷ lục  ")+p.bestScore,0,-258,28);
+        ActionButton(dialog,L("Profile • ","Hồ sơ • ")+p.AchievementCount+"/36",0,-240,507,ProfilePanel,true);
         ActionButton(dialog,L("Shop","Cửa hàng"),-143,-380,268,Shop);
         ActionButton(dialog,L("Back","Quay lại"),143,-380,268,Build);
+    }
+
+    // Optional implementation is compiled into the Play QA variant only.
+    partial void PlayOptions(ref Action<TMP_Text> signIn, ref Func<string,string> price,ref string state);
+
+    void ProfilePanel()
+    {
+        Modal(L("My profile","Hồ sơ"));
+        backAction=Collection;
+        var p=Progress.Current;
+        Label(dialog,L("Guest • Personal records","Khách • Kỷ lục cá nhân"),0,280,30,550,Gold);
+        string[] names={L("Campaign","Chiến dịch"),L("Orbit","Quỹ đạo"),L("Rescue","Giải cứu"),
+            L("Boss","Đấu trùm"),L("Survival","Sinh tồn"),L("Precision","Chính xác")};
+        var scores=p.PersonalRecords();
+        for (int i=0;i<6;i++)
+        {
+            Label(dialog,names[i],-110,204-54*i,27,298);
+            Label(dialog,scores[i].ToString(),142,204-54*i,28,200,Mint);
+        }
+        Action<TMP_Text> login=null;
+        Func<string,string> price=null;
+        string state=L("Offline • Records saved locally","Ngoại tuyến • Kỷ lục lưu trên máy");
+        PlayOptions(ref login,ref price,ref state);
+        var status=Label(dialog,state,0,-132,23,570,Cream,76);
+        status.textWrappingMode=TextWrappingModes.Normal;
+        if (login!=null) ActionButton(dialog,"Google Play Games",0,-209,470,()=>login(status),h:77);
+        else Label(dialog,"Ghost Bubble Halloween  •  "+Application.version,0,-207,23,558,Gold);
+        ActionButton(dialog,L("Achievements","Thành tích"),0,-285,485,()=>Badges(0),true,80);
+        ActionButton(dialog,L("Back","Quay lại"),0,-385,390,Collection,h:82);
+#if DEVELOPMENT_BUILD
+        Debug.Log("GB_PROFILE_PANEL records=6");
+#endif
+    }
+
+    void Badges(int group)
+    {
+        Modal(L("Achievements","Thành tích"));
+        backAction=ProfilePanel;
+        string[] names={L("Levels cleared","Màn đã qua"),L("Stars","Sao"),L("Best score","Kỷ lục"),
+            L("Three-star levels","Màn ba sao"),L("Daily wins","Thắng ngày"),L("Companions","Bạn đồng hành")};
+        Label(dialog,names[group]+"   "+(group+1)+"/6",0,267,30,550,Gold);
+        var p=Progress.Current;
+        for (int i=0;i<6;i++)
+        {
+            int index=6*group+i;
+            bool done=(p.achievements & (1L<<index))!=0;
+            string goal=index==35 ? L("Weekly reward","Quà tuần") : Profile.Milestone(group,i).ToString();
+            Label(dialog,goal,-104,176-65*i,26,276);
+            Label(dialog,done ? L("Earned","Đã đạt") : L("Locked","Chưa đạt"),136,176-65*i,25,200,done ? Mint : Cream);
+        }
+        ActionButton(dialog,L("Previous","Trước"),-140,-262,250,()=>Badges((group+5)%6),h:89);
+        ActionButton(dialog,L("Next","Sau"),140,-262,250,()=>Badges((group+1)%6),h:89);
+        ActionButton(dialog,L("Back","Quay lại"),0,-377,400,ProfilePanel);
+#if DEVELOPMENT_BUILD
+        Debug.Log("GB_BADGES group="+group);
+#endif
     }
 
     void Shop()
@@ -565,7 +620,29 @@ public sealed partial class VillageScreen : MonoBehaviour
         },true,enabled:enough);
         Label(dialog,L("Mode wins ","Thắng chế độ ")+p.modeWins+" / "+p.modeAttempts+L(" • Assists "," • Trợ giúp ")+p.assistedRuns,0,-178,26,545,Mint);
         Label(dialog,L("Daily wins ","Thắng ngày ")+p.challengeWins+L(" • Weekly rewards "," • Quà tuần ")+p.weeklyRewards,0,-238,25,540);
-        ActionButton(dialog,L("Back","Quay lại"),0,-369,410,Collection);
+        Action<TMP_Text> login=null;
+        Func<string,string> price=null;
+        string storeState="";
+        PlayOptions(ref login,ref price,ref storeState);
+        if (price!=null)
+            ActionButton(dialog,L("Play prices","Giá Play"),-137,-369,254,()=>Prices(price));
+        else Label(dialog,L("Real purchases off","Tắt mua bằng tiền thật"),0,-294,21,532);
+        ActionButton(dialog,L("Back","Quay lại"),price==null ? 0 : 137,-369,price==null ? 410 : 254,Collection);
+    }
+
+    void Prices(Func<string,string> lookup)
+    {
+        Modal("Google Play");
+        backAction=Shop;
+        string[] skus={StoreLedger.Coins,StoreLedger.CoinsLarge,StoreLedger.Ticket,StoreLedger.Tickets};
+        string[] names={L("100 coins","100 xu"),L("500 coins","500 xu"),L("1 ticket","1 vé"),L("5 tickets","5 vé")};
+        for (int i=0;i<4;i++)
+        {
+            Label(dialog,names[i],-135,210-i*99,29,210);
+            Label(dialog,lookup(skus[i]) ?? L("Unavailable","Chưa có giá"),115,210-i*99,25,291,Mint);
+        }
+        Label(dialog,L("Purchases disabled. Earn coins by playing.","Tắt thanh toán. Chơi để nhận xu."),0,-225,24,556,Gold);
+        ActionButton(dialog,L("Back","Quay lại"),0,-369,410,Shop);
     }
 
     void Settings()

@@ -44,12 +44,7 @@ namespace GhostBubble
                 if (login.result!=ServiceResult.Success) return login.result;
                 if (login.account!=owner || !Bound()) return ServiceResult.AccountChanged;
                 long bits=profile.achievements;
-                int Maximum(ChallengeMode mode) => Enumerable.Range(1,ChallengeRules.Count(mode))
-                    .Max(stage=>profile.modeScores[Profile.Slot(mode,stage)]);
-                // Only publish personal records. Assisted mode clears store zero score.
-                var scores=new[]{profile.bestScore,profile.records[(int)ModeGame.Rounded],
-                    Maximum(ChallengeMode.Rescue),Maximum(ChallengeMode.Boss),
-                    profile.survivalScore,Maximum(ChallengeMode.Precision)};
+                var scores=profile.PersonalRecords();
                 for (int i=0;i<achievements.Length;i++)
                 {
                     if ((bits & (1L<<i))==0 || reported.Contains(i)) continue;

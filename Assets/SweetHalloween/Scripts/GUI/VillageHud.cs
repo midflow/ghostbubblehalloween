@@ -247,7 +247,7 @@ public sealed partial class VillageScreen
         string text=Mechanic();
         if (ChallengeRun.Mode==ChallengeMode.Endless && ChallengeRun.Wave>1 && ChallengeRun.Resume==null)
         {
-            text=L("Wave cleared! ","Đã vượt đợt! ")+ChallengeRun.TotalScore+L(" points\n"," điểm\n")+WaveGoal();
+            text=L("Wave ","Đợt ")+(ChallengeRun.Wave-1)+L(" cleared!\n"," đã qua!\n")+WaveGoal();
             Cheer();
 #if DEVELOPMENT_BUILD
             Debug.Log($"GB_WAVE_CLEAR wave={ChallengeRun.Wave-1} count={ChallengeRun.PreviousCleared} target={ChallengeRun.PreviousTarget} score={ChallengeRun.TotalScore}");
@@ -388,7 +388,15 @@ public sealed partial class VillageScreen
     }
 
     string WaveGoal() => L("Pop ","Phá ")+ChallengeRun.Target+L(" bubbles in at least "," bóng trong ít nhất ")+
-        ChallengeRun.Needed+L(" damaging shots"," cú phá bóng");
+        ChallengeRun.Needed+L(" damaging shots"," cú phá bóng")+WavePressure();
+
+    string WavePressure()
+    {
+        int every=ChallengeRun.DropEvery;
+        if (every==0) return ChallengeRun.Wave>2 ? L(" • Bonus bomb"," • Thưởng bom") : "";
+        if (every==1) return L(" • Ice! Each miss drops the board."," • Băng! Trượt là bàn hạ.");
+        return L(" • Drop every "," • Bàn hạ sau ")+every+L(" misses"," lần trượt");
+    }
 
     string RulesText()
     {
@@ -655,6 +663,9 @@ public sealed partial class VillageScreen
             {
                 if (ChallengeRun.Mode==ChallengeMode.Endless && ChallengeRun.BonusTurn==lastTurn)
                     Alert(L("3 hits! +1 shot","3 cú liên tiếp! +1 lượt"));
+                else if (ChallengeRun.Mode==ChallengeMode.Endless && ChallengeRun.Descending &&
+                    ChallengeRun.Pressure.misses==ChallengeRun.DropEvery-1 && ChallengeRun.DropEvery>1)
+                    Alert(L("Next miss drops the board!","Trượt nữa bàn sẽ hạ!"),true);
                 else if (ChallengeRun.Mode==ChallengeMode.Endless && ChallengeRun.Streak is 1 or 2)
                     Alert(L("Streak ","Liên tiếp ")+ChallengeRun.Streak+"/3");
                 else if (game.Specials.LastSecond!=SpecialKind.None) Alert(L("Double spell!","Phép kết hợp!"));

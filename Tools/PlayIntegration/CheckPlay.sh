@@ -22,10 +22,21 @@ editor=("$UNITY_EDITOR" -batchmode -nographics -projectPath "$host" -buildTarget
 "${editor[@]}" -executeMethod InstallPlay.Run -logFile "$host/install.log"
 grep -q '"com.unity.purchasing": "5.6.2"' "$host/Packages/manifest.json"
 "${editor[@]}" -quit -importPackage "$package" -logFile "$host/import.log"
-cp Tools/PlayIntegration/{PlayCatalog,PlayServices,PlayPublishing,PlayWallet}.cs "$host/Assets/"
+cp Tools/PlayIntegration/{PlayCatalog,PlayServices,PlayPublishing,PlayWallet,PlayBridge}.cs "$host/Assets/"
 cp Tools/PlayIntegration/IntegrationChecks.cs "$host/Assets/Editor/"
 "${editor[@]}" -quit -executeMethod IntegrationChecks.Run -campaignSeed 1729 -logFile "$host/local.log"
 grep '^PROGRAM_CHECKS passed' "$host/local.log"
 test -s "$host/Library/ScriptAssemblies/Google.Play.Games.dll"
 grep -E '^(REPORT_CHECKS|ORDER_CHECKS|PROFILE_IO)' "$host/local.log"
 grep '^PLAY_HOST_CHECKS passed' "$host/local.log"
+if [[ "${2:-}" == "--guest-apk" ]]; then
+    lib="$host/Assets/Plugins/Android/GooglePlayGamesManifest.androidlib"
+    test ! -e "$lib/AndroidManifest.xml"
+    cp Tools/PlayIntegration/GuestManifest.xml "$lib/AndroidManifest.xml"
+    cp Tools/PlayIntegration/Guest.gradle "$lib/build.gradle"
+    cp Tools/PlayIntegration/GuestBuild.cs "$host/Assets/Editor/"
+    "$UNITY_EDITOR" -batchmode -quit -projectPath "$host" -buildTarget Android \
+        -executeMethod CampaignAndroidBuild.BuildQaApk -campaignApkOutput "$host/guest.apk" -logFile "$host/game.log"
+    grep '^CAMPAIGN_APK succeeded' "$host/game.log"
+    shasum -a 256 "$host/guest.apk"
+fi

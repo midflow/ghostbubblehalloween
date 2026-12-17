@@ -58,6 +58,10 @@ public sealed class ChallengeRules
         Math.Max(0, Boards[(ChallengeMode.Endless,1+row%30)][4][column]-'0');
     public int DropEvery => Mode switch
     {
+        // Two onboarding waves. Every fifth is a pressure peak followed by a breather.
+        ChallengeMode.Endless when Wave<=2 || Wave%5==1 => 0,
+        ChallengeMode.Endless when Wave%5==0 => 1,
+        ChallengeMode.Endless => Wave>=8 ? 2 : 3,
         ChallengeMode.Boss => Enraged ? 1 : 2,
         ChallengeMode.Rescue when Wave>=8 => 2,
         ChallengeMode.ClearAll when Wave>=13 => 3,
@@ -160,6 +164,9 @@ public sealed class ChallengeRules
                 break;
             case ChallengeMode.Endless:
                 Shots = Math.Max(8, 15 - (wave - 1) / 2);
+                if (wave%5==0) Runes="FrozenGate";
+                else if (wave>=4 && wave%5==4) Runes="Chain";
+                else if (wave>=6 && wave%5==1) Runes="Bomb";
                 Stage = new StageRules("", "ClearBubbles:" + (12 + 2 * Math.Min(10, wave - 1)));
                 break;
             default: throw new ArgumentOutOfRangeException(nameof(mode));

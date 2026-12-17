@@ -221,6 +221,15 @@ public static class SpecialChecks
         for (int wave = 1; wave <= 40; wave++)
         {
             var endless = new ChallengeRules(ChallengeMode.Endless, wave);
+            int every=wave<=2 || wave%5==1 ? 0 : wave%5==0 ? 1 : wave>=8 ? 2 : 3;
+            Check(endless.DropEvery==every,"wave drop schedule");
+            var clock=new GameplayPressure(0,false,42);
+            for (int miss=0;miss<6;miss++)
+            {
+                clock.Settle(false,every);
+                clock.Settle(true,every);
+                Check(clock.pending==(every==0 ? 0 : (miss+1)/every),"wave counted a hit as a miss");
+            }
             Check(endless.Shots is >= 8 and <= 15 && endless.Goal.Amount is >= 12 and <= 32 &&
                   endless.Goal.Progress == 0, "fresh wave with capped difficulty");
             for (int n = 0; n < endless.Goal.Amount; n++) endless.Stage.Remove(1);

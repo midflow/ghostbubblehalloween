@@ -140,6 +140,16 @@ public static class ProgressChecks
         var recovered=ProfileStore.Decode(ProfileStore.Encode(data),"guest");
         Check(recovered.pressureSession.seed==19 && Progress.ValidWave(recovered.waveSession),
             "separate Wave and Survival saves after layout cycle");
+        var peak=recovered.waveSession;
+        peak.stageId=30;
+        peak.level=new ChallengeRules(ChallengeMode.Endless,30).Level;
+        peak.streak=0;
+        peak.lanterns=1;
+        peak.shots--;
+        peak.pressure.rows=peak.pressure.drops=2;
+        Check(Progress.ValidWave(peak),"wave peak descent resume");
+        peak.pressure.drops=0;
+        Check(!Progress.ValidWave(peak),"reject inconsistent wave drop");
         rules.Stage.Restore(save.stage);
         rules.RestoreWave(save.streak);
         Check(rules.Goal.Progress==9 && !rules.ChargeWave(true) && rules.EarnedShot,"restore quota, no duplicate reward");

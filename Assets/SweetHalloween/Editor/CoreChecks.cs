@@ -12,6 +12,11 @@ internal static class CoreChecks
 
     public static void Run()
     {
+        var firstGrid=new BoardEngine(71);
+        var secondGrid=new BoardEngine(71);
+        firstGrid.SetShifted(true);
+        Check(firstGrid.Place(0,1) && secondGrid[0]==0 && !secondGrid.Shifted &&
+              firstGrid.Neighbors(0).Contains(12) && !secondGrid.Neighbors(0).Contains(12),"shared topology leaked board state");
         Check(creatorBall.ScrollLimit(-.2f,-3f)==0f && creatorBall.ScrollLimit(0f,-.5f)==0f,
             "rail at stop must not drift");
         Check(creatorBall.ScrollLimit(-.2f,1f)==1f && creatorBall.ScrollLimit(3f,-1f)==1f,

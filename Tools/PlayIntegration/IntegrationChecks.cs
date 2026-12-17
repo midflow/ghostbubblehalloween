@@ -83,12 +83,19 @@ public static class IntegrationChecks
         Check(sink.Write("test",sku,PaymentState.Refunded)==PaymentState.Refunded,"review");
         active=disk.Load(()=>new Profile {owner="A"});
         Check(active.reviewRefund && active.coins==100 && active.orders.Length==1,"durable review");
+        var packs=new PlayWallet(active,disk,()=>active);
+        Check(packs.Write("bulk",StoreLedger.CoinsLarge,PaymentState.Verified)==PaymentState.Granted &&
+              packs.Write("five",StoreLedger.Tickets,PaymentState.Verified)==PaymentState.Granted,"bulk packs");
+        active=disk.Load(()=>new Profile {owner="A"});
+        Check(active.coins==600 && active.tickets==5 &&
+              new PlayWallet(active,disk,()=>active).Write("five",StoreLedger.Tickets,PaymentState.Verified)==PaymentState.Granted &&
+              active.tickets==5,"duplicate after restart");
         var stale=new PlayWallet(active,disk,()=>active);
         var concurrent=new ProfileStore(dir,"A");
         var newer=concurrent.Load(()=>new Profile {owner="A"});
         concurrent.SaveCritical(newer);
         Check(stale.Write("other",sku,PaymentState.Verified)==PaymentState.Failed &&
-              active.coins==100 && active.orders.Length==1,"failed disk grant rollback");
+              active.coins==600 && active.orders.Length==3,"failed disk grant rollback");
         Debug.Log("ORDER_CHECKS simulated only account switch stale callback relaunch duplicate confirm refund stale disk rollback");
     }
 

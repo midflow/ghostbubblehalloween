@@ -5,7 +5,7 @@ from pathlib import Path
 from ProbePractice import prepare,inject,require
 from VerifyPractice import execute
 
-def run(out,phone=False):
+def run(out,phone=False,seed=1729,fps=None):
     host = prepare(out)
     base = host/'Assets/SweetHalloween'
     ids = mode_ids(host)
@@ -42,17 +42,19 @@ def run(out,phone=False):
                 if (activeScene.handle''')
     inject(base/'Scripts/Specials/ChallengeRun.cs','            if (rules.ChargeWave(board.Damaged))',
            '            Debug.Log("WAVE_HIT "+(board.Damaged ? 1 : 0));\n            if (rules.ChargeWave(board.Damaged))')
+    inject(base/'Scripts/Specials/ChallengeRun.cs','            PreviousCleared = Progress;',
+           '            Debug.Log($"WAVE_TIMING wave={Wave} tick={Pressure.tick}");\n            PreviousCleared = Progress;')
     path = out/'Endless.log'
-    rc = execute(host,path,'Endless',ids,['-seekWins'])
+    rc = execute(host,path,'Endless',ids,['-seekWins']+(['-contactFps',str(fps)] if fps else []),seed)
     lines = path.read_text(errors='replace').splitlines()
-    evidence = [s for s in lines if s.startswith(('CONTACT_','SHOT level=','WAVE_ADVANCE ','WAVE_HIT ','PRACTICE ','CAMPAIGN_SMOKE result='))]
+    evidence = [s for s in lines if s.startswith(('WAVE_TIMING ','GB_PRESSURE ','GB_DROP ','CONTACT_','SHOT level=','WAVE_ADVANCE ','WAVE_HIT ','PRACTICE ','CAMPAIGN_SMOKE result='))]
     path.with_suffix('.txt').write_text('\n'.join(evidence)+'\n')
     if phone:
         require(rc==0 and 'WAVE_ADVANCE stage=1 next=2' in evidence,'phone wave')
         return True
-    return review(out,ids,evidence,rc)
+    return review(out,ids,evidence,rc,seed)
 
-def review(out,ids,evidence,rc):
+def review(out,ids,evidence,rc,seed=1729):
     count = wins = turns = streak = bonus = hits = 0
     for event in evidence:
         if event.startswith('WAVE_HIT '):
@@ -72,10 +74,10 @@ def review(out,ids,evidence,rc):
                     require(int(fields['seq'])>=min(6,4+(count-1)//8),'single cascade skipped lanterns')
                     wins += 1
                     require(f'WAVE_ADVANCE stage={count} next={count+1}' in evidence,'Missing wave advance')
-    summary = f'Endless seed 1729, {wins}/60 wins, {count} terminals, editor exit {rc}'
+    summary = f'Endless seed {seed}, {wins}/60 wins, {count} terminals, editor exit {rc}'
     print(summary)
     (out/'summary.txt').write_text(summary+'\n')
     return rc==0 and count==wins==60
 
 if __name__=='__main__':
-    sys.exit(0 if run(Path(sys.argv[1]).resolve()) else 1)
+    sys.exit(0 if run(Path(sys.argv[1]).resolve(),seed=int(sys.argv[2]) if len(sys.argv)>2 else 1729,fps=int(sys.argv[3]) if len(sys.argv)>3 else None) else 1)

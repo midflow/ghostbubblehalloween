@@ -1,4 +1,7 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
+## GB-FINAL-01
+GB-FINAL-01 keeps PRODUCT-16–23 open until gameplay, Wave difficulty, Play Games, commerce, memory, interface and Android release gates have independent evidence. Prefer upgrading the existing listing if signing is recovered. No distribution approval.
+
 Owner scope, December 2026. Build an offline-first premium casual puzzle game on the existing Unity project. Main path requires neither sign-in nor spending. Release identity remains open.
 
 |Sprint|Exit evidence|

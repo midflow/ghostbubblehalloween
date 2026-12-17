@@ -61,6 +61,11 @@ public sealed class BoardView
         for (int n=0;n<items.Length;n++)
         {
             int id = ids[ids.Count-1-(n+1)*ids.Count/(items.Length+1)];
+            if (items[n]=="FrozenGate")
+            {
+                if (!runes.ContainsKey(id)) Replace(id,CoverRules.Encode(CoverKind.Frozen, Model[id]));
+                continue;
+            }
             BoardRune kind = (BoardRune)Enum.Parse(typeof(BoardRune),items[n]);
             if (kind is BoardRune.Chain or BoardRune.Curse)
                 Replace(id, CoverRules.Encode(kind==BoardRune.Chain ? CoverKind.Lock : CoverKind.Curse, Model[id]));
@@ -405,7 +410,7 @@ public sealed class BoardView
     {
         var exposed=new List<int>();
         for (int i=0;i<Model.Count-11;i++)
-            if (views[i] && !views[i+11]) exposed.Add(i);
+            if (views[i] && !views[i+11] && Model[i]<=5 && !runes.ContainsKey(i)) exposed.Add(i);
         if (exposed.Count==0) return;
         var rng=new System.Random(unchecked(seed^wave*7919));
         Mark(exposed[rng.Next(exposed.Count)],(BoardRune)rng.Next(2,5));

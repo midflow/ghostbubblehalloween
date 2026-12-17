@@ -16,20 +16,36 @@ public sealed class BoardEngine
     // Inserting one row changes which rows face right. Keep column IDs fixed.
     public void SetShifted(bool value)
     {
-        neighbors=value ? (reversed ??= BuildNeighbors(true)) : standard;
+        neighbors=value ? (reversed ??= Grid(true)) : standard;
     }
     readonly bool[] visited;
     readonly Queue<int> pending = new();
     public int Count => tiles.Length;
     public int this[int cell] => tiles[cell];
-    public ArraySegment<int> Neighbors(int cell) => neighbors.At(cell);
+    public readonly struct NeighborList : IReadOnlyList<int>
+    {
+        readonly ArraySegment<int> values;
+        internal NeighborList(ArraySegment<int> values) => this.values=values;
+        public int Count => values.Count;
+        public int this[int index] => values[index];
+        public ArraySegment<int>.Enumerator GetEnumerator() => values.GetEnumerator();
+        IEnumerator<int> IEnumerable<int>.GetEnumerator() => GetEnumerator();
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+    }
+    public NeighborList Neighbors(int cell) => new(neighbors.At(cell));
+
+    // Only cache the shipping geometry. Solvers may construct arbitrary sizes.
+    const int GameSize=71*Width;
+    static readonly Lazy<Adjacency> Normal=new(()=>BuildNeighbors(GameSize,false));
+    static readonly Lazy<Adjacency> Shift=new(()=>BuildNeighbors(GameSize,true));
+    Adjacency Grid(bool shifted) => Count==GameSize ? (shifted ? Shift : Normal).Value : BuildNeighbors(Count,shifted);
 
     public BoardEngine(int rows)
     {
         if (rows < 1) throw new ArgumentOutOfRangeException(nameof(rows));
         tiles = new int[checked(rows * Width)];
         visited = new bool[Count];
-        neighbors = standard = BuildNeighbors(false);
+        neighbors = standard = Grid(false);
     }
 
     // Fixed six-slot ranges avoid a List, backing array and copy per cell.
@@ -47,11 +63,11 @@ public sealed class BoardEngine
         public ArraySegment<int> At(int cell) => new(cells, cell * 6, lengths[cell]);
     }
 
-    Adjacency BuildNeighbors(bool shifted)
+    static Adjacency BuildNeighbors(int count,bool shifted)
     {
-        int rows=Count/Width;
-        var result = new Adjacency(Count);
-        for (int i = 0; i < Count; i++)
+        int rows=count/Width;
+        var result = new Adjacency(count);
+        for (int i = 0; i < count; i++)
         {
             int r = i / Width, c = i % Width, shift = 2 * ((r + (shifted ? 1 : 0)) & 1) - 1;
             void Add(int row, int col)

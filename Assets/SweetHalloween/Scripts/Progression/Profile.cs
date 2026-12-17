@@ -161,7 +161,7 @@ namespace GhostBubble
             pendingRelief>=-1 && (pendingRelief==0 || assistedRuns>0) &&
             tickets>=0 && assistedRuns>=0 && modeWins>=0 && modeAttempts>=modeWins &&
             (orders==null || (orders.All(e=>e!=null && !string.IsNullOrEmpty(e.key) &&
-                (e.sku==StoreLedger.Coins || e.sku==StoreLedger.Ticket) &&
+                StoreLedger.Known(e.sku) &&
                 e.state is PaymentState.Deferred or PaymentState.Granted or PaymentState.Confirmed or
                     PaymentState.Cancelled or PaymentState.Failed or PaymentState.Refunded) &&
                 orders.Select(e=>e.key).Distinct().Count()==orders.Length)) &&
@@ -308,14 +308,32 @@ namespace GhostBubble
                 if (value >= thresholds[i]) achievements |= 1L << (offset + i);
         }
 
+        public int[] PersonalRecords()
+        {
+            int Maximum(ChallengeMode mode) => Enumerable.Range(1,ChallengeRules.Count(mode))
+                .Max(stage=>modeScores[Slot(mode,stage)]);
+            return new[]{bestScore,records[(int)ModeGame.Rounded],Maximum(ChallengeMode.Rescue),
+                Maximum(ChallengeMode.Boss),survivalScore,Maximum(ChallengeMode.Precision)};
+        }
+
+        static readonly int[][] Thresholds={
+            new[]{1, 5, 10, 25, 50, 99},
+            new[]{3, 15, 30, 75, 150, 250},
+            new[]{500, 2000, 5000, 10000, 15000, 25000},
+            new[]{1, 3, 10, 20, 40, 80},
+            new[]{1, 3, 7, 14, 30, 60},
+            new[]{2, 3, 4, 5, 6},
+        };
+        public static int Milestone(int group,int slot) => Thresholds[group][slot];
+
         public void RefreshAchievements()
         {
-            Milestones(0, Completed, 1, 5, 10, 25, 50, 99);
-            Milestones(6, Stars, 3, 15, 30, 75, 150, 250);
-            Milestones(12, bestScore, 500, 2000, 5000, 10000, 15000, 25000);
-            Milestones(18, stars.Count(n => n == 3), 1, 3, 10, 20, 40, 80);
-            Milestones(24, challengeWins, 1, 3, 7, 14, 30, 60);
-            Milestones(30, Enumerable.Range(0, 6).Count(i => (albumMask & (1 << i)) != 0), 2, 3, 4, 5, 6);
+            Milestones(0, Completed, Thresholds[0]);
+            Milestones(6, Stars, Thresholds[1]);
+            Milestones(12, bestScore, Thresholds[2]);
+            Milestones(18, stars.Count(n => n == 3), Thresholds[3]);
+            Milestones(24, challengeWins, Thresholds[4]);
+            Milestones(30, Enumerable.Range(0, 6).Count(i => (albumMask & (1 << i)) != 0), Thresholds[5]);
             if (weeklyRewards > 0) achievements |= 1L << 35;
         }
     }

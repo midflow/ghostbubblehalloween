@@ -1,0 +1,8 @@
+<!-- Unconfigured QA only. No Play app ID, account binding or automatic sign-in. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <activity android:name="com.google.games.bridge.NativeBridgeActivity"
+                  android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen"/>
+    </application>
+</manifest>

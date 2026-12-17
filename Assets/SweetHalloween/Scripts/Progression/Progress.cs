@@ -304,14 +304,15 @@ namespace GhostBubble
             var p=save.pressure;
             var rules=new ChallengeRules(ChallengeMode.Endless,save.stageId);
             int budget=rules.Shots+(save.streak==3 ? 1 : 0)+(p.assisted ? 3 : 0);
-            return save.level==rules.Level && p.seed==save.seed && p.rows==0 && p.pending==0 &&
+            return save.level==rules.Level && p.seed==save.seed && p.rows>=0 && (rules.DropEvery==0 ? p.rows==0 : (long)p.rows*rules.DropEvery+p.misses<=save.sequence) && p.drops==p.rows && p.pending==0 &&
+                p.misses>=0 && p.misses<Math.Max(1,rules.DropEvery) &&
                 p.nextDrop==0 && p.deadline==0 && !p.shifted && !p.hammer &&
                 (!p.assisted || save.sequence>=rules.Shots) && !(p.assisted && p.spellAid) && !(save.previousAid && (p.assisted || p.spellAid)) &&
                 save.carriedScore>=0 && save.carriedScore<=int.MaxValue-save.score &&
                 save.streak is >=0 and <=3 && save.lanterns>=save.streak &&
                 save.lanterns<=Math.Min(save.sequence,rules.LanternTarget) &&
                 (save.lanterns<rules.LanternTarget || save.stage[0]<rules.Goal.Amount) &&
-                save.shots==budget-save.sequence && p.runes.Length<=1 && ValidRunes(save);
+                save.shots==budget-save.sequence && p.runes.Length<=(rules.Runes=="Bomb" ? 2 : 1) && ValidRunes(save);
         }
 
         static bool ValidRunes(Checkpoint save)

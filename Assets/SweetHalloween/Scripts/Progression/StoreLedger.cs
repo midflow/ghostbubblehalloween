@@ -17,6 +17,8 @@ namespace GhostBubble
     // Acknowledging an already durable grant is safe even after process death.
     public static class StoreLedger
     {
+        public const string CoinsLarge="gb.coins.500", Tickets="gb.continue.5";
+        public static bool Known(string sku) => sku is Coins or Ticket or CoinsLarge or Tickets;
         public const string Coins="gb.coins.100", Ticket="gb.continue.1";
         // The provider must verify completion before calling this method. A close,
         // skip, impression or network retry is never an entitlement by itself.
@@ -29,7 +31,7 @@ namespace GhostBubble
         public static PaymentState Apply(Profile p,string owner,string token,string sku,PaymentState eventState,Func<Profile,bool> persist)
         {
             if (p==null || owner!=p.owner || string.IsNullOrWhiteSpace(token) ||
-                (sku!=Coins && sku!=Ticket) || persist==null) return PaymentState.Failed;
+                !Known(sku) || persist==null) return PaymentState.Failed;
             using var sha=SHA256.Create();
             string key=Convert.ToBase64String(sha.ComputeHash(Encoding.UTF8.GetBytes(token)));
             var entries=p.orders ?? Array.Empty<StoreEntry>();
@@ -43,8 +45,12 @@ namespace GhostBubble
             if (eventState==PaymentState.Verified)
             {
                 if (old is PaymentState.Granted or PaymentState.Confirmed) return old;
-                if (sku==Coins) coins=checked(coins+100);
-                else tickets=checked(tickets+1);
+                try
+                {
+                    if (sku is Coins or CoinsLarge) coins=checked(coins+(sku==Coins ? 100 : 500));
+                    else tickets=checked(tickets+(sku==Ticket ? 1 : 5));
+                }
+                catch (OverflowException) { return PaymentState.Failed; }
                 state=PaymentState.Granted;
             }
             else if (eventState==PaymentState.Confirmed)

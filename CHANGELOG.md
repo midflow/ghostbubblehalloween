@@ -1,4 +1,7 @@
 # Changelog
+## GB-FINAL-01
+Add Wave pressure peaks, recovery waves, checkpoint checks, shared read-only game adjacency, local records and milestone pages, four consumable definitions and a separate Play Guest build path.
+
 ## Android graphics and run recovery
 Add optional 720 and 900 render widths on restart. Store Wave Run separately, accept earned final shots and protect clean Survival refills. Replace per-cell neighbor arrays with packed ranges. Verified 39 restarts, Wave Continue through cold resume and Survival parity. PSS gate still fails at 720.
 
