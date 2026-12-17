@@ -15,6 +15,15 @@ public static class IntegrationChecks
 
     public static void Run()
     {
+        UnityEditor.Purchasing.UnityPurchasingEditor.TargetAndroidStore(UnityEngine.Purchasing.AppStore.GooglePlay);
+        Check(File.Exists("Assets/Resources/BillingMode.json"),"missing BillingMode");
+        string play=UnityEngine.Purchasing.GooglePlay.Name;
+        Check(PlayCatalog.DisplayPrice("FakeStore",true,"$0.01")==null &&
+              PlayCatalog.DisplayPrice(null,true,"$0.01")==null &&
+              PlayCatalog.DisplayPrice(play,false,"$0.01")==null &&
+              PlayCatalog.DisplayPrice(play,true,"  ")==null &&
+              PlayCatalog.DisplayPrice(play,true,"12.000 ₫")=="12.000 ₫","Play price provenance");
+        Debug.Log("GB_PRICE_CHECKS provider, availability and localized price passed");
         ProgramChecks.Run();
         string root=Path.Combine(Path.GetTempPath(),"GB-Play-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);

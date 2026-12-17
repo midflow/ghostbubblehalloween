@@ -41,7 +41,13 @@ public sealed partial class VillageScreen
     {
         Modal(L("Test ads","QC thử"));
         backAction=Shop;
-        Picture(dialog,"character_boo_happy",0,210,172);
+        if (demoEnabled)
+        {
+            ActionButton(dialog,L("Full screen","Toàn màn"),-130,235,246,PreviewBreak,h:94);
+            ActionButton(dialog,L("Video","Video"),130,235,246,()=>StartVideo(adState,null,true),h:94);
+            Label(dialog,L("Preview only • No saved reward","Xem thử • Không lưu thưởng"),0,149,23,525,Gold);
+        }
+        else Picture(dialog,"character_boo_happy",0,210,172);
         Label(dialog,L("Sample banner here. A full-screen sample can appear every third return from a mode result. No ads during shots.",
             "Banner mẫu tại đây. QC toàn màn hình có thể hiện mỗi ba lần về từ kết quả chế độ. Không hiện khi bắn."),0,25,26,522,Cream,179).textWrappingMode=TMPro.TextWrappingModes.Normal;
         adState=Label(dialog,"",0,-115,25,514,Gold);
@@ -89,7 +95,22 @@ public sealed partial class VillageScreen
         if (!demoEnabled || ++results%3!=0) return;
         try { AdCall("atBreak"); } catch (Exception) { Debug.LogWarning("Guest break unavailable"); }
     }
-    void Watch(TMP_Text status,Action refresh)
+    void PreviewBreak()
+    {
+        if (watching) return;
+        try
+        {
+            if (AdRead("breakState")!="ready")
+            {
+                adState.text=L("Not ready yet","Chưa sẵn sàng");
+                return;
+            }
+            AdCall("atBreak");
+        }
+        catch (Exception) { adState.text=L("Unavailable","Chưa sẵn sàng"); }
+    }
+    void Watch(TMP_Text status,Action refresh) => StartVideo(status,refresh,false);
+    void StartVideo(TMP_Text status,Action refresh,bool preview)
     {
         if (watching) return;
         if (Application.internetReachability==NetworkReachability.NotReachable)
@@ -104,7 +125,7 @@ public sealed partial class VillageScreen
         request=id;
         watching=true;
         status.text=L("Loading test video…","Đang tải video mẫu…");
-        StartCoroutine(AwaitVideo(id,owner,status,refresh));
+        StartCoroutine(AwaitVideo(id,owner,status,refresh,preview));
     }
     void CancelRequest()
     {
@@ -114,7 +135,7 @@ public sealed partial class VillageScreen
         watching=false;
     }
     void OnDestroy() { HideBanner(); CancelRequest(); }
-    System.Collections.IEnumerator AwaitVideo(string id,Profile profile,TMP_Text status,Action refresh)
+    System.Collections.IEnumerator AwaitVideo(string id,Profile profile,TMP_Text status,Action refresh,bool preview)
     {
         string state="";
         for (int i=0;i<450 && status;i++)
@@ -125,6 +146,19 @@ public sealed partial class VillageScreen
         }
         CancelRequest();
         if (!status || !ReferenceEquals(profile,Progress.Current)) yield break;
+        if (preview)
+        {
+            var wallet=new Profile();
+            if (state==id+":earned")
+            {
+                StoreLedger.VerifiedVideo(wallet,wallet.owner,id,_=>true);
+                StoreLedger.VerifiedVideo(wallet,wallet.owner,id,_=>true);
+            }
+            Debug.Log("GB_VIDEO preview=true earned="+(state==id+":earned")+" tickets="+wallet.tickets);
+            status.text=wallet.tickets==1 ? L("Preview • 1 test ticket","Xem thử • 1 vé thử") :
+                L("Preview • No reward","Xem thử • Không thưởng");
+            yield break;
+        }
         if (state!=id+":earned")
         {
             status.text=L("No reward • Video incomplete","Chưa nhận vé • Video chưa xong");
@@ -153,7 +187,7 @@ public sealed partial class VillageScreen
             for (int i=0;i<75 && status && catalog.Status=="connecting";i++)
                 await System.Threading.Tasks.Task.Delay(200);
             if (!status) return;
-            if (catalog.Status=="catalog" && catalog.Price(StoreLedger.Coins)!=null) { refresh(); return; }
+            if (catalog.Status=="catalog" && catalog.HasPrices) { refresh(); return; }
         }
         catch (Exception) { Debug.LogWarning("Play catalog unavailable"); }
         finally { fetching=false; }

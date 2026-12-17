@@ -1,4 +1,6 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
+## GB-FINAL-03
+Physical Guest QA found fallback pricing in the earlier SDK host. Pin Google Play, reject unrelated metadata, and exercise demo placements without spending or changing the player wallet. Device recheck pending.
 ## GB-FINAL-02
 **68aa5cea • COMPLETE_WITH_BLOCKERS.** [Evidence and artifact hashes](QA_STATUS.md). The Android recheck preserved 40 ticks of recovery on Guest and 43 on offline. HUD labels clear Swap and new rows fade in below the anchor. Shop and demo placements remain QA-only for Play services. Next test consent, store sandbox, account linkage, real audio/haptics and the physical performance soak. No release approval.
 

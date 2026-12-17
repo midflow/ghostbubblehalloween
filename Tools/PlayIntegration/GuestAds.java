@@ -60,24 +60,35 @@ public final class GuestAds {
                 @Override public void onAdLoaded(InterstitialAd ad) {
                     loading=false;
                     interstitial=ad;
+                    fullscreen="ready";
                     loadedAt=android.os.SystemClock.elapsedRealtime();
                 }
                 @Override public void onAdFailedToLoad(LoadAdError error) { loading=false; }
             });
         } catch (RuntimeException e) { loading=false; }
     }
+    private static volatile String fullscreen="idle";
+    public static String breakState() { return fullscreen; }
+    private static void event(String name) { android.util.Log.i("GB_SAMPLE",name); }
     public static void atBreak(Activity a) {
         a.runOnUiThread(()->{
             if (!usable(a) || !pending.isEmpty()) return;
             InterstitialAd ad=interstitial;
             interstitial=null;
+            fullscreen="idle";
             if (ad==null || android.os.SystemClock.elapsedRealtime()-loadedAt>3300000) { preload(a); return; }
+            ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+                @Override public void onAdShowedFullScreenContent() { event("interstitial shown"); }
+                @Override public void onAdDismissedFullScreenContent() { event("interstitial closed"); }
+                @Override public void onAdFailedToShowFullScreenContent(AdError e) { event("interstitial failed"); }
+            });
             try { ad.show(a); } catch (RuntimeException ignored) { /* navigation is independent */ }
         });
     }
 
     private static void finish(String id,String state) {
         if (!pending.equals(id)) return;
+        event("video "+state);
         result=id+":"+state;
         pending="";
     }

@@ -10,7 +10,7 @@ namespace GhostBubble
     // an account-bound verifier and a durable fulfillment sink are supplied.
     public sealed class PlayCatalog
     {
-        readonly StoreController store=UnityIAPServices.StoreController();
+        readonly StoreController store=UnityIAPServices.StoreController(GooglePlay.Name);
         readonly Dictionary<string,string> confirming=new();
         readonly Func<Order,string,string,bool> verified;
         readonly PlayWallet wallet;
@@ -19,12 +19,17 @@ namespace GhostBubble
         public PlayCatalog(Func<Order,string,string,bool> verifier,
             PlayWallet boundWallet)
         {
+            store.OnStoreConnected+=()=>UnityEngine.Debug.Log("GB_STORE connected=GooglePlay");
             verified=verifier;
             wallet=boundWallet;
             store.OnStoreDisconnected+=_=>{ confirming.Clear(); Status="disconnected"; };
-            store.OnProductsFetchFailed+=_=>Status="catalog unavailable";
+            store.OnProductsFetchFailed+=_=>{
+                Status="catalog unavailable";
+                UnityEngine.Debug.Log("GB_STORE products=unavailable");
+            };
             store.OnProductsFetched+=_=>{
                 Status="catalog";
+                UnityEngine.Debug.Log("GB_STORE catalog=true");
                 if (verified!=null && wallet?.Active==true) store.FetchPurchases();
             };
             store.OnPurchasesFetchFailed+=_=>Status="reconciliation failed";
@@ -66,6 +71,7 @@ namespace GhostBubble
         {
             try
             {
+                UnityEngine.Debug.Log("GB_STORE default="+UnityIAPServices.GetDefaultStore()+" requested="+GooglePlay.Name);
                 Status="connecting";
                 await store.Connect();
                 store.FetchProducts(new List<ProductDefinition>{
@@ -74,10 +80,17 @@ namespace GhostBubble
             }
             catch (Exception) { Status="offline"; }
         }
+        public static string DisplayPrice(string provider,bool available,string price)
+            => provider==GooglePlay.Name && available && !string.IsNullOrWhiteSpace(price) ? price : null;
+
+        public bool HasPrices => Price(StoreLedger.Coins)!=null || Price(StoreLedger.CoinsLarge)!=null ||
+            Price(StoreLedger.Ticket)!=null || Price(StoreLedger.Tickets)!=null;
+
         public string Price(string sku)
         {
+            if (Status!="catalog" || !StoreLedger.Known(sku)) return null;
             var product=store.GetProductById(sku);
-            return product?.availableToPurchase==true ? product.metadata.localizedPriceString : null;
+            return product==null ? null : DisplayPrice(product.StoreName,product.availableToPurchase,product.metadata?.localizedPriceString);
         }
         void Pending(PendingOrder order)
         {
