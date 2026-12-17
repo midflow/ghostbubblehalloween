@@ -94,7 +94,14 @@ public sealed class GameplayPressure
     {
         pending = Math.Min(pending,2);
         tier = Math.Min(12,(rows+pending)/4);
-        nextDrop = Math.Max(nextDrop,tick+2*Hz);
+        ProtectFeed();
+    }
+
+    // A queued flood can spend several ticks waiting for an impact. Start the
+    // full aiming interval at insertion as well, including restored queues.
+    public void ProtectFeed()
+    {
+        if (pending>0 && nextDrop>0) nextDrop = Math.Max(nextDrop,tick+2*Hz);
     }
 
     public void Settle(bool miss, int every)

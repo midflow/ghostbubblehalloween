@@ -153,10 +153,28 @@ public sealed class BoardView
         return !Danger;
     }
 
-    internal void ShowOffset(float offset)
+    readonly List<SpriteRenderer> entering = new();
+    internal void ShowOffset(float offset, int rows)
     {
+        // Fade the new roof out above the anchor. Include rune sprites and
+        // leave the scale, hit shapes and existing rows untouched.
         for (int i=0;i<views.Length;i++)
-            if (views[i]) views[i].transform.position=squares[i].transform.position+Vector3.up*offset;
+        {
+            var view=views[i];
+            if (!view) continue;
+            view.transform.position=squares[i].transform.position+Vector3.up*offset;
+            if (i>=rows*BoardEngine.Width) continue;
+            float above=offset-.58f*(i/BoardEngine.Width);
+            float alpha=1-Mathf.InverseLerp(0,.35f,above);
+            view.GetComponentsInChildren(false,entering);
+            foreach (var sprite in entering)
+            {
+                var tint=sprite.color;
+                tint.a=alpha;
+                sprite.color=tint;
+            }
+        }
+        entering.Clear();
     }
 
     void InsertRoof(GameplayPressure pressure,int shift)

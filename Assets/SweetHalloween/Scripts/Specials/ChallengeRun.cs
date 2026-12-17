@@ -103,6 +103,7 @@ public static class ChallengeRun
             else Pressure.Settle(board.Matched==0 && board.Fallen==0 && game.Specials.LastFirst==SpecialKind.None,DropEvery);
         }
         if (game.HoldFeed) return;
+        if (Survival) Pressure.ProtectFeed();
         int initialRows=Pressure.rows;
         if (Pressure.Expired) Failure = "time";
         while (Failure==null && Pressure.pending>0)

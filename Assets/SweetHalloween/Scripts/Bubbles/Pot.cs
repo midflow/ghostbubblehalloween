@@ -65,7 +65,7 @@ public class Pot : MonoBehaviour {
             float left=Mathf.Clamp01((until-Time.time)/.82f);
             bool reduced=PlayerPrefs.GetInt("ReducedMotion",0)!=0;
             Bonus.alpha=Mathf.Min(1,left*4);
-            Bonus.rectTransform.anchoredPosition=Vector2.up*(reduced ? 105 : 90+105*(1-left));
+            Bonus.rectTransform.anchoredPosition=Vector2.up*(reduced ? 90 : 78+24*(1-left));
             Bonus.rectTransform.localScale=Vector3.one*(reduced ? 1 : 1+.28f*Mathf.Sin(Mathf.PI*left));
             if (left<=0) { Bonus.text=""; sum=0; }
         }

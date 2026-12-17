@@ -97,8 +97,23 @@ def test(root,case):
             # A detachment can extend the run. Require the danger line itself,
             # and a stable reserve after every launch, independent of shot count.
             for n in range(1,51):
-                if 'GB_END' in logs(): break
-                shell('input','swipe',360,830,395,300,360)
+                # A clock feed cancels a drag. Re-aim only if a slide actually
+                # intervened and the launch event proves no shot was consumed.
+                for attempt in range(3):
+                    data=logs()
+                    if 'GB_END' in data or f'GB_AMMO seq={n} ' in data: break
+                    moving=data.rfind('GB_ROOF ')>data.rfind('GB_FEED_LANDED ')
+                    if moving:
+                        time.sleep(.65)
+                        continue
+                    roofs=data.count('GB_ROOF ')
+                    shell('input','swipe',360,830,395,300,360)
+                    time.sleep(.45)
+                    data=logs()
+                    if 'GB_END' in data or f'GB_AMMO seq={n} ' in data: break
+                    if data.count('GB_ROOF ')==roofs: break
+                    print('Aim interrupted by feed before launch',n)
+                if 'GB_END' in data: break
                 wait_for(f'GB_SURGE seq={n} ',10)
                 data=logs()
                 if 'GB_END' in data: break

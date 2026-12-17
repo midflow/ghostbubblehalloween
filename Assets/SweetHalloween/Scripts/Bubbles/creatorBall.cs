@@ -48,10 +48,10 @@ public class creatorBall : MonoBehaviour
         for (float elapsed=0;elapsed<duration;elapsed+=Time.deltaTime)
         {
             if (grid!=Board) { Moving=false; yield break; }
-            grid.ShowOffset(.58f*count*(1-Mathf.SmoothStep(0,1,elapsed/duration)));
+            grid.ShowOffset(.58f*count*(1-Mathf.SmoothStep(0,1,elapsed/duration)),count);
             yield return null;
         }
-        grid.ShowOffset(0);
+        grid.ShowOffset(0,count);
         Physics2D.SyncTransforms();
         Moving=false;
 #if DEVELOPMENT_BUILD || UNITY_EDITOR

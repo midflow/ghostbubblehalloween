@@ -303,6 +303,16 @@ public static class SpecialChecks
         Check(edge.SurvivalShot(0),"dry pair before timer");
         edge.ScheduleFlood();
         Check(edge.tier==1 && edge.pending==2 && edge.UntilDrop==2,"flood grace and escalation");
+        var delayed=JsonUtility.FromJson<GameplayPressure>(JsonUtility.ToJson(edge));
+        delayed.Advance(.4);
+        delayed.ProtectFeed();
+        Check(delayed.nextDrop-delayed.tick==40 && delayed.pending==2,"recover after impact hold");
+        delayed.pending=0;
+        delayed.Advance(1.95);
+        delayed.ProtectFeed();
+        Check(delayed.pending==0 && delayed.nextDrop-delayed.tick==1,"idle boundary cannot extend grace");
+        delayed.Advance(.05);
+        Check(delayed.pending==1,"clock resumes after actual insertion");
         var replay=JsonUtility.FromJson<GameplayPressure>(JsonUtility.ToJson(edge));
         replay.Advance(1.95);
         Check(replay.pending==2,"grace survives restore");
