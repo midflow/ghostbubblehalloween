@@ -1,3 +1,21 @@
+# GB-FINAL-02 • runtime 68aa5cea • COMPLETE_WITH_BLOCKERS
+
+Unity 6000.3.28f1. All nine Run-QA gates returned zero. No changes to Player Settings, signing configuration, campaign XML or shot budgets. APK sizes and SHA-256 below. Guest and offline are alternate QA installs with the same package.
+
+| Build | Bytes | SHA-256 |
+|---|---:|---|
+| Offline APK | 63453615 | 9d38107ab0ca5375308993b65f704d37dd99635a596aaedea741dd35beba705b |
+| SDK Guest APK | 64356149 | d898a8f48cb04f9c1bcca721c1f45d66b571300a826c29adcdafaaab476a1eca |
+| Internal offline development AAB | 40182347 | 5146f09ac7a3a5257c706cc1a48774ce5be1a80609138a286f998a0a90bba2ae |
+
+- On 4cb9917, replays matched 150 campaign routes (935 shots including isolated drafts), 120 Time Attack and Clear All schedules (933 shots, three seeds) and 60 Wave terminals (1729). Paired offline/Guest device traces matched 6 Survival, 4 Wave and 3 Boss shots and scores. First emulator attempts included an ADB disconnect and a missing swap field. Both were rerun on fresh API 35 emulators. PSS at entry was 175–179 MiB offline and 211–222 MiB Guest. Graphics reported zero. Physical 20-minute 60 FPS and 250 MiB gates remain unverified.
+- Follow-up builds changed Survival recovery and presentation. Both 4cb9917 Android variants logged GB_RESULT before GB_FEED_LANDED. CheckPresentation rejects that order. Under 8b571c28, a seed 1729 three-shot cut scored 2770 on both APKs. Three catches (150, 550, 150) preceded a timed roof retaining 34 and adding 11, hash 370A5060. Reproduce with Tools/SurvivalCutTouch.py on fresh GBQA 720×1280 or pass cut.txt for trace verification. The earlier odd and even cold restores passed. The 8b571c28 offline odd restore matched B4E09815, ammo and tick progression.
+- Guest Android cold Wave resume reached 3720 and advanced once. Turn three showed +500 and +100. All five finite mode selectors rejected locked stage two. Shop, demo opt-in/out, offline video and price queries were exercised. Prior tall Vietnamese profile/shop and standard English screens were inspected. The HUD overlap seen on 8b571c28 led to a roof fade and lower cup numbers in 68aa5cea. Check additional aspect ratios on physical devices.
+- Guest DEX, demo application ID, permissions, version graph, QA certificate and ARM64 alignment verified. Guest reported two build warnings. Review the raw build log before release. No live ad delivery, purchase, authentication or cloud result. See [release checklist](RELEASE_CHECKLIST.md). No release authority.
+
+- On the first Guest flood test, a drag did not launch around a timer feed. The harness checks for a roof event and absence of ammo consumption before re-aiming. The rerun exposed a real recovery defect on 8b571c28 (171 to 209, only 38 ticks). Version 68aa5cea starts the minimum interval at insertion, including restored queues. Repeat with Tools/PressureTouch.py BASE Survival-flood and Tools/TestPresentation.py on the captured trace.
+- Both final API 35 builds showed six launches, six rows, four slides, overflow hash 317F9BBD and no shot during a slide. The timer after the first pair fired at 183→226 offline and 178→218 Guest. The first defeat modal followed the last landing by 358 and 339 ms respectively. Both three-shot cuts again produced all three catches before insertion. The offline cold save restored C4C85542 on an odd row. Six corrupted traces rejected. No live ads or payment initiated.
+
 # GB-FINAL-01 • 83f705ce • COMPLETE_WITH_ENGINEERING_BLOCKERS
 Unity 6000.3.28f1. Offline gates source, assets, manifest, packages, edit, play, campaign, Android and APK audit exited 0. No campaign budget or original XML changes. The separate Guest build succeeded with 121 warnings including obsolete APIs. No claims about live services.
 

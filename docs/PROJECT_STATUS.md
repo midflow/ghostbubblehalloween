@@ -1,6 +1,6 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 ## GB-FINAL-02
-4cb9917 passed 150 campaign routes, 120 timed/clear routes, 60 Wave trials and Android odd/even checkpoint restores. On Android the last Survival result covered the moving board. CheckPresentation reproduced it. 8b571c2 fixed modal order. Guest then exposed a 38-tick interval after a delayed pair. Retest the 40-tick minimum from insertion. Keep live payments and production advertising disabled.
+**68aa5cea • COMPLETE_WITH_BLOCKERS.** [Evidence and artifact hashes](QA_STATUS.md). The Android recheck preserved 40 ticks of recovery on Guest and 43 on offline. HUD labels clear Swap and new rows fade in below the anchor. Shop and demo placements remain QA-only for Play services. Next test consent, store sandbox, account linkage, real audio/haptics and the physical performance soak. No release approval.
 
 ## GB-FINAL-01
 **83f705ce • COMPLETE_WITH_ENGINEERING_BLOCKERS.** Offline and SDK Guest APKs and offline internal AAB built. [Regression evidence](QA_STATUS.md) and [Wave groups](FINAL_WAVES.csv). Live authentication, account UI, cloud and trusted checkout remain blocked. PSS exceeded 250 MiB on Xiaomi despite lower managed allocation. Next measure graphics residency across restarts and repeat the physical multi-mode soak on an available QA device. Keep the 51 candidates isolated. No RC or release authority.

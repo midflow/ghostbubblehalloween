@@ -1,5 +1,6 @@
 # Changelog
 ## GB-FINAL-02
+Verified paired three-shot detachment and overflow in Android emulators. Six malformed event traces rejected. Live services remain untested.
 Preserve two seconds of aiming after insertion, fade entering rows under the anchor and keep bonus labels below Swap. Wait for the final Survival slide before showing defeat. Show the Wave result before loading, delay Survival feeds through impact and slide the roof, route scored drops to cups, distinguish locked stages and expand the ticket shop. Guest QA adds opt-in Google sample placements and read-only Play price queries.
 
 ## GB-FINAL-01
