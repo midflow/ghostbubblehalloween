@@ -177,6 +177,11 @@ internal static class UnityWinSearch
             }
             if (Verify && expected[Rows.Count]!=row) throw new InvalidDataException($"Expected {expected[Rows.Count]} got {row}");
             Rows.Add(row);
+            if (ChallengeRun.Mode==ChallengeMode.Endless && ChallengeRun.BonusTurn==Rows.Count)
+            {
+                if (Rows.Count<3 || ChallengeRun.Streak!=3) throw new InvalidDataException("Unearned streak");
+                budget++;
+            }
             if (game.Session.Sequence!=Rows.Count || LevelData.LimitAmount!=budget-Rows.Count)
                 throw new InvalidDataException("Shot budget changed");
             plan = null;

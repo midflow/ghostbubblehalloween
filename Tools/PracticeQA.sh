@@ -16,7 +16,7 @@ for mode in Rescue Precision Boss Endless; do
     # x=490 hits Modes with either one or two menu actions on this row.
     device shell input tap 490 989
     sleep 1
-    device shell input tap 360 "$((420+125*index))"
+    device shell input tap "$((219+282*(index%2)))" "$((482+113*(index/2)))"
     if [[ "$mode" != Endless ]]; then
         sleep 1
         device shell input tap 360 716

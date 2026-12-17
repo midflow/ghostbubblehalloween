@@ -28,13 +28,20 @@ def probe(root):
         require(row == f'minute={i} shots={count} ' + window(frames[start:end+1]), 'timing mismatch')
         start = end
     samples = []
+    categories = {k: [] for k in ('Java Heap', 'Native Heap', 'Code', 'Graphics', 'Private Other')}
     for t in range(15, 181, 15):
         data = (root / f'pss-{t:04d}.txt').read_text()
         samples.append(int(re.search(r'TOTAL PSS:\s+(\d+)', data)[1]) / 1024)
+        for label, values in categories.items():
+            match = re.search(rf'^{label}:\s+(\d+)', data, re.MULTILINE)
+            require(match is not None, f'missing {label} at {t}s')
+            values.append(int(match[1]) / 1024)
     size = sizes.pop()
     print(f'{size} shots={shots} completed_triples={shots//3}', summarize(frames[:start+1]))
     print(f'PSS MiB median={statistics.median(samples):.2f} max={max(samples):.2f} '
           f'under250={sum(x < 250 for x in samples)}/12')
+    print('PSS component medians MiB', ', '.join(
+        f'{label}={statistics.median(values):.2f}' for label, values in categories.items()))
     launches = [s for s in selected if s.startswith('GB_LAUNCH ')]
     require(len(launches) == sum(s.startswith('GB_BRIEF ') for s in selected), 'missing launch')
     require(len(set(launches)) == 1, 'inconsistent launch geometry')

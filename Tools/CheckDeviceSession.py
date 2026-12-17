@@ -19,6 +19,10 @@ def sample(path, budget, endless=False):
     require(len(shots)==text.count('SHOT level=') and
             (len(shots)>=5 and shots[-2][6]=='Win' and shots[-1][2]=='1' if endless else len(shots)==3), f'{path} shot count')
     wave = 0
+    # This fixture must clear wave 1 in exactly four damaging turns. The
+    # lantern guard then proves the first three were consecutive hits.
+    if endless:
+        require(len(shots)==5 and shots[3][6]=='Win','expected four-hit Wave opening and one follow-up')
     for index, (level, seed, seq, before, after, left, result, cast, earned) in enumerate(shots):
         if index and shots[index-1][6] == 'Win':
             require(endless and level != shots[index-1][0], f'{path} unexpected restart')
@@ -29,7 +33,8 @@ def sample(path, budget, endless=False):
             previous = shots[index-1]
             require(previous[6] == 'Ready' and previous[:2] == (level, seed) and
                     previous[4] == before, f'{path} broken shot chain')
-        require(int(seq) == index-wave+1 and int(left) == budget-int(seq), f'{path} budget')
+        bonus=int(endless and wave==0 and index>=2)
+        require(int(seq) == index-wave+1 and int(left) == budget-int(seq)+bonus, f'{path} budget')
     require(not endless or wave > 0, 'Missing Endless transition')
     return shots, WIN.findall(text)
 

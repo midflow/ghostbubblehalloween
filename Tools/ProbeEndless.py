@@ -40,24 +40,34 @@ def run(out,phone=False):
                 }
                 var controller = mainscript.Instance;
                 if (activeScene.handle''')
+    inject(base/'Scripts/Specials/ChallengeRun.cs','            if (rules.ChargeWave(board.Damaged))',
+           '            Debug.Log("WAVE_HIT "+(board.Damaged ? 1 : 0));\n            if (rules.ChargeWave(board.Damaged))')
     path = out/'Endless.log'
     rc = execute(host,path,'Endless',ids,['-seekWins'])
     lines = path.read_text(errors='replace').splitlines()
-    evidence = [s for s in lines if s.startswith(('CONTACT_','SHOT level=','WAVE_ADVANCE ','PRACTICE ','CAMPAIGN_SMOKE result='))]
+    evidence = [s for s in lines if s.startswith(('CONTACT_','SHOT level=','WAVE_ADVANCE ','WAVE_HIT ','PRACTICE ','CAMPAIGN_SMOKE result='))]
     path.with_suffix('.txt').write_text('\n'.join(evidence)+'\n')
     if phone:
         require(rc==0 and 'WAVE_ADVANCE stage=1 next=2' in evidence,'phone wave')
         return True
-    count = wins = turns = 0
+    return review(out,ids,evidence,rc)
+
+def review(out,ids,evidence,rc):
+    count = wins = turns = streak = bonus = hits = 0
     for event in evidence:
+        if event.startswith('WAVE_HIT '):
+            hits += 1
+            streak = streak+1 if event=='WAVE_HIT 1' else 0
+            if streak==3: bonus=1
         if event.startswith('SHOT '):
             turns += 1
             fields = dict(v.split('=',1) for v in event.split()[1:])
             require(fields['level']==ids[count] and int(fields['seq'])==turns and
-                    int(fields['left'])==max(8,15-count//2)-turns,'Wave or budget changed')
+                    # A winning shot exits Boundary before streak accounting.
+                    hits==turns-int(fields['result']=='Win') and int(fields['left'])==max(8,15-count//2)-turns+bonus,'Wave or budget changed')
             if fields['result']!='Ready':
                 count += 1
-                turns = 0
+                turns = streak = bonus = hits = 0
                 if fields['result']=='Win':
                     require(int(fields['seq'])>=min(6,4+(count-1)//8),'single cascade skipped lanterns')
                     wins += 1

@@ -1,6 +1,6 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 ## Roof continuity and Wave Run
-Device verification pending for single-row Survival, staggered restore, Wave momentum, optional spell and Continue. No SDK or paid transactions.
+Runtime cd13484a passed 22 Survival roof insertions across Xiaomi and GBQA, both cold restore parities on GBQA, Wave streak and advance, and an earned Pumpkin purchase through cold relaunch. See QA_STATUS for coverage. Six Rescue restarts matched all 21 shots. Native PSS median 341.42 MiB remains above budget. Next verify Wave Continue on loss and after resume, isolate graphics and private memory and run endurance. RC blocked. No SDK or paid transactions.
 
 ## Android restart and Survival · d9a96114
 Xiaomi 14T completed six Pause restarts per surface with identical Rescue 17 cell and board results. No interval over 50 ms in either three-minute capture. PSS still above 250 MiB throughout. Native median 337.64 MiB, 720 median 301.11 MiB. GBQA flood and cold resume passed. Profile graphics and anonymous memory before repeating endurance. Do not promote to RC.
