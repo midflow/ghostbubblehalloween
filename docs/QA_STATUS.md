@@ -1,4 +1,5 @@
 # GB-FINAL-06 • dfa9da6 • COMPLETE_WITH_ENGINEERING_BLOCKERS
+Guest 6e7182e • Repeat recorded 10 complete windows and 27 full Restart cycles before interruption. [Measurements](FINAL06_MEMORY.md#guest-repeat-after-focus-check). 20-minute gate still open.
 6e7182e • 11 matched full-art device runs, 34 focused tests, 3/3 Rescue 17 shots. New 20-minute gate interrupted. Play connected without prices. [Evidence](FINAL06_MEMORY.md#native-and-sdk-cost-with-full-ui).
 ca42574 • Nine offline gates passed. Guest integration checks offline only. [Physical run](FINAL06_MEMORY.md#playable-compact-guest-on-xiaomi) passed replay and frame checks, failed the 250 MiB gate. Full-art Release and ads under load NOT_RUN.
 Xiaomi physical controls • 12 completed launches. Native GLES Release 286.09 and 287.07 MiB. [Results](FINAL06_MEMORY.md#xiaomi-14t--matched-physical-controls--2026-12-18) supersede the earlier device access blocker. Full visual Release and sustained RAM remain open.
