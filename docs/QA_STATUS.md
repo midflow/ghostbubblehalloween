@@ -1,4 +1,5 @@
 # GB-FINAL-06 • dfa9da6 • COMPLETE_WITH_ENGINEERING_BLOCKERS
+Xiaomi physical controls • 12 completed launches. Native GLES Release 286.09 and 287.07 MiB. [Results](FINAL06_MEMORY.md#xiaomi-14t--matched-physical-controls--2026-12-18) supersede the earlier device access blocker. Full visual Release and sustained RAM remain open.
 Memory investigation 64d710f • GBQA OpenGL ES 3 control and reverse pair PASS on board parity. Vulkan initialization FAILED on GBQA. Physical Release median and 250 MiB gate unverified. See [control measurements](FINAL06_MEMORY.md#development-versus-non-development--control-64d710f).
 
 | Acceptance gate | Evidence | Status |

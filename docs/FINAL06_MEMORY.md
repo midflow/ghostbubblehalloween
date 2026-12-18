@@ -66,3 +66,22 @@ PSS fell 63.91 and 62.26 MiB using displayed medians. The largest observed compo
 Graphics reported zero. A separate Vulkan-only non-development control failed at initialization on GBQA despite Vulkan being listed by the emulator. Preserve OpenGL ES 3. Do not extrapolate compatibility to Xiaomi. The previous Xiaomi video peak increased PSS by 302.87 MiB and Graphics by 283.30 MiB from pre-request levels. This is a separate SDK workload with a different binary. The ten newer emulator traces cannot verify physical GPU reclamation.
 
 These are short controls on a different board and renderer from the 316.62 MiB physical Guest baseline. Even the larger emulator difference is less than the 66.62 MiB gap in that baseline. Do not subtract one from the other as a Release estimate. Physical, visually representative and sustained acceptance remain separate gates.
+
+## Xiaomi 14T • matched physical controls • 2026-12-18
+
+**Decision. Keep the 250 MiB gate failed.** Switching build type alone is insufficient at native resolution. Keep the existing graphics quality and OpenGL ES 3. Full visual Release remains blocked by current asset rights. Do not infer a full-product figure by subtracting a control delta.
+
+On Android 16, 12 cold launches gave 132 meminfo samples and 36 shots in Rescue 1, seed 1729. Every Xiaomi run matched DE39CBBC → 2CB65BB5 → DE484E4B → EAE494F0. The third hash differs from the earlier GBQA run. Cross-device parity is unresolved. No comparison below pools devices. Each value is a separate median of six samples five seconds apart after shot three. All 24 thermal status readings were zero. See [per-launch data](XIAOMI_MEMORY.csv) and [protocol](../Tools/MemoryLab/README.md).
+
+| Xiaomi workload | 720×1601 MiB | Native 1220×2712 MiB |
+| --- | --- | --- |
+| OpenGL ES 3, original presentation, Development | 308.51, 314.02 | 332.60 |
+| OpenGL ES 3, original presentation, Release QA | 246.03, 250.26 | 286.09, 287.07 |
+| OpenGL ES 3, current visual presentation, Development | 325.50, 324.31 | 359.95 |
+| Vulkan, original presentation, Release QA | 293.23 | 302.60 |
+
+At 720, reverse-order pairs reduced PSS by 62.47 and 63.75 MiB before rounding. Release had 7/12 settled samples below 250. At native resolution, two Release launches shared one Development reference. The differences were 46.52 and 45.53 MiB with 0/12 Release samples below 250. Even the lowest native Release median needs more than 36.09 MiB additional savings. Changing from 720 to native raised Release graphics from 73–74 to 105–106 MiB. Vulkan used 106.81 and 128.03 MiB in Graphics at the two sizes and did not improve total PSS.
+
+One staged native control inherited Vulkan after an earlier build failure. It is recorded as Vulkan using the runtime log, separate from the two explicit GLES runs. The new pair checker rejects mismatched APIs. A shell argument error stopped a preliminary launch before measurement. Guest restoration succeeded and the corrected trial completed. Three guest save files matched byte for byte after every batch. No game presentation setting or asset changed.
+
+This is a short, settled-board experiment without ad requests. It does not certify endurance, 60 FPS, ad recovery or the full visual Release. Current visual Development used about 24.6 MiB of textures at native against about 14.7 MiB in the original control. The full process gap cannot be attributed to images alone. Next isolate full-size surface and depth buffer lifetimes, transient UI and material retention, and loaded code residency before changing allocator sizes. Require matching current visuals, sustained gameplay and measured savings at the same resolution before accepting an optimization.
