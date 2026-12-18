@@ -1,4 +1,5 @@
 # Changelog
+Added isolated Development and non-development Android controls, renderer experiment, mapping analysis and callback-relative memory comparison.
 Added offline Rescue memory budget analysis over verified frame and shot windows. No Android runtime change.
 GB-FINAL-06 verified 51 emulator restarts, ten sequential test video recoveries and daily credit persistence. Distinguish Android absolute swap from SwapPss. Xiaomi 20-minute gate remains blocked.
 

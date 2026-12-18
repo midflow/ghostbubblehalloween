@@ -1,0 +1,19 @@
+# Internal Android controls
+
+These binaries auto-load the legacy Rescue 1 board for three scripted launches. Do not distribute them or use them as the player build. Both hosts use Guest SDKs, the QA signer, an in-memory progress profile, seed 1729, width 720 and the same launcher coordinates. Only disposable copies are changed. No unlock bypass, simulated result, store initialization request or saved render preference. VillageImport still validates private packs in Development. Non-development excludes the three restricted directories entirely. Both controls select the original presentation at runtime. Packaging and stripping can still differ. The controlled delta includes all those differences.
+
+Use the local art setup from README. Set UNITY_EDITOR to 6000.3.28f1, ANDROID_HOME and the bundled JAVA_HOME. From repo root run:
+
+    bash Tools/MemoryLab/Build.sh Builds/PlayCheck.<verified> Builds/<fresh>
+    python3 -B -m unittest discover -s Tools/MemoryLab -p 'Test*.py'
+
+Verify each package and signer with Tools/PlayIntegration/CheckClient.py against the known installed QA APK. Keep the original APK and a private snapshot of the QA files. Never uninstall, clear physical data or use a production signature. Install in place only on an available QA device. Launch UnityPlayerActivity and immediately start:
+
+    python3 -Bu Tools/MemoryLab/Observe.py Builds/<fresh>/dev-run
+
+Use --gbqa only for disposable GBQA on emulator-5582. Record the observed API and debug flag. Preserve failed cases outside Git. Alternate order across cold launches and keep failed Vulkan initialization separate. Restore the original APK and compare files after testing. No input injection is needed.
+
+    python3 -B Tools/MemoryLab/Compare.py DIR_DEV DIR_REL DIR_REL_REPEAT DIR_DEV_REPEAT
+    python3 -B Tools/MemoryLab/AdDelta.py PATH_TO_AD_TRACE.csv ...
+
+Compare verifies hashes and resolution before interpreting PSS. Each run has one menu, one board, three shot and six settled samples. No averaging across devices or matching on elapsed time alone. Compare native and graphics from the same samples. Android private dirty bytes and Unity reservation counters are not additive. Only a debuggable control permits run-as. Observe groups smaps counters in memory, omitting addresses, filenames and mapping paths from evidence. Do not infer allocator ownership from unnamed regions. AdDelta keeps old phone point samples separate from callback-timed preview traces. The final sample in a legacy capture need not represent post-dismissal recovery.

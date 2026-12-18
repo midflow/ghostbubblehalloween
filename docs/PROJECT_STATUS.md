@@ -1,4 +1,5 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
+Memory controls • internal QA only. Same Rescue 1 hashes on four isolated emulator runs. See [measurement protocol](../Tools/MemoryLab/README.md). No product art or rendering preset changes.
 Memory feasibility review • 0/388 Xiaomi observations below 250 MiB. See [decision and reproducible sensitivity checks](FINAL06_MEMORY.md#decision-on-the-250-mib-target). Runtime unchanged.
 GB-FINAL-06 • COMPLETE_WITH_ENGINEERING_BLOCKERS. [QA evidence](QA_STATUS.md) supersedes the earlier pending state. Keep dfa9da6 as runtime for the next physical control. Close the [memory gap](FINAL06_MEMORY.md) before proposing RC.
 
