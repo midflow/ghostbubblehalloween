@@ -1,4 +1,5 @@
 # Changelog
+Added full-resolution and current-presentation memory controls and API mismatch checks. No game asset, rendering preset, campaign or shipping build change.
 Published four matched control traces in summary form and documented the GBQA Vulkan startup failure.
 Added isolated Development and non-development Android controls, renderer experiment, mapping analysis and callback-relative memory comparison.
 Added offline Rescue memory budget analysis over verified frame and shot windows. No Android runtime change.

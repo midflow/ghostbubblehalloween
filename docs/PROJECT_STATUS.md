@@ -1,4 +1,5 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
+Xiaomi A/B • both 720 pairs now measured. 246.03 and 250.26 MiB in Release QA on the original presentation. Full-product threshold remains open.
 OpenGL ES 3 control repeated in reverse order on GBQA. Release QA reduced median PSS by 62–64 MiB there. Xiaomi A/B blocked by foreground use. No RC claim.
 Memory controls • internal QA only. Same Rescue 1 hashes on four isolated emulator runs. See [measurement protocol](../Tools/MemoryLab/README.md). No product art or rendering preset changes.
 Memory feasibility review • 0/388 Xiaomi observations below 250 MiB. See [decision and reproducible sensitivity checks](FINAL06_MEMORY.md#decision-on-the-250-mib-target). Runtime unchanged.

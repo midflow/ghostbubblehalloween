@@ -31,3 +31,14 @@ Private_Dirty: 3 kB"""
                 log.write_text('\n'.join(bad))
                 with self.assertRaises(ValueError):
                     Compare.extract(root)
+
+class MatchedPairs(unittest.TestCase):
+    def test_api_and_resolution_guard(self):
+        from unittest.mock import patch
+        import Pair
+        dev=dict(dev='True',render='720x1601',api='OpenGLES3')
+        rel=dict(dev,dev='False')
+        for wrong in (dict(rel,api='Vulkan'),dict(rel,render='720x1600'),dev):
+            with patch.object(Pair,'extract',side_effect=[(dev,('same',)),(wrong,('same',))]):
+                with self.assertRaises(ValueError):
+                    Pair.pair(Path('a'),Path('b'))

@@ -17,3 +17,11 @@ Use --gbqa only for disposable GBQA on emulator-5582. Record the observed API an
     python3 -B Tools/MemoryLab/AdDelta.py PATH_TO_AD_TRACE.csv ...
 
 Compare verifies hashes and resolution before interpreting PSS. Each run has one menu, one board, three shot and six settled samples. No averaging across devices or matching on elapsed time alone. Compare native and graphics from the same samples. Android private dirty bytes and Unity reservation counters are not additive. Only a debuggable control permits run-as. Observe groups smaps counters in memory, omitting addresses, filenames and mapping paths from evidence. Do not infer allocator ownership from unnamed regions. AdDelta keeps old phone point samples separate from callback-timed preview traces. The final sample in a legacy capture need not represent post-dismissal recovery.
+
+## Image quality controls
+
+Run `python3 -B Tools/MemoryLab/ExtraControls.py Builds/<fresh>` on the same idle disposable pair after the earlier builds finish. The visual Development player uses the existing VillageArt.cs without the diagnostic fallback. The native non-development player keeps the original board presentation at full resolution. No restricted images may exist in its staged pack directories. Unity can recreate empty directories from .meta files.
+
+Launch the original Development control and the visual Development control with `--es unity '-qaRenderNative'` to compare them against gles.apk. Launch visual.apk without that argument for the same 720 probe as dev.apk and rel.apk. Record actual render dimensions and API from GB_MEM. Never pair different APIs to estimate development overhead. Run Compare.py separately for each render size and check every board hash before comparing. Only compare native to 720 as different resolution scenarios. Do not treat a visual Development delta as a measured Release result.
+
+For a strictly matched Development and Release pair, run `python3 -B Tools/MemoryLab/Pair.py DEV_DIR RELEASE_DIR`. Both inputs must be the same presentation control. The script verifies board, runtime API, dimensions, and development flags and computes differences before rounding. Keep the APK provenance separately to distinguish the internal art control from the legacy one. Vulkan-only initialization failures on emulators do not establish phone compatibility. Confirm the actual device log.
