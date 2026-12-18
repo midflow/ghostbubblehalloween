@@ -3,6 +3,7 @@ from unittest.mock import patch
 from pathlib import Path
 import tempfile
 import MeasureAndroidPlay as probe
+import MemoryBudget
 import RescueSoak as soak
 import ReviewRescueSoak as review
 import CompareAndroidRender as render
@@ -11,6 +12,14 @@ import io
 from MeasureAndroidPlay import rescue_selected,summarize,window
 
 class AndroidPlay(unittest.TestCase):
+    def test_memory_budget_preserves_reported_pss(self):
+        raw = 'Graphics: 82000  82000\nCode: 50000  71000\nTOTAL PSS: 256000 TOTAL RSS: 410000 TOTAL SWAP PSS: 64000'
+        self.assertEqual(MemoryBudget.counters(raw), [256000, 82000, 50000, 64000])
+        for bad in [raw + '\nCode: 50000', raw.replace('Graphics:', 'Other:'),
+                    raw.replace('256000', '1000')]:
+            with self.assertRaises(RuntimeError):
+                MemoryBudget.counters(bad)
+
     def test_interrupted_capture(self):
         with patch.object(probe, 'shell', return_value='topResumedActivity=other/private') as command:
             probe.require_overlap(10, [10, 11])

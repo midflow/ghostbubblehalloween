@@ -30,3 +30,22 @@ In isolated GBQA, ten sequential previews v03–v12 after warm-up captured reque
 Peak 288.24 MiB, largest per-cycle 60-second delta +7.09 MiB. Closing baseline drift is material. Post-60 values increased from 252.75 to 267.11 MiB. Ten cycles do not establish a plateau or prove a leak. Software rendering reported zero graphics attribution. Earned callback time is not an exact end-card transition timestamp. These measurements cannot clear the Xiaomi graphics spike. Separate test inventory from production and follow [consent](https://developers.google.com/admob/android/privacy), [banner](https://developers.google.com/admob/android/banner), [interstitial](https://developers.google.com/admob/android/interstitial) and [rewarded](https://developers.google.com/admob/android/rewarded) guidance.
 
 The 250 MiB target remains binding. An interim 300 MiB median exception would still fail the measured Guest workload. Do not approve it without lower-end hardware, a full physical run and evidence of ad recovery.
+
+## Decision on the 250 MiB target
+
+Keep the gate failed. There is no validated route to <250 MiB for the current Android development Guest. Production feasibility is unresolved. None of 388 observations across six separate Xiaomi Rescue captures was below 250. These correlated samples cover several builds. They do not represent 388 independent trials or one continuous run.
+
+Reproduce with the raw capture directories using `python3 -B Tools/MemoryBudget.py DIR ...`. The tool checks the shot sequence and frame windows and takes four 15-second PSS samples per completed minute. An interrupted run contributes only complete windows. The earlier FINAL-05 figure included two additional samples. All memory columns are MiB.
+
+| Capture | Width | Minutes | Samples | Minimum | Median | Median with Code set to zero | Median with Graphics halved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Perf29/soak | 1220 | 20 | 80 | 348.61 | 360.27 | 315.59 | 286.77 |
+| Perf30/soak | 720 | 20 | 80 | 271.54 | 273.62 | 250.26 | 230.13 |
+| Perf33/long-soak | 720 | 20 | 80 | 272.75 | 277.03 | 251.14 | 234.88 |
+| F07/soak20 | 720 | 19 | 76 | 318.34 | 326.86 | 267.15 | 279.20 |
+| F08/clean offline | 720 | 7 | 28 | 298.95 | 300.45 | 266.34 | 252.58 |
+| F08/trial Guest | 720 | 11 | 44 | 312.11 | 316.62 | 261.64 | 275.91 |
+
+The last two columns are deliberately optimistic sensitivity calculations on individual samples, holding everything else fixed. Zero code is impossible. They are neither achievable lower bounds nor predictions. Never subtract swap from Android's reported total to pass this gate. Never convert Unity reserved minus used into an estimate of reclaimable PSS. Background process measurements are excluded.
+
+Guest needs more than 66.62 MiB of measured improvement at 720. Halving graphics would still leave a gap above 25 MiB. Avoid further resolution cuts or isolated particle and texture work as the primary strategy. The current development-only art guard in VillageImport prevents a like-for-like non-development build. Preserve it. First measure a pair of internal builds with the same cleared assets and matching scripting behavior to isolate development instrumentation. Separately capture foreground private dirty memory and swap by mapping, graphics driver and surface costs at menu, settled board and post-restart. Use the same launch, seed and taps. Compare medians across fresh processes, including an unchanged repeat to reveal process variance. Only carry candidates with measured savings and intact replay into endurance QA. If the best valid combination still exceeds budget, escalate the target or runtime architecture decision before further tuning. Keep ad peak and recovery independent.
