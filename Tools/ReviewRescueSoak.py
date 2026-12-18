@@ -77,24 +77,27 @@ def check_surface(lines, width):
 
 def check_census(lines):
     particles = []
-    counts = set()
+    # Census can fire on the initial board after capture starts. Validate
+    # its walls and particles too, but count only completed restarts.
+    last = None
     for line in lines:
         if not line.startswith('GB_CENSUS '):
             continue
         match = re.match(r'GB_CENSUS restart=(\d+) edges=2 walls=2(?: |$)', line)
         require(match, 'unexpected wall or guide count')
         restart = int(match[1])
-        require(restart not in counts, 'duplicate restart sample')
-        counts.add(restart)
+        require(restart in (0, 1) if last is None else restart == last + 1,
+                'expected consecutive restart samples')
+        last = restart
         if restart % 10 == 0:
             sample = re.search(r' particles=(\d+)\b', line)
             require(sample, 'missing particle census')
             particles.append(int(sample[1]))
-    require(counts and max(counts) >= 50 and counts == set(range(1, max(counts)+1)),
+    require(last is not None and last >= 50,
             'need at least 50 consecutive restart samples')
     require(max(particles)-min(particles) <= 3, 'particle systems growing across restarts')
     print('particle samples', particles)
-    print(f'confirmed restarts={max(counts)} guides=2 walls=2')
+    print(f'confirmed restarts={last} guides=2 walls=2')
 
 
 def review(folder,width=None,check_restarts=False):

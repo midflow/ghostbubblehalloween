@@ -35,6 +35,13 @@ class AndroidPlay(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             review.check_census(rows[:-1]+[rows[-1].replace('particles=2','particles=155')])
         review.check_census(rows)
+        zero = rows[0].replace('restart=1 ', 'restart=0 ')
+        review.check_census([zero]+rows)
+        for bad in ([zero]+rows[:-1], [zero]+rows[1:], [zero,zero]+rows,
+                    rows+[zero], [zero]+rows[1:2]+rows[:1]+rows[2:],
+                    [zero.replace('particles=2','particles=155')]+rows):
+            with self.assertRaises(RuntimeError):
+                review.check_census(bad)
         for bad in [rows[:-1], rows[1:], rows[:3]+rows[4:], rows+[rows[0].replace('edges=2','edges=4')]]:
             with self.assertRaises(RuntimeError):
                 review.check_census(bad)

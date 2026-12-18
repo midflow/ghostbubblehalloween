@@ -85,3 +85,28 @@ At 720, reverse-order pairs reduced PSS by 62.47 and 63.75 MiB before rounding. 
 One staged native control inherited Vulkan after an earlier build failure. It is recorded as Vulkan using the runtime log, separate from the two explicit GLES runs. The new pair checker rejects mismatched APIs. A shell argument error stopped a preliminary launch before measurement. Guest restoration succeeded and the corrected trial completed. Three guest save files matched byte for byte after every batch. No game presentation setting or asset changed.
 
 This is a short, settled-board experiment without ad requests. It does not certify endurance, 60 FPS, ad recovery or the full visual Release. Current visual Development used about 24.6 MiB of textures at native against about 14.7 MiB in the original control. The full process gap cannot be attributed to images alone. Next isolate full-size surface and depth buffer lifetimes, transient UI and material retention, and loaded code residency before changing allocator sizes. Require matching current visuals, sustained gameplay and measured savings at the same resolution before accepting an optimization.
+
+## Xiaomi 14T compact profile
+
+Internal Guest controls from ca42574, paired with the retained c49be91 controls. See [APK hashes and sample summary](XIAOMI_COMPACT.csv) and [build instructions](../Tools/MemoryLab/README.md). All trials used OpenGL ES 3 at 1220×2712. The profile combines direct backbuffer rendering, smaller IL2CPP code generation, transient upload staging and scene-scoped UI cleanup. The Release test host predates the UI cleanup and has no current UI. The APK digests identify the exact probes. No texture import, MSAA, resolution or asset quality changes.
+
+| Rescue 1, seed 1729 | Median settled PSS | Graphics | Code | Native heap | Peak observed PSS |
+|---|---:|---:|---:|---:|---:|
+| Release QA, original, control | 286.95 | 102.92 | 58.56 | 40.82 | 287.13 |
+| Release QA, original, compact | 239.72 | 74.99 | 41.47 | 37.14 | 242.91 |
+| Release QA, original, compact repeat | 238.96 | 72.98 | 46.73 | 37.06 | 238.99 |
+| Development, current UI, control | 366.70 | 118.85 | 80.22 | 40.90 | 366.80 |
+| Development, current UI, compact | 329.37 | 84.55 | 65.62 | 39.12 | 329.76 |
+
+All sizes in MiB from Android meminfo. Per launch the peak covers 11 samples, including the menu. Medians use the last six samples. The two compact Release launches bracketed the other three runs. 22/22 observations below 250 there, 0/11 on the current UI candidate. Ten thermal status checks returned zero. Both build types reproduced DE39CBBC → 2CB65BB5 → DE484E4B → EAE494F0. Guest restored after the controls with all three files byte-identical.
+
+The larger benefit is in Graphics and Code. Development Private Other increased from 91.03 to 104.25, offsetting some of the savings. The direct-load probe retained 22,596,740 texture bytes after the change versus 25,784,016 before. Normal menu navigation already cleared the cache. The teardown also covers paths bypassing Go. Current UI paired screenshots shared 99.43% exact RGB pixels with moving elements. This is a spot check. The experiment cannot isolate each switch or guarantee transient peaks. Keep the profile opt-in until device coverage expands. Full-art Release remains unmeasured under the existing pack restrictions.
+
+### Playable compact Guest on Xiaomi
+
+Development Guest ca42574, SHA-256 bda3a17873574fc09f56550c51513788caa0f42bfde9665a0d3c04059a1aab7c, 78,409,840 bytes. Internal QA only. Rescue 17 at seed 1729 with -qaRenderNative -qaMemory on 1220×2712. No ad requests or transactions during measurement. The campaign save archives before and after the session compared byte for byte.
+
+* 1,204.75 seconds, 20 active windows, 153 shots and 51 verified Restart sequences. 72,512 display frames, 60.19 FPS, 60.11–60.24 per minute. P95 frame interval 16.83 ms, max 49.78 ms. No interval over 50 ms. This does not rule out shorter stutters.
+* All 80 periodic PSS samples exceeded 250 MiB. Min 311.02, median 325.35, peak 341.57. Median Graphics 96.48, Private Other 99.46, Native Heap 38.27 and Code 50.92. First and last five-minute swap PSS medians were 0.08 and 80.65 MiB. Lower late PSS does not establish a reduction in live resources.
+* Unity reserved remained 184.31 MiB. Allocated increased 0.45 MiB, managed 0.38 and texture 1.10. Particle count remained five. Investigate anonymous allocations and SDK residency with matched builds before further changes. Do not infer a full-art Release result by subtracting Development overhead.
+* The initial reviewer rejected the extra initial-board census. Updated validation checks this optional sample, enforces increasing order and still requires every restart from 1 through at least 50. The unmodified capture passed reanalysis. Monitor and driver returned 0. Initial wrapper returned 1. All 11 Android reviewer tests passed.
