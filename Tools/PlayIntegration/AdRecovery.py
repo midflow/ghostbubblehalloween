@@ -9,7 +9,7 @@ from MeasureGuestMemory import COLUMNS, PACKAGE, read_memory, shell
 
 MILESTONES = (0, 5, 15, 30, 60)
 FIELDS = ['device_ms'] + [key.lower().replace(' ', '_')+'_kib' for key in COLUMNS] + [
-    'rss_kib', 'egl_kib', 'gl_kib', 'thermal', 'game_surfaces', 'ad_surfaces', 'activity']
+    'rss_kib', 'egl_kib', 'gl_kib', 'thermal', 'game_surfaces', 'ad_surfaces', 'activity', 'absolute_swap_kib']
 EVENT = re.compile(r'^(\d+\.\d+)\s+.*?\bGB_SAMPLE\s*:\s*'
                    r'((?:owner|sdk|consent|video|interstitial|banner) [a-z ]+)$')
 
@@ -25,10 +25,15 @@ def sample(raw, when, thermal, layers, focus):
         m = re.search(pattern, raw)
         return int(m[1]) if m else ''
     owned = [s for s in layers.splitlines() if PACKAGE in s and 'SurfaceView' in s]
-    return [when, *read_memory(raw), optional(r'TOTAL RSS:\s+(\d+)'),
+    absolute = optional(r'TOTAL SWAP \(KB\):\s+(\d+)')
+    if absolute != '' and 'TOTAL SWAP PSS:' not in raw:
+        counters = read_memory(raw, COLUMNS[:-1]) + ['']
+    else:
+        counters = read_memory(raw)
+    return [when, *counters, optional(r'TOTAL RSS:\s+(\d+)'),
             optional(r'EGL mtrack\s+(\d+)'), optional(r'GL mtrack\s+(\d+)'),
             thermal, len(owned), sum('AdActivity' in s for s in owned),
-            'ad' if 'AdActivity' in focus else 'game']
+            'ad' if 'AdActivity' in focus else 'game', absolute]
 
 
 def review(rows, events, kind):
@@ -62,10 +67,12 @@ def review(rows, events, kind):
     return result
 
 
-def capture(folder, kind):
+def capture(folder, kind, gbqa=False):
     folder.mkdir()
     def run(*args):
-        return shell(['-d'], *args)
+        return shell(['-s','emulator-5582'] if gbqa else ['-d'], *args)
+    if gbqa:
+        require(run('getprop','ro.boot.qemu.avd_name')=='GBQA','expected isolated GBQA')
     pid=run('pidof',PACKAGE)
     require(pid.isdigit(), 'expected one game process')
     start=int(run('date +%s%3N'))
@@ -83,6 +90,13 @@ def capture(folder, kind):
             when=int(run('date +%s%3N'))
             raw=run('dumpsys','meminfo',pid)
             focus=run('dumpsys window | grep mCurrentFocus')
+            # Activity transitions may briefly have no focused window.
+            # Never wait through a different app or relax the cadence check.
+            for _ in range(4):
+                if 'mCurrentFocus=null' not in focus:
+                    break
+                time.sleep(.1)
+                focus=run('dumpsys window | grep mCurrentFocus')
             layers=run('dumpsys SurfaceFlinger --list')
             if len(rows)%10==0:
                 status=re.search(r'Thermal Status:\s*(\d+)',run('dumpsys thermalservice'))
@@ -115,5 +129,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
     parser.add_argument('kind', choices=['video','banner','interstitial'])
+    parser.add_argument('--gbqa',action='store_true')
     args=parser.parse_args()
-    capture(args.folder,args.kind)
+    capture(args.folder,args.kind,args.gbqa)

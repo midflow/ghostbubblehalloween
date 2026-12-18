@@ -1,4 +1,6 @@
 # Changelog
+GB-FINAL-06 verified 51 emulator restarts, ten sequential test video recoveries and daily credit persistence. Distinguish Android absolute swap from SwapPss. Xiaomi 20-minute gate remains blocked.
+
 ## GB-FINAL-06
 Opt-in Android development census with -qaMemory. Verify fifty consecutive restarts separately from the continuous frame trace. Device acceptance pending.
 Retire unpooled explosions after three seconds. Separate consent, ad initialization and display, add reward journal and catalog diagnostics. Device and store checks pending.

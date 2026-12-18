@@ -1,4 +1,6 @@
 # Release gate for a later sprint
+Require the [FINAL-06 acceptance matrix](QA_STATUS.md) and complete the [Play sandbox checklist](PLAY_CONSOLE_OWNER_CHECKLIST.md). Guest and offline packages are development-only. No release exception has been approved.
+
 - Confirm owner decision on identity and release path. Validate version, manifests, asset grants, privacy disclosures and dependency support. Remove legacy billing binaries and unused permissions together.
 - Verify separate upload key custody, restore rehearsal, signing enrollment and certificate-specific service settings. Keep production credentials outside builds and source. Do not use the QA signature for release.
 - Validate migration for in-place upgrades or explicitly communicate separate storage. Test offline, account changes, conflict recovery, interrupted writes and claim deduplication.

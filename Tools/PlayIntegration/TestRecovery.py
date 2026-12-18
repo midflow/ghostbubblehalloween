@@ -37,6 +37,10 @@ Private Other: 14
 TOTAL PSS: 55 TOTAL RSS: 100 TOTAL SWAP PSS: 4"""
         focus=PACKAGE+'/AdActivity'
         data=sample(raw,10,'', 'SurfaceView '+focus, focus)
-        self.assertEqual(data,[10,55,13,10,11,12,14,4,100,'','','',1,1,'ad'])
+        self.assertEqual(data,[10,55,13,10,11,12,14,4,100,'','','',1,1,'ad',''])
+        alt=sample(raw.replace('TOTAL SWAP PSS','TOTAL SWAP (KB)'),10,'','',focus)
+        self.assertEqual((alt[7],alt[-1]),('',4))
+        with self.assertRaises(ValueError):
+            sample(raw.split('TOTAL SWAP')[0],10,'','',focus)
         with self.assertRaises(ValueError):
             sample(raw,10,'','','other')

@@ -1,4 +1,7 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
+## GB-FINAL-06
+Keep PRODUCT-01–23 and FINAL-A–G gates open where evidence is partial. [QA matrix](QA_STATUS.md) tracks memory recovery, opt-in sample ads, service eligibility and outstanding gameplay coverage. Next gate is uninterrupted Xiaomi replay plus independent graphics recovery before RC.
+
 ## GB-FINAL-01
 GB-FINAL-01 keeps PRODUCT-16–23 open until gameplay, Wave difficulty, Play Games, commerce, memory, interface and Android release gates have independent evidence. Prefer upgrading the existing listing if signing is recovered. No distribution approval.
 

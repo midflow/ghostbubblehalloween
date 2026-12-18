@@ -12,10 +12,10 @@ from CheckClient import PACKAGE
 COLUMNS = ['TOTAL PSS', 'Graphics', 'Java Heap', 'Native Heap', 'Code', 'Private Other', 'TOTAL SWAP PSS']
 
 
-def read_memory(text):
+def read_memory(text, columns=COLUMNS):
     values = []
-    for key in COLUMNS:
-        matches = re.findall(r'(?<!\w)' + key + r':\s*(\d+)', text)
+    for key in columns:
+        matches = re.findall(r'(?<!\w)' + re.escape(key) + r':\s*(\d+)', text)
         if len(matches) != 1:
             raise ValueError('missing or ambiguous ' + key)
         values.append(int(matches[0]))

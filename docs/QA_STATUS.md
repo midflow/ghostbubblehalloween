@@ -1,3 +1,22 @@
+# GB-FINAL-06 • dfa9da6 • COMPLETE_WITH_ENGINEERING_BLOCKERS
+
+| Acceptance gate | Evidence | Status |
+| --- | --- | --- |
+| Source, assets, manifest, packages, edit, play, campaign, Android, APK audit | Unity 6000.3.28f1 offline QA, 99 original boards, separate Guest integration and QA signer checks | PASS |
+| Android offline and Guest development packages | ARM64 APKs and offline development AAB, native LOAD alignment | PASS |
+| Replay and object retention | GBQA 51 single-shot Rescue 1 restarts, stable particles. Xiaomi Rescue 17 matched 84 shots in 11 full minutes | PASS within sample |
+| Physical 20 minutes / 50 restarts / full FPS and stability | Separate interruptions including foreground loss, manual use, stop on request. No stitching | BLOCKED |
+| Physical median ≤250 MiB | Guest 316.62 MiB at 720 in longest complete windows | FAILED |
+| Survival, Wave, Boss, Precision, spells, resume and localization | Guest GBQA profile, six records groups, EN phone and VI tall shop, flood defeat, Wave transition and restore, Boss victory. Offline GBQA added parity of even and odd rows, earned spells, debit after relaunch | PASS scripted cases |
+| Flame HUD, difficulty, haptics, audio, art rights, all prior PRODUCT and FINAL acceptance | Existing human and device assessment remains open. Opening Wave and checkpoint tests do not prove the full curve | NOT_RUN for full acceptance |
+| SDK policy and reward | GBQA UMP eligible, banner released, full-screen closed, ten consecutive preview recoveries. Separate daily +15 retained once, disabled after relaunch | PASS samples |
+| Rewarded ≤500 MiB, recovery ≤30 MiB and retained graphics on Xiaomi, combined SDK cost | Software renderer cannot validate these targets | BLOCKED |
+| Play prices | Guest emulator reported all four unfetched. No checkout or fabricated prices | BLOCKED |
+| Orders, PGS, cloud and owner mapping | Offline tests only. 36 + 6 production IDs unverified. Missing private inputs | BLOCKED |
+| Low-memory hardware and commercial release | No device or release authorization | NOT_RUN |
+
+See [measurements](FINAL06_MEMORY.md) and [owner checklist](PLAY_CONSOLE_OWNER_CHECKLIST.md). GBQA absolute swap and proportional swap are distinct. The first three mode probes failed on the alternate Android label. After the parser fix all five Guest and seven offline checks exited zero. The initial Editor exit 132 remains historical. The fixed runtime passed the entire offline gate.
+
 # GB-FINAL-05 • Guest runtime a8bf279 • BLOCKED
 
 Xiaomi 2406APNFAG, API 36. Installed ARM64 Guest SHA-256 28163b8a493428834cf25db6ed57093a559a403d510ef3c633b250212123f0cc matched the 64,356,243-byte APK. Same QA signer. Two build warnings. ProgramChecks, 40 guide reinitializations, simulated order checks, 20 focused Python cases, 99-board structural checks, manifest, ZIP and ELF alignment passed.

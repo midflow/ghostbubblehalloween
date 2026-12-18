@@ -1,4 +1,6 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
+GB-FINAL-06 • COMPLETE_WITH_ENGINEERING_BLOCKERS. [QA evidence](QA_STATUS.md) supersedes the earlier pending state. Keep dfa9da6 as runtime for the next physical control. Close the [memory gap](FINAL06_MEMORY.md) before proposing RC.
+
 ## GB-FINAL-06
 Opt-in Android development census with -qaMemory. Verify fifty consecutive restarts separately from the continuous frame trace. Device acceptance pending.
 Retire unpooled explosions after three seconds. Separate consent, ad initialization and display, add reward journal and catalog diagnostics. Device and store checks pending.
