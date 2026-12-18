@@ -48,6 +48,7 @@ public sealed partial class VillageScreen : MonoBehaviour
 #if DEVELOPMENT_BUILD
         // Explicit probes override the preference without persisting it.
         var args = Environment.GetCommandLineArgs();
+        traceMemory = Array.IndexOf(args, "-qaMemory") >= 0;
         if (Array.IndexOf(args, "-qaRender720") >= 0) cap=720;
         else if (Array.IndexOf(args, "-qaRender900") >= 0) cap=900;
         else if (Array.IndexOf(args, "-qaRenderNative") >= 0) cap=0;
@@ -915,6 +916,10 @@ public sealed partial class VillageScreen : MonoBehaviour
         loading=false;
 #if DEVELOPMENT_BUILD
         Debug.Log("GB_RESTART reused grid");
+#if UNITY_ANDROID && !UNITY_EDITOR
+        memoryRestart++;
+        nextSample=Time.timeSinceLevelLoad+5f;
+#endif
 #endif
     }
 
@@ -1000,7 +1005,41 @@ public sealed partial class VillageScreen : MonoBehaviour
     }
 
 #if UNITY_ANDROID && DEVELOPMENT_BUILD && !UNITY_EDITOR
+    static bool traceMemory;
+    int memoryRestart, lastTrace=-1;
     float nextSample = 5f;
+
+    // Opt-in development census. No object references survive the sample.
+    void Census()
+    {
+        if (!traceMemory || !game) return;
+        int edges=0;
+        foreach (Transform child in game.transform)
+            if (child.name is "LeftBorder amber edge" or "RightBorder amber edge") edges++;
+        int Count<T>() where T : UnityEngine.Object => Resources.FindObjectsOfTypeAll<T>().Length;
+        string report=$"GB_CENSUS restart={memoryRestart} edges={edges} walls={(leftWall && rightWall && leftWall!=rightWall ? 2 : 0)}";
+        if (memoryRestart%10==0)
+        {
+            long rtBytes=0;
+            foreach (var texture in Resources.FindObjectsOfTypeAll<RenderTexture>())
+                rtBytes+=UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(texture);
+            report+=$" objects={Count<GameObject>()} balls={Count<ball>()} particles={Count<ParticleSystem>()} audio={Count<AudioSource>()} canvases={Count<Canvas>()} materials={Count<Material>()} meshes={Count<Mesh>()} sprites={Count<Sprite>()} textures={Count<Texture2D>()} bodies={Count<Rigidbody2D>()} colliders={Count<Collider2D>()} rtBytes={rtBytes}";
+        }
+        Debug.Log(report);
+        // This bounded QA-only trace survives USB loss. No device or account identifiers.
+        if (memoryRestart <= 100 && memoryRestart != lastTrace)
+        {
+            lastTrace=memoryRestart;
+            try
+            {
+                var path=System.IO.Path.Combine(Application.persistentDataPath,"qa-census.txt");
+                using var file=new System.IO.StreamWriter(path,memoryRestart!=0);
+                file.WriteLine(report);
+            }
+            catch (System.IO.IOException) { Debug.LogWarning("QA census storage unavailable"); }
+            catch (UnauthorizedAccessException) { Debug.LogWarning("QA census storage denied"); }
+        }
+    }
     void SampleMemory()
     {
         if (Time.timeSinceLevelLoad < nextSample) return;
@@ -1009,6 +1048,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         long reserved = UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong();
         long managed = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong();
         Debug.Log($"GB_PERF scene={scene} render={Screen.width}x{Screen.height} allocated={allocated} reserved={reserved} managed={managed} texture={Texture.currentTextureMemory}");
+        Census();
     }
 #endif
 

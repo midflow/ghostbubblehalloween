@@ -1,5 +1,5 @@
 #!/bin/bash
-# Single USB Xiaomi QA device. Run immediately after the three-shot probe.
+# Single USB Xiaomi QA device. Run immediately after the three-shot probe with -qaMemory.
 # The control program accepts only the calibrated Rescue 17 at seed 1729.
 set -euo pipefail
 out=${1:?fresh output directory}
@@ -43,4 +43,4 @@ driver=''
 echo "$driver_result" > "$out-drive.exit"
 test "$rc" = 0
 test "$driver_result" = 0
-python3 -B Tools/ReviewRescueSoak.py "$out" --width "$width" | tee "$out-review.txt"
+python3 -B Tools/ReviewRescueSoak.py "$out" --width "$width" --check-restarts | tee "$out-review.txt"

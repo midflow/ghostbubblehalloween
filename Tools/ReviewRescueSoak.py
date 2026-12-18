@@ -75,7 +75,20 @@ def check_surface(lines, width):
     return f'{w}x{h}'
 
 
-def review(folder,width=None):
+def check_census(lines):
+    counts = set()
+    for line in lines:
+        if not line.startswith('GB_CENSUS '):
+            continue
+        match = re.match(r'GB_CENSUS restart=(\d+) edges=2 walls=2(?: |$)', line)
+        require(match, 'unexpected wall or guide count')
+        counts.add(int(match[1]))
+    require(counts and max(counts) >= 50 and counts == set(range(1, max(counts)+1)),
+            'need at least 50 consecutive restart samples')
+    print(f'confirmed restarts={max(counts)} guides=2 walls=2')
+
+
+def review(folder,width=None,check_restarts=False):
     windows=(folder/'windows.txt').read_text().splitlines()
     require(len(windows)==20,'need twenty complete minutes')
     stamps=list(map(int,(folder/'frames-ns.txt').read_text().splitlines()))
@@ -86,6 +99,9 @@ def review(folder,width=None):
         size=check_surface([s for _,s in timeline],width)
         print('verified gameplay surface',size)
     count=check_turns([s for _,s in timeline])
+    if check_restarts:
+        check_census(s for _,s in timeline)
+        require(count >= 150, 'need fifty verified triplets')
     start=0
     fps=[]
     for i,line in enumerate(windows,1):
@@ -108,5 +124,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('folder',type=Path)
     parser.add_argument('--width',type=int,choices=(720,900,1220))
+    parser.add_argument('--check-restarts',action='store_true')
     args=parser.parse_args()
-    review(args.folder,args.width)
+    review(args.folder,args.width,args.check_restarts)

@@ -21,6 +21,13 @@ class AndroidPlay(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, '^frame ring gap while game foreground$'):
                 probe.require_overlap(10, [11])
 
+    def test_restart_evidence(self):
+        rows = [f'GB_CENSUS restart={i} edges=2 walls=2' for i in range(1,51)]
+        review.check_census(rows)
+        for bad in [rows[:-1], rows[1:], rows[:3]+rows[4:], rows+[rows[0].replace('edges=2','edges=4')]]:
+            with self.assertRaises(RuntimeError):
+                review.check_census(bad)
+
     def test_sequence(self):
         self.assertIn('fps=50.00',summarize([0,20000000,40000000]))
         for times in ([0,1],[0,1,1],[0,3,2]):

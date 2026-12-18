@@ -73,17 +73,17 @@ def measure(out,play,minutes=0):
     def snapshot():
         text=shell('logcat','-d','-v','epoch','--pid='+pid,'-s','Unity:I')
         require(not re.search(r'E Unity|FATAL EXCEPTION',text),'Unity error')
-        return [line for line in text.splitlines() if re.search(r'Unity\s*:\s*(SHOT level=|GB_(?:LAUNCH|PERF|END|PRESSURE|BRIEF) )',line)]
+        return [line for line in text.splitlines() if re.search(r'Unity\s*:\s*(SHOT level=|GB_(?:LAUNCH|CENSUS|PERF|END|PRESSURE|BRIEF) )',line)]
     def logs():
         text=shell('logcat','-d','--pid='+pid,'-s','Unity:I')
         require(not re.search(r'E Unity|FATAL EXCEPTION',text),'Unity error')
-        lines=re.findall(r'Unity\s*:\s*((?:SHOT level=|GB_BRIEF |GB_END |GB_LAUNCH |GB_PRESSURE |GB_PERF )[^\r\n]*)',text)
+        lines=re.findall(r'Unity\s*:\s*((?:SHOT level=|GB_BRIEF |GB_END |GB_LAUNCH |GB_CENSUS |GB_PRESSURE |GB_PERF )[^\r\n]*)',text)
         (out/'events.txt').write_text('\n'.join(lines)+'\n')
         return lines
     def memory(tag):
         m=shell('dumpsys','meminfo',PKG)
         (out/(tag+'.txt')).write_text('\n'.join(line.strip() for line in m.splitlines()
-             if re.match(r'^\s*(TOTAL PSS|Native Heap|Graphics|Code|Java Heap|Private Other):',line))+'\n')
+             if re.match(r'^\s*(TOTAL PSS|Native Heap|Graphics|Code|Java Heap|Private Other|GL mtrack|EGL mtrack):',line))+'\n')
     memory('before')
     if play:
         require(shell('wm','size')=='Physical size: 1220x2712','only calibrated for 1220x2712')
