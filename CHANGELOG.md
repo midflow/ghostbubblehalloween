@@ -1,4 +1,7 @@
 # Changelog
+## GB-FINAL-CLOSURE
+Unified Android endurance sampling and input, enforced physical thresholds, improved crash and divergence diagnostics, bounded Play Money values and protected ten-cycle ad evidence. Recorded rights, signing and release gates. Runtime unchanged.
+
 Recorded final Xiaomi Guest measurements, same-APK variance and incomplete endurance capture.
 Recorded partial full-art endurance evidence and retained the unexpected input at Restart 28.
 Verified smaller native allocation blocks and R8 on Xiaomi. Check foreground and PID after the last automated shot before evaluating replay state.

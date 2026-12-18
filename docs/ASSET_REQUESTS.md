@@ -33,3 +33,16 @@ The supplied 16 UI components are candidates. Retain them for QA while productio
 |V20 type family|Latin and Vietnamese UI and numerals|Scalable OTF or TTF, ratio and pivot inapplicable|SDF alpha, bold and extra bold|P1 font grant and mobile legibility|
 |V21 earned slot, V22 combo badge|Separate gameplay charges from legacy consumables|512×256 2:1, 256×256 1:1|Center, transparent, empty, selected, full|P1 S03–06 and U05|
 V06 glyph candidates integrated locally. Logo, backgrounds, portrait Victory panel and remaining 3D art stay provisional pending review and clearance.
+
+## Closure batch · conditional replacements
+
+Use [commercial register](ASSET_LICENSE_MANIFEST.md) to clear existing files first. Keep the approved composition, glossy shading and legibility. Match each current replacement to its GUID and [source dimensions](assets.csv), preserving pivots and borders. Do not publish editable originals. P0 items below apply if grants are missing.
+
+|ID and name|Use|Size and format|Pivot, alpha, states|Dependency|
+|---|---|---|---|---|
+|R01 adaptive icon|Launcher and legacy icon fallback|1254×1254 PNG master at 1:1, export 72×72 fallback and separate foreground/background|Center, transparent character and opaque background, static|P0 cleared P01 and Boo|
+|R02 inherited UI and map|Legacy controls and chapter navigation still referenced by scenes|Per-file PNG or layered PSD at inventory width, height and aspect, high-resolution source|Match existing pivot, alpha, pressed, disabled and selected variants|P0 U01–13, V02–17|
+|R03 glyph fallback|Replace any retained third-party emoji dependency|256×256 RGBA PNG per used symbol, 1:1|Center, static. Verify TMP fallback and text layout|P0 V20|
+|R04 music|Village background loop matching current duration and loop points|Stereo WAV master, 48 kHz, 24-bit|No pivot or alpha, clean loop|P0 recording and composition grants|
+|R05 sound bank|22 one-shot replacements for S/Audio excluding music|Mono WAV masters, 48 kHz, 24-bit, match individual cue duration|No pivot or alpha, preserve attack and tail|P0 cue map and licensed source|
+|R06 inherited FX and clips|Obstacle, character and special animations|Per-frame RGBA PNG at existing aspect and source dimensions, Unity animation clips at existing timing|Preserve attachment pivots, events and transitions, include reduced-motion pose|P0 O01–10, F01–03, C01–06|

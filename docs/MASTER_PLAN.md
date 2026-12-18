@@ -1,4 +1,7 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
+## GB-FINAL-CLOSURE
+Feature scope, approved Premium Glossy Halloween direction and gameplay architecture frozen. Only evidence-backed corrections and release blockers remain. [Acceptance matrix](ACCEPTANCE_MATRIX.md) supersedes earlier scheduling. No new sprint.
+
 ## GB-FINAL-06
 Keep PRODUCT-01–23 and FINAL-A–G gates open where evidence is partial. [QA matrix](QA_STATUS.md) tracks memory recovery, opt-in sample ads, service eligibility and outstanding gameplay coverage. Next gate is uninterrupted Xiaomi replay plus independent graphics recovery before RC.
 

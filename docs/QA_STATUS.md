@@ -1,4 +1,9 @@
-# GB-FINAL-06 • dfa9da6 • COMPLETE_WITH_ENGINEERING_BLOCKERS
+# QA status
+[Closure matrix](ACCEPTANCE_MATRIX.md) · 150 Unity routes, 75 mode routes, 60 wave advances, 120 timed/clear cases and 48 Python tests. Historical Android data only. Physical and commerce gates remain open.
+
+## Earlier QA
+
+## GB-FINAL-06 • dfa9da6 • COMPLETE_WITH_ENGINEERING_BLOCKERS
 [Final Guest results](FINAL06_MEMORY.md#final-xiaomi-verification) • Memory FAIL, endurance INCOMPLETE, 34 focused tests and APK audit passed. Save archive unchanged.
 Guest 6e7182e • Repeat recorded 10 complete windows and 27 full Restart cycles before interruption. [Measurements](FINAL06_MEMORY.md#guest-repeat-after-focus-check). 20-minute gate still open.
 6e7182e • 11 matched full-art device runs, 34 focused tests, 3/3 Rescue 17 shots. New 20-minute gate interrupted. Play connected without prices. [Evidence](FINAL06_MEMORY.md#native-and-sdk-cost-with-full-ui).
