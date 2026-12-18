@@ -49,3 +49,20 @@ Reproduce with the raw capture directories using `python3 -B Tools/MemoryBudget.
 The last two columns are deliberately optimistic sensitivity calculations on individual samples, holding everything else fixed. Zero code is impossible. They are neither achievable lower bounds nor predictions. Never subtract swap from Android's reported total to pass this gate. Never convert Unity reserved minus used into an estimate of reclaimable PSS. Background process measurements are excluded.
 
 Guest needs more than 66.62 MiB of measured improvement at 720. Halving graphics would still leave a gap above 25 MiB. Avoid further resolution cuts or isolated particle and texture work as the primary strategy. The current development-only art guard in VillageImport prevents a like-for-like non-development build. Preserve it. First measure a pair of internal builds with the same cleared assets and matching scripting behavior to isolate development instrumentation. Separately capture foreground private dirty memory and swap by mapping, graphics driver and surface costs at menu, settled board and post-restart. Use the same launch, seed and taps. Compare medians across fresh processes, including an unchanged repeat to reveal process variance. Only carry candidates with measured savings and intact replay into endurance QA. If the best valid combination still exceeds budget, escalate the target or runtime architecture decision before further tuning. Keep ad peak and recovery independent.
+
+## Development versus non-development • control 64d710f
+
+Guest SDK host, Rescue 1, seed 1729, three launches through TryLaunch. Fresh disposable GBQA API 35, 720×1600, SwiftShader OpenGL ES 3. All four captures had the same board sequence DE39CBBC → 2CB65BB5 → DE484E4B → 1FFBC540. Six samples at five-second intervals after the third shot form each settled median. Independent cold launches with order reversed in pair two. The [protocol](../Tools/MemoryLab/README.md) preserves the release asset guard. Both controls display legacy art. Development still contains the validated packs while Release excludes them. Loaded texture totals after the shots differed by 5,958 bytes. Build sizes and stripping also differ. No product scene, image quality or API preference changed.
+
+| Order | Build | PSS MiB | Private Other | Native Heap | Code | Java Heap |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | Development | 203.16 | 109.96 | 22.79 | 47.95 | 9.29 |
+| 2 | Release QA | 139.25 | 65.54 | 22.23 | 43.86 | 1.88 |
+| 3 | Release QA | 141.27 | 67.32 | 22.26 | 44.07 | 1.88 |
+| 4 | Development | 203.53 | 110.13 | 22.82 | 48.16 | 9.27 |
+
+PSS fell 63.91 and 62.26 MiB using displayed medians. The largest observed component difference was Private Other (44.42 and 42.81 MiB). The first Development run's unnamed private dirty pages grew from 79.82 MiB at the menu to 94.62 at board entry and 96.27 at the last sample. No mapping stacks or non-debuggable smaps are available to identify the owner. Native Heap medians differed by just 0.56 MiB in each pair. No basis yet for changing Unity allocation block sizes.
+
+Graphics reported zero. A separate Vulkan-only non-development control failed at initialization on GBQA despite Vulkan being listed by the emulator. Preserve OpenGL ES 3. Do not extrapolate compatibility to Xiaomi. The previous Xiaomi video peak increased PSS by 302.87 MiB and Graphics by 283.30 MiB from pre-request levels. This is a separate SDK workload with a different binary. The ten newer emulator traces cannot verify physical GPU reclamation.
+
+These are short controls on a different board and renderer from the 316.62 MiB physical Guest baseline. Even the larger emulator difference is less than the 66.62 MiB gap in that baseline. Do not subtract one from the other as a Release estimate. Physical, visually representative and sustained acceptance remain separate gates.

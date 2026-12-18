@@ -1,4 +1,5 @@
 # GB-FINAL-06 • dfa9da6 • COMPLETE_WITH_ENGINEERING_BLOCKERS
+Memory investigation 64d710f • GBQA OpenGL ES 3 control and reverse pair PASS on board parity. Vulkan initialization FAILED on GBQA. Physical Release median and 250 MiB gate unverified. See [control measurements](FINAL06_MEMORY.md#development-versus-non-development--control-64d710f).
 
 | Acceptance gate | Evidence | Status |
 | --- | --- | --- |
