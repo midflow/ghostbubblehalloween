@@ -138,3 +138,20 @@ The Rescue 17 three-shot probe ended at CDBA9D4A, 60.21 FPS across 14.15 seconds
 Same 6e7182e APK and 1220×2712 GLES3 Rescue 17 probe. The new run is separate from the first interrupted attempt. Ten complete windows verified from 36,208 timestamps spanning 602.23 seconds, 78 matching shots, 60.12 FPS, P95 16.88 ms, worst 49.78 ms. The driver finished 27 full three-shot restarts including the interval beyond those windows. On Restart 28 the second aim changed from (-0.676254, 4.328026) to (-4.54593, -1.60047) from board B36D2198. Attachment changed from 37 to 75. The monitor also recorded loss of foreground. The input change is unexplained. This is not a matched-input physics comparison. The 20-minute gate did not pass. All three save files were unchanged.
 
 All 43 periodic samples exceeded 250 MiB, min/median/max 275.04/276.55/301.83 MiB. Swap PSS rose to 79.56 MiB. First five-minute PSS median 300.13 MiB with swap median 0.07 versus 332.84 and 0.08 previously. Do not extrapolate a sustained saving from the swapped interval. Unity reserved was stable at 107.07 MiB versus the earlier 184.31. Allocated moved from 46.45 to 46.53. The next full gate needs uninterrupted device availability and input tracing for background transitions.
+
+## Final Xiaomi verification
+
+**RC blocked.** Tested the same full-art Development Guest as the previous run, 6e7182e, SHA-256 6a71a2439500bae97aafb2c558d804f15965fb0ff5ed4adae8e8bad670cc2657. The installed APK matched the local artifact. Native 1220×2712, OpenGL ES 3, Rescue 17, seed 1729. No ad load or purchase. APK, QA certificate, SDK and alignment checks and 34 focused host tests passed. The three save files compared byte-for-byte unchanged. Thermal status was 0 at both checks.
+
+| First 19 samples, 15 s cadence, median MiB | F10 compact | F11 smaller blocks + R8 | F12 same F11 APK |
+|---|---:|---:|---:|
+| Total PSS | 332.95 | 300.73 | 328.85 |
+| Graphics | 96.45 | 81.54 | 91.94 |
+| Native Heap | 40.03 | 40.34 | 40.38 |
+| Code | 55.24 | 43.40 | 58.29 |
+| Private Other | 107.42 | 100.29 | 103.51 |
+| Swap PSS | 0.08 | 0.07 | 0.08 |
+
+F12 sampled 328.06–332.75 MiB. All 19 exceeded the target. F11 swap reached 79.56 MiB during the same span. The previous low PSS was not reproduced. The 4.10 MiB difference against F10 is smaller than the variation between launches of the identical APK. Unity reserved remained 111.07 MiB, allocated changed by 0.08 MiB, texture memory stayed at 22.81 MiB. Lower reservations did not guarantee a comparable physical memory reduction.
+
+The driver completed 12 restart cycles ending at CDBA9D4A. Four complete frame windows verified 30 shots and 14,536 frames over 241.50 s, 60.19 FPS, P95 16.85 ms, worst 33.22 ms. The last memory sample was at 285 s. The ADB daemon restarted during capture. The latency query received SIGKILL and the foreground query returned 255. Monitor and driver exited 1. On reconnect the game was foreground at restart 13. The origin of the ADB interruption is unconfirmed. Do not concatenate runs or credit 20 minutes, 50 restarts or a full-art Release pass. Preserve the previous input mismatch as unresolved.

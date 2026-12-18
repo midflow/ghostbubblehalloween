@@ -1,4 +1,5 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
+[Final Xiaomi verification](FINAL06_MEMORY.md#final-xiaomi-verification) • RC blocked. Full UI Guest median PSS 328.85 MiB. Four complete minutes at 60.19 FPS before ADB interruption. No additional runtime changes.
 [Xiaomi full-art QA](FINAL06_MEMORY.md#guest-repeat-after-focus-check) • 6e7182e sustained 60.12 FPS over ten complete minutes. 43/43 PSS samples over 250 MiB. Endurance incomplete after a changed aim and foreground loss.
 [Native Xiaomi results](FINAL06_MEMORY.md#playable-compact-guest-on-xiaomi) • Guest ca42574 sustained 60.19 FPS across 51 restarts. Median PSS 325.35 MiB. Only the restricted original-presentation Release QA controls cleared 250. RC blocked.
 Xiaomi completed 12 short controls. Median PSS failed at native resolution on both Release launches. OpenGL ES 3 retained. See docs/XIAOMI_MEMORY.csv.
