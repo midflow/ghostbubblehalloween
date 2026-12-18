@@ -30,6 +30,17 @@ class AndroidPlay(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, '^frame ring gap while game foreground$'):
                 probe.require_overlap(10, [11])
 
+    def test_lost_focus_after_last_swipe(self):
+        def adb(*args):
+            return '123' if args[0]=='pidof' else ''
+        with patch.object(soak, 'shell', side_effect=adb) as command, \
+                patch.object(soak.time, 'sleep'), \
+                patch.object(soak, 'state', side_effect=[3,4,5,0,1,2,2]), \
+                patch.object(soak, 'foreground', side_effect=[None]*6+[RuntimeError('game not foreground')]):
+            with self.assertRaisesRegex(RuntimeError, '^game not foreground$'):
+                soak.cycle('123',float('inf'))
+            self.assertEqual(6, sum(c.args[0]=='input' for c in command.call_args_list))
+
     def test_restart_evidence(self):
         rows = [f'GB_CENSUS restart={i} edges=2 walls=2 particles=2' for i in range(1,51)]
         with self.assertRaises(RuntimeError):

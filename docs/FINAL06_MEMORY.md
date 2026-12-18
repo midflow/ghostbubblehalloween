@@ -110,3 +110,25 @@ Development Guest ca42574, SHA-256 bda3a17873574fc09f56550c51513788caa0f42bfde96
 * All 80 periodic PSS samples exceeded 250 MiB. Min 311.02, median 325.35, peak 341.57. Median Graphics 96.48, Private Other 99.46, Native Heap 38.27 and Code 50.92. First and last five-minute swap PSS medians were 0.08 and 80.65 MiB. Lower late PSS does not establish a reduction in live resources.
 * Unity reserved remained 184.31 MiB. Allocated increased 0.45 MiB, managed 0.38 and texture 1.10. Particle count remained five. Investigate anonymous allocations and SDK residency with matched builds before further changes. Do not infer a full-art Release result by subtracting Development overhead.
 * The initial reviewer rejected the extra initial-board census. Updated validation checks this optional sample, enforces increasing order and still requires every restart from 1 through at least 50. The unmodified capture passed reanalysis. Monitor and driver returned 0. Initial wrapper returned 1. All 11 Android reviewer tests passed.
+
+## Native and SDK cost with full UI
+
+Development Guest, Xiaomi 14T, GLES3 at 1220×2712. [Profile code](../Tools/MemoryLab/README.md#native-and-sdk-isolation) and [11 runs with APK hashes](XIAOMI_FOOTPRINT.csv). All 121 memory samples used the same Rescue 1 sequence. Replay fingerprints matched through EAE494F0. Median PSS uses the six settled samples from each launch. Thermal status was zero before and after each sequence. The separate offline control used the same artwork and scripted inputs.
+
+| Configuration | Settled PSS in MiB |
+|---|---:|
+| Previous Guest control | 328.96 |
+| Same payload, clean Gradle repack | 330.49 |
+| Smaller Unity allocator blocks | 320.90 |
+| Defer WorkManager | 330.04 |
+| Smaller blocks and deferred WorkManager | 320.97 |
+| R8 debug shrink | 322.16, 318.65 |
+| All three switches | 315.74 |
+| Smaller blocks and R8, normal startup | 311.09, 309.21 |
+| Separate offline build | 282.59 |
+
+Choose smaller blocks and R8 for the internal QA candidate. No reliable improvement from on-demand WorkManager. DEX dropped from 19,286,644 to 8,380,916 bytes. Last-sample Dalvik mapping PSS went from 35.97 MiB on repack to 25.43 and 25.38 MiB. Android Native Heap stayed close to 39 MiB. Do not equate allocator reservations or APK file savings with physical RAM. The offline comparison also includes build and code differences.
+
+Playable APK SHA-256 6a71a2439500bae97aafb2c558d804f15965fb0ff5ed4adae8e8bad670cc2657. Compared with ca42574 Guest, the Android manifest and all 330 Unity data and native library entries outside boot.config match. The APK contains the SDK bridges and QA signer. Google Play connected but returned no prices for the four catalog items. No purchase, sign-in or ad request tested. R8 remains opt-in until the remaining JNI flows have been exercised. No production settings changed.
+
+The Rescue 17 three-shot probe ended at CDBA9D4A, 60.21 FPS across 14.15 seconds, 305.85 MiB post-shot. The subsequent endurance attempt lost foreground during the run. Three samples cannot certify the 20-minute gate. The monitor reported backgrounding while the driver reported an absent final shot. A regression now checks process and focus after the final wait. Original logs retained. 250 MiB remains unmet. Full-art Release remains excluded by VillageImport.

@@ -1,5 +1,5 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
-Xiaomi full-art Development isolation underway. Rescue 1 measured 328.96 MiB Guest, 320.90 with smaller allocator blocks and 282.59 on the separate SDK-free control. Native resolution retained. R8 and player verification pending.
+[Xiaomi full-art QA](FINAL06_MEMORY.md#native-and-sdk-cost-with-full-ui) • 6e7182e reduced settled PSS to 309.21–311.09 MiB. RAM gate failed. New endurance run interrupted by foreground loss. Release candidate blocked.
 [Native Xiaomi results](FINAL06_MEMORY.md#playable-compact-guest-on-xiaomi) • Guest ca42574 sustained 60.19 FPS across 51 restarts. Median PSS 325.35 MiB. Only the restricted original-presentation Release QA controls cleared 250. RC blocked.
 Xiaomi completed 12 short controls. Median PSS failed at native resolution on both Release launches. OpenGL ES 3 retained. See docs/XIAOMI_MEMORY.csv.
 Xiaomi A/B • both 720 pairs now measured. 246.03 and 250.26 MiB in Release QA on the original presentation. Full-product threshold remains open.

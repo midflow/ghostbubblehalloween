@@ -42,6 +42,10 @@ def cycle(pid,deadline):
             return False
         shell('input',*map(str,action))
         time.sleep(delay)
+    # Focus may change during the last animation wait. Never classify a
+    # backgrounded player or replacement process as a replay mismatch.
+    require(shell('pidof',PKG)==pid,'process changed')
+    foreground()
     require(state(read())==3,'missing third shot')
     return True
 
