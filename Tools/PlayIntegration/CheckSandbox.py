@@ -27,7 +27,7 @@ def priced(money):
         return False
     units, nanos = money.get('units', '0'), money.get('nanos', 0)
     return (isinstance(units, str) and re.fullmatch('[0-9]{1,19}', units)
-            and type(nanos) is int and 0 <= nanos < 1000000000 and (int(units) > 0 or nanos > 0))
+            and int(units) <= 2**63-1 and type(nanos) is int and 0 <= nanos < 1000000000 and (int(units) > 0 or nanos > 0))
 
 
 def catalog_errors(data, region):

@@ -104,7 +104,7 @@ class AndroidPlay(unittest.TestCase):
                     events.append(f'{i} SHOT level=62 seed=1729 seq={j+1} cell={soak.CELLS[j]} '
                                   f'after={soak.HASHES[j]} result=Ready cast=None')
             for i in range(15,1201,15):
-                (folder/f'pss-{i:04d}.txt').write_text('TOTAL PSS: 260000 TOTAL SWAP PSS: 1\n'
+                (folder/f'pss-{i:04d}.txt').write_text('TOTAL PSS: 260000 TOTAL RSS: 420000 TOTAL SWAP PSS: 1\nJava Heap: 11000\n'
                     'Graphics: 5000\nPrivate Other: 12000\nCode: 5000\nNative Heap: 20000')
             (folder/'timeline.txt').write_text('\n'.join(events))
             (folder/'windows.txt').write_text('\n'.join(records))

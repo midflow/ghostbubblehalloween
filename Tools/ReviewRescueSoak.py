@@ -54,16 +54,19 @@ def memory(folder):
     samples=sorted(folder.glob('pss-*.txt'))
     labels=[int(p.stem[4:]) for p in samples]
     require(labels and labels==list(range(15,labels[-1]+1,15)) and labels[-1]>=1200,'incomplete PSS cadence')
-    for field in ('TOTAL PSS','Graphics','Private Other','Code','Native Heap','TOTAL SWAP PSS'):
+    medians={}
+    for field in ('TOTAL PSS','TOTAL RSS','Java Heap','Graphics','Private Other','Code','Native Heap','TOTAL SWAP PSS'):
         values=[]
         for p in samples:
             match=re.search(re.escape(field)+r':\s+(\d+)',p.read_text())
             require(match,'missing '+field)
             values.append(int(match[1])/1024)
+        medians[field]=statistics.median(values)
         print(f'{field} MiB samples={len(values)} min={min(values):.2f} median={statistics.median(values):.2f} '
               f'max={max(values):.2f} first5min={statistics.median(values[:20]):.2f} last5min={statistics.median(values[-20:]):.2f}')
         if field=='TOTAL PSS':
             print(f'PSS samples >=250 MiB: {sum(v>=250 for v in values)}')
+    return medians
 
 
 def check_surface(lines, width):
@@ -128,8 +131,9 @@ def review(folder,width=None,check_restarts=False):
     print(f'active=20/20 shots={count} triplets={count//3} trailing_shots={count%3}')
     print(summarize(stamps))
     print(f'minute FPS range {min(fps):.2f} to {max(fps):.2f}')
-    memory(folder)
+    medians=memory(folder)
     unity_memory(s for _,s in timeline)
+    return medians['TOTAL PSS'], (len(stamps)-1)*1e9/stamps[-1]
 
 
 if __name__=='__main__':

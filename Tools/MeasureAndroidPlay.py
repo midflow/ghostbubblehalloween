@@ -11,16 +11,16 @@ def require(condition,message):
     if not condition:
         raise RuntimeError(message)
 
-def foreground():
-    require(any(PKG+'/' in line for line in shell('dumpsys','activity','activities').splitlines()
+def foreground(command=None):
+    require(any(PKG+'/' in line for line in (command or shell)('dumpsys','activity','activities').splitlines()
                 if 'topResumedActivity' in line or 'mResumedActivity' in line),'game not foreground')
 
-def require_overlap(previous, rows):
+def require_overlap(previous, rows, command=None):
     if previous in rows:
         return
     # Never bridge missing presentation timestamps. Diagnose interruptions without
     # storing another application's name or any window content in the evidence.
-    foreground()
+    foreground(command)
     raise RuntimeError('frame ring gap while game foreground')
 
 def summarize(times):
@@ -65,39 +65,44 @@ def pss_report(out):
     return (f'pss_samples={len(samples)} median_mib={statistics.median(samples)/1024:.2f} '
             f'peak_mib={max(samples)/1024:.2f} at_or_above_250={sum(x>=250*1024 for x in samples)}')
 
-def measure(out,play,minutes=0):
-    foreground()
-    out.mkdir()
-    pid=shell('pidof',PKG)
+def measure(out,play,minutes=0,controller=None):
+    if controller is not None:
+        require(not play and minutes==20, 'controller requires full endurance')
+        command=controller.command
+    else:
+        command=shell
+        out.mkdir()
+    foreground(command)
+    pid=command('pidof',PKG)
     require(pid.isdigit(),'single process required')
     def snapshot():
-        text=shell('logcat','-d','-v','epoch','--pid='+pid,'-s','Unity:I')
+        text=command('logcat','-d','-v','epoch','--pid='+pid,'-s','Unity:I')
         require(not re.search(r'E Unity|FATAL EXCEPTION',text),'Unity error')
         return [line for line in text.splitlines() if re.search(r'Unity\s*:\s*(SHOT level=|GB_(?:LAUNCH|CENSUS|PERF|END|PRESSURE|BRIEF) )',line)]
     def logs():
-        text=shell('logcat','-d','--pid='+pid,'-s','Unity:I')
+        text=command('logcat','-d','--pid='+pid,'-s','Unity:I')
         require(not re.search(r'E Unity|FATAL EXCEPTION',text),'Unity error')
         lines=re.findall(r'Unity\s*:\s*((?:SHOT level=|GB_BRIEF |GB_END |GB_LAUNCH |GB_CENSUS |GB_PRESSURE |GB_PERF )[^\r\n]*)',text)
         (out/'events.txt').write_text('\n'.join(lines)+'\n')
         return lines
     def memory(tag):
-        m=shell('dumpsys','meminfo',PKG)
+        m=command('dumpsys','meminfo',PKG)
         (out/(tag+'.txt')).write_text('\n'.join(line.strip() for line in m.splitlines()
              if re.match(r'^\s*(TOTAL PSS|Native Heap|Graphics|Code|Java Heap|Private Other|GL mtrack|EGL mtrack):',line))+'\n')
     memory('before')
     if play:
-        require(shell('wm','size')=='Physical size: 1220x2712','only calibrated for 1220x2712')
-        require(rescue_selected(shell('logcat','-d','--pid='+pid,'-s','Unity:I')),'select Rescue 17 in a fresh process')
-        foreground()
-        shell('input','tap','610','1555')
+        require(command('wm','size')=='Physical size: 1220x2712','only calibrated for 1220x2712')
+        require(rescue_selected(command('logcat','-d','--pid='+pid,'-s','Unity:I')),'select Rescue 17 in a fresh process')
+        foreground(command)
+        command('input','tap','610','1555')
         time.sleep(6)
         lines=logs()
         require(any(s.startswith('GB_BRIEF mode=Rescue level=62 ') for s in lines) and not any(s.startswith(('SHOT ','GB_END')) for s in lines),'fresh Rescue only')
     memory('loaded')
-    layers=re.findall(r'\{([a-fA-F0-9]+ SurfaceView\['+re.escape(PKG)+r'/[\w.]+\]\(BLAST\)#\d+)',shell('dumpsys','SurfaceFlinger','--list'))
+    layers=re.findall(r'\{([a-fA-F0-9]+ SurfaceView\['+re.escape(PKG)+r'/[\w.]+\]\(BLAST\)#\d+)',command('dumpsys','SurfaceFlinger','--list'))
     require(len(layers)==1,'expected one Unity SurfaceView')
     def sample():
-        data=shell("dumpsys SurfaceFlinger --latency '"+layers[0]+"'")
+        data=command("dumpsys SurfaceFlinger --latency '"+layers[0]+"'")
         return [int(s.split()[1]) for s in data.splitlines()[1:] if len(s.split())==3 and 0<int(s.split()[1])<2**63-1]
     times=sample()[-1:]
     require(times,'no display timestamps')
@@ -114,20 +119,25 @@ def measure(out,play,minutes=0):
         active=0
     while (completed<minutes if minutes else time.monotonic()-start<14):
         if play and turns<3 and time.monotonic()-start>1+4*turns:
-            foreground()
-            shell('input','swipe','610','1750',str((675,520,700)[turns]),'780','370')
+            foreground(command)
+            command('input','swipe','610','1750',str((675,520,700)[turns]),'780','370')
             turns+=1
+        if controller is not None:
+            controller.tick(start, completed)
         time.sleep(.40)
         rows=sample()
-        require_overlap(times[-1],rows)
+        require_overlap(times[-1],rows,command)
         previous=times[-1]
         times.extend(x for x in rows if x>times[-1])
         if times[-1]!=previous:
             last_frame=time.monotonic()
         require(time.monotonic()-last_frame<5,'display stalled')
         if minutes and time.monotonic()-start>=next_memory:
-            foreground()
-            require(shell('pidof',PKG)==pid,'process changed')
+            foreground(command)
+            require(command('pidof',PKG)==pid,'process changed')
+            if controller is not None:
+                require(time.monotonic()-start < next_memory+2, 'late memory sample')
+                controller.vitals(next_memory)
             memory('pss-%04d'%next_memory)
             next_memory+=15
         if minutes and times[-1]-times[first]>=60_000_000_000:
@@ -149,8 +159,10 @@ def measure(out,play,minutes=0):
                 for stamp in times[first+(completed>1):]:
                     print(stamp-times[0],file=f)
             first=len(times)-1
-    foreground()
-    require(shell('pidof',PKG)==pid,'process changed')
+    foreground(command)
+    require(command('pidof',PKG)==pid,'process changed')
+    if controller is not None:
+        controller.finish(start,times)
     memory('played')
     (out/'frames-ns.txt').write_text('\n'.join(str(x-times[0]) for x in times)+'\n')
     print(summarize(times),flush=True)

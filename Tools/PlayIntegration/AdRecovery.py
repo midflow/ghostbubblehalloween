@@ -3,6 +3,7 @@ import argparse
 import csv
 import re
 import statistics
+import secrets
 import time
 from pathlib import Path
 from MeasureGuestMemory import COLUMNS, PACKAGE, read_memory, shell
@@ -63,11 +64,23 @@ def review(rows, events, kind):
         point=next((r for r in rows if r[0]>=target), None)
         require(point and point[0]-target<=2200, 'missing recovery interval')
         result['post_'+str(seconds)]=point[1]/1024
+    # End-card display is not a callback. Retain the measured tail separately
+    # without labelling any screen as a verified end card.
+    if kind=='video':
+        earned=times[-2][0]
+        tail=[r[1] for r in showing if r[0]>=earned]
+        result['earned_to_close_samples']=len(tail)
+        result['earned_to_close_peak']=max(tail)/1024 if tail else None
+    recovery=[r for r in rows if close<=r[0]<=point[0]]
+    recovered=max(recovery,key=lambda r:r[1])
+    result['recovery_peak']=recovered[1]/1024
+    result['recovery_peak_s']=(recovered[0]-close)/1000
+    result['recovery_graphics_at_peak']=recovered[2]/1024
     result['delta_60']=result['post_60']-base
     return result
 
 
-def capture(folder, kind, gbqa=False):
+def capture(folder, kind, gbqa=False, expected_pid=None):
     folder.mkdir()
     def run(*args):
         return shell(['-s','emulator-5582'] if gbqa else ['-d'], *args)
@@ -75,6 +88,7 @@ def capture(folder, kind, gbqa=False):
         require(run('getprop','ro.boot.qemu.avd_name')=='GBQA','expected isolated GBQA')
     pid=run('pidof',PACKAGE)
     require(pid.isdigit(), 'expected one game process')
+    require(expected_pid is None or pid==expected_pid, 'process changed between cycles')
     start=int(run('date +%s%3N'))
     end=start+180000
     terminal={'video':'video dismissed','interstitial':'interstitial closed','banner':'banner released'}[kind]
@@ -122,7 +136,22 @@ def capture(folder, kind, gbqa=False):
                 break
             time.sleep(max(0,1-(time.monotonic()-tic)))
     stats=review(rows,events,kind)
-    print(' '.join(f'{k}={v:.2f}' for k,v in stats.items()))
+    print(' '.join(f'{k}={v:.2f}' if v is not None else f'{k}=unobserved'
+                   for k,v in stats.items()),flush=True)
+    return pid
+
+
+def ten(folder, gbqa):
+    folder.mkdir()
+    session=secrets.token_hex(16)
+    pid=None
+    for i in range(1,11):
+        cycle=folder/f'cycle-{i:02}'
+        print(f'Cycle {i}/10: wait for at least three baseline samples before preview',flush=True)
+        pid=capture(cycle,'video',gbqa,expected_pid=pid)
+        # No Android process or account identifier leaves memory.
+        (cycle/'session.txt').write_text(session+'\n')
+
 
 
 if __name__=='__main__':
@@ -130,5 +159,11 @@ if __name__=='__main__':
     parser.add_argument('folder', type=Path)
     parser.add_argument('kind', choices=['video','banner','interstitial'])
     parser.add_argument('--gbqa',action='store_true')
+    parser.add_argument('--ten',action='store_true',help='ten manual sample video cycles in one process')
     args=parser.parse_args()
-    capture(args.folder,args.kind,args.gbqa)
+    if args.ten:
+        if args.kind!='video':
+            parser.error('--ten requires video')
+        ten(args.folder,args.gbqa)
+    else:
+        capture(args.folder,args.kind,args.gbqa)

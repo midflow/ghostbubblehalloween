@@ -26,15 +26,17 @@ def state(lines):
                 'unexpected interaction')
     return len(events)
 
+ACTIONS=[
+        (3,('tap',1106,240),1.4),(4,('tap',610,1570),1.1),(5,('tap',610,1490),5.5),
+        (0,('swipe',610,1750,675,780,370),3.5),(1,('swipe',610,1750,520,780,370),3.5),
+        (2,('swipe',610,1750,700,780,370),4)]
+
 def cycle(pid,deadline):
     def read():
         log=shell('logcat','-d','-t','300','--pid='+pid,'-s','Unity:I')
         require(not re.search(r'E Unity|FATAL EXCEPTION',log),'Unity error')
         return re.findall(r'Unity\s*:\s*((?:SHOT |GB_(?:TAP|BRIEF|LAUNCH|END) )[^\r\n]*)',log)
-    for expected,action,delay in [
-        (3,('tap',1106,240),1.4),(4,('tap',610,1570),1.1),(5,('tap',610,1490),5.5),
-        (0,('swipe',610,1750,675,780,370),3.5),(1,('swipe',610,1750,520,780,370),3.5),
-        (2,('swipe',610,1750,700,780,370),4)]:
+    for expected,action,delay in ACTIONS:
         require(shell('pidof',PKG)==pid,'process changed')
         require(state(read())==expected,'unexpected input or pause')
         foreground()
