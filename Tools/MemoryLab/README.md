@@ -50,3 +50,34 @@ and the initial staging buffer from persistent 16 to nonpersistent 4 MiB.
 Quality presets, textures, depth/stencil, anti-aliasing and UI scale are unchanged.
 This combination needs frame pacing and restart tests before wider use.
 No individual switch is credited with the entire measured difference.
+
+### Native and SDK isolation
+
+Use the audited, idle Development Guest Gradle export created by the compact
+profile above. Use a MemoryControl host for scripted probes and a PlayCheck
+Guest without MemoryControl for a playable APK. Never ship the scripted
+controls. Set UNITY_ANDROID_PLAYER to the AndroidPlayer directory bundled
+with Unity 6000.3.28f1 and JAVA_HOME to its OpenJDK directory.
+
+    bash Tools/MemoryLab/BuildFootprint.sh Builds/<host> Builds/<fresh> Builds/<previous>.apk --native
+
+With no switch this rebuilds the same debug payload from a clean Gradle tree.
+Use that control before comparing one or more switches.
+
+* --native sets seven Unity block sizes in the copied boot configuration.
+  Compare anonymous pages as well as Native Heap. A reduction in reserved
+  blocks need not produce an equal PSS reduction.
+* --lazy tests [on-demand WorkManager initialization](https://developer.android.com/develop/background-work/background-tasks/persistent/configuration/custom-configuration)
+  with the existing resolved WorkManager 2.7.0. It keeps the ad provider and
+  other AndroidX Startup initializers. Verify dependent SDK flows before adoption.
+* --shrink tests R8 shrinking only in the debug build type. Keep JNI bridges
+  and SDK entry points. Debug mode disables optimization and obfuscation.
+  A smaller DEX does not itself prove a lower resident footprint.
+
+Use Observe.py on the phone. For each folder named NAME-native keep the
+corresponding NAME.apk in the report root. Pass completed sample paths to
+`python3 -B Tools/MemoryLab/FootprintReport.py ROOT PATH...`. Only plain.apk
+is reserved for the deliberately separate offline build. All other variants
+must have identical Unity libraries and data except boot.config. Compare
+matching replay states, device and thermal status. The last smaps groups
+overlap Android accounting categories and must not be added to total PSS.

@@ -1,4 +1,5 @@
 # Changelog
+Added isolated Android allocator, WorkManager and R8 comparisons with replay and Unity payload validation. Production and default build settings unchanged.
 Verified compact Guest at native resolution for 20 active minutes. Validate the optional initial board sample separately from 50 required ordered restarts.
 Added an opt-in native GLES3 QA profile and released runtime panel sprites on scene teardown. Unified ad cleanup and UI cleanup. Added direct-load regression coverage.
 Verified physical Xiaomi memory by build type, presentation and graphics backend. Guest restored and three save files unchanged.
