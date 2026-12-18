@@ -25,3 +25,28 @@ Run `python3 -B Tools/MemoryLab/ExtraControls.py Builds/<fresh>` on the same idl
 Launch the original Development control and the visual Development control with `--es unity '-qaRenderNative'` to compare them against gles.apk. Launch visual.apk without that argument for the same 720 probe as dev.apk and rel.apk. Record actual render dimensions and API from GB_MEM. Never pair different APIs to estimate development overhead. Run Compare.py separately for each render size and check every board hash before comparing. Only compare native to 720 as different resolution scenarios. Do not treat a visual Development delta as a measured Release result.
 
 For a strictly matched Development and Release pair, run `python3 -B Tools/MemoryLab/Pair.py DEV_DIR RELEASE_DIR`. Both inputs must be the same presentation control. The script verifies board, runtime API, dimensions, and development flags and computes differences before rounding. Keep the APK provenance separately to distinguish the internal art control from the legacy one. Vulkan-only initialization failures on emulators do not establish phone compatibility. Confirm the actual device log.
+
+### Compact GLES3 trial
+
+From a disposable pair staged as above, build with
+`python3 -B Tools/MemoryLab/Compact.py Builds/<pair> rel` and repeat with
+`dev`. The first output is compact.apk (native, original presentation).
+The second is pretty.apk (internal art, launch with -qaRenderNative).
+Compare with gles.apk and visual.apk respectively from ExtraControls.py.
+Use the same native launch argument for visual.apk. Keep hashes, stages,
+thermal readings and paired screenshots. Do not mix Development and Release
+when calculating savings.
+
+For a playable Development build use the fresh SDK host printed by
+Tools/PlayIntegration/CheckPlay.sh with --guest-apk. After it exits run
+`python3 -B Tools/MemoryLab/Compact.py Builds/PlayCheck.<id> guest`.
+Audit compact.apk with AuditGuest and CheckClient before device use. This
+entry excludes MemoryControl and preserves the player's resolution setting.
+Use -qaRenderNative for a temporary native probe on a previously capped phone.
+
+The trial changes [Android blit](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/AndroidBlitType.html)
+from Always to Never, IL2CPP generation from OptimizeSpeed to OptimizeSize,
+and the initial staging buffer from persistent 16 to nonpersistent 4 MiB.
+Quality presets, textures, depth/stencil, anti-aliasing and UI scale are unchanged.
+This combination needs frame pacing and restart tests before wider use.
+No individual switch is credited with the entire measured difference.

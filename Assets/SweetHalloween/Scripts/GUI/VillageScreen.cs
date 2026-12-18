@@ -509,7 +509,21 @@ public sealed partial class VillageScreen : MonoBehaviour
         Go("game");
     }
 
-    static Sprite frame;
+    // The nine-slice is a runtime sprite, owned by this screen. A static
+    // reference would pin the panel texture even after leaving the menu.
+    Sprite frame;
+
+    partial void DisconnectServices();
+
+    void OnDestroy()
+    {
+        DisconnectServices();
+        if (frame) Destroy(frame);
+        // Retry, checkpoint resume and direct loads can bypass Go().
+        // Drop lookup references only. Other live views retain their own sprites.
+        VillageArt.ReleaseSceneArt();
+    }
+
     void Modal(string title)
     {
         HideBanner();

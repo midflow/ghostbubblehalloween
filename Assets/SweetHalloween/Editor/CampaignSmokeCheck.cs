@@ -13,6 +13,18 @@ using Object = UnityEngine.Object;
 
 internal static class CampaignSmokeCheck
 {
+    static Sprite outgoingPanel;
+
+    static void OpenMemoryProbe()
+    {
+        var screen = Object.FindFirstObjectByType<VillageScreen>();
+        if (!screen) return; // Source-only presentation has no dynamic panel.
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        typeof(VillageScreen).GetMethod("Modal", flags).Invoke(screen, new object[]{"Panel lifecycle"});
+        outgoingPanel = (Sprite)typeof(VillageScreen).GetField("frame", flags).GetValue(screen);
+        Require(outgoingPanel, "Missing runtime panel sprite");
+    }
+
     private const string SessionKey = "GhostBubbleCampaignSmoke";
     static readonly bool CompareTrace = Environment.GetCommandLineArgs().Contains("-compareTrace");
     static readonly bool CastMatrix = Environment.GetCommandLineArgs().Contains("-castMatrix");
@@ -137,12 +149,19 @@ internal static class CampaignSmokeCheck
                     Require(music && music.clip && music.loop && music.mute == (PlayerPrefs.GetInt("Music",1)==0),
                         "Menu music provider missing or out of sync");
                     CheckFullscreenLayout(Camera.main, "menu", "PlayMain", "GameObject/Logo");
+                    OpenMemoryProbe();
                     mapRequested = true;
                     SceneManager.LoadScene("map");
                     return;
                 }
                 if (activeScene.name != "map")
                     return;
+                if (!ReferenceEquals(outgoingPanel, null))
+                {
+                    Require(!outgoingPanel, "Menu panel sprite survived direct scene transition");
+                    Debug.Log("CAMPAIGN_SMOKE released runtime panel on direct menu to map");
+                    outgoingPanel = null;
+                }
                 var markers = Object.FindObjectsByType<MapLevel>(FindObjectsSortMode.None).OrderBy(marker => marker.Number).ToArray();
                 var map = Object.FindFirstObjectByType<LevelsMap>();
                 if (map == null || map.CharacterLevel == null)

@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 
-def build(root, project, name, source, change):
+def build(root, project, name, source, change, compact=False):
     folder=root/project
     if not (folder/'Assets/MemoryControl.cs').is_file():
         raise ValueError('expected staged memory control')
@@ -23,10 +23,13 @@ def build(root, project, name, source, change):
     args=[os.environ['UNITY_EDITOR'],'-batchmode','-quit','-projectPath',str(folder),
           '-buildTarget','Android','-executeMethod','CampaignAndroidBuild.BuildQaApk',
           '-campaignApkOutput',str(destination),'-logFile',str(root/(name+'.log'))]
-    if project=='rel':
+    if compact:
+        args.append('-compactNative')
+    if project=='rel' or compact:
         # A failed alternate renderer build can leave the disposable settings on Vulkan.
         shutil.copyfile(Path(__file__).with_name('Backend.cs'), folder/'Assets/SweetHalloween/Editor/Backend.cs')
         args[args.index('CampaignAndroidBuild.BuildQaApk')]='Backend.NativeGles'
+    if project=='rel':
         if any(d.is_dir() and any(d.iterdir()) for d in (folder/'Assets').rglob('GlossyV*')):
             raise ValueError('unexpected packs')
         args.append('-localReleaseQA')

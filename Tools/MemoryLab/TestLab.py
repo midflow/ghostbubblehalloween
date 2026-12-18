@@ -42,3 +42,34 @@ class MatchedPairs(unittest.TestCase):
             with patch.object(Pair,'extract',side_effect=[(dev,('same',)),(wrong,('same',))]):
                 with self.assertRaises(ValueError):
                     Pair.pair(Path('a'),Path('b'))
+
+class NativeProfile(unittest.TestCase):
+    def test_upload_only(self):
+        from Compact import tune
+        data = Path('ProjectSettings/QualitySettings.asset').read_bytes()
+        changed = tune(data)
+        self.assertNotEqual(data, changed)
+        for before, after in zip(data.splitlines(), changed.splitlines()):
+            if before != after:
+                self.assertIn(after.strip(), (b'asyncUploadBufferSize: 4', b'asyncUploadPersistentBuffer: 0'))
+        with self.assertRaises(ValueError):
+            tune(changed)
+
+    def test_restore_on_failure(self):
+        from Compact import candidate
+        from unittest.mock import patch
+        with TemporaryDirectory(dir='Builds') as tmp:
+            root = Path(tmp).resolve()
+            with self.assertRaises(ValueError):
+                candidate(root, 'rel')
+            host = root/'rel'
+            (host/'Assets').mkdir(parents=True)
+            (host/'Assets/MemoryControl.cs').touch()
+            settings = host/'ProjectSettings/QualitySettings.asset'
+            settings.parent.mkdir()
+            original = Path('ProjectSettings/QualitySettings.asset').read_bytes()
+            settings.write_bytes(original)
+            with patch('Compact.build', side_effect=RuntimeError('failure')):
+                with self.assertRaises(RuntimeError):
+                    candidate(root, 'rel')
+            self.assertEqual(original, settings.read_bytes())

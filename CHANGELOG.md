@@ -1,4 +1,5 @@
 # Changelog
+Added an opt-in native GLES3 QA profile and released runtime panel sprites on scene teardown. Unified ad cleanup and UI cleanup. Added direct-load regression coverage.
 Verified physical Xiaomi memory by build type, presentation and graphics backend. Guest restored and three save files unchanged.
 Added full-resolution and current-presentation memory controls and API mismatch checks. No game asset, rendering preset, campaign or shipping build change.
 Published four matched control traces in summary form and documented the GBQA Vulkan startup failure.

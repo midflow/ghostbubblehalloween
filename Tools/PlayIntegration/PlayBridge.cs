@@ -244,7 +244,7 @@ public sealed partial class VillageScreen
         request=null;
         watching=false;
     }
-    void OnDestroy() { HideBanner(); CancelRequest(); }
+    partial void DisconnectServices() { HideBanner(); CancelRequest(); }
     System.Collections.IEnumerator AwaitVideo(string id,Profile profile,TMP_Text status,Action refresh,bool preview,int amount,int day)
     {
         string state="";
