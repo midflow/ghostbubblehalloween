@@ -22,7 +22,7 @@ editor=("$UNITY_EDITOR" -batchmode -nographics -projectPath "$host" -buildTarget
 "${editor[@]}" -executeMethod InstallPlay.Run -logFile "$host/install.log"
 grep -q '"com.unity.purchasing": "5.6.2"' "$host/Packages/manifest.json"
 "${editor[@]}" -quit -importPackage "$package" -logFile "$host/import.log"
-cp Tools/PlayIntegration/{PlayCatalog,PlayServices,PlayPublishing,PlayWallet,PlayBridge}.cs "$host/Assets/"
+cp Tools/PlayIntegration/{AdPolicy,PlayCatalog,PlayServices,PlayPublishing,PlayWallet,PlayBridge}.cs "$host/Assets/"
 cp Tools/PlayIntegration/IntegrationChecks.cs "$host/Assets/Editor/"
 "${editor[@]}" -quit -executeMethod IntegrationChecks.Run -campaignSeed 1729 -logFile "$host/local.log"
 grep '^PROGRAM_CHECKS passed' "$host/local.log"

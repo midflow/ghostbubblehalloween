@@ -23,13 +23,20 @@ namespace GhostBubble
             verified=verifier;
             wallet=boundWallet;
             store.OnStoreDisconnected+=_=>{ confirming.Clear(); Status="disconnected"; };
-            store.OnProductsFetchFailed+=_=>{
+            store.OnProductsFetchFailed+=failure=>{
                 Status="catalog unavailable";
                 UnityEngine.Debug.Log("GB_STORE products=unavailable");
+                // Never log raw provider messages, receipts or account data.
+                if (failure?.FailedFetchProducts==null) return;
+                foreach (var definition in failure.FailedFetchProducts)
+                    if (definition!=null && StoreLedger.Known(definition.id))
+                        UnityEngine.Debug.Log($"GB_STORE unfetched={definition.id} type={definition.type}");
             };
-            store.OnProductsFetched+=_=>{
+            store.OnProductsFetched+=products=>{
                 Status="catalog";
                 UnityEngine.Debug.Log("GB_STORE catalog=true");
+                foreach (var sku in new[]{StoreLedger.Coins,StoreLedger.CoinsLarge,StoreLedger.Ticket,StoreLedger.Tickets})
+                    UnityEngine.Debug.Log($"GB_STORE sku={sku} priced={Price(sku)!=null}");
                 if (verified!=null && wallet?.Active==true) store.FetchPurchases();
             };
             store.OnPurchasesFetchFailed+=_=>Status="reconciliation failed";

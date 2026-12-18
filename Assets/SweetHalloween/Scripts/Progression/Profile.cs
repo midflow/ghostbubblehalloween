@@ -161,7 +161,8 @@ namespace GhostBubble
             pendingRelief>=-1 && (pendingRelief==0 || assistedRuns>0) &&
             tickets>=0 && assistedRuns>=0 && modeWins>=0 && modeAttempts>=modeWins &&
             (orders==null || (orders.All(e=>e!=null && !string.IsNullOrEmpty(e.key) &&
-                StoreLedger.Known(e.sku) &&
+                StoreLedger.Known(e.sku) && e.videoCoins>=0 && e.bonusDay>=0 &&
+                (e.videoCoins==0 ? e.bonusDay==0 : e.sku==StoreLedger.Ticket && e.state==PaymentState.Granted) &&
                 e.state is PaymentState.Deferred or PaymentState.Granted or PaymentState.Confirmed or
                     PaymentState.Cancelled or PaymentState.Failed or PaymentState.Refunded) &&
                 orders.Select(e=>e.key).Distinct().Count()==orders.Length)) &&

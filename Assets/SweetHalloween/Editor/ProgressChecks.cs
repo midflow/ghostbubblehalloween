@@ -252,6 +252,16 @@ public static class ProgressChecks
         Check(StoreLedger.VerifiedVideo(wallet,"guest","evt",p=>{disk.Save(p);return true;})==PaymentState.Granted,"video ticket");
         Check(StoreLedger.VerifiedVideo(wallet,"guest","evt",_=>throw new Exception("duplicate write"))==PaymentState.Granted &&
             wallet.tickets==1,"video once");
+        Check(StoreLedger.VerifiedVideoCoins(wallet,"guest","bonus",15,50,_=>false)==PaymentState.Failed &&
+              wallet.coins==0 && StoreLedger.BonusAvailable(wallet,50),"video coin rollback");
+        Check(StoreLedger.VerifiedVideoCoins(wallet,"guest","bonus",15,50,p=>{ disk.SaveCritical(p);return true; })==PaymentState.Granted,
+              "video bonus persisted");
+        var reloaded=disk.Load(()=>new Profile());
+        Check(!StoreLedger.BonusAvailable(reloaded,50) && StoreLedger.BonusAvailable(reloaded,51) &&
+            StoreLedger.VerifiedVideoCoins(reloaded,"guest","again",15,50,_=>true)==PaymentState.Failed &&
+            StoreLedger.VerifiedVideoCoins(reloaded,"guest","bonus",15,50,_=>false)==PaymentState.Granted &&
+            StoreLedger.VerifiedVideo(reloaded,"guest","bonus",_=>true)==PaymentState.Failed &&
+            reloaded.coins==15 && reloaded.tickets==1,"video bonus dedup and relaunch");
         Debug.Log("VIDEO_CHECKS offline verified callback contract only");
         Debug.Log("LEDGER_CHECKS local deferred cancel failure disk rollback grant restart duplicate account confirmation refund ticket cost");
     }
@@ -394,6 +404,15 @@ public static class ProgressChecks
         var provider = new MemoryPlatform { Account = "A" };
         var sync = new ProfileSync(provider);
         var a = new Profile { owner = "A", coins = 30 };
+        a.assistedRuns=1;
+        a.pendingRelief=-1;
+        Check(sync.Push(a).Result==ServiceResult.Conflict && provider.Read("A").Result.Item3.Length==0,
+              "in-flight relief must not sync");
+        a.pendingRelief=0;
+        a.reviewRefund=true;
+        Check(sync.Push(a).Result==ServiceResult.Conflict && provider.Read("A").Result.Item3.Length==0,
+              "unresolved refund must not sync");
+        a.reviewRefund=false;
         Check(sync.Push(a).GetAwaiter().GetResult() == ServiceResult.Success, "first sync");
         provider.Online = false;
         Check(sync.Push(a).GetAwaiter().GetResult() == ServiceResult.Offline, "offline");

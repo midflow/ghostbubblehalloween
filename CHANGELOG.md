@@ -1,6 +1,7 @@
 # Changelog
 ## GB-FINAL-06
 Opt-in Android development census with -qaMemory. Verify fifty consecutive restarts separately from the continuous frame trace. Device acceptance pending.
+Retire unpooled explosions after three seconds. Separate consent, ad initialization and display, add reward journal and catalog diagnostics. Device and store checks pending.
 
 ## GB-FINAL-05
 Measure ad preview peaks and simultaneous graphics deltas against the pre-tap baseline. Record Xiaomi physical evidence and incomplete runs.

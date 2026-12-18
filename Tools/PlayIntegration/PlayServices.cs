@@ -14,14 +14,21 @@ namespace GhostBubble
         static bool Bound(string id) => !string.IsNullOrEmpty(id) && id!="guest" &&
             Games.IsAuthenticated() && Games.GetUserId()==id;
 
-        public async Task<(ServiceResult result,string account)> SignIn()
+        public Task<(ServiceResult result,string account)> SignIn() => Authenticate(false);
+        public Task<(ServiceResult result,string account)> SignInFromButton() => Authenticate(true);
+        static async Task<(ServiceResult result,string account)> Authenticate(bool interactive)
         {
             if (Application.internetReachability==NetworkReachability.NotReachable)
                 return (ServiceResult.Offline,"");
             try
             {
                 var request=new TaskCompletionSource<SignInStatus>();
-                Games.Authenticate(status=>request.TrySetResult(status));
+                if (!Games.IsAuthenticated())
+                {
+                    if (interactive) Games.ManuallyAuthenticate(status=>request.TrySetResult(status));
+                    else Games.Authenticate(status=>request.TrySetResult(status));
+                }
+                else request.TrySetResult(SignInStatus.Success);
                 if (await Task.WhenAny(request.Task,Task.Delay(12000))!=request.Task ||
                     await request.Task!=SignInStatus.Success) return (ServiceResult.Offline,"");
                 var id=Games.GetUserId();

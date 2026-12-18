@@ -128,6 +128,13 @@ namespace GhostBubble
             return StoreLedger.VerifiedVideo(profile,owner,completionId,_=>WriteProfile(true,true));
         }
 
+        internal static PaymentState CreditVideoCoins(string owner,string id,int amount,int day)
+        {
+            Initialize();
+            if (Isolated || store==null || ChallengeRun.Active || profile.pendingRelief!=0) return PaymentState.Failed;
+            return StoreLedger.VerifiedVideoCoins(profile,owner,id,amount,day,_=>WriteProfile(true,true));
+        }
+
         public static int ContinueCost => config.continueCoins;
         public static bool BuyTicket() => PurchaseOrClaim(p=>{
             if (p.coins<config.continueCoins || p.tickets==int.MaxValue) return false;

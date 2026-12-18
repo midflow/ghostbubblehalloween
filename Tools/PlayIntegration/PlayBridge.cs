@@ -10,7 +10,8 @@ using UnityEngine.Scripting;
 public sealed partial class VillageScreen
 {
     static bool demoEnabled;
-    static int results;
+    static readonly AdPolicy breaks=new();
+    bool checking, eligibleResult;
     bool bannerVisible,watching,fetching,preparing;
     string request;
     TMP_Text adState;
@@ -48,16 +49,61 @@ public sealed partial class VillageScreen
             Label(dialog,L("Preview only • No saved reward","Xem thử • Không lưu thưởng"),0,149,23,525,Gold);
         }
         else Picture(dialog,"character_boo_happy",0,210,172);
-        Label(dialog,L("Sample banner here. A full-screen sample can appear every third return from a mode result. No ads during shots.",
-            "Banner mẫu tại đây. QC toàn màn hình có thể hiện mỗi ba lần về từ kết quả chế độ. Không hiện khi bắn."),0,25,26,522,Cream,179).textWrappingMode=TMPro.TextWrappingModes.Normal;
-        adState=Label(dialog,"",0,-115,25,514,Gold);
-        ActionButton(dialog,demoEnabled ? L("Turn off","Tắt QC thử") : L("Enable samples","Bật QC thử"),0,-212,492,()=>{
+        if (demoEnabled)
+            ActionButton(dialog,L("Banner","Banner"),0,57,285,ShowSampleBanner,h:80);
+        else
+            Label(dialog,L("Optional test ads. Banners load only when requested.",
+                "QC thử tự chọn. Banner chỉ tải khi bạn yêu cầu."),0,55,25,520,Cream,150).textWrappingMode=TMPro.TextWrappingModes.Normal;
+        adState=Label(dialog,"",0,-40,23,514,Gold);
+        bool options=false;
+        try { options=AdRead("privacyState")=="required"; }
+        catch(Exception) { adState.text=L("Unavailable","Chưa sẵn sàng"); }
+        if (options)
+            ActionButton(dialog,L("Privacy options","Quyền riêng tư"),0,-118,396,Privacy,h:74);
+        ActionButton(dialog,demoEnabled ? L("Turn off","Tắt QC thử") : L("Enable samples","Bật QC thử"),0,-225,492,()=>{
+            if (watching || checking) return;
             demoEnabled=!demoEnabled;
-            results=0;
             DemoPanel();
+            if (demoEnabled && Application.internetReachability==NetworkReachability.NotReachable)
+                adState.text=L("Offline","Ngoại tuyến");
+            else if (demoEnabled) StartCoroutine(Consent(adState,DemoPanel,false));
         },true);
         ActionButton(dialog,L("Back","Quay lại"),0,-351,399,Shop);
-        if (!demoEnabled) return;
+    }
+
+    void Privacy()
+    {
+        if (watching || checking) return;
+        HideBanner();
+        StartCoroutine(Consent(adState,DemoPanel,true));
+    }
+    System.Collections.IEnumerator Consent(TMP_Text status,Action ready,bool privacy)
+    {
+        if (checking || !status) yield break;
+        checking=true;
+        status.text=L("Checking privacy…","Đang kiểm tra quyền riêng tư…");
+        bool started=true;
+        try { AdCall(privacy ? "privacy" : "start"); }
+        catch (Exception) { started=false; }
+        for (int i=0;started && i<120 && status;i++)
+        {
+            yield return new WaitForSecondsRealtime(.25f);
+            if (!status) break;
+            string state;
+            try { state=AdRead("sdkState"); } catch(Exception) { break; }
+            if (state=="ready") { checking=false; ready(); yield break; }
+            if (state=="blocked") break;
+        }
+        checking=false;
+        if (status)
+        {
+            if (privacy || status==adState) { demoEnabled=false; DemoPanel(); status=adState; }
+            status.text=L("Ads unavailable • Try later","Chưa có QC • Thử lại sau");
+        }
+    }
+    void ShowSampleBanner()
+    {
+        if (!demoEnabled || checking || watching || preparing || bannerVisible) return;
         if (Application.internetReachability==NetworkReachability.NotReachable)
         {
             adState.text=L("Offline","Ngoại tuyến");
@@ -69,7 +115,7 @@ public sealed partial class VillageScreen
             AdCall("shop",true);
             StartCoroutine(BannerStatus(adState));
         }
-        catch (Exception) { adState.text=L("Unavailable","Chưa sẵn sàng"); }
+        catch (Exception) { HideBanner(); adState.text=L("Unavailable","Chưa sẵn sàng"); }
     }
     System.Collections.IEnumerator BannerStatus(TMP_Text status)
     {
@@ -82,7 +128,8 @@ public sealed partial class VillageScreen
             if (state=="ready") { status.text=L("Test banner","Banner mẫu"); yield break; }
             if (state=="failed") break;
         }
-        if (status) status.text=L("Unavailable","Chưa sẵn sàng");
+        if (bannerVisible) HideBanner();
+        if (status && !preparing && !watching) status.text=L("Unavailable","Chưa sẵn sàng");
     }
     partial void HideBanner()
     {
@@ -93,18 +140,32 @@ public sealed partial class VillageScreen
     }
     partial void PrepareResultBreak()
     {
-        if (!demoEnabled || (results+1)%3!=0 || watching) return;
+        eligibleResult=false;
+        if (!demoEnabled || !breaks.CountWin(ChallengeRun.Won && !ChallengeRun.RecordFailed,
+            ChallengeRun.Mode==ChallengeMode.Boss,ChallengeRun.StageId,watching || checking || preparing,
+            Time.realtimeSinceStartupAsDouble)) return;
+        eligibleResult=true;
         try { preparing=true; AdCall("prepare"); }
         catch (Exception) { HideBanner(); }
     }
     partial void ResultBreak()
     {
-        if (!demoEnabled || ++results%3!=0) return;
+        double now=Time.realtimeSinceStartupAsDouble;
+        if (!demoEnabled || !eligibleResult || !preparing || watching || !breaks.Eligible(now)) return;
+        eligibleResult=false;
+        try { if (AdRead("breakState")!="ready") { HideBanner(); return; } }
+        catch (Exception) { HideBanner(); return; }
+        breaks.Reserve(now);
         try { AdCall("atBreak"); } catch (Exception) { Debug.LogWarning("Guest break unavailable"); }
     }
     void PreviewBreak()
     {
-        if (watching || preparing) return;
+        if (watching || preparing || checking) return;
+        if (Application.internetReachability==NetworkReachability.NotReachable)
+        {
+            adState.text=L("Offline","Ngoại tuyến");
+            return;
+        }
         HideBanner();
         try { preparing=true; AdCall("prepare"); }
         catch (Exception) { HideBanner(); adState.text=L("Unavailable","Chưa sẵn sàng"); return; }
@@ -130,16 +191,43 @@ public sealed partial class VillageScreen
         HideBanner();
         if (status) status.text=L("Unavailable","Chưa sẵn sàng");
     }
-    void Watch(TMP_Text status,Action refresh) => StartVideo(status,refresh,false);
-    void StartVideo(TMP_Text status,Action refresh,bool preview)
+    void Watch(TMP_Text status,Action refresh)
     {
-        if (watching) return;
+        if (Application.internetReachability==NetworkReachability.NotReachable || ChallengeRun.Active || scene!="menu") { StartVideo(status,refresh,false); return; }
+        RewardOptions();
+    }
+    void RewardOptions()
+    {
+        Modal(L("Video rewards","Quà video"));
+        backAction=Shop;
+        var note=Label(dialog,L("Choose one reward per video","Chọn một quà cho mỗi video"),0,270,27,548,Gold);
+        ActionButton(dialog,L("+1 ticket","+1 vé"),0,146,457,()=>StartVideo(note,Shop,false));
+        ActionButton(dialog,"+"+AdPolicy.VideoCoins+L(" coins"," xu"),0,16,457,
+            ()=>StartVideo(note,Shop,false,AdPolicy.VideoCoins));
+        bool daily=StoreLedger.BonusAvailable(Progress.Current,Progress.Today);
+        ActionButton(dialog,daily ? L("Daily +","Mỗi ngày +")+AdPolicy.DailyBonus+L(" coins"," xu") :
+            L("Daily bonus claimed","Đã nhận quà ngày"),0,-114,510,
+            ()=>StartVideo(note,Shop,false,AdPolicy.DailyBonus,Progress.Today),enabled:daily);
+        Label(dialog,L("Tickets work for Continue and special spells.","Vé dùng để chơi tiếp và đổi phép."),0,-222,22,546);
+        ActionButton(dialog,L("Back","Quay lại"),0,-344,410,Shop);
+    }
+    void StartVideo(TMP_Text status,Action refresh,bool preview,int amount=0,int day=0)
+    {
+        if (watching || checking || preparing || !status) return;
         if (Application.internetReachability==NetworkReachability.NotReachable)
         {
             status.text=L("Offline • No video","Ngoại tuyến • Không có video");
             return;
         }
         HideBanner();
+        string sdk;
+        try { sdk=AdRead("sdkState"); }
+        catch (Exception) { status.text=L("Unavailable","Chưa sẵn sàng"); return; }
+        if (sdk!="ready")
+        {
+            StartCoroutine(Consent(status,()=>StartVideo(status,refresh,preview,amount,day),false));
+            return;
+        }
         var owner=Progress.Current;
         string id=Guid.NewGuid().ToString("N");
         try { AdCall("video",id); }
@@ -147,7 +235,7 @@ public sealed partial class VillageScreen
         request=id;
         watching=true;
         status.text=L("Loading test video…","Đang tải video mẫu…");
-        StartCoroutine(AwaitVideo(id,owner,status,refresh,preview));
+        StartCoroutine(AwaitVideo(id,owner,status,refresh,preview,amount,day));
     }
     void CancelRequest()
     {
@@ -157,17 +245,25 @@ public sealed partial class VillageScreen
         watching=false;
     }
     void OnDestroy() { HideBanner(); CancelRequest(); }
-    System.Collections.IEnumerator AwaitVideo(string id,Profile profile,TMP_Text status,Action refresh,bool preview)
+    System.Collections.IEnumerator AwaitVideo(string id,Profile profile,TMP_Text status,Action refresh,bool preview,int amount,int day)
     {
         string state="";
-        for (int i=0;i<450 && status;i++)
+        for (int i=0;i<450;i++)
         {
             yield return new WaitForSecondsRealtime(.2f);
             try { state=AdRead("outcome"); } catch (Exception) { break; }
             if (state.StartsWith(id+":",StringComparison.Ordinal)) break;
         }
         CancelRequest();
-        if (!status || !ReferenceEquals(profile,Progress.Current)) yield break;
+        if (!ReferenceEquals(profile,Progress.Current)) yield break;
+        PaymentState Grant() => amount==0 ? Progress.CreditVerifiedVideo(profile.owner,id) :
+            Progress.CreditVideoCoins(profile.owner,id,amount,day);
+        if (!status && !preview && state==id+":earned")
+        {
+            Grant();
+            yield break;
+        }
+        if (!status) yield break;
         if (preview)
         {
             var wallet=new Profile();
@@ -183,13 +279,13 @@ public sealed partial class VillageScreen
         }
         if (state!=id+":earned")
         {
-            status.text=L("No reward • Video incomplete","Chưa nhận vé • Video chưa xong");
+            status.text=L("No reward • Video incomplete","Chưa có quà • Video chưa xong");
             yield break;
         }
         // Only the sample SDK's earned callback can reach the QA journal.
         // Do not treat this local check as production verification.
-        if (Progress.CreditVerifiedVideo(profile.owner,id)==PaymentState.Granted) refresh();
-        else status.text=L("Ticket not saved","Chưa lưu được vé");
+        if (Grant()==PaymentState.Granted) refresh();
+        else status.text=L("Reward not saved","Chưa lưu được quà");
     }
     partial void FetchPrices(TMP_Text status,Action refresh) => RequestPrices(status,refresh);
     async void RequestPrices(TMP_Text status,Action refresh)
@@ -222,7 +318,7 @@ public sealed partial class VillageScreen
     [Preserve]
     internal static void ConfigurePlay(string[] ids,string[] boards,PlayCatalog connected)
     {
-        if (ids?.Length!=36 || boards?.Length!=6) throw new ArgumentException("Play mapping");
+        PlayPublishing.ValidateMapping(ids,boards);
         achievements=(string[])ids.Clone();
         leaderboards=(string[])boards.Clone();
         catalog=connected;
@@ -246,15 +342,15 @@ public sealed partial class VillageScreen
         try
         {
             var service=new PlayServices();
-            var user=await service.SignIn();
+            var profile=Progress.Current;
+            var user=await service.SignInFromButton();
             if (!label) return;
             if (user.result!=ServiceResult.Success)
             {
                 label.text=L("Offline • Try again later","Ngoại tuyến • Thử lại sau");
                 return;
             }
-            var profile=Progress.Current;
-            if (profile.owner!=user.account)
+            if (!ReferenceEquals(profile,Progress.Current) || profile.owner!=user.account)
             {
                 label.text=L("Different profile • Local data kept","Khác hồ sơ • Giữ dữ liệu trên máy");
                 return;

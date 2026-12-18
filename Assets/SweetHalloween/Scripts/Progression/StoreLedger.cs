@@ -10,6 +10,7 @@ namespace GhostBubble
     public sealed class StoreEntry
     {
         public string key, sku;
+        public int videoCoins, bonusDay;
         public PaymentState state;
     }
 
@@ -28,7 +29,24 @@ namespace GhostBubble
             return Apply(profile,owner,"reward-video:"+completionId,Ticket,PaymentState.Verified,persist);
         }
 
-        public static PaymentState Apply(Profile p,string owner,string token,string sku,PaymentState eventState,Func<Profile,bool> persist)
+        public static bool BonusAvailable(Profile profile,int day) =>
+            day>0 && !(profile.orders ?? Array.Empty<StoreEntry>()).Any(e=>e.bonusDay>=day);
+
+        // Exchange the single video ticket for the advertised coins in the
+        // same journal write. Play purchase events cannot supply these values.
+        public static PaymentState VerifiedVideoCoins(Profile profile,string owner,string completionId,
+            int coins,int bonusDay,Func<Profile,bool> persist)
+        {
+            if (profile==null || string.IsNullOrWhiteSpace(completionId) || coins<=0 || bonusDay<0)
+                return PaymentState.Failed;
+            return Write(profile,owner,"reward-video:"+completionId,Ticket,PaymentState.Verified,persist,coins,bonusDay);
+        }
+
+        public static PaymentState Apply(Profile p,string owner,string token,string sku,PaymentState eventState,Func<Profile,bool> persist) =>
+            Write(p,owner,token,sku,eventState,persist,0,0);
+
+        static PaymentState Write(Profile p,string owner,string token,string sku,PaymentState eventState,
+            Func<Profile,bool> persist,int videoCoins,int bonusDay)
         {
             if (p==null || owner!=p.owner || string.IsNullOrWhiteSpace(token) ||
                 !Known(sku) || persist==null) return PaymentState.Failed;
@@ -36,7 +54,7 @@ namespace GhostBubble
             string key=Convert.ToBase64String(sha.ComputeHash(Encoding.UTF8.GetBytes(token)));
             var entries=p.orders ?? Array.Empty<StoreEntry>();
             var prior=Array.Find(entries,e=>e.key==key);
-            if (prior!=null && prior.sku!=sku) return PaymentState.Failed;
+            if (prior!=null && (prior.sku!=sku || prior.videoCoins!=videoCoins || prior.bonusDay!=bonusDay)) return PaymentState.Failed;
             var old=prior?.state ?? PaymentState.Unknown;
             if (old==PaymentState.Refunded || old==eventState) return old;
             bool review=p.reviewRefund;
@@ -47,7 +65,9 @@ namespace GhostBubble
                 if (old is PaymentState.Granted or PaymentState.Confirmed) return old;
                 try
                 {
-                    if (sku is Coins or CoinsLarge) coins=checked(coins+(sku==Coins ? 100 : 500));
+                    if (bonusDay>0 && !BonusAvailable(p,bonusDay)) return PaymentState.Failed;
+                    if (videoCoins>0) coins=checked(coins+videoCoins);
+                    else if (sku is Coins or CoinsLarge) coins=checked(coins+(sku==Coins ? 100 : 500));
                     else tickets=checked(tickets+(sku==Ticket ? 1 : 5));
                 }
                 catch (OverflowException) { return PaymentState.Failed; }
@@ -64,7 +84,7 @@ namespace GhostBubble
             }
             else if (eventState is not (PaymentState.Deferred or PaymentState.Cancelled or PaymentState.Failed)
                      || old is PaymentState.Granted or PaymentState.Confirmed) return old;
-            var next=new StoreEntry { key=key, sku=sku, state=state };
+            var next=new StoreEntry { key=key, sku=sku, state=state, videoCoins=videoCoins, bonusDay=bonusDay };
             int previousCoins=p.coins, previousTickets=p.tickets;
             p.orders=entries.Where(e=>e!=prior).Append(next).ToArray();
             p.coins=coins;

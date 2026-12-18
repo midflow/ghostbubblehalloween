@@ -22,7 +22,9 @@ class AndroidPlay(unittest.TestCase):
                 probe.require_overlap(10, [11])
 
     def test_restart_evidence(self):
-        rows = [f'GB_CENSUS restart={i} edges=2 walls=2' for i in range(1,51)]
+        rows = [f'GB_CENSUS restart={i} edges=2 walls=2 particles=2' for i in range(1,51)]
+        with self.assertRaises(RuntimeError):
+            review.check_census(rows[:-1]+[rows[-1].replace('particles=2','particles=155')])
         review.check_census(rows)
         for bad in [rows[:-1], rows[1:], rows[:3]+rows[4:], rows+[rows[0].replace('edges=2','edges=4')]]:
             with self.assertRaises(RuntimeError):

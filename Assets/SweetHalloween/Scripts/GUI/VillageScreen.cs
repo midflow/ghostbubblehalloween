@@ -664,7 +664,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         DemoAds(ref video,ref banner);
         if (video!=null)
         {
-            ActionButton(dialog,L("Video • +1 ticket","Video • +1 vé"),-138,-250,270,()=>video(message,Shop),h:87);
+            ActionButton(dialog,L("Video rewards","Quà video"),-138,-250,270,()=>video(message,Shop),h:87);
             ActionButton(dialog,L("Test ads","QC thử"),138,-250,238,banner,h:87);
         }
         else ActionButton(dialog,L("Ticket guide","Cách dùng vé"),0,-249,459,TicketGuide,h:88);

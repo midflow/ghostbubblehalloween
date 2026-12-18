@@ -16,14 +16,19 @@ namespace GhostBubble
         readonly long[] best=new long[6];
         bool sending;
 
+        internal static void ValidateMapping(string[] achievementIds,string[] boardIds)
+        {
+            if (achievementIds?.Length!=36 || boardIds?.Length!=6 ||
+                achievementIds.Concat(boardIds).Any(id=>string.IsNullOrWhiteSpace(id) || id.Trim()!=id) ||
+                achievementIds.Concat(boardIds).Distinct().Count()!=42)
+                throw new ArgumentException("Expected 36 distinct achievement IDs and six distinct board IDs");
+        }
+
         public PlayPublishing(IPlatformService service,string account,string[] achievementIds,string[] boardIds)
         {
             if (string.IsNullOrWhiteSpace(account) || account=="guest")
                 throw new ArgumentException("A bound Play account is required");
-            if (achievementIds?.Length!=36 || boardIds?.Length!=6 ||
-                achievementIds.Concat(boardIds).Any(string.IsNullOrWhiteSpace) ||
-                achievementIds.Concat(boardIds).Distinct().Count()!=42)
-                throw new ArgumentException("Expected 36 distinct achievement IDs and six distinct board IDs");
+            ValidateMapping(achievementIds,boardIds);
             platform=service ?? throw new ArgumentNullException(nameof(service));
             owner=account;
             achievements=(string[])achievementIds.Clone();

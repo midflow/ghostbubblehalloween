@@ -24,6 +24,17 @@ public static class IntegrationChecks
               PlayCatalog.DisplayPrice(play,true,"  ")==null &&
               PlayCatalog.DisplayPrice(play,true,"12.000 ₫")=="12.000 ₫","Play price provenance");
         Debug.Log("GB_PRICE_CHECKS provider, availability and localized price passed");
+        var budget=new AdPolicy();
+        for (int i=0;i<8;i++)
+            Check(!budget.CountWin(false,false,5,false,0) && !budget.CountWin(true,true,5,false,0) &&
+                  !budget.CountWin(true,false,2,false,0) && !budget.CountWin(true,false,5,true,0),"ad exclusions");
+        for (int i=1;i<=4;i++) Check(budget.CountWin(true,false,3,false,0)==(i==4),"ad frequency");
+        budget.Reserve(0);
+        for (int i=0;i<6;i++) Check(!budget.CountWin(true,false,3,false,119),"ad cooldown");
+        Check(budget.Eligible(120),"cooldown boundary");
+        budget.Reserve(120);
+        for (int i=0;i<6;i++) Check(!budget.CountWin(true,false,3,false,500),"ad session limit");
+        Debug.Log("GB_AD_POLICY exclusions frequency cooldown session cap passed");
         ProgramChecks.Run();
         string root=Path.Combine(Path.GetTempPath(),"GB-Play-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);

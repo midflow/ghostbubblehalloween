@@ -1,6 +1,7 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 ## GB-FINAL-06
 Opt-in Android development census with -qaMemory. Verify fifty consecutive restarts separately from the continuous frame trace. Device acceptance pending.
+Retire unpooled explosions after three seconds. Separate consent, ad initialization and display, add reward journal and catalog diagnostics. Device and store checks pending.
 
 ## GB-FINAL-05
 **a8bf279 • BLOCKED.** [Physical results](QA_STATUS.md). Verified Guest save, sample ad sequence and offline profile. Billing connected without prices. No live PGS or transactions. Video preview peaked at 746.44 MiB PSS. The longest new Rescue run lost foreground after 78 samples. USB subsequently disconnected. Investigate video graphics and native growth across restarts, then verify a single uninterrupted 20-minute session. No RC.

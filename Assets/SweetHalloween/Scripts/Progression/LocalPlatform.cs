@@ -69,8 +69,10 @@ namespace GhostBubble
         {
             Cancel();
             int request = generation;
+            if (local==null) return ServiceResult.Failed;
             string id = local.owner;
             if (id == "guest" || !local.Valid(id)) return ServiceResult.AccountChanged;
+            if (local.pendingRelief!=0 || local.reviewRefund) return ServiceResult.Conflict;
             try
             {
                 var login = await provider.SignIn();
@@ -112,6 +114,7 @@ namespace GhostBubble
 
         static bool SameWallet(Profile a, Profile b) =>
             // Different claimed first clears cannot safely be merged by wallet maxima.
+            !b.reviewRefund && b.pendingRelief==0 &&
             a.modeStars.Select(v=>v>0).SequenceEqual(b.modeStars.Select(v=>v>0)) &&
             (a.orders?.Length??0)==0 && (b.orders?.Length??0)==0 && a.tickets==b.tickets &&
             a.pressureSession==null && b.pressureSession==null && a.waveSession==null && b.waveSession==null &&
