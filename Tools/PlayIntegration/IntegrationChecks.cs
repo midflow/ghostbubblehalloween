@@ -15,6 +15,12 @@ public static class IntegrationChecks
 
     public static void Run()
     {
+        Check(PlayLogin.Result(null)==ServiceResult.TimedOut &&
+              PlayLogin.Result(GooglePlayGames.BasicApi.SignInStatus.Canceled)==ServiceResult.NotSignedIn &&
+              PlayLogin.Result(GooglePlayGames.BasicApi.SignInStatus.InternalError)==ServiceResult.Failed &&
+              PlayLogin.Result(GooglePlayGames.BasicApi.SignInStatus.Success)==ServiceResult.Success,
+              "Play Games callback failure must not imply offline");
+        Debug.Log("GB_LOGIN_CHECKS timeout, incomplete, error and success passed");
         UnityEditor.Purchasing.UnityPurchasingEditor.TargetAndroidStore(UnityEngine.Purchasing.AppStore.GooglePlay);
         Check(File.Exists("Assets/Resources/BillingMode.json"),"missing BillingMode");
         string play=UnityEngine.Purchasing.GooglePlay.Name;

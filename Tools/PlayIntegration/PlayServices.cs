@@ -8,6 +8,18 @@ using UnityEngine;
 
 namespace GhostBubble
 {
+    public static class PlayLogin
+    {
+        // No callback before the deadline is distinct from a negative SDK result.
+        public static ServiceResult Result(SignInStatus? status) => status switch
+        {
+            null => ServiceResult.TimedOut,
+            SignInStatus.Success => ServiceResult.Success,
+            SignInStatus.Canceled => ServiceResult.NotSignedIn,
+            _ => ServiceResult.Failed
+        };
+    }
+
     public sealed class PlayServices : IPlatformService
     {
         static readonly PlayGamesPlatform Games=PlayGamesPlatform.Instance;
@@ -29,8 +41,9 @@ namespace GhostBubble
                     else Games.Authenticate(status=>request.TrySetResult(status));
                 }
                 else request.TrySetResult(SignInStatus.Success);
-                if (await Task.WhenAny(request.Task,Task.Delay(12000))!=request.Task ||
-                    await request.Task!=SignInStatus.Success) return (ServiceResult.Offline,"");
+                var finished=await Task.WhenAny(request.Task,Task.Delay(12000));
+                var result=PlayLogin.Result(finished==request.Task ? await request.Task : (SignInStatus?)null);
+                if (result!=ServiceResult.Success) return (result,"");
                 var id=Games.GetUserId();
                 return Bound(id) ? (ServiceResult.Success,id) : (ServiceResult.AccountChanged,"");
             }

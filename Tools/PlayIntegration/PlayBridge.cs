@@ -351,7 +351,14 @@ public sealed partial class VillageScreen
             if (!label) return;
             if (user.result!=ServiceResult.Success)
             {
-                label.text=L("Offline • Try again later","Ngoại tuyến • Thử lại sau");
+                label.text=user.result switch
+                {
+                    ServiceResult.Offline => L("Offline • Try again later","Ngoại tuyến • Thử lại sau"),
+                    ServiceResult.TimedOut => L("Sign-in timed out • Retry","Hết thời gian đăng nhập • Thử lại"),
+                    ServiceResult.NotSignedIn => L("Not signed in • Check Play Games profile","Chưa đăng nhập • Kiểm tra hồ sơ Play Games"),
+                    ServiceResult.AccountChanged => L("Profile changed • Retry","Hồ sơ đã đổi • Thử lại"),
+                    _ => L("Play Games error • Retry","Lỗi Play Games • Thử lại")
+                };
                 return;
             }
 #if GB_INTERNAL_PLAY
