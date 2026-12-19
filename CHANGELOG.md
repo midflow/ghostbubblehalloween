@@ -1,6 +1,8 @@
 # Changelog
 
-## Internal 2.0.0 (3) • prepared locally
+## Internal 2.0.0 (3) • released to internal testers
+
+Signed through macOS Keychain. Verified the upload certificate and the new internal release in Play Console.
 
 Added optional macOS Keychain upload signing via a local Swift helper. Manual signing remains available.
 
