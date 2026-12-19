@@ -1,6 +1,9 @@
 # Changelog
 
 ## Internal 2.0.0 (2)
+
+Verified rendered VND prices for all four items and observed Play Games sign-in in a second Xiaomi session after a reported tester switch.
+
 Xiaomi retest confirmed Play Games sign-in and four priced products in one Play-installed session. No checkout or cross-account claims.
 
 Activated four existing Play purchase options without repricing and verified direct draft Play Games access list membership for the four shared testers. Checkout remains disabled.
