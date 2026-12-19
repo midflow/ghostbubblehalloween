@@ -1,10 +1,10 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
-**INTERNAL SIGNING PENDING** · Play distributes Guest 2.0.0 (1) on Internal Testing. The two six-person lists intentionally overlap by four. Keep them independent. Android OAuth and the internal games track are linked. Four Play products are drafts. No live purchase or sign-in result.
+**INTERNAL ACTIVE · DEVICE QA BLOCKED** · Play Console confirmed 2.0.0 (2) as latest active Internal Testing release. Signed AAB 47,139,867 bytes, SHA-256 `3ae6d7948ffe7307657e83060c67cbc6cc9457f4b65180b6cb710a0af2e018a1`. Upload certificate matched. Play warned about missing native debug symbols. The two six-person lists intentionally overlap by four. Keep them independent. Android OAuth and the internal games track are linked. Four Play products are drafts. No live purchase or sign-in result.
 
 Internal 2.0.0 (2) was exported in a fresh clone of the isolated relaunch SDK host. Use the updated PlayBridge.cs and Editor/{GuestBuild,ReleaseExport}.cs with GB_VARIANT=upload and GB_INTERNAL_PGS_ID set to the numeric Play Games project. Start from code 1 without PlayGamesSettings.asset. Run FinishRelease.py as for the Guest upload, then bash Tools/PlayIntegration/verify-internal.sh with bundle path and project number. Without the variable a fresh host still exports Guest.
 
-19 local tests passed. Unity 6000.3.28f1, offline Gradle, bundle validation, 16 KiB ELF alignment and compiled Android project string verified. Xiaomi had only the legacy package. Next sign locally and install code 2 from Play. Verify signer and use Collection → Profile → Google Play Games with each common tester. Check Shop → Play prices after catalog activation. No profile adoption, remote submissions, checkout or cloud writes in this build. See [earlier release](relaunch/REPORT.md) for historical evidence.
+19 local tests passed. Unity 6000.3.28f1, offline Gradle, bundle validation, 16 KiB ELF alignment and compiled Android project string verified. Xiaomi had only the legacy package. USB disconnected during upload. Four live account checks NOT_RUN. Next install code 2 from Play. Verify signer and use Collection → Profile → Google Play Games with each common tester. Check Shop → Play prices after catalog activation. No profile adoption, remote submissions, checkout or cloud writes in this build. See [earlier release](relaunch/REPORT.md) for historical evidence.
 
 ## Historical closure
 
