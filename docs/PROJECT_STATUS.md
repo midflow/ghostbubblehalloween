@@ -1,6 +1,6 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
-**WAITING_OWNER_CONFIGURATION** · [GB-RELAUNCH-01](relaunch/REPORT.md). Release QA APK verified on isolated Android including 16 KB. Upload AAB verified unsigned. Runtime bc1e5bb. No Play or Xiaomi acceptance yet.
+**WAITING_OWNER_CONFIGURATION** · [GB-RELAUNCH-01](relaunch/REPORT.md). Release QA APK verified on isolated Android including 16 KB. Owner created Ghost Bubble Adventure. Upload AAB signed and verified. Owner will upload to the Internal track. Installed name remains Ghost Bubble Halloween Shooter for this build. Runtime bc1e5bb. No Play or Xiaomi acceptance yet.
 
 ## Historical closure
 

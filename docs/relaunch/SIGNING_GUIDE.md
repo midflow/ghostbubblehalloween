@@ -1,5 +1,7 @@
 # Khóa tải lên · chỉ thực hiện tại Mac
 
+**Đã tạo ứng dụng, khóa tải lên và ký bản 2.0.0 (1).** Bỏ qua bước tạo và ký lại. Kiểm tra bản sao lưu riêng. Owner tải build/GhostBubble-Upload-Signed.aab lên Thử nghiệm nội bộ. Chỉ dùng chứng chỉ app signing của Play để thiết lập OAuth bản phân phối.
+
 Tại thư mục dự án, chạy trong Terminal. Không bật ghi phiên hoặc gửi mật khẩu, JKS, khóa riêng tư qua chat. Để Terminal tự hỏi mật khẩu. Nếu đã tạo khóa, bỏ qua bước tạo.
 
 ```bash

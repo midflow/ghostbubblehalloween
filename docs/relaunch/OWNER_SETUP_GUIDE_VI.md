@@ -1,4 +1,6 @@
-# Checklist duy nhất · Ghost Bubble Halloween Shooter
+# Checklist duy nhất · Ghost Bubble Adventure
+
+**Đã tạo ứng dụng, khóa tải lên và ký bản 2.0.0 (1).** Bỏ qua bước tạo và ký lại. Kiểm tra bản sao lưu riêng. Owner tải build/GhostBubble-Upload-Signed.aab lên Thử nghiệm nội bộ. Chỉ dùng chứng chỉ app signing của Play để thiết lập OAuth bản phân phối.
 
 Quyết định đã chốt cho ứng dụng mới **com.midflow.ghostbubble**. Tên hiển thị có thể đổi. Không sửa app cũ. Đã chấp nhận artwork AI. Dùng biểu mẫu OWNER_CONFIG_INPUT_TEMPLATE.json ngoài Git, giữ null ở phần chưa có. Đánh dấu true khi đã xác minh, false khi chưa bật. Dùng đường dẫn cục bộ cho bản xuất XML và sản phẩm. Chỉ điền ID cấu hình, URL, email hỗ trợ công khai và trạng thái. Không gửi JKS, mật khẩu, email tester, OAuth secret, token, thông tin mua hàng hoặc khóa dịch vụ. Mỗi phần bên dưới dẫn đến bảng nhập và cách xử lý lỗi trong cùng bộ tài liệu.
 

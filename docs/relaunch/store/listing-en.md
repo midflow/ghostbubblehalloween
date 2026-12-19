@@ -1,4 +1,4 @@
-# Ghost Bubble Halloween Shooter
+# Ghost Bubble Adventure
 
 ## Short description
 

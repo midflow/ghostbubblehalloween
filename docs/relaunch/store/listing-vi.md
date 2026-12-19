@@ -1,4 +1,4 @@
-# Ghost Bubble Bóng Ma Halloween
+# Ghost Bubble Adventure
 
 ## Short description
 

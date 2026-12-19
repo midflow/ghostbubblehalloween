@@ -1,5 +1,7 @@
 # Changelog
 
+Verified the signed 2.0.0 (1) internal bundle and preserved the installed label for the first Ghost Bubble Adventure test.
+
 ## GB-RELAUNCH-01
 Migrated Android identity, added Release QA instrumentation and isolated upload export, fixed stale and disputed PGS score handling, tightened offer checks and prepared the owner setup kit. Verified clean host, offline save continuity and Android 16 KB smoke.
 

@@ -5,7 +5,7 @@
 |Scope|Verdict|Evidence or remaining condition|
 |---|---|---|
 |A–B|PASS internal|New ID coexists with legacy app on GBQA. Private AI artwork approved and loaded. Third-party notices remain independent|
-|C–D|WAITING_OWNER_CONFIGURATION|APK QA signed. AAB validated unsigned. Upload certificate, Play App Signing and track installation pending|
+|C–D|WAITING_OWNER_CONFIGURATION|APK QA signed. Upload-signed AAB verified. Owner upload, Play App Signing and track installation pending|
 |E–G|MOCK_PASS only|36+6 and four SKUs prepared. Guest offline and unavailable-price behavior observed. Identity linking, cloud, billing verification, sample ads and sandbox not accepted|
 |H|NOT_RUN physical|Release telemetry present in QA and absent from AAB. No Xiaomi session granted. No memory exception|
 |I|PASS sampled|New package, all Unity route sets and EN/VI emulator interactions in [report](relaunch/REPORT.md). Full Android matrix open|

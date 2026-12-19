@@ -1,6 +1,6 @@
-# Privacy Policy · Ghost Bubble Halloween Shooter
+# Privacy Policy · Ghost Bubble Adventure
 
-Midflow provides Ghost Bubble Halloween Shooter for Android, package `com.midflow.ghostbubble`. This draft covers the guest test version 2.0.0. Use the developer contact email under **App support** on this game's Google Play listing to ask about privacy, access, correction or deletion. Please do not send your password, payment details or purchase tokens.
+Midflow provides Ghost Bubble Adventure for Android, package `com.midflow.ghostbubble`. This draft covers the guest test version 2.0.0. Use the developer contact email under **App support** on this game's Google Play listing to ask about privacy, access, correction or deletion. Please do not send your password, payment details or purchase tokens.
 
 ## Playing on your device
 
@@ -20,7 +20,7 @@ Local saves remain until replaced or removed. To erase the on-device copy, open 
 
 Contact Midflow if you believe a child has provided personal information through the game or support. We will review your request and act as appropriate. This notice will be updated if the features or data practices change.
 
-# Chính sách quyền riêng tư · Ghost Bubble Bóng Ma Halloween
+# Chính sách quyền riêng tư · Ghost Bubble Adventure
 
 Midflow cung cấp trò chơi Android có mã `com.midflow.ghostbubble`. Dự thảo này áp dụng cho bản thử nghiệm khách 2.0.0. Để hỏi về quyền riêng tư, yêu cầu truy cập, sửa hoặc xóa dữ liệu, hãy dùng email trong **Hỗ trợ ứng dụng** trên trang Google Play của trò chơi. Không gửi mật khẩu, thông tin thẻ hoặc mã xác thực giao dịch.
 
