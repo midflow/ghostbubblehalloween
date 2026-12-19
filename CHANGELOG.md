@@ -2,7 +2,7 @@
 
 ## Internal 2.0.0 (3) • released to internal testers
 
-Signed through macOS Keychain. Verified the upload certificate and the new internal release in Play Console. Confirmed the Play-installed code 3 on Xiaomi, matching signer and successful menu launch.
+Signed through macOS Keychain. Verified the upload certificate and the new internal release in Play Console. Confirmed the Play-installed code 3 on Xiaomi, matching signer and successful menu launch. Verified an empty test wallet and four localized prices on the device.
 
 Added optional macOS Keychain upload signing via a local Swift helper. Manual signing remains available.
 
