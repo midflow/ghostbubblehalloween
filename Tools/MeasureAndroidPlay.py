@@ -2,7 +2,7 @@
 import argparse,os,re,statistics,subprocess,time
 from pathlib import Path
 
-PKG='com.midflow.ghostbubblehalloween'
+PKG='com.midflow.ghostbubble'
 def shell(*args):
     return subprocess.check_output([os.environ['ANDROID_HOME']+'/platform-tools/adb','-d','shell',*args],
                                    timeout=12,text=True).strip()

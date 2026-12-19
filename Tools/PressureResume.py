@@ -6,7 +6,7 @@ from ModeWins import adb, shell, tap, require
 require(shell('getprop','ro.boot.qemu.avd_name')=='GBQA','isolated GBQA only')
 out=Path(sys.argv[1])/'pressure-device'
 rows=1 if '--odd' in sys.argv[2:] else 2
-pkg='com.midflow.ghostbubblehalloween'
+pkg='com.midflow.ghostbubble'
 def launch():
     shell('am','force-stop',pkg)
     shell('am','start','-W','-n',pkg+'/com.unity3d.player.UnityPlayerActivity')

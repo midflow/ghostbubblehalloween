@@ -81,6 +81,14 @@ public static class IntegrationChecks
         p.survivalScore=100;
         Check(sync.Flush(p,()=>true).Result==ServiceResult.Success && fake.Best("A",boards[4])==100,"higher score");
         Check(sync.Flush(new Profile(),()=>true).Result==ServiceResult.AccountChanged,"guest");
+        p.reviewRefund=true;
+        p.survivalScore=200;
+        Check(sync.Flush(p,()=>true).Result==ServiceResult.Conflict && fake.Best("A",boards[4])==100,"refund review");
+        p.reviewRefund=false;
+        int calls=0;
+        Check(sync.Flush(p,()=>{ if (++calls==2) p.revision++; return true; }).Result==ServiceResult.Conflict &&
+              fake.Best("A",boards[4])==100,"stale revision");
+        Check(sync.Flush(p,()=>true).Result==ServiceResult.Success && fake.Best("A",boards[4])==200,"fresh snapshot");
         Debug.Log("REPORT_CHECKS memory only 36 achievements 6 boards offline account switch retry score update");
     }
 

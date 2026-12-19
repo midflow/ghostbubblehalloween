@@ -28,7 +28,7 @@ def shoot(step,x,y,sx,sy):
 
 def run(root,mode,replay=False,vietnamese=False):
     require(shell('getprop','ro.boot.qemu.avd_name')=='GBQA','isolated emulator only')
-    pkg='com.midflow.ghostbubblehalloween'
+    pkg='com.midflow.ghostbubble'
     out=root/'mode-wins'
     out.mkdir(exist_ok=True)
     name=mode+('-repeat' if replay else '')

@@ -343,7 +343,7 @@ public class mainscript : MonoBehaviour {
             board.BossResponse(Session.Sequence);
         newBall = newBall2 = checkBall = null;
         GetColorsInGame();
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || (DEVELOPMENT_BUILD || GB_RELEASE_PROBE)
         Debug.Log(System.FormattableString.Invariant($"SHOT level={currentLevel} seed={LevelData.AttemptSeed} seq={Session.Sequence} color={shotColor} aim={shotAim.x:R},{shotAim.y:R} cell={attachment} before={before:X8} after={board.Model.Fingerprint():X8} left={LevelData.LimitAmount} result={Session.Phase} cast={Specials.LastFirst}+{Specials.LastSecond} earned={Specials.LastEarned}"));
 #endif
         if (ChallengeRun.Active && Session.Phase is ShotPhase.Win or ShotPhase.Lose)

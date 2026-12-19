@@ -18,7 +18,7 @@ data=json.loads(p.read_text())
 data['dependencies']['com.unity.modules.unitywebrequesttexture']='1.0.0'
 p.write_text(json.dumps(data,indent=2))
 PY
-editor=("$UNITY_EDITOR" -batchmode -nographics -projectPath "$host" -buildTarget Android)
+editor=("$UNITY_EDITOR" -batchmode -projectPath "$host" -buildTarget Android)
 "${editor[@]}" -executeMethod InstallPlay.Run -logFile "$host/install.log"
 grep -q '"com.unity.purchasing": "5.6.2"' "$host/Packages/manifest.json"
 "${editor[@]}" -quit -importPackage "$package" -logFile "$host/import.log"
@@ -29,7 +29,7 @@ grep '^PROGRAM_CHECKS passed' "$host/local.log"
 test -s "$host/Library/ScriptAssemblies/Google.Play.Games.dll"
 grep -E '^(REPORT_CHECKS|ORDER_CHECKS|PROFILE_IO)' "$host/local.log"
 grep '^PLAY_HOST_CHECKS passed' "$host/local.log"
-if [[ "${2:-}" == "--guest-apk" ]]; then
+if [[ "${2:-}" == "--guest-apk" || "${2:-}" == "--probe" || "${2:-}" == "--upload" ]]; then
     lib="$host/Assets/Plugins/Android/GooglePlayGamesManifest.androidlib"
     test ! -e "$lib/AndroidManifest.xml"
     cp Tools/PlayIntegration/GuestManifest.xml "$lib/AndroidManifest.xml"
@@ -37,6 +37,22 @@ if [[ "${2:-}" == "--guest-apk" ]]; then
     cp Tools/PlayIntegration/GuestAds.java "$lib/src/main/java/com/midflow/qa/"
     cp Tools/PlayIntegration/Guest.gradle "$lib/build.gradle"
     cp Tools/PlayIntegration/GuestBuild.cs "$host/Assets/Editor/"
+    if [[ "$2" != "--guest-apk" ]]; then
+        cp Tools/PlayIntegration/ReleaseExport.cs "$host/Assets/Editor/"
+        export GB_VARIANT="${2#--}" GB_EXPORT="$host/${2#--}"
+        "${editor[@]}" -quit -executeMethod ReleaseExport.Run -logFile "$host/export.log"
+        grep "^GB_RELEASE $GB_VARIANT " "$host/export.log"
+        if grep -q 'Script attached to.*is missing' "$host/export.log"; then exit 1; fi
+        python3 -B Tools/PlayIntegration/FinishRelease.py "$GB_EXPORT" "$GB_VARIANT"
+        if [[ "$GB_VARIANT" == upload ]]; then
+            bash Tools/Signing/verify-upload.sh "$GB_EXPORT/launcher/build/outputs/bundle/release/launcher-release.aab"
+        else
+            apk="$GB_EXPORT/launcher/build/outputs/apk/release/launcher-release.apk"
+            python3 -B Tools/AuditNative.py "$apk"
+            python3 -B Tools/PlayIntegration/AuditGuest.py "$apk" "$ANDROID_HOME/build-tools/36.0.0" "$GB_EXPORT"
+        fi
+        exit 0
+    fi
     "$UNITY_EDITOR" -batchmode -quit -projectPath "$host" -buildTarget Android \
         -executeMethod CampaignAndroidBuild.BuildQaApk -campaignApkOutput "$host/guest.apk" -logFile "$host/game.log"
     grep '^CAMPAIGN_APK succeeded' "$host/game.log"

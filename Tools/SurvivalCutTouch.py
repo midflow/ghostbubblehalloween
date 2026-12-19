@@ -23,7 +23,7 @@ def run(root):
     require(shell('getprop','ro.boot.qemu.avd_name')=='GBQA', 'GBQA only')
     out = root/'pressure-device'
     out.mkdir(exist_ok=True)
-    pkg = 'com.midflow.ghostbubblehalloween'
+    pkg = 'com.midflow.ghostbubble'
     shell('am','force-stop',pkg)
     shell('wm','size','720x1280')
     shell('am','start','-W','-n',pkg+'/com.unity3d.player.UnityPlayerActivity',

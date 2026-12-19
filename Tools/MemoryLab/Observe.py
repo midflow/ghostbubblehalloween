@@ -7,7 +7,7 @@ import subprocess
 import sys
 import time
 
-PKG='com.midflow.ghostbubblehalloween'
+PKG='com.midflow.ghostbubble'
 
 TARGET=['-d']
 

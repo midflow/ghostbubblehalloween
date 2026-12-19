@@ -6,7 +6,7 @@ from ModeWins import adb, shell, tap, require
 def run(root):
     require(shell('getprop','ro.boot.qemu.avd_name')=='GBQA','isolated GBQA only')
     out=root/'pressure-device'
-    pkg='com.midflow.ghostbubblehalloween'
+    pkg='com.midflow.ghostbubble'
     def capture(label):
         (out/f'Graphics-{label}.png').write_bytes(adb('exec-out','screencap','-p'))
     def read():

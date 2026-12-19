@@ -6,7 +6,7 @@ from pathlib import Path
 
 def test(root,case):
     require(shell('getprop','ro.boot.qemu.avd_name')=='GBQA','GBQA only')
-    pkg='com.midflow.ghostbubblehalloween'
+    pkg='com.midflow.ghostbubble'
     mode=case.split('-')[0]
     out=root/'pressure-device'
     out.mkdir(exist_ok=True)

@@ -11,7 +11,7 @@ class SandboxContract(unittest.TestCase):
         for sku in sorted(required_products()):
             config = dict(regionCode='VN', availability='AVAILABLE',
                           price=dict(currencyCode='VND', units='12000'))
-            option = dict(state='ACTIVE', buyOption={}, regionalPricingAndAvailabilityConfigs=[config])
+            option = dict(state='ACTIVE', buyOption=dict(legacyCompatible=True), regionalPricingAndAvailabilityConfigs=[config])
             self.products.append(dict(packageName=PACKAGE, productId=sku, purchaseOptions=[option]))
         self.option = option
         self.config = config
@@ -33,7 +33,7 @@ class SandboxContract(unittest.TestCase):
 
     def test_options(self):
         for obj, key, bad in [(self.option, 'state', 'INACTIVE'),
-                              (self.option, 'buyOption', dict(multiQuantityEnabled=True)),
+                              (self.option, 'buyOption', dict(legacyCompatible=True, multiQuantityEnabled=True)),
                               (self.config, 'availability', 'NO_LONGER_AVAILABLE'),
                               (self.config, 'price', dict(units='0', currencyCode='VND')),
                               (self.config, 'price', dict(nanos=-1, currencyCode='VND'))]:
@@ -43,6 +43,16 @@ class SandboxContract(unittest.TestCase):
             obj[key] = before
         del self.option['buyOption']
         self.option['rentOption'] = {}
+        self.assertEqual(len(catalog_errors(self.data, 'VN')), 1)
+
+    def test_unity_single_offer_lookup(self):
+        # Even if the region is priced, the single-offer Unity converter cannot
+        # return an option when Play has no backwards-compatible Buy.
+        for missing in ({}, dict(legacyCompatible=False), dict(legacyCompatible="true")):
+            self.option['buyOption'] = missing
+            self.assertEqual(len(catalog_errors(self.data, 'VN')), 1)
+        self.option['buyOption'] = dict(legacyCompatible=True)
+        self.products[-1]['purchaseOptions'].append(dict(self.option))
         self.assertEqual(len(catalog_errors(self.data, 'VN')), 1)
 
     def test_project(self):

@@ -9,7 +9,7 @@ from ModeWins import adb, shell, tap, require
 def test(root, guest):
     require(shell('getprop', 'ro.boot.qemu.avd_name') == 'GBQA', 'QA emulator only')
     require(shell('cmd', 'connectivity', 'airplane-mode') == 'enabled', 'offline only')
-    pkg = 'com.midflow.ghostbubblehalloween'
+    pkg = 'com.midflow.ghostbubble'
     out = root / 'navigation'
     out.mkdir(exist_ok=True)
     shell('am', 'force-stop', pkg)

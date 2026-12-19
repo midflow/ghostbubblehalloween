@@ -9,7 +9,7 @@ def run(root,start=1):
     require(shell('getprop','ro.boot.qemu.avd_name')=='GBQA','isolated emulator only')
     out=root/'flame'
     out.mkdir(exist_ok=True)
-    pkg='com.midflow.ghostbubblehalloween'
+    pkg='com.midflow.ghostbubble'
     shell('am','force-stop',pkg)
     shell('wm','size','720x1280')
     shell('am','start','-W','-n',pkg+'/com.unity3d.player.UnityPlayerActivity','--es','unity',"'-campaignSeed 1729'")

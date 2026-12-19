@@ -4,7 +4,7 @@ set -euo pipefail
 out=${1:?fresh output path}
 source "$(dirname "$0")/GBQADevice.sh"
 mkdir "$out"
-pkg=com.midflow.ghostbubblehalloween
+pkg=com.midflow.ghostbubble
 device shell wm size 720x1280
 trap 'device shell wm size reset' EXIT
 index=0

@@ -2,7 +2,7 @@
 from ModeWins import shell,require
 import re
 def capture(root,mode):
-    pkg='com.midflow.ghostbubblehalloween'
+    pkg='com.midflow.ghostbubble'
     require(shell('getprop','ro.boot.qemu.avd_name')=='GBQA','GBQA only')
     info=shell('dumpsys','meminfo',pkg)
     (root/(mode+'-pss.txt')).write_text(summary(info))

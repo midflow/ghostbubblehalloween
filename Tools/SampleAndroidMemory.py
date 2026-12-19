@@ -7,7 +7,7 @@ import statistics
 import subprocess
 import time
 
-PKG='com.midflow.ghostbubblehalloween'
+PKG='com.midflow.ghostbubble'
 
 def sample(count,delay):
     adb=Path(os.environ['ANDROID_HOME'])/'platform-tools/adb'

@@ -4,7 +4,7 @@ set -euo pipefail
 source "$(dirname "$0")/GBQADevice.sh"
 out=${1:?fresh folder}
 mkdir "$out"
-pkg=com.midflow.ghostbubblehalloween
+pkg=com.midflow.ghostbubble
 trap 'device shell wm size reset' EXIT
 tap() { device shell input tap "$1" "$2"; sleep "${3:-0.65}"; }
 shot() { device exec-out screencap -p > "$out/$caseName-$mode-$1.png"; }

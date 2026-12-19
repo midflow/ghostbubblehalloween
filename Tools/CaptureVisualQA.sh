@@ -7,7 +7,7 @@ height=${2:?Use 1280 or 1600}
 source "$(dirname "$0")/GBQADevice.sh"
 [[ "$height" == 1280 || "$height" == 1600 ]] || exit 2
 mkdir "$out"
-pkg=com.midflow.ghostbubblehalloween
+pkg=com.midflow.ghostbubble
 shot() {
     device exec-out screencap -p > "$out/$1.png"
     python3 - "$out/$1.png" "$height" <<'PY'

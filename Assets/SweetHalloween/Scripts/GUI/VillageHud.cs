@@ -523,7 +523,7 @@ public sealed partial class VillageScreen
             ActionButton(dialog,L("Continue","Tiếp tục"),221,-109,331,CloseMagic,true);
         }
         if (!opening) backAction=CloseMagic;
-#if DEVELOPMENT_BUILD
+#if (DEVELOPMENT_BUILD || GB_RELEASE_PROBE)
         if (ChallengeRun.Active && opening)
         {
             var origin=cam.WorldToScreenPoint(game.boxCatapult.transform.position);

@@ -8,7 +8,7 @@ import ModeWins
 import PressureTouch
 from ModeWins import adb, require, shell, tap
 
-PKG='com.midflow.ghostbubblehalloween'
+PKG='com.midflow.ghostbubble'
 PROFILE=r'GB_PROFILE action=(\w+) revision=(\d+) rescue=(\d+) stars=(\d+) coins=(\d+) tickets=(\d+) assisted=(\d+) pending=(-?\d+)'
 
 def wallet(body):

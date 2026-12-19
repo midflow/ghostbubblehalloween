@@ -70,6 +70,10 @@ public class LevelData
             TestSeed = seed;
         }
 #endif
+#if GB_RELEASE_PROBE
+        if (!checkpoint && Array.IndexOf(Environment.GetCommandLineArgs(), "-qaMemory") >= 0)
+            AttemptSeed = 1729;
+#endif
         boardRandom = new System.Random(AttemptSeed);
         shotRandom = new System.Random(AttemptSeed ^ 0x5EED);
         ShotDraws = 0;

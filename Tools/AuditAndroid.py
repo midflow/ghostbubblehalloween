@@ -14,7 +14,7 @@ badging = subprocess.check_output([args.build_tools / "aapt", "dump", "badging",
 for line in badging.splitlines():
     if line.startswith(("package:", "targetSdkVersion:", "sdkVersion:", "native-code:", "uses-permission")):
         print(line)
-if "package: name='com.midflow.ghostbubblehalloween'" not in badging:
+if "package: name='com.midflow.ghostbubble'" not in badging:
     raise ValueError("Unexpected package")
 permissions = set(re.findall(r"uses-permission[^:]*: name='([^']+)'", badging))
 unexpected = permissions - {"android.permission.INTERNET", "android.permission.VIBRATE"}

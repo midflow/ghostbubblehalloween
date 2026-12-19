@@ -79,7 +79,7 @@ if __name__=='__main__':
         parser.error('supply --xml and --mapping or use --template')
     else:
         ids=validate(args.xml.read_text(encoding='utf-8-sig'),json.loads(args.mapping.read_text(),object_pairs_hook=unique),
-                 'com.midflow.ghostbubblehalloween')
+                 'com.midflow.ghostbubble')
         if args.private_output:
             export_private(args.private_output,ids)
         print('Resource structure matches QA package, 36 achievement slots and 6 boards. Live Play untested.')

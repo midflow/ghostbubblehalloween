@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 import subprocess
 
-PACKAGE='com.midflow.ghostbubblehalloween'
+PACKAGE='com.midflow.ghostbubble'
 
 def identity(apk,tools):
     signature=subprocess.check_output([tools/'apksigner','verify','--print-certs',apk],text=True)

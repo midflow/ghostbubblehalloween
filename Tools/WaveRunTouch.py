@@ -10,7 +10,7 @@ from ModeWins import adb, shell, tap, shoot, require
 
 def run(root):
     require(shell('getprop','ro.boot.qemu.avd_name')=='GBQA','GBQA only')
-    pkg='com.midflow.ghostbubblehalloween'
+    pkg='com.midflow.ghostbubble'
     out=root/'pressure-device'
     out.mkdir(exist_ok=True)
     shell('am','force-stop',pkg)

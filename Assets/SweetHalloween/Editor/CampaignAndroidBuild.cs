@@ -17,7 +17,14 @@ internal static class CampaignAndroidBuild
         if (icon == null)
             throw new BuildFailedException("The Best Halloween Bubble Shooter launcher icon is missing.");
 
-        PlayerSettings.productName = "Best Halloween Bubble Shooter";
+        PlayerSettings.productName = "Ghost Bubble Halloween Shooter";
+        PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.midflow.ghostbubble");
+        PlayerSettings.bundleVersion = "2.0.0";
+        PlayerSettings.Android.bundleVersionCode = 1;
+        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel36;
+        PlayerSettings.Android.minifyRelease = true;
         var target = NamedBuildTarget.Android;
         foreach (var kind in new[] { AndroidPlatformIconKind.Legacy, AndroidPlatformIconKind.Round, AndroidPlatformIconKind.Adaptive })
         {
@@ -34,8 +41,8 @@ internal static class CampaignAndroidBuild
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
             throw new BuildFailedException("Start Unity with -buildTarget Android to build the campaign APK.");
 
-        if (PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android) != "com.midflow.ghostbubblehalloween")
-            throw new BuildFailedException("Unexpected Android identifier for S00–01.");
+        if (PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android) != "com.midflow.ghostbubble")
+            throw new BuildFailedException("Unexpected Android identifier for relaunch.");
         var arguments = Environment.GetCommandLineArgs();
         int outputOption = Array.IndexOf(arguments, "-campaignApkOutput");
         if (outputOption < 0 || outputOption + 1 >= arguments.Length)

@@ -39,32 +39,41 @@ namespace GhostBubble
         {
             if (sending) return ServiceResult.Conflict;
             if (profile==null || profile.owner!=owner || stillCurrent==null) return ServiceResult.AccountChanged;
-            if (!profile.Valid(owner) || profile.pendingRelief!=0) return ServiceResult.Conflict;
-            bool Bound() => profile.owner==owner && stillCurrent();
+            if (!profile.Valid(owner)) return ServiceResult.Conflict;
+            // Refuse to publish a stale snapshot across login, score or unlock callbacks.
+            long revision=profile.revision;
+            ServiceResult Guard()
+            {
+                if (!stillCurrent() || profile.owner!=owner) return ServiceResult.AccountChanged;
+                return profile.revision!=revision || profile.pendingRelief!=0 || profile.reviewRefund
+                    ? ServiceResult.Conflict : ServiceResult.Success;
+            }
             sending=true;
             try
             {
-                if (!Bound()) return ServiceResult.AccountChanged;
+                var guard=Guard();
+                if (guard!=ServiceResult.Success) return guard;
                 var login=await platform.SignIn();
                 if (login.result!=ServiceResult.Success) return login.result;
-                if (login.account!=owner || !Bound()) return ServiceResult.AccountChanged;
+                if (login.account!=owner) return ServiceResult.AccountChanged;
+                if ((guard=Guard())!=ServiceResult.Success) return guard;
                 long bits=profile.achievements;
                 var scores=profile.PersonalRecords();
                 for (int i=0;i<achievements.Length;i++)
                 {
                     if ((bits & (1L<<i))==0 || reported.Contains(i)) continue;
-                    if (!Bound()) return ServiceResult.AccountChanged;
+                    if ((guard=Guard())!=ServiceResult.Success) return guard;
                     var status=await platform.Unlock(owner,achievements[i]);
-                    if (!Bound()) return ServiceResult.AccountChanged;
+                    if ((guard=Guard())!=ServiceResult.Success) return guard;
                     if (status!=ServiceResult.Success) return status;
                     reported.Add(i);
                 }
                 for (int i=0;i<boards.Length;i++)
                 {
                     if (scores[i]<=best[i]) continue;
-                    if (!Bound()) return ServiceResult.AccountChanged;
+                    if ((guard=Guard())!=ServiceResult.Success) return guard;
                     var status=await platform.Submit(owner,boards[i],scores[i]);
-                    if (!Bound()) return ServiceResult.AccountChanged;
+                    if ((guard=Guard())!=ServiceResult.Success) return guard;
                     if (status!=ServiceResult.Success) return status;
                     best[i]=scores[i];
                 }

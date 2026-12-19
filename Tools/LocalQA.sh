@@ -6,7 +6,7 @@ base=${1:?QA run}
 apk="$base/local.apk"
 out="$base/local-check"
 mkdir "$out"
-pkg=com.midflow.ghostbubblehalloween
+pkg=com.midflow.ghostbubble
 test "$(cat "$base/offline-audit.exit")" = 0
 bash Tools/AuditLocal.sh "$apk"
 trap 'device shell wm size reset' EXIT

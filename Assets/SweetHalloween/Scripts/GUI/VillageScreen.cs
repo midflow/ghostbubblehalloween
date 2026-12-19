@@ -45,7 +45,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         Application.targetFrameRate = 60;
         // Device-local preference. Apply once before the camera and UI lay out.
         int cap = PlayerPrefs.GetInt("RenderWidth",0);
-#if DEVELOPMENT_BUILD
+#if (DEVELOPMENT_BUILD || GB_RELEASE_PROBE)
         // Explicit probes override the preference without persisting it.
         var args = Environment.GetCommandLineArgs();
         traceMemory = Array.IndexOf(args, "-qaMemory") >= 0;
@@ -223,7 +223,7 @@ public sealed partial class VillageScreen : MonoBehaviour
             if (loading) return;
             DrawLine.CancelAim();
             if (SoundBase.Instance) SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot(SoundBase.Instance.click,.5f);
-#if DEVELOPMENT_BUILD
+#if (DEVELOPMENT_BUILD || GB_RELEASE_PROBE)
             Debug.Log($"GB_TAP scene={scene} label={caption} paused={Time.timeScale==0}");
 #endif
             click();
@@ -928,7 +928,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         peakArmor=1;
         Build();
         loading=false;
-#if DEVELOPMENT_BUILD
+#if (DEVELOPMENT_BUILD || GB_RELEASE_PROBE)
         Debug.Log("GB_RESTART reused grid");
 #if UNITY_ANDROID && !UNITY_EDITOR
         memoryRestart++;
@@ -1018,7 +1018,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         return new Vector2Int(cap, Mathf.RoundToInt((float)height * cap / width));
     }
 
-#if UNITY_ANDROID && DEVELOPMENT_BUILD && !UNITY_EDITOR
+#if UNITY_ANDROID && (DEVELOPMENT_BUILD || GB_RELEASE_PROBE) && !UNITY_EDITOR
     static bool traceMemory;
     int memoryRestart, lastTrace=-1;
     float nextSample = 5f;
@@ -1069,7 +1069,7 @@ public sealed partial class VillageScreen : MonoBehaviour
     void LateUpdate()
     {
         if (loading) return;
-#if UNITY_ANDROID && DEVELOPMENT_BUILD && !UNITY_EDITOR
+#if UNITY_ANDROID && (DEVELOPMENT_BUILD || GB_RELEASE_PROBE) && !UNITY_EDITOR
         SampleMemory();
 #endif
         if (Input.GetKeyDown(KeyCode.Escape)) { HandleBack(); return; }

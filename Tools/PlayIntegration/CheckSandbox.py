@@ -45,7 +45,7 @@ def catalog_errors(data, region):
         if sku not in products:
             errors.append(sku + ' missing')
             continue
-        eligible = False
+        eligible = 0
         for option in products[sku].get('purchaseOptions', []):
             if option.get('state') != 'ACTIVE' or 'buyOption' not in option:
                 continue
@@ -56,10 +56,12 @@ def catalog_errors(data, region):
                 continue
             if buy.get('multiQuantityEnabled', False) is not False:
                 errors.append(sku + ' permits multiple units but fulfillment accepts one')
-            if priced(configs[0].get('price')):
-                eligible = True
-        if not eligible:
-            errors.append(sku + ' needs an active, available, priced buy option in tester region')
+            # Unity IAP 5.6.2 ProductDetailsConverter uses the singular
+            # getOneTimePurchaseOfferDetails, even with a recent Billing SDK.
+            if buy.get('legacyCompatible') is True and priced(configs[0].get('price')):
+                eligible += 1
+        if eligible != 1:
+            errors.append(sku + ' needs one active, available, priced legacyCompatible buy option in tester region')
     return errors
 
 

@@ -6,7 +6,7 @@ def dump(kind,*args):
     return subprocess.check_output([tools/'aapt','dump',kind,apk,*args],text=True)
 info=dump('badging')
 manifest=dump('xmltree','AndroidManifest.xml')
-package='com.midflow.ghostbubblehalloween'
+package='com.midflow.ghostbubble'
 def check(ok,desc):
     if not ok: raise ValueError(desc)
     print(desc)

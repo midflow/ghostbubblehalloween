@@ -11,7 +11,7 @@ import time
 from ReviewRescueSoak import check_census, unity_memory
 from MeasureAndroidPlay import require
 
-PACKAGE = 'com.midflow.ghostbubblehalloween'
+PACKAGE = 'com.midflow.ghostbubble'
 
 
 def shell(*args):

@@ -5,7 +5,7 @@ import sys
 import time
 from ModeWins import adb, shell, tap, shoot, require, run
 
-PKG='com.midflow.ghostbubblehalloween'
+PKG='com.midflow.ghostbubble'
 
 
 def check(root):

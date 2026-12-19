@@ -10,7 +10,7 @@ def exercise(root):
     require(shell('getprop','ro.boot.qemu.avd_name')=='GBQA','GBQA only')
     for mode in ('Precision','Boss'):
         run(root,mode)
-    pkg='com.midflow.ghostbubblehalloween'
+    pkg='com.midflow.ghostbubble'
     out=root/'pressure-device'
     out.mkdir(exist_ok=True)
     def launch():

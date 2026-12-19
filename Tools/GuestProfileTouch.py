@@ -5,7 +5,7 @@ from ModeWins import adb,shell,tap,require
 
 def run(root,guest,tall=False):
     require(shell('getprop','ro.boot.qemu.avd_name')=='GBQA','isolated GBQA only')
-    pkg='com.midflow.ghostbubblehalloween'
+    pkg='com.midflow.ghostbubble'
     out=root/('tall-vi' if tall else 'profile')
     out.mkdir(exist_ok=True)
     shell('am','force-stop',pkg)

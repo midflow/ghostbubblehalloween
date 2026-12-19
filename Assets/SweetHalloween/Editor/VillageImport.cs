@@ -12,17 +12,8 @@ public sealed class VillageImport : AssetPostprocessor, IPreprocessBuildWithRepo
     public int callbackOrder => 0;
     public void OnPreprocessBuild(BuildReport report)
     {
-        if ((report.summary.options & BuildOptions.Development) != 0)
-        {
-            Check();
-            return;
-        }
-        foreach (var pack in new[]{"GlossyV02","GlossyV03","GlossyV04"})
-        {
-            var path = "Assets/SweetHalloween/Resources/" + pack;
-            if (Directory.Exists(path) && Directory.GetFiles(path, "*.png").Length > 0)
-                throw new BuildFailedException(pack + " is restricted to internal development builds.");
-        }
+        // Owner-approved AI packs. Check provenance and import fidelity in both variants.
+        Check();
     }
 
     void OnPreprocessTexture()
