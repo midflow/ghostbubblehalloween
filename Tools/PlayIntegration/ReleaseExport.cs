@@ -1,0 +1,50 @@
+using System;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+// Only installed into a disposable SDK host. The upload export has no QA telemetry.
+internal static class ReleaseExport
+{
+    public static void Run()
+    {
+        var android = NamedBuildTarget.Android;
+        string path = Environment.GetEnvironmentVariable("GB_EXPORT");
+        string variant = Environment.GetEnvironmentVariable("GB_VARIANT");
+        bool probe = variant == "probe";
+        if ((!probe && variant != "upload") || string.IsNullOrEmpty(path) || Directory.Exists(path) ||
+            EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android ||
+            PlayerSettings.GetApplicationIdentifier(android) != "com.midflow.ghostbubble" ||
+            PlayerSettings.bundleVersion != "2.0.0" || PlayerSettings.Android.bundleVersionCode < 1 ||
+            PlayerSettings.GetScriptingBackend(android) != ScriptingImplementation.IL2CPP ||
+            PlayerSettings.Android.targetArchitectures != AndroidArchitecture.ARM64 ||
+            !File.Exists("Assets/Editor/GuestBuild.cs") || File.Exists("Assets/MemoryControl.cs"))
+            throw new BuildFailedException("Expected isolated relaunch host, explicit variant and fresh output");
+        var scenes = EditorBuildSettings.scenes.Where(s=>s.enabled).Select(s=>s.path).ToArray();
+        if (!scenes.Select(s=>Path.GetFileNameWithoutExtension(s)).SequenceEqual(new[]{"menu","map","game"}))
+            throw new BuildFailedException("Unexpected scenes");
+        EditorUserBuildSettings.development = false;
+        EditorUserBuildSettings.allowDebugging = false;
+        EditorUserBuildSettings.buildAppBundle = !probe;
+        EditorUserBuildSettings.exportAsGoogleAndroidProject = true;
+        PlayerSettings.Android.useCustomKeystore = false;
+        PlayerSettings.Android.minifyRelease = true;
+        PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android,false);
+        PlayerSettings.SetGraphicsAPIs(BuildTarget.Android,new[]{GraphicsDeviceType.OpenGLES3});
+        PlayerSettings.Android.blitType = AndroidBlitType.Never;
+        PlayerSettings.SetIl2CppCodeGeneration(android,Il2CppCodeGeneration.OptimizeSize);
+        var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
+            scenes=scenes, target=BuildTarget.Android, locationPathName=path,
+            options=BuildOptions.AcceptExternalModificationsToPlayer,
+            extraScriptingDefines=probe ? new[]{"GB_RELEASE_PROBE"} : Array.Empty<string>()
+        }).summary;
+        if (result.result!=BuildResult.Succeeded || result.totalErrors!=0 ||
+            (result.options & (BuildOptions.Development|BuildOptions.AllowDebugging))!=0)
+            throw new BuildFailedException("Release export failed");
+        Debug.Log($"GB_RELEASE {variant} GLES3 ARM64 IL2CPP {result.options}");
+    }
+}

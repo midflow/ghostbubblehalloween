@@ -1,0 +1,13 @@
+# AndroidJavaClass and native bridge entry points are invisible to the shrinker.
+-keep class com.midflow.qa.** { *; }
+-keep class com.unity3d.** { *; }
+-keep class com.unity.** { *; }
+-keep class com.android.billingclient.** { *; }
+-keep class com.google.games.** { *; }
+-keep class com.google.android.gms.games.** { *; }
+-keep class com.google.android.gms.common.api.** { *; }
+-keep class com.google.android.gms.tasks.** { *; }
+-keep class com.google.android.gms.nearby.** { *; }
+-keep class com.google.android.ump.** { *; }
+-keep class com.google.android.gms.ads.** { *; }
+-keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*

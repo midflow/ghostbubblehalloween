@@ -1,0 +1,5 @@
+product_id,name_en,name_vi,description_en,description_vi,type,consumable,quantity,effect,suggested_usd,economic_value,purchase_option_id,option_type,legacyCompatible,multiQuantityEnabled
+gb.coins.100,100 coins,100 xu,Adds 100 coins to exchange for tickets or eligible in-game help.,Thêm 100 xu để đổi vé hoặc dùng trợ giúp khi được phép.,INAPP,true,100,coins,1.99,3 vé và dư 10 xu,buy-coins-100,Buy,true,false
+gb.coins.500,500 coins,500 xu,Adds 500 coins to exchange for tickets or eligible in-game help.,Thêm 500 xu để đổi vé hoặc dùng trợ giúp khi được phép.,INAPP,true,500,coins,7.99,16 vé và dư 20 xu. Tiết kiệm khoảng 20% so với 5 gói nhỏ,buy-coins-500,Buy,true,false
+gb.continue.1,1 ticket,1 vé,One ticket for one eligible assist or Continue.,Một vé dùng cho một trợ giúp hoặc Tiếp tục khi được phép.,INAPP,true,1,tickets,0.49,Tương đương 30 xu cho một trợ giúp,buy-ticket-1,Buy,true,false
+gb.continue.5,5 tickets,5 vé,Five tickets for eligible assists or Continues.,Năm vé dùng cho trợ giúp hoặc Tiếp tục khi được phép.,INAPP,true,5,tickets,1.99,Tương đương 150 xu cho trợ giúp. Tiết kiệm khoảng 19% so với 5 vé đơn,buy-tickets-5,Buy,true,false

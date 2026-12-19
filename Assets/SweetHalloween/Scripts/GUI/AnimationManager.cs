@@ -11,8 +11,8 @@ using Assets.Plugins.SmartLevelsMap.Scripts;
 
 public class AnimationManager : MonoBehaviour
 {
-    private const int RescuePrice = 12;
-    private const int RescueShots = 12;
+    public const int RescuePrice = 12;
+    public const int RescueShots = 12;
     public bool PlayOnEnable = true;
     bool WaitForPickupFriends;
     private Text campaignSummary;
@@ -185,14 +185,14 @@ public class AnimationManager : MonoBehaviour
         }
         if( gameObject.name == "MenuComplete" )
         {
-             Application.LoadLevel( "map" );
+             SceneManager.LoadScene("map");
         }
         if( gameObject.name == "MenuGameOver" )
         {
-            Application.LoadLevel( "map" );
+            SceneManager.LoadScene("map");
         }
 
-        if( Application.loadedLevelName == "game" )
+        if( UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "game" )
         {
             if( GamePlay.Instance.GameStatus == GameState.Pause )
             {
@@ -241,7 +241,7 @@ public class AnimationManager : MonoBehaviour
         }
         else if( gameObject.name == "PlayMain" )
         {
-            Application.LoadLevel( "map" );
+            SceneManager.LoadScene("map");
         }
     }
 
@@ -359,6 +359,7 @@ public class AnimationManager : MonoBehaviour
             off.SetActive(!enabled);
         PlayerPrefs.SetInt(preference, enabled ? 1 : 0);
         PlayerPrefs.Save();
+        VillageScreen.ApplyAudio();
         return enabled;
     }
 
@@ -436,7 +437,7 @@ public class AnimationManager : MonoBehaviour
         }
 
         openingLevelList = true;
-        if (currentScene == "game" && InitScript.Instance != null
+        if (!ChallengeRun.Active && currentScene == "game" && InitScript.Instance != null
             && (GamePlay.Instance == null || GamePlay.Instance.GameStatus != GameState.Win))
             InitScript.Instance.AddLife(1);
         gameObject.SetActive(false);

@@ -6,7 +6,7 @@ public class Bug : MonoBehaviour {
     Transform spiders;
     public Sprite[] textures;
     public int color;
-    int score = 25;
+
 	// Use this for initialization
 	void Start () {
         spiders = GameObject.Find( "Spiders" ).transform;
@@ -77,10 +77,26 @@ public class Bug : MonoBehaviour {
         Destroy( gameObject );
     }
 
+    SpriteRenderer blueVisual;
     public void ChangeColor( int i )
     {
         color = i;
-        GetComponent<SpriteRenderer>().sprite = textures[i];
+        var original = GetComponent<SpriteRenderer>();
+        original.sprite = textures[i];
+        // The other colors carry distinct multipliers and retain their own art.
+        if (i == 0 && !blueVisual)
+        {
+            var sprite = VillageArt.Load("bonus_creature_blue");
+            if (!sprite) return;
+            blueVisual = new GameObject("Blue bonus").AddComponent<SpriteRenderer>();
+            blueVisual.transform.SetParent(transform,false);
+            blueVisual.sprite = sprite;
+            blueVisual.sortingLayerID = original.sortingLayerID;
+            blueVisual.sortingOrder = original.sortingOrder;
+            blueVisual.transform.localScale = Vector3.one * (textures[0].bounds.size.x / sprite.bounds.size.x);
+        }
+        original.forceRenderingOff = i == 0 && blueVisual;
+        if (blueVisual) blueVisual.enabled = i == 0;
     }
 
     void OnCollisionEnter2D( Collision2D col )
@@ -90,8 +106,7 @@ public class Bug : MonoBehaviour {
             StartCoroutine( SoundsCounter() );
             if( mainscript.Instance.bugSounds < 5)
                 SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot( SoundBase.Instance.bug );
-            col.collider.GetComponent<ball>().HitBug1++;
-            mainscript.Instance.PopupScore( col.collider.GetComponent<ball>().HitBug1 * score * (color +1), transform.position);
+            // Creature bonus depends on the resolved combo, never callback count.
             StartCoroutine( StartAnim( col.collider.transform.position ) );
             if( color == 2 )
             {SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot(SoundBase.Instance.combo[5]);

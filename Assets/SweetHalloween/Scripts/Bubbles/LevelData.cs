@@ -52,9 +52,13 @@ public class LevelData
 
     public static int AttemptSeed { get; private set; }
 
-    public static void BeginAttempt()
+    public static int ShotDraws { get; private set; }
+
+    public static void BeginAttempt() => BeginAttempt(null, 0);
+
+    public static void BeginAttempt(int? restoredSeed, int cursor, bool checkpoint=false)
     {
-        AttemptSeed = Environment.TickCount;
+        AttemptSeed = restoredSeed ?? Environment.TickCount;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         var arguments = Environment.GetCommandLineArgs();
         TestSeed = null;
@@ -62,17 +66,28 @@ public class LevelData
         int option = Array.IndexOf(arguments, "-campaignSeed");
         if (option >= 0 && option + 1 < arguments.Length && int.TryParse(arguments[option + 1], out int seed))
         {
-            AttemptSeed = seed;
+            if (!checkpoint) AttemptSeed = seed;
             TestSeed = seed;
         }
 #endif
+#if GB_RELEASE_PROBE
+        if (!checkpoint && Array.IndexOf(Environment.GetCommandLineArgs(), "-qaMemory") >= 0)
+            AttemptSeed = 1729;
+#endif
         boardRandom = new System.Random(AttemptSeed);
         shotRandom = new System.Random(AttemptSeed ^ 0x5EED);
+        ShotDraws = 0;
+        // Each bounded Next(count) consumes one sample, regardless of palette size.
+        while (ShotDraws < cursor) ShotColorIndex(1);
     }
 
     public static int BoardColorIndex(int count) => boardRandom?.Next(count) ?? UnityEngine.Random.Range(0, count);
 
-    public static int ShotColorIndex(int count) => shotRandom?.Next(count) ?? UnityEngine.Random.Range(0, count);
+    public static int ShotColorIndex(int count)
+    {
+        ShotDraws++;
+        return shotRandom?.Next(count) ?? UnityEngine.Random.Range(0, count);
+    }
 
     public static bool IsWaxTile(int tile) => tile >= 11 && tile <= 15;
 
@@ -88,15 +103,86 @@ public class LevelData
         return (ModeGame)int.Parse(property.Value, System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    public static void LoadDataFromXML(int currentLevel)
+    private static void LoadChallenge(string cells)
+    {
+        mode = ModeGame.Vertical;
+        // Legacy score bar requires positive thresholds. Mode medals use ChallengeRun.Resolve.
+        star1 = 500;
+        star2 = 7000;
+        star3 = 15000;
+        OpeningShots = ChallengeRun.Mode==ChallengeMode.Endless && ChallengeRun.Wave==1
+            ? new BallColor[] { BallColor.blue, BallColor.red } : Array.Empty<BallColor>();
+        colorsDict.Clear();
+        Array.Clear(map,0,map.Length);
+        if (cells.Length>map.Length || cells.Length%11!=0) throw new FormatException("Invalid board height");
+        for (int i=0;i<cells.Length;i++)
+        {
+            if (cells[i]=='.') continue;
+            int color = cells[i]-'0';
+            if (color<1 || color>5) throw new FormatException("Invalid challenge tile");
+            map[i]=color;
+            if (!colorsDict.ContainsValue((BallColor)color)) colorsDict.Add(colorsDict.Count,(BallColor)color);
+        }
+        colors = colorsDict.Count;
+    }
+
+    public static int Rating(int score) =>
+        score >= star3 ? 3 : score >= star2 ? 2 : score >= star1 ? 1 : 0;
+
+    // Version zero belongs to attempts saved before calibration.
+    public const int CurrentStarVersion = 1;
+    public static int StarVersion { get; private set; }
+    static int[,] campaignStars;
+    static int[,] ReadStars()
+    {
+        var rows = Resources.Load<TextAsset>("CampaignStars").text.Split(
+            new[] { '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries);
+        if (rows.Length != 99) throw new FormatException("Expected 99 campaign ratings");
+        var values = new int[100,3];
+        for (int id = 1; id <= 99; id++)
+        {
+            var fields = rows[id-1].Split(' ');
+            if (fields.Length != 4 || int.Parse(fields[0]) != id)
+                throw new FormatException($"Campaign rating id {id}");
+            int previous = 0;
+            for (int n = 0; n < 3; n++)
+            {
+                int value = int.Parse(fields[n+1]);
+                if (value <= previous || value > int.MaxValue / 100)
+                    throw new FormatException($"Invalid campaign rating {id}");
+                values[id,n] = previous = value;
+            }
+        }
+        return values;
+    }
+
+    public const int CurrentLayoutVersion = 1;
+    public static int LayoutVersion { get; private set; }
+
+    public static void LoadDataFromXML(int currentLevel, int starVersion = CurrentStarVersion, int layoutVersion = 0)
     {
         requestMissions.Clear();
+        LayoutVersion = ChallengeRun.Active ? 0 : layoutVersion;
+        if (ChallengeRun.Active)
+        {
+            LoadChallenge(ChallengeRun.Cells);
+            return;
+        }
        // TextAsset textAsset = (TextAsset)Resources.Load(  "4.txt", typeof( TextAsset ) ) ;
         TextAsset textReader = Resources.Load( "Levels/" + currentLevel ) as TextAsset;
       //  TextReader textReader = new StreamReader(Application.dataPath + "/Resources/Levels/" + currentLevel + ".tmx");
         //TextReader textReader = new StreamReader( textAsset );
         //TextReader textReader = new TextReader( textAsset );
         ProcessGameDataFromXML( textReader );
+        StarVersion = starVersion;
+        if (currentLevel >= 1 && currentLevel <= 99 && starVersion == CurrentStarVersion)
+        {
+            campaignStars ??= ReadStars();
+            if (campaignStars[currentLevel,0] != star1)
+                throw new FormatException($"Changed first star {currentLevel}");
+            star2 = campaignStars[currentLevel,1];
+            star3 = campaignStars[currentLevel,2];
+        }
         // Preserve the original XML and its palette. Only empty cells may be bridged.
         foreach (string line in Resources.Load<TextAsset>("LegacyLinks").text.Split('\n'))
         {
@@ -111,7 +197,16 @@ public class LevelData
                 map[cell] = (int)BallColor.random;
             }
         }
-       // textReader.Close();
+        if (layoutVersion == CurrentLayoutVersion && VillagePuzzles.Includes(currentLevel))
+        {
+            if (mode != ModeGame.Vertical) throw new FormatException("Village puzzles require a ceiling");
+            colors = VillagePuzzles.Apply(Resources.Load<TextAsset>("VillagePuzzles").text, currentLevel,
+                map, out star2, out star3);
+            colorsDict.Clear();
+            foreach (int value in map)
+                if (value != 0 && !colorsDict.ContainsValue((BallColor)value))
+                    colorsDict.Add(colorsDict.Count, (BallColor)value);
+        }
 
     }
 
@@ -217,7 +312,6 @@ public class LevelData
         elemList = doc.GetElementsByTagName("tile");
         colorsDict.Clear();
         key = 0;
-        BallColor exceptedColor = BallColor.violet;
 
         for (int i = 0; i < creatorBall.rows; i++)
         {

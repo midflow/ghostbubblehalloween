@@ -100,7 +100,7 @@ public class Grid : MonoBehaviour
             }
             else if( name == "boxSecond" )
             {
-                if( Vector3.Distance( transform.position, busy.transform.position ) > 0.9f )
+                if( !ChallengeRun.Survival && Vector3.Distance( transform.position, busy.transform.position ) > 0.9f )
                 {
                     busy = null;
                 }
@@ -153,6 +153,8 @@ public class Grid : MonoBehaviour
 
     void OnCollisionStay2D( Collision2D other )
     {
+        // Physics contacts never own ammunition. Only promotion, launch and swap move it.
+        if (name == "boxCatapult" || name == "boxSecond") return;
         if( other.gameObject.name.IndexOf( "ball" ) > -1 && busy == null )
         {
 

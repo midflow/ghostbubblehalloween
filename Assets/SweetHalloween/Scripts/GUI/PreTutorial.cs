@@ -7,7 +7,7 @@ public class PreTutorial : MonoBehaviour {
     Image image;
     private Text tip;
 
-    private static string TipFor(int level)
+    public static string TipFor(int level)
     {
         switch (level)
         {

@@ -1,0 +1,266 @@
+package com.midflow.qa;
+
+import android.app.Activity;
+import android.app.Application;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.view.Gravity;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import java.lang.ref.WeakReference;
+import com.google.android.gms.ads.*;
+import com.google.android.gms.ads.interstitial.*;
+import com.google.android.gms.ads.rewarded.*;
+import com.google.android.ump.*;
+
+// One UI-thread owner. Only Google's sample inventory, no production unit input.
+public final class GuestAds {
+    private static final String TEST="ca-app-pub-3940256099942544/";
+    private static final Handler main=new Handler(Looper.getMainLooper());
+    private static WeakReference<Activity> owner=new WeakReference<>(null);
+    private static ConsentInformation consent;
+    private static boolean updated, initializing, initialized, loading, showing;
+    private static volatile boolean privacyRequired;
+    private static AdView banner;
+    private static InterstitialAd interstitial;
+    private static long loadedAt;
+    private static int generation;
+    private static volatile String pending="", result="", bannerState="off", fullscreen="idle", sdk="idle";
+    private static void event(String name) { android.util.Log.i("GB_SAMPLE",name); }
+    private static boolean usable(Activity a) { return a!=null && !a.isFinishing() && !a.isDestroyed(); }
+    public static String privacyState() { return privacyRequired ? "required" : "hidden"; }
+    public static String sdkState() { return sdk; }
+    public static String bannerState() { return bannerState; }
+    public static String breakState() { return fullscreen; }
+    public static String outcome() { return result; }
+
+    private static void remove() {
+        AdView view=banner;
+        banner=null;
+        if (view==null) return;
+        view.setAdListener(null);
+        if (view.getParent() instanceof ViewGroup) ((ViewGroup)view.getParent()).removeView(view);
+        view.destroy();
+        event("banner released");
+    }
+    private static void discard() {
+        generation++;
+        interstitial=null;
+        fullscreen="idle";
+        remove();
+        bannerState="off";
+    }
+    private static void finish(String id,String state) {
+        if (id.isEmpty() || !pending.equals(id)) return;
+        event("video "+state);
+        result=id+":"+state;
+        pending="";
+    }
+    private static void bind(Activity a) {
+        if (consent==null) {
+            consent=UserMessagingPlatform.getConsentInformation(a.getApplicationContext());
+            a.getApplication().registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks(){
+                public void onActivityDestroyed(Activity activity) {
+                    if (owner.get()!=activity) return;
+                    discard();
+                    finish(pending,"cancelled");
+                    owner.clear();
+                    event("owner destroyed");
+                }
+                public void onActivityPaused(Activity activity) {
+                    if (owner.get()!=activity) return;
+                    if (banner!=null) banner.pause();
+                    event("owner paused");
+                }
+                public void onActivityResumed(Activity activity) {
+                    if (owner.get()!=activity) return;
+                    if (banner!=null) banner.resume();
+                    event("owner resumed");
+                }
+                public void onActivityCreated(Activity a,Bundle b) {}
+                public void onActivityStarted(Activity a) {}
+                public void onActivityStopped(Activity a) {}
+                public void onActivitySaveInstanceState(Activity a,Bundle b) {}
+            });
+        }
+        if (owner.get()!=a) {
+            discard();
+            owner=new WeakReference<>(a);
+        }
+    }
+    private static boolean permitted() { return updated && consent!=null && consent.canRequestAds(); }
+    private static void options() {
+        privacyRequired=consent.getPrivacyOptionsRequirementStatus()==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
+    }
+    public static void privacy(Activity a) {
+        a.runOnUiThread(()->{
+            if (!privacyRequired || !usable(a) || loading || showing || initializing) return;
+            discard();
+            updated=false;
+            sdk="privacy";
+            UserMessagingPlatform.showPrivacyOptionsForm(a,error->{
+                options();
+                updated=error==null;
+                sdk=permitted() && initialized ? "ready" : "blocked";
+                event("privacy "+sdk);
+            });
+        });
+    }
+    private static void blocked() {
+        initializing=false;
+        sdk="blocked";
+        event("consent blocked");
+    }
+    private static void initialize() {
+        Activity a=owner.get();
+        options();
+        if (!usable(a) || !permitted()) { blocked(); return; }
+        if (initialized) { initializing=false; sdk="ready"; return; }
+        try {
+            MobileAds.initialize(a.getApplicationContext(),status->main.post(()->{
+                initializing=false;
+                initialized=true;
+                sdk=permitted() ? "ready" : "blocked";
+                event("sdk "+sdk);
+            }));
+        } catch (RuntimeException e) { blocked(); }
+    }
+    public static void start(Activity a) {
+        a.runOnUiThread(()->{
+            if (!usable(a) || initializing || showing || "privacy".equals(sdk)) return;
+            try {
+                bind(a);
+                if (initialized && permitted()) { sdk="ready"; return; }
+                initializing=true;
+                sdk="checking";
+                event("consent update");
+                consent.requestConsentInfoUpdate(a,new ConsentRequestParameters.Builder().build(),()->{
+                    Activity current=owner.get();
+                    if (!usable(current)) { blocked(); return; }
+                    options();
+                    UserMessagingPlatform.loadAndShowConsentFormIfRequired(current,error->{
+                        updated=error==null;
+                        initialize();
+                    });
+                },error->{ options(); blocked(); });
+            } catch (RuntimeException e) { blocked(); }
+        });
+    }
+    private static boolean available(Activity a) {
+        return usable(a) && owner.get()==a && a.hasWindowFocus() && initialized && permitted()
+            && !loading && !showing && pending.isEmpty();
+    }
+    public static void shop(Activity a,boolean show) {
+        a.runOnUiThread(()->{
+            if (owner.get()!=a) return;
+            discard();
+            if (!show || !available(a)) return;
+            try {
+                bannerState="loading";
+                final AdView view=new AdView(a);
+                banner=view;
+                view.setAdSize(AdSize.BANNER);
+                view.setAdUnitId(TEST+"6300978111");
+                view.setAdListener(new AdListener() {
+                    @Override public void onAdLoaded() {
+                        if (view==banner) { bannerState="ready"; event("banner loaded"); }
+                    }
+                    @Override public void onAdFailedToLoad(LoadAdError error) {
+                        if (view==banner) { bannerState="failed"; remove(); }
+                    }
+                });
+                a.addContentView(view,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL));
+                view.loadAd(new AdRequest.Builder().build());
+                event("banner requested");
+            } catch (RuntimeException e) { bannerState="failed"; remove(); }
+        });
+    }
+    public static void prepare(Activity a) {
+        a.runOnUiThread(()->{
+            if (!available(a) || !"idle".equals(fullscreen)) return;
+            discard();
+            fullscreen="loading";
+            loading=true;
+            preload(a.getApplicationContext(),generation);
+        });
+    }
+    private static void preload(android.content.Context context,final int ticket) {
+        event("interstitial requested");
+        try {
+            InterstitialAd.load(context,TEST+"1033173712",new AdRequest.Builder().build(),new InterstitialAdLoadCallback(){
+                @Override public void onAdLoaded(InterstitialAd ad) {
+                    loading=false;
+                    if (ticket!=generation) return;
+                    if (!usable(owner.get()) || !permitted()) { discard(); return; }
+                    interstitial=ad;
+                    fullscreen="ready";
+                    loadedAt=SystemClock.elapsedRealtime();
+                    event("interstitial loaded");
+                }
+                @Override public void onAdFailedToLoad(LoadAdError error) {
+                    loading=false;
+                    if (ticket==generation) discard();
+                    event("interstitial load failed");
+                }
+            });
+        } catch (RuntimeException e) { loading=false; discard(); }
+    }
+    public static void atBreak(Activity a) {
+        a.runOnUiThread(()->{
+            if (owner.get()!=a) return;
+            InterstitialAd ad=interstitial;
+            discard();
+            if (ad==null || !available(a) || SystemClock.elapsedRealtime()-loadedAt>3300000) return;
+            showing=true;
+            ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+                @Override public void onAdShowedFullScreenContent() { event("interstitial shown"); }
+                @Override public void onAdDismissedFullScreenContent() { showing=false; event("interstitial closed"); }
+                @Override public void onAdFailedToShowFullScreenContent(AdError e) { showing=false; event("interstitial failed"); }
+            });
+            try { ad.show(a); } catch (RuntimeException e) { showing=false; event("interstitial failed"); }
+        });
+    }
+    public static void cancel(Activity a,String id) { a.runOnUiThread(()->finish(id,"cancelled")); }
+    public static void video(Activity a,String id) {
+        a.runOnUiThread(()->{
+            if (!available(a)) { result=id+":failed"; return; }
+            discard();
+            pending=id;
+            result="";
+            loading=true;
+            loadVideo(a.getApplicationContext(),id);
+        });
+    }
+    private static void loadVideo(android.content.Context context,String id) {
+        event("video requested");
+        try {
+            RewardedAd.load(context,TEST+"5224354917",new AdRequest.Builder().build(),new RewardedAdLoadCallback(){
+                @Override public void onAdFailedToLoad(LoadAdError error) { loading=false; finish(id,"failed"); }
+                @Override public void onAdLoaded(RewardedAd ad) {
+                    loading=false;
+                    if (!pending.equals(id)) return;
+                    Activity current=owner.get();
+                    if (!usable(current) || !current.hasWindowFocus() || !permitted()) { finish(id,"cancelled"); return; }
+                    event("video loaded");
+                    showing=true;
+                    ad.setFullScreenContentCallback(new FullScreenContentCallback(){
+                        @Override public void onAdShowedFullScreenContent() { event("video shown"); }
+                        @Override public void onAdDismissedFullScreenContent() {
+                            showing=false;
+                            event("video dismissed");
+                            finish(id,"closed");
+                        }
+                        @Override public void onAdFailedToShowFullScreenContent(AdError error) {
+                            showing=false;
+                            finish(id,"failed");
+                        }
+                    });
+                    try { ad.show(current,item->{ if (item.getAmount()>0) finish(id,"earned"); }); }
+                    catch (RuntimeException e) { showing=false; finish(id,"failed"); }
+                }
+            });
+        } catch (RuntimeException e) { loading=false; finish(id,"failed"); }
+    }
+}

@@ -1,6 +1,5 @@
-# Release choices
-A is the owner default. A new listing may use com.midflow.ghostbubble, pending approval. Plan Google-managed App Signing plus a separate project upload key, restricted storage and recovery-tested backups. Installs, reviews, ratings and private Android storage will not automatically transfer.
+# GB-RELAUNCH-01 · new Android app
 
-B requires recovery and verification of the old private key and an explicit owner switch. Keep com.midflow.ghostbubblehalloween and test in-place migration. Evaluate signing enrollment and a dedicated upload key then. Missing legacy key blocks this release path only.
+Owner chose com.midflow.ghostbubble. Version 2.0.0 code 1 is the first internal candidate pending Console availability. Legacy signing search is closed. Never touch the old app, key or data. Google-managed Play signing and a unique local upload key are separate from the debug certificate used to sign QA APKs. No dual release. Keep the draft PR, no publication, live ads, purchases or paid infrastructure.
 
-Current builds use the original identity, development APK, debug signing and offline providers. Keep environment, identifiers, platform client configuration and signing inputs in build infrastructure outside gameplay. No production listing, keys, OAuth, unpublishing or uploads in S00–01.
+[Operator instructions](relaunch/OWNER_SETUP_GUIDE_VI.md) · [Technical checks](RELEASE_CHECKLIST.md) · [Migration](RELAUNCH_MIGRATION_PLAN.md)

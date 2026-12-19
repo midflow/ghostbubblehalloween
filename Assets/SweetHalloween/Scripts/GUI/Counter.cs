@@ -78,7 +78,7 @@ public class Counter : MonoBehaviour {
 
     string GetTarget()
     {
-        if( Application.loadedLevelName == "map" )
+        if( UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "map" )
         {
             if( InitScript.Instance.currentTarget == Target.Top ) return "Clear the top";
             else if( InitScript.Instance.currentTarget == Target.Cherry ) return "Rescue the Big Cherry Monster";

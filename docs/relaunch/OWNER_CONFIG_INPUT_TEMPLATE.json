@@ -1,0 +1,48 @@
+{
+  "package": "com.midflow.ghostbubble",
+  "versionName": "2.0.0",
+  "versionCode": 1,
+  "console": {
+    "appCreated": null,
+    "highestUploadedCode": null,
+    "uploadCertificateReady": null,
+    "internalTrackState": null,
+    "optInUrl": null,
+    "playSigningSha1": null,
+    "playSigningSha256": null,
+    "productionAccessMessage": null
+  },
+  "games": {
+    "projectNumber": null,
+    "androidResourcesXmlLocalPath": null,
+    "playAndroidClientLinked": null,
+    "twoTestersEnabled": null,
+    "savedGamesEnabled": null
+  },
+  "billing": {
+    "region": null,
+    "licenseTesterEnabled": null,
+    "oneTimeProductsExportLocalPath": null,
+    "activeLocalizedPrices": {
+      "gb.coins.100": null,
+      "gb.coins.500": null,
+      "gb.continue.1": null,
+      "gb.continue.5": null
+    }
+  },
+  "admob": {
+    "newAndroidAppId": null,
+    "interstitialUnitId": null,
+    "rewardedUnitId": null,
+    "umpMessageState": null,
+    "testDeviceConfigured": null
+  },
+  "store": {
+    "developerDisplayName": null,
+    "supportEmail": null,
+    "developerWebsite": null,
+    "privacyPolicyUrl": null,
+    "intendedAgeGroups": null
+  },
+  "xiaomiSessionAuthorized": false
+}

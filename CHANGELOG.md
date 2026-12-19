@@ -1,6 +1,175 @@
 # Changelog
+
+Verified the signed 2.0.0 (1) internal bundle and preserved the installed label for the first Ghost Bubble Adventure test.
+
+## GB-RELAUNCH-01
+Migrated Android identity, added Release QA instrumentation and isolated upload export, fixed stale and disputed PGS score handling, tightened offer checks and prepared the owner setup kit. Verified clean host, offline save continuity and Android 16 KB smoke.
+
+## GB-FINAL-CLOSURE
+Unified Android endurance sampling and input, enforced physical thresholds, improved crash and divergence diagnostics, bounded Play Money values and protected ten-cycle ad evidence. Recorded rights, signing and release gates. Runtime unchanged.
+
+Recorded final Xiaomi Guest measurements, same-APK variance and incomplete endurance capture.
+Recorded partial full-art endurance evidence and retained the unexpected input at Restart 28.
+Verified smaller native allocation blocks and R8 on Xiaomi. Check foreground and PID after the last automated shot before evaluating replay state.
+Added isolated Android allocator, WorkManager and R8 comparisons with replay and Unity payload validation. Production and default build settings unchanged.
+Verified compact Guest at native resolution for 20 active minutes. Validate the optional initial board sample separately from 50 required ordered restarts.
+Added an opt-in native GLES3 QA profile and released runtime panel sprites on scene teardown. Unified ad cleanup and UI cleanup. Added direct-load regression coverage.
+Verified physical Xiaomi memory by build type, presentation and graphics backend. Guest restored and three save files unchanged.
+Added full-resolution and current-presentation memory controls and API mismatch checks. No game asset, rendering preset, campaign or shipping build change.
+Published four matched control traces in summary form and documented the GBQA Vulkan startup failure.
+Added isolated Development and non-development Android controls, renderer experiment, mapping analysis and callback-relative memory comparison.
+Added offline Rescue memory budget analysis over verified frame and shot windows. No Android runtime change.
+GB-FINAL-06 verified 51 emulator restarts, ten sequential test video recoveries and daily credit persistence. Distinguish Android absolute swap from SwapPss. Xiaomi 20-minute gate remains blocked.
+
+## GB-FINAL-06
+Opt-in Android development census with -qaMemory. Verify fifty consecutive restarts separately from the continuous frame trace. Device acceptance pending.
+Retire unpooled explosions after three seconds. Separate consent, ad initialization and display, add reward journal and catalog diagnostics. Device and store checks pending.
+
+## GB-FINAL-05
+Measure ad preview peaks and simultaneous graphics deltas against the pre-tap baseline. Record Xiaomi physical evidence and incomplete runs.
+Reuse the two wall guides across vertical restarts. Separate Unity allocation trends from Android PSS in the endurance review.
+
+## GB-FINAL-04
+Diagnose foreground loss on interrupted frame captures. Support isolated GBQA memory sampling and retain separate physical and emulator results.
+Check tester-region catalog exports against ledger and Unity IAP definitions. Sample foreground Guest memory and verify the ad release order.
+Release the demo banner before a full-screen request. Load interstitials only on demand or at the eligible result. Ignore stale callbacks when leaving.
+## GB-FINAL-03
+Require a Google Play catalog origin for prices. Add opt-in interstitial and isolated rewarded previews in Test ads. No purchase entry point.
+## GB-FINAL-02
+Verified paired three-shot detachment and overflow in Android emulators. Six malformed event traces rejected. Live services remain untested.
+Preserve two seconds of aiming after insertion, fade entering rows under the anchor and keep bonus labels below Swap. Wait for the final Survival slide before showing defeat. Show the Wave result before loading, delay Survival feeds through impact and slide the roof, route scored drops to cups, distinguish locked stages and expand the ticket shop. Guest QA adds opt-in Google sample placements and read-only Play price queries.
+
+## GB-FINAL-01
+Add paired Android measurements, multilingual profile and shop checks, constrained Wave trials and artifact audits. Correct the Album Back touch coordinate. Physical memory and live services remain open.
+
+Add Wave pressure peaks, recovery waves, checkpoint checks, shared read-only game adjacency, local records and milestone pages, four consumable definitions and a separate Play Guest build path.
+
+## Android graphics and run recovery
+Add optional 720 and 900 render widths on restart. Store Wave Run separately, accept earned final shots and protect clean Survival refills. Replace per-cell neighbor arrays with packed ranges. Verified 39 restarts, Wave Continue through cold resume and Survival parity. PSS gate still fails at 720.
+
+## Roof continuity and Wave Run
+Feed Survival from the roof one row at a time and keep surviving sprites on their cells. Add one Wave streak bonus, optional spell selection and Wave Continue. Compress seven legacy Android textures. Verified roof movement and ammo on two Android targets. Added cold-debit and Wave touch tests plus per-category memory reporting. Xiaomi six-Restart retest matched 21 shots at 60.19 FPS in the measured window. PSS median 341.42 MiB missed the target.
+
+## Android gameplay and mode selection
+Group mode choices and restore shortcuts. Isolate live pressure from the save, show freeze time, count coincident drops within the pair and guard recovery time. Reuse settled challenge grids and omit unused cell colliders. Added paired frame and Survival trace checks. Xiaomi 14T focused restart probes had no gaps above 50 ms. Memory budget remains unmet.
+
+## Xiaomi 14T · be147e3
+Second continuous Rescue capture at 720×1601 completed 1,205.25 s with 115 active shots, 59.91 FPS and P95 16.71 ms. All 80 samples still above budget, median 273.62 MiB. All 39 slow intervals clustered around Restart. Native remains default. See QA_STATUS for paired probes and limitations. Production blocked.
+
+## Native soak and surface comparison · d3801ce3
+Xiaomi 14T completed 1204.12 seconds with 116 shots, 59.95 FPS and 360.27 MiB median PSS. All 80 samples missed budget. At 720 the matched short probe still measured 344.97 MiB. Native remains default. Android importer inspection found two backgrounds and the logo were RGBA32 despite ETC2. Replaced the ineffective Android overrides with ASTC 4×4 at original dimensions.
+
+## Xiaomi 14T · interrupted physical soak
+Installed d3801ce3 in place and verified saved files before relaunch. Native Rescue 17 matched all three shot records. Two complete minutes at 59.94 and 59.95 FPS, PSS median 339.85 MiB across nine samples. USB disconnected after the 135 s sample. Twenty-minute gate incomplete and PSS budget missed. Added guarded restart input, per-minute event capture and an independent trace checker. Six Python tests passed.
+
+## Android texture residency and device probes
+Twenty more block-aligned sprites use ETC2 RGBA8 on Android. Handoff integrity and repeat import passed. Added QA-only surface experiments and allocation counters. Native resolution remains the default. Runtime d3801ce3 passed full Unity gates after an initial Mono shutdown fault. APK and internal AAB built. Unity reports 17,790 → 4,468.9 KiB across those 20 entries. Physical memory and sustained FPS NOT_RUN because USB ADB returned no devices. Added minute-by-minute observation, signer preflight and verified confirmation recovery in the isolated Play host. Offline tests passed. Live Play remains blocked.
+
+## Android rendering and memory
+Rescue 17 physical baseline 29.93 FPS over 14.20 s. Request 60 FPS on Android, release scene cache roots before transition and compress three large textures on Android only. Runtime 6500bc36 passed fresh Unity gates and QA APK/AAB builds after a separate Editor shutdown failure. Three matched shots reached 60.24 FPS and P95 16.67 ms. Loaded gameplay PSS fell 15.65 MiB, selection rose 12.24 MiB. Post-play median 386.05 MiB remains above target. See [measurement details](docs/QA_STATUS.md).
+
+Isolated SDK compilation, simulated orders and reports passed. Added a private Play resource checker for 36 achievements and six leaderboards. Live login, reporting and billing remain blocked on Console setup and trusted purchase verification.
+
+## PRODUCT-23 · physical QA
+QA upgrade from PRODUCT-15 preserved the guest save on Android 16. Fresh full offline restart regression passed on GBQA. Added read-only PSS sampling. Rescue selection median 321.55 MiB exceeds budget. See QA_STATUS.
+
+Isolated SDK host passed from clean import, including local report dispatch, account-bound wallet and daily restart checks. Live services remain disconnected.
+
+## PRODUCT-17/20/23 · Rescue persistence
+Unity reproduced an older unlock after withholding the latest generation. Redundant critical saves and stale-writer protection passed the same test. Coin and ticket interruption checks passed. Six offline Android restart checks passed for Rescue unlocks, no repeat rewards, coin Continue, ticket purchase and use. See QA_STATUS for evidence and limitations.
+
+## PRODUCT-16–23 · integration in progress
+- Rescue flame meter and expiry, stable queued ammo, pressure checkpoint boundaries. ProgramChecks and seven Unity wins passed (87 shots, seed 1729). Local ledger restart, duplicate, rollback and refund fixtures passed. Added coin tickets, assisted continues, earned Survival tools and mode statistics. Current-rule replay verified 150 layouts including isolated candidates, 120 pressure runs and 225 mode runs. SDK adapters compiled in an isolated host. No live Play tests. GBQA verified flood and cold resume, Boss victory, shot and time defeats. Cadence verified 344 score observations. See QA_STATUS for limits.
+
+## 2026-12-16 · PRODUCT-15
+- Put HP and counted armor layers above the board. Identify each protected bubble by remaining layers. Shorten the default six-star hint.
+- Survival now inserts two rows after two consecutive shots without detached bubbles. Keep timed descent independent. Android touch evidence and recovery details in QA_STATUS.
+
+## 2026-12-16 · PRODUCT-14
+- Android API 35 touch tests passed. Time Attack fired at tick 777 and won at 780. Timeout lost at 780. Clear All won and exhausted shots on separate runs. Survival lost on the danger line and restored two rows and board 82739BFE in the restart test. Precision 5 rejected the wrong bank and won on RIGHT, FREE, LEFT.
+- The original combined command retained exit 1 for the Editor crash. Sequential recovery, mode probes and Android each exited 0.
+- Fix the unbound Boss health bar found in device review. Assert visible damage and direction changes in Android QA.
+- Restore original campaign layouts on fresh starts. Preserve versioned saves. Add pumpkin objectives, seeded Wave Run spells, visible collision rails, a shorter clock and non-blocking opening hints. Ship APK separately.
+
+## 2026-12-15 · PRODUCT-13 · internal
+- Verify 225 mode replays, 19 optional cups and 150 isolated campaign wins. Add Android Precision retry, paired opening logs and pressure regression evidence.
+- Rescue silk and fuse, Precision wall order and Boss armor with three bounded routes after introductory stages. Replace 15 milestone layouts. Optional cups on 19 campaign levels. XML, budgets and progression gates unchanged.
+
+## 2026-12-15 · PRODUCT-12 · internal
+- Pin 936 replay steps and verify Android timeout, last-second clear, row loss, cleanup, combo and cold resume. Include the exact tested APK in the single QA ZIP.
+- Add active-play deadlines, pending descent and seeded pair feeds. Keep the old quota variant as Wave Run. Add Time Attack, Clear All and continuous Endless with separate local records and a pressure checkpoint.
+- Add chained board runes, countdown and danger cues. Retain existing currency, campaign and special combination rules.
+## 2026-12-15 · GB-PRODUCT-11 · internal
+- Verify 243 frozen runs, 54 portrait searches and nine archived routes. Wait for mode readiness in Android QA after an early Rescue tap. Four locale and viewport combinations passed.
+- Introduce linked pairs, gaps and alternating color bands across nine first-chapter boards. Keep the first two lessons and Orbit breaks. Add localized tactical hints and per-layout medal thresholds.
+- Store the layout version in checkpoints and share active boards across runtime, editor and solver. Preserve old inputs under Tools/Campaign/LegacyVillage.
+## 2026-12-15 · GB-PRODUCT-10 · internal
+- Android 5332352e verified the revised dock, first and repeat Rescue victories, Boss and Precision progression and two Endless summaries. Match one celebration to each winning shot.
+- Separate the information dock from the inventory row after Android review. Replay phone-specific launch angles, compare board hashes and confirm first-clear and repeat payments.
+- Route the four modes through normal menu and unlock checks. Tune medal targets by stage, raise later Boss health and ramp Endless quotas earlier. No ammunition change.
+- Move information into the HUD and bottom dock. Show freed ghosts, top-row Precision stars, Boss HP, wave summaries, earned medals and actual first-clear rewards.
+- 510 matched Unity trials after adjustment, with 255/255 wins under full inputs and 252/255 under restricted inputs.
+
+## 2026-12-15 · GB-PRODUCT-09 · internal
+- Runtime 5c160164 passed local Unity gates and Android emulator interactions in both languages and aspect ratios. Four repeat visits paid 65/0/0/0 coins.
+- Show campaign score targets in the brief. Calibrate second and third stars independently for the original campaign and preserve active XML attempts and personal bests.
+- Distinguish Orbit ceiling rebounds, sensor overlap and terminal rail corners in the Editor. Replayed 891 trials, including losses, and tested 396 control cases. Expanded the sample for rare awards and checked 55 and 76 on twelve new seeds each.
+
 ## 2026-12-14 · GB-S00 and GB-S01 · unreleased
 - Recorded the Unity and Android baseline, product plan, release restrictions, inventory, QA evidence and offline service contracts.
 - Added stable hex occupancy, iterative matching, anchored falling, shot phases, seeded traces and direct objective credit. Removed recursive match traversal, unbounded attachment search, per-frame palette refresh and per-cell scene scans.
 - Preserved all original XML and added explicit empty-cell bridges to 25 disconnected starts. Recheck campaign balance before shipping.
 - Extended the local batch gate and blocked legacy store calls. Android metadata and legacy dependencies remain for later cleanup.
+
+## Unreleased · Village prototype
+- Removed obsolete store hooks from menu and Android manifest. Archived 221 integration files byte-for-byte outside Assets.
+- Integrated replaceable Village sprites, HUD, campaign navigation and four QA challenges. Added special pairs, covers, goals, profile migration and checkpoint continuation.
+- Added campaign workshop, seeded solver and 51 isolated candidates. Added Village and continuation checks to QA.
+- Wired six provisional companion casts and the legacy booster inventory. Checkpoint the charge with its energy cost. Repaired missing scripts in the legacy fire effect, updated obsolete runtime calls and added APK manifest, ARM64 and alignment checks.
+- Adopted Visual Pack v0.2 individual sprites and TMP controls on home, chapter grid, in-game status and results. Added Android touch capture and eight-seed budget study. Reference sheets stay outside Unity.
+- Verified offline v0.2 Android navigation and first-clear versus repeat rewards at 720×1280 and 720×1600. Retained QA captures outside Git.
+Added v0.3 navigation overlays to reusable glossy controls and Play Mode validation.
+Added Unity trace comparison, 27 live cast checks and daily target protection for offline sync.
+Verified two offline Android replays and bounded ADB reconnect before QA gestures.
+Integrated v0.4 art, protected internal packs from release builds, calibrated vertical projection and added QA bundle verification.
+Fixed rail overlap in the small portrait capture and mapped the blue bonus creature to Bug without changing other multiplier states. Build logging now measures the APK file.
+Added reproducibility and audio data checks, Android practice smoke, and verified private bundle inventory.
+
+Added two-process Unity solver replay checks for 153 frozen inputs. Vertical aim previews now end at the ceiling. Existing collision and reward decisions are preserved.
+Pinned the independent Physics2D forecasts and added log integrity tests covering launch angles, budgets, sequence, verdicts, cells, hashes and missing shots.
+Confirmed a second full replay pair, four Android campaign captures and four practice samples on f17feb0.
+- Added Editor Physics2D search and an independent seven-win gate with 87 verified shots using only earned specials and original XML budgets.
+- Added separate checks for discovery versus live contacts, controlled cast coverage, Android replay rewards and Endless continuity. QA bundle revalidates supplied evidence.
+- Resolve simultaneous Special contacts by stable occupied cell ID in both Unity and the solver. Added strict contact checks, cadence and seed sweeps, and bounded alternate searches with fresh budgets and full loss traces.
+- Replayed all 18 winning cadence cases independently. Export per-shot evidence and winning routes, validate failed branches and share the bounded GBQA reconnection check across Android captures.
+- Isolated the archive filename from individual contact evidence filenames during packaging.
+- Precompute the vertical scroll endpoint from the legacy 30 Hz curve. Added a frozen cross-cadence gate for 41 and 32, three seeds and 30/60/120 Hz, with filtered QA evidence.
+- Cross-check full runtime event streams and earned awards across cadences. Verify pre-fix and post-fix input hashes in the QA bundle. Support the absolute evidence paths printed by Run-QA in replay scripts.
+
+## PRODUCT-05 · QA only
+- Added distinct challenge layout checks, isolated stage unlocks, live briefing, pause navigation, companion selection and confirmed inventory actions.
+
+- Unified legacy audio startup, removed duplicate Back handling during layout and instrumented QA interactions.
+
+- Isolated asynchronous prediction scenes, added back-to-back probe and variable pacing regressions, challenge-only restart and settings-only writes.
+
+- PRODUCT-05 added per-stage coverage, isolated challenge discovery and replay, variable cadence, funded callback and Android interaction checks.
+
+- Android 442d2015 caught missing Menu music despite persisted toggles. Reused the scene-local Music prefab with a muted startup and added a Play Mode guard. QA stage 10 uses layout 91 for a shorter board after ten failed fixed-seed attempts on the 30-row layout 28. Both campaign XML files and all shot limits are unchanged.
+
+- Editor prediction now counts wall contacts through the end of a special impact step. Added the original Rescue 12 seed 2026 route, two additional seed suites and local product QA runners.
+
+- Runtime 3d09d184 passed local Unity and Android input gates. Recorded 165 independent challenge wins, the first Endless rotation and per-ID evidence. Physical QA, release art, campaign balance and live PGS remain open.
+
+- PRODUCT-06 adds mode records, one-time first clears, migration and UI, plus isolated campaign and 60-wave probes.
+
+- PRODUCT-06 runtime b2352569 verified 150 frozen routes and 16 Android challenge interactions. Preserved the internal-art guard. Added separate source-only build diagnostics. RC remains blocked.
+
+## PRODUCT-07 · mode layouts and staged campaign tuning
+- Replaced shared challenge geometry with 105 independent board masks. Stable route IDs and save slots remain. Calibrated Precision pars, enlarged stage faces and retained the historical Rescue contact regression in a disposable host.
+- Measured 51 candidates over three seeds. Recorded paired-score medal samples, constrained-policy misses and full-policy routes. No change to shot limits or active campaign length.
+- Verified 102 holdout wins, all 16 Android interaction cases, 60 Endless waves and all 150 campaign pins. Ship the internal APK separately from the evidence ZIP.
+
+## PRODUCT-08 · deterministic scoring
+- Settle drop, combo and spare-shot credit from logical state. Save the winning result before presentation. Added cumulative score checks, draft cadence replay and negative tests. Recalibrated candidate medal thresholds after 306 paired wins.
+- Verified per-turn scores on 519 winning and 42 exhausted draft replays. Added legacy medal diagnostics, mode checks and evidence of the four Android victory totals.

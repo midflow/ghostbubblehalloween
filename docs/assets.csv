@@ -1,18 +1,9 @@
 path,guid,bytes,format,pixels,importer,type,maxSize,mipmaps,compression,usage,origin,license
-Assets/Plugins/Android/AndroidManifest.xml,4a9928d14f233db4fae6df86765ba06a,1287,xml,,TextScriptImporter,,,,,Plugins/Android,repository,unverified
-Assets/Plugins/Android/AndroidStore.jar,8826106d324ba4f7095cc54592ae377e,101335,jar,,DefaultImporter,,,,,Plugins/Android,repository,unverified
-Assets/Plugins/Android/AndroidStoreGooglePlay.jar,abaf0b1a34f8d244c8e1e468205ccdcf,40465,jar,,DefaultImporter,,,,,Plugins/Android,repository,unverified
-Assets/Plugins/Android/SoomlaAndroidCore.jar,93cbcedfbcc7844aa98b9f92d957d04e,50613,jar,,DefaultImporter,,,,,Plugins/Android,repository,unverified
-Assets/Plugins/Android/UnityAndroidStore.jar,155a41a1680c3476caa6e8fcd8da335e,5773,jar,,DefaultImporter,,,,,Plugins/Android,repository,unverified
-Assets/Plugins/Android/UnitySoomlaAndroidCore.jar,430fcf5af633c48c8a055a2067c44b4f,2413,jar,,DefaultImporter,,,,,Plugins/Android,repository,unverified
-Assets/Plugins/Android/square-otto-1.3.2.jar,ff33d2cddddea4a0d876f22af4d952f9,18287,jar,,DefaultImporter,,,,,Plugins/Android,repository,unverified
+Assets/Plugins/Android/AndroidManifest.xml,4a9928d14f233db4fae6df86765ba06a,843,xml,,TextScriptImporter,,,,,Plugins/Android,repository,unverified
 Assets/Plugins/Editor/SmartLevelsMap/LevelsEditorBase.cs,da75ca053b00916439433381de93aed5,1787,cs,,MonoImporter,,,,,Plugins/Editor/SmartLevelsMap,repository,unverified
 Assets/Plugins/Editor/SmartLevelsMap/LevelsMapEditor.cs,7e8cfa2406fec8045a3d55b8c9a0eb0b,12059,cs,,MonoImporter,,,,,Plugins/Editor/SmartLevelsMap,repository,unverified
 Assets/Plugins/Editor/SmartLevelsMap/MapCameraEditor.cs,afa9c41d6a466e941996263858980499,302,cs,,MonoImporter,,,,,Plugins/Editor/SmartLevelsMap,repository,unverified
 Assets/Plugins/Editor/SmartLevelsMap/MapLevelEditor.cs,7fa58eb26b85cba439518f56c676bb47,4203,cs,,MonoImporter,,,,,Plugins/Editor/SmartLevelsMap,repository,unverified
-Assets/Plugins/OpenIAB_W8Plugin.dll.mdb,bdfb303c75edbc3458143820b7c141fe,673,mdb,,DefaultImporter,,,,,Plugins,repository,unverified
-Assets/Plugins/OpenIAB_W8Plugin.pdb,5289aa8a84ceb2042b8dffef999af3b3,13824,pdb,,DefaultImporter,,,,,Plugins,repository,unverified
-Assets/Plugins/OpenIAB_manual.pdf,8a282a5c4cb249c46bc4a034230fbf23,306462,pdf,,DefaultImporter,,,,,Plugins,repository,unverified
 Assets/Plugins/Pixelplacement/iTween/ReadMe!/ReadMe!.txt,b68b11cac1ab04f95985e32ea67b8435,375,txt,,TextScriptImporter,,,,,Plugins/Pixelplacement/iTween/ReadMe!,repository,unverified
 Assets/Plugins/Pixelplacement/iTween/Sample/MoveSample.cs,93cb45d44c16f45a4bbd5099fe096c20,226,cs,,MonoImporter,,,,,Plugins/Pixelplacement/iTween/Sample,repository,unverified
 Assets/Plugins/Pixelplacement/iTween/Sample/RotateSample.cs,d6bc01eb564f142a1ada6ced5215636a,232,cs,,MonoImporter,,,,,Plugins/Pixelplacement/iTween/Sample,repository,unverified
@@ -47,89 +38,6 @@ Assets/Plugins/SmartLevelsMap/Scripts/TestLevelGUI.cs,236018e0ca0074e4fb1757f2db
 Assets/Plugins/SmartLevelsMap/Scripts/TranslationType.cs,1e4f144a5800fa744bcb63ca1bbf4e27,145,cs,,MonoImporter,,,,,Plugins/SmartLevelsMap/Scripts,repository,unverified
 Assets/Plugins/SmartLevelsMap/Scripts/WaypointsMover.cs,fc9b0fa61277a2c4a91d6c852f56d18b,3765,cs,,MonoImporter,,,,,Plugins/SmartLevelsMap/Scripts,repository,unverified
 Assets/Plugins/SmartLevelsMap/Smart2DLevelsMap_V1.3.pdf,1d914e032e2077f4cb89ff4066a240db,677320,pdf,,DefaultImporter,,,,,Plugins/SmartLevelsMap,repository,unverified
-Assets/Plugins/Soomla/Core/AndroidImpl/KeyValueStorageAndroid.cs,dd0d632185fe542baa1a93ff62f5c774,1731,cs,,MonoImporter,,,,,Plugins/Soomla/Core/AndroidImpl,repository,unverified
-Assets/Plugins/Soomla/Core/AndroidImpl/RewardStorageAndroid.cs,5ab2538b30c344e049273f55693873db,2642,cs,,MonoImporter,,,,,Plugins/Soomla/Core/AndroidImpl,repository,unverified
-Assets/Plugins/Soomla/Core/Config/CoreSettings.cs,9becc543dea284aba85b36b2b3d24c8d,5696,cs,,MonoImporter,,,,,Plugins/Soomla/Core/Config,repository,unverified
-Assets/Plugins/Soomla/Core/Config/ISoomlaPostBuildTool.cs,9da7ad6e279f24d8a9c47953fe02be4d,838,cs,,MonoImporter,,,,,Plugins/Soomla/Core/Config,repository,unverified
-Assets/Plugins/Soomla/Core/Config/ISoomlaSettings.cs,66213bb844b104e80a1e99d20bb1aefa,796,cs,,MonoImporter,,,,,Plugins/Soomla/Core/Config,repository,unverified
-Assets/Plugins/Soomla/Core/Config/ObjectDictionary.cs,a1b57a58a49ac4937af6e6297e45b5b4,2327,cs,,MonoImporter,,,,,Plugins/Soomla/Core/Config,repository,unverified
-Assets/Plugins/Soomla/Core/Config/SoomlaEditorScript.cs,e4e0a197f1a5042dc8fb2cd6ad519b70,4356,cs,,MonoImporter,,,,,Plugins/Soomla/Core/Config,repository,unverified
-Assets/Plugins/Soomla/Core/Config/SoomlaPostBuildTools.cs,00a94941f817f4f75b17d178d17a9f64,1493,cs,,MonoImporter,,,,,Plugins/Soomla/Core/Config,repository,unverified
-Assets/Plugins/Soomla/Core/Config/UnityDictionary.cs,9ee0e1690b3fd42fa8360db7e5b2b92d,6753,cs,,MonoImporter,,,,,Plugins/Soomla/Core/Config,repository,unverified
-Assets/Plugins/Soomla/Core/Config/android/ISoomlaManifestTools.cs,71b2a8601dfe2466298dd1c3fc9b882c,134,cs,,MonoImporter,,,,,Plugins/Soomla/Core/Config/android,repository,unverified
-Assets/Plugins/Soomla/Core/Config/android/SoomlaAndroidUtil.cs,53d4a170f93074f38a7529e236ecd5a4,2400,cs,,MonoImporter,,,,,Plugins/Soomla/Core/Config/android,repository,unverified
-Assets/Plugins/Soomla/Core/Config/android/SoomlaManifestTools.cs,12a0c587fd0cb4b2fb481b5b45af4706,5762,cs,,MonoImporter,,,,,Plugins/Soomla/Core/Config/android,repository,unverified
-Assets/Plugins/Soomla/Core/CoreEvents.cs,7bd06368ceb8444d888c2901df9b40f2,4258,cs,,MonoImporter,,,,,Plugins/Soomla/Core,repository,unverified
-Assets/Plugins/Soomla/Core/IOSImpl/KeyValueStorageIOS.cs,916225c95259c4dda8044686884b2bee,1539,cs,,MonoImporter,,,,,Plugins/Soomla/Core/IOSImpl,repository,unverified
-Assets/Plugins/Soomla/Core/IOSImpl/RewardStorageIOS.cs,712ce0fb4df074e8d83b679d23f384f8,2880,cs,,MonoImporter,,,,,Plugins/Soomla/Core/IOSImpl,repository,unverified
-Assets/Plugins/Soomla/Core/JSONObject.cs,36ebe709156624ac08e4dcdc17fd59a2,28640,cs,,MonoImporter,,,,,Plugins/Soomla/Core,repository,unverified
-Assets/Plugins/Soomla/Core/NullCheckable.cs,11f342b5e937c49dcade1e6e09ffde12,881,cs,,MonoImporter,,,,,Plugins/Soomla/Core,repository,unverified
-Assets/Plugins/Soomla/Core/Schedule.cs,3882d4d9f63e24b75910b0ca3e1b07f4,6510,cs,,MonoImporter,,,,,Plugins/Soomla/Core,repository,unverified
-Assets/Plugins/Soomla/Core/SoomlaEntity.cs,b57e885c6d0654f1faa91eaacffc7e5d,5315,cs,,MonoImporter,,,,,Plugins/Soomla/Core,repository,unverified
-Assets/Plugins/Soomla/Core/SoomlaExtensions.cs,34e36714e96e64db7b8df4d808e2db47,919,cs,,MonoImporter,,,,,Plugins/Soomla/Core,repository,unverified
-Assets/Plugins/Soomla/Core/SoomlaUtils.cs,8b0256c8c7c5b403d90fe68919d721f3,2155,cs,,MonoImporter,,,,,Plugins/Soomla/Core,repository,unverified
-Assets/Plugins/Soomla/Core/data/JSONConsts.cs,55164975fd3b9485e99ed0a051042cb7,1621,cs,,MonoImporter,,,,,Plugins/Soomla/Core/data,repository,unverified
-Assets/Plugins/Soomla/Core/data/KeyValueStorage.cs,4a951f963870440e2af70d0efb4ee1b7,1834,cs,,MonoImporter,,,,,Plugins/Soomla/Core/data,repository,unverified
-Assets/Plugins/Soomla/Core/data/RewardStorage.cs,1059c4582219447819d24442d85a1d2b,4391,cs,,MonoImporter,,,,,Plugins/Soomla/Core/data,repository,unverified
-Assets/Plugins/Soomla/Core/rewards/BadgeReward.cs,5efd2df8aee0b4bad96a460c08dedee6,2211,cs,,MonoImporter,,,,,Plugins/Soomla/Core/rewards,repository,unverified
-Assets/Plugins/Soomla/Core/rewards/RandomReward.cs,1fe13a4d1644641dfb7054248e5076ad,3634,cs,,MonoImporter,,,,,Plugins/Soomla/Core/rewards,repository,unverified
-Assets/Plugins/Soomla/Core/rewards/Reward.cs,893b99c0cdd2e4fe7be7275fcbf29848,4419,cs,,MonoImporter,,,,,Plugins/Soomla/Core/rewards,repository,unverified
-Assets/Plugins/Soomla/Core/rewards/SequenceReward.cs,1af790ac062734d40ab0cb6e604533b0,3657,cs,,MonoImporter,,,,,Plugins/Soomla/Core/rewards,repository,unverified
-Assets/Plugins/Soomla/Store/AndroidImpl/AndroidJNIHandler.cs,7f217e07dc2d44991895473adfdfad5e,7963,cs,,MonoImporter,,,,,Plugins/Soomla/Store/AndroidImpl,repository,unverified
-Assets/Plugins/Soomla/Store/AndroidImpl/SoomlaStoreAndroid.cs,dfb61adcf9c8a40a3bef9f912cc72a62,5511,cs,,MonoImporter,,,,,Plugins/Soomla/Store/AndroidImpl,repository,unverified
-Assets/Plugins/Soomla/Store/AndroidImpl/StoreEventPusherAndroid.cs,11609ecd6256e4d1585c78415d1d0462,2341,cs,,MonoImporter,,,,,Plugins/Soomla/Store/AndroidImpl,repository,unverified
-Assets/Plugins/Soomla/Store/AndroidImpl/StoreInfoAndroid.cs,9118c893cad21486abd6e6cbf0f439d2,2731,cs,,MonoImporter,,,,,Plugins/Soomla/Store/AndroidImpl,repository,unverified
-Assets/Plugins/Soomla/Store/AndroidImpl/VirtualCurrencyStorageAndroid.cs,73252c84d03dd45f69893ad22f7f0bf3,2957,cs,,MonoImporter,,,,,Plugins/Soomla/Store/AndroidImpl,repository,unverified
-Assets/Plugins/Soomla/Store/AndroidImpl/VirtualGoodsStorageAndroid.cs,f82616452ae4940398b500b1f426d40e,5946,cs,,MonoImporter,,,,,Plugins/Soomla/Store/AndroidImpl,repository,unverified
-Assets/Plugins/Soomla/Store/Config/StoreManifestTools.cs,cd27007b0aa4b4f168e009d1ba14495b,2752,cs,,MonoImporter,,,,,Plugins/Soomla/Store/Config,repository,unverified
-Assets/Plugins/Soomla/Store/Config/StoreSettings.cs,60d9d09feb63e446298e452f46cf216c,10153,cs,,MonoImporter,,,,,Plugins/Soomla/Store/Config,repository,unverified
-Assets/Plugins/Soomla/Store/IOSImpl/IOS_ErrorCodes.cs,5aa9490b561a047f29c21b98be5e40b0,1796,cs,,MonoImporter,,,,,Plugins/Soomla/Store/IOSImpl,repository,unverified
-Assets/Plugins/Soomla/Store/IOSImpl/SoomlaStoreIOS.cs,3aaef7a4e8d8e49d482e1dcce21bfb2c,3332,cs,,MonoImporter,,,,,Plugins/Soomla/Store/IOSImpl,repository,unverified
-Assets/Plugins/Soomla/Store/IOSImpl/StoreEventPusherIOS.cs,2f5367406df7c485cbfab63e6a2e73f0,3122,cs,,MonoImporter,,,,,Plugins/Soomla/Store/IOSImpl,repository,unverified
-Assets/Plugins/Soomla/Store/IOSImpl/StoreInfoIOS.cs,8d8ed31c37e3049f49786cb9e63a32f4,2715,cs,,MonoImporter,,,,,Plugins/Soomla/Store/IOSImpl,repository,unverified
-Assets/Plugins/Soomla/Store/IOSImpl/VirtualCurrencyStorageIOS.cs,5197a77aea35f454a890d649659a6fe8,2444,cs,,MonoImporter,,,,,Plugins/Soomla/Store/IOSImpl,repository,unverified
-Assets/Plugins/Soomla/Store/IOSImpl/VirtualGoodsStorageIOS.cs,8d606299ee9e04caab2df90956467135,4489,cs,,MonoImporter,,,,,Plugins/Soomla/Store/IOSImpl,repository,unverified
-Assets/Plugins/Soomla/Store/IStoreAssets.cs,b2e8daba7948d4d7bb74b745497970c9,2925,cs,,MonoImporter,,,,,Plugins/Soomla/Store,repository,unverified
-Assets/Plugins/Soomla/Store/SoomlaStore.cs,6d377dd801e2c417f85580d9c6d23fec,7131,cs,,MonoImporter,,,,,Plugins/Soomla/Store,repository,unverified
-Assets/Plugins/Soomla/Store/StoreEvents.cs,399d3ff4c11784936a351f538baca45a,23526,cs,,MonoImporter,,,,,Plugins/Soomla/Store,repository,unverified
-Assets/Plugins/Soomla/Store/StoreInventory.cs,25c4fc8f6c1c74473bdcae281882013f,14777,cs,,MonoImporter,,,,,Plugins/Soomla/Store,repository,unverified
-Assets/Plugins/Soomla/Store/data/StoreInfo.cs,4cdbdbb1ecab94730a43f3b1a8529505,21018,cs,,MonoImporter,,,,,Plugins/Soomla/Store/data,repository,unverified
-Assets/Plugins/Soomla/Store/data/StoreJSONConsts.cs,1244e41917a064fcc85e6598540cb638,3555,cs,,MonoImporter,,,,,Plugins/Soomla/Store/data,repository,unverified
-Assets/Plugins/Soomla/Store/data/VirtualCurrencyStorage.cs,d3baa0529a41244a19063ec81e73d2a5,5643,cs,,MonoImporter,,,,,Plugins/Soomla/Store/data,repository,unverified
-Assets/Plugins/Soomla/Store/data/VirtualGoodsStorage.cs,2a1a943234e4b4cf491b4d50e6486ca3,12950,cs,,MonoImporter,,,,,Plugins/Soomla/Store/data,repository,unverified
-Assets/Plugins/Soomla/Store/data/VirtualItemStorage.cs,8ceac752665bd4e89baa5e143b70b161,3091,cs,,MonoImporter,,,,,Plugins/Soomla/Store/data,repository,unverified
-Assets/Plugins/Soomla/Store/domain/MarketItem.cs,924fbcf06c0b04ee8b0e772cc48fa399,5973,cs,,MonoImporter,,,,,Plugins/Soomla/Store/domain,repository,unverified
-Assets/Plugins/Soomla/Store/domain/PurchasableVirtualItem.cs,a96291156feb24a8dbb0de7139b75036,5527,cs,,MonoImporter,,,,,Plugins/Soomla/Store/domain,repository,unverified
-Assets/Plugins/Soomla/Store/domain/VirtualCategory.cs,2a8e21fba21d74c3692b56802d0404fb,3008,cs,,MonoImporter,,,,,Plugins/Soomla/Store/domain,repository,unverified
-Assets/Plugins/Soomla/Store/domain/VirtualItem.cs,72b5a4b8e20964e4286e4f3bd0e36876,5384,cs,,MonoImporter,,,,,Plugins/Soomla/Store/domain,repository,unverified
-Assets/Plugins/Soomla/Store/domain/virtualCurrencies/VirtualCurrency.cs,91f4324ee0e30499a9b2beb3f9a0073a,3441,cs,,MonoImporter,,,,,Plugins/Soomla/Store/domain/virtualCurrencies,repository,unverified
-Assets/Plugins/Soomla/Store/domain/virtualCurrencies/VirtualCurrencyPack.cs,d382310102dda47caad439a7d79e15ea,5454,cs,,MonoImporter,,,,,Plugins/Soomla/Store/domain/virtualCurrencies,repository,unverified
-Assets/Plugins/Soomla/Store/domain/virtualGoods/EquippableVG.cs,5e59d844c715f4020afb5fa901ef94f2,8257,cs,,MonoImporter,,,,,Plugins/Soomla/Store/domain/virtualGoods,repository,unverified
-Assets/Plugins/Soomla/Store/domain/virtualGoods/LifetimeVG.cs,786b1d1de8f1a4482a615fec803fc62d,4212,cs,,MonoImporter,,,,,Plugins/Soomla/Store/domain/virtualGoods,repository,unverified
-Assets/Plugins/Soomla/Store/domain/virtualGoods/SingleUsePackVG.cs,b075ca368d3b6463cb312fab9b951d9d,5627,cs,,MonoImporter,,,,,Plugins/Soomla/Store/domain/virtualGoods,repository,unverified
-Assets/Plugins/Soomla/Store/domain/virtualGoods/SingleUseVG.cs,276eca3879f08457a80908a839819b4c,3099,cs,,MonoImporter,,,,,Plugins/Soomla/Store/domain/virtualGoods,repository,unverified
-Assets/Plugins/Soomla/Store/domain/virtualGoods/UpgradeVG.cs,e05169e0de1c0406d9a8d71fff6a4401,8395,cs,,MonoImporter,,,,,Plugins/Soomla/Store/domain/virtualGoods,repository,unverified
-Assets/Plugins/Soomla/Store/domain/virtualGoods/VirtualGood.cs,dfb48ee3430564c1ebe86d44cb4e83a1,2351,cs,,MonoImporter,,,,,Plugins/Soomla/Store/domain/virtualGoods,repository,unverified
-Assets/Plugins/Soomla/Store/exceptions/InsufficientFundsException.cs,213bc1f285d5149ce918e1ddd4e99502,1779,cs,,MonoImporter,,,,,Plugins/Soomla/Store/exceptions,repository,unverified
-Assets/Plugins/Soomla/Store/exceptions/NotEnoughGoodsException.cs,4fb479c906d0b4d788336675b3cd5b9a,1792,cs,,MonoImporter,,,,,Plugins/Soomla/Store/exceptions,repository,unverified
-Assets/Plugins/Soomla/Store/exceptions/VirtualItemNotFoundException.cs,bbfc5c606966f4059bef37783db817f1,1360,cs,,MonoImporter,,,,,Plugins/Soomla/Store/exceptions,repository,unverified
-Assets/Plugins/Soomla/Store/purchaseTypes/PurchaseType.cs,e9b8f1758f4454774976542d699fa9a2,2224,cs,,MonoImporter,,,,,Plugins/Soomla/Store/purchaseTypes,repository,unverified
-Assets/Plugins/Soomla/Store/purchaseTypes/PurchaseWithMarket.cs,b78e63ea389b7485da536b6e79242dad,3230,cs,,MonoImporter,,,,,Plugins/Soomla/Store/purchaseTypes,repository,unverified
-Assets/Plugins/Soomla/Store/purchaseTypes/PurchaseWithVirtualItem.cs,b6d8383a938aa430280a3fc6e18b32ae,4333,cs,,MonoImporter,,,,,Plugins/Soomla/Store/purchaseTypes,repository,unverified
-Assets/Plugins/Soomla/Store/rewards/VirtualItemReward.cs,6da2d8d1fe70a4aae9e803e75a4412c7,2705,cs,,MonoImporter,,,,,Plugins/Soomla/Store/rewards,repository,unverified
-Assets/Plugins/iOS/libSoomlaIOSCore.a,7c691e0cf11a045c09abaa311567199f,827984,a,,DefaultImporter,,,,,Plugins/iOS,repository,unverified
-Assets/Plugins/iOS/libSoomlaIOSStore.a,2cc068f9309774a219b7a87e29613540,2889248,a,,DefaultImporter,,,,,Plugins/iOS,repository,unverified
-Assets/Plugins/iOS/libUnitySoomlaiOSCore.a,c492560f081dd451880353c8bafa78bd,56472,a,,DefaultImporter,,,,,Plugins/iOS,repository,unverified
-Assets/Plugins/iOS/libUnityiOSStore.a,4b577086ef40e453dbb819733e0e1945,269408,a,,DefaultImporter,,,,,Plugins/iOS,repository,unverified
-Assets/Soomla/Editor/SoomlaPostBuild.cs,1fbfcb56bb5614592b2ac8668417fff9,1766,cs,,MonoImporter,,,,,Soomla/Editor,repository,unverified
-Assets/Soomla/Editor/SoomlaSettingsEditor.cs,a30484e0df845453d8aa5c27cc0449fb,451,cs,,MonoImporter,,,,,Soomla/Editor,repository,unverified
-Assets/Soomla/Editor/build-tools/Soomla_CoreRunner.py,bda8ed77042b34270a65e655da788d95,569,py,,DefaultImporter,,,,,Soomla/Editor/build-tools,repository,unverified
-Assets/Soomla/Editor/build-tools/Soomla_StoreRunner.py,9566dd8b232a54f599b7ee71052d3090,637,py,,DefaultImporter,,,,,Soomla/Editor/build-tools,repository,unverified
-Assets/Soomla/Editor/build-tools/mod_pbxproj.pyc,7abb3fdb2a9804373a80dd0dec43eac5,41009,pyc,,DefaultImporter,,,,,Soomla/Editor/build-tools,repository,unverified
-Assets/Soomla/Prefabs/CoreEvents.prefab,8b9ccddf4e86e4175a49e016a4e0064f,1242,prefab,,NativeFormatImporter,,,,,Soomla/Prefabs,repository,unverified
-Assets/Soomla/Prefabs/StoreEvents.prefab,5d99d2a7afd4a4856b8b091c814944c3,1243,prefab,,NativeFormatImporter,,,,,Soomla/Prefabs,repository,unverified
-Assets/Soomla/Resources/SoomlaEditorScript.asset,1f68b743d02054bd6993baf747d3b40c,4308,asset,,NativeFormatImporter,,,,,Soomla/Resources,repository,unverified
-Assets/Soomla/Resources/soom_logo.png,7d0713e1d24ab4ea0ad327fd37777b34,2934,png,300x92,TextureImporter,-1,1024,1,,Soomla/Resources,repository,unverified
 Assets/SweetHalloween/Animation/1.controller,a296033f9de5ffa479c79b53d9a177d8,1969,controller,,NativeFormatImporter,,,,,SweetHalloween/Animation,repository,unverified
 Assets/SweetHalloween/Animation/2.controller,22a8978c017c83e42a1e0c2dcbb1e062,1971,controller,,NativeFormatImporter,,,,,SweetHalloween/Animation,repository,unverified
 Assets/SweetHalloween/Animation/3.controller,ab605a13c606cb54f868e16a45584131,1972,controller,,NativeFormatImporter,,,,,SweetHalloween/Animation,repository,unverified
@@ -196,9 +104,19 @@ Assets/SweetHalloween/Audio/scoring star.ogg,5d6665c87a9fcf1498275e6d6f691467,56
 Assets/SweetHalloween/Audio/scoring.ogg,4a97f8080481c774aac1d2397d922c12,4417,ogg,,AudioImporter,,,,,SweetHalloween/Audio,repository,unverified
 Assets/SweetHalloween/Audio/swishe_banner.mp3,83fc2ee5ba6f42a49adbad716eb2ba6f,2506,mp3,,AudioImporter,,,,,SweetHalloween/Audio,repository,unverified
 Assets/SweetHalloween/Audio/swishe_banner_02.mp3,4b32a873f368c8140a782efbbd7d1243,2506,mp3,,AudioImporter,,,,,SweetHalloween/Audio,repository,unverified
-Assets/SweetHalloween/Editor/CampaignAndroidBuild.cs,52238d6739cf6cd459e6330f112e35a3,3906,cs,,,,,,,SweetHalloween/Editor,repository,unverified
-Assets/SweetHalloween/Editor/CampaignSmokeCheck.cs,8307fd5a1b42408438a1bed3e87587a4,34008,cs,,,,,,,SweetHalloween/Editor,repository,unverified
-Assets/SweetHalloween/Editor/CoreChecks.cs,a3419e055083e4f838390093d59f57f2,4080,cs,,,,,,,SweetHalloween/Editor,repository,unverified
+Assets/SweetHalloween/Editor/CampaignAndroidBuild.cs,52238d6739cf6cd459e6330f112e35a3,4580,cs,,,,,,,SweetHalloween/Editor,repository,unverified
+Assets/SweetHalloween/Editor/CampaignSmokeCheck.cs,8307fd5a1b42408438a1bed3e87587a4,53447,cs,,,,,,,SweetHalloween/Editor,repository,unverified
+Assets/SweetHalloween/Editor/CampaignTools/CampaignAudit.cs,0fa72df79a39a4abeb300d698b894e53,8155,cs,,,,,,,SweetHalloween/Editor/CampaignTools,repository,unverified
+Assets/SweetHalloween/Editor/CampaignTools/CampaignSolver.cs,7de12294827404ca9a520ed8d3fc532b,20779,cs,,,,,,,SweetHalloween/Editor/CampaignTools,repository,unverified
+Assets/SweetHalloween/Editor/CampaignTools/CampaignWindow.cs,17f63305e43444af1b04f85013194469,11573,cs,,,,,,,SweetHalloween/Editor/CampaignTools,repository,unverified
+Assets/SweetHalloween/Editor/CoreChecks.cs,a3419e055083e4f838390093d59f57f2,7638,cs,,,,,,,SweetHalloween/Editor,repository,unverified
+Assets/SweetHalloween/Editor/FireballCheck.cs,84f190345f4a44e27971d5493d143418,1064,cs,,,,,,,SweetHalloween/Editor,repository,unverified
+Assets/SweetHalloween/Editor/GlossySetup.cs,94e7c2060b8f246a0aa7e073d665d48e,3007,cs,,,,,,,SweetHalloween/Editor,repository,unverified
+Assets/SweetHalloween/Editor/ProgramChecks.cs,72586d46b2e0a425fbbaf5a3ee85cf8f,1729,cs,,,,,,,SweetHalloween/Editor,repository,unverified
+Assets/SweetHalloween/Editor/ProgressChecks.cs,ffe069363fc2488b8533afd051174220,25835,cs,,,,,,,SweetHalloween/Editor,repository,unverified
+Assets/SweetHalloween/Editor/SpecialChecks.cs,7aeefc643c56d4015bf39090772b5816,22828,cs,,,,,,,SweetHalloween/Editor,repository,unverified
+Assets/SweetHalloween/Editor/UnityWinSearch.cs,ec868da43342f4647a713953c6ea0f8e,14688,cs,,,,,,,SweetHalloween/Editor,repository,unverified
+Assets/SweetHalloween/Editor/VillageImport.cs,652b4fe007e314eaea9d3bac2cf86483,6243,cs,,,,,,,SweetHalloween/Editor,repository,unverified
 Assets/SweetHalloween/Fonts/BorisBlackBloxx.ttf,4bf8b26feaf48a74984bc2f58e740bd7,53152,ttf,,TrueTypeFontImporter,,,,,SweetHalloween/Fonts,repository,unverified
 Assets/SweetHalloween/Fonts/CooperBlackStd-Italic.otf,9b9907b64b3a97f49a435113c5eef0b1,37364,otf,,TrueTypeFontImporter,,,,,SweetHalloween/Fonts,repository,unverified
 Assets/SweetHalloween/Fonts/CooperBlackStd.otf,c44cab35b56f1a24c81b9dd0716dde23,35728,otf,,TrueTypeFontImporter,,,,,SweetHalloween/Fonts,repository,unverified
@@ -252,6 +170,97 @@ Assets/SweetHalloween/Prefabs/Random Terrain Objects/pointer.prefab,023d450f9c1c
 Assets/SweetHalloween/Prefabs/SoundBase.prefab,c8003baa1f5c64645a6884376b315d2a,5313,prefab,,NativeFormatImporter,,,,,SweetHalloween/Prefabs,repository,unverified
 Assets/SweetHalloween/Prefabs/grass.prefab,88fe9e9faf77acf4291cf5c8bae1dc25,3862,prefab,,NativeFormatImporter,,,,,SweetHalloween/Prefabs,repository,unverified
 Assets/SweetHalloween/Resources/4.txt,c513723c34f1f8c45a1ff9ed23a0b93c,16134,txt,,TextScriptImporter,,,,,SweetHalloween/Resources,repository,unverified
+Assets/SweetHalloween/Resources/CampaignStars.txt,04646645aa4b47c2b335926f59c7eaf8,1918,txt,,TextScriptImporter,,,,,SweetHalloween/Resources,project campaign thresholds,project source
+Assets/SweetHalloween/Resources/GlossyControls/Capsule.prefab,fd2958ba0d8484de987a37e13d2e1aa0,8284,prefab,,PrefabImporter,,,,,SweetHalloween/Resources/GlossyControls,repository,unverified
+Assets/SweetHalloween/Resources/GlossyControls/Glyph.prefab,d694324b9119e4ac69d3501b41f9df44,8268,prefab,,PrefabImporter,,,,,SweetHalloween/Resources/GlossyControls,repository,unverified
+Assets/SweetHalloween/Resources/GlossyControls/Label.prefab,64c2d93c17c944db9ad3fc10747b9098,13676,prefab,,PrefabImporter,,,,,SweetHalloween/Resources/GlossyControls,repository,unverified
+Assets/SweetHalloween/Resources/GlossyControls/Parchment.prefab,7d221ca70a34e4f3c812e2f57a258463,8284,prefab,,PrefabImporter,,,,,SweetHalloween/Resources/GlossyControls,repository,unverified
+Assets/SweetHalloween/Resources/GlossyControls/Primary.prefab,925106086f43b4a73b519f7e23038aef,14304,prefab,,PrefabImporter,,,,,SweetHalloween/Resources/GlossyControls,repository,unverified
+Assets/SweetHalloween/Resources/GlossyControls/Ribbon.prefab,26e2cf5f9f58d4725bd806ed33d65426,8284,prefab,,PrefabImporter,,,,,SweetHalloween/Resources/GlossyControls,repository,unverified
+Assets/SweetHalloween/Resources/GlossyControls/Round.prefab,23df9d92265ac49c08d8147a0dab7e6b,14304,prefab,,PrefabImporter,,,,,SweetHalloween/Resources/GlossyControls,repository,unverified
+Assets/SweetHalloween/Resources/GlossyControls/Secondary.prefab,67d6ce1050e0545cca9c43ef27c31101,14320,prefab,,PrefabImporter,,,,,SweetHalloween/Resources/GlossyControls,repository,unverified
+Assets/SweetHalloween/Resources/GlossyControls/Tile.prefab,e814a928fa29544458f0d01ae3c86d47,14304,prefab,,PrefabImporter,,,,,SweetHalloween/Resources/GlossyControls,repository,unverified
+Assets/SweetHalloween/Resources/GlossyV02/bubble_blue_moon.png,a164c2f06f97241dbbb8a6b2c350e55b,179699,png,416x416,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/bubble_green_leaf.png,41575b27ff11b4ab29a12b670396b0f3,193664,png,416x416,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/bubble_purple_star.png,3bc82855bb9a94a8fb708b178d3cff20,188874,png,416x416,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/bubble_red_heart.png,b74e51918342d41d897cc11b63a30c1e,194410,png,416x416,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/bubble_yellow_sun.png,c60c3f8a9a4e141e9bcce5f3d612c3e0,186918,png,416x416,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/button_confirm_green.png,c0f9a93745cb4c01b27e07582c29709b,64430,png,353x162,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/button_primary_orange.png,8f91351c874542e2a7f3e5269389a2db,60633,png,354x163,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/button_secondary_purple.png,8be773b3357e40029d4b66fc06409f6f,64535,png,349x163,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/character_boo_happy.png,716c86639be5545258ff647c79a943de,216919,png,448x448,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/coin_gold.png,06212c35034e4415b0d949465a7f37de,82952,png,259x261,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/gem_pink.png,b18d06a27c3343a18d46c2b746ceb1de,67002,png,289x232,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/hud_capsule_purple_gold.png,dcbca52de4f141f3b8188b7a3bacfb6e,66863,png,355x162,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/level_tile_gold.png,bc74c4dd451e48429b85f27cdee1e2de,66738,png,249x250,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/level_tile_locked.png,51ebc4d79ff2480684439b2d09050387,82359,png,254x248,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/panel_parchment_pumpkin.png,90918886af974fd3b53b377de2fc98a9,122623,png,354x286,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/panel_purple_witch.png,70a7114baf834251a2ff3efeb8e3ccd8,110789,png,353x278,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/ribbon_gold_star.png,3369cb1f00fe47a7a07a25b44acba357,75633,png,366x197,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/ribbon_purple.png,f94aa94e1ed840d58ab0f567371bb4f0,60391,png,369x160,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/round_button_orange.png,b55f47f53c5c43f6966ec20ff1108be7,75087,png,257x258,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/round_button_purple.png,66cee69c4c134f14a88f5c726582da05,79928,png,258x258,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/shooter_pumpkin.png,53f5b16298ae34af89000cd99ef5d1aa,221477,png,448x448,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/special_pumpkin_bomb.png,70fa5b8a3034d4f62a3a0466d85fe627,195692,png,448x448,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/special_witch_rocket.png,377ee34b2a77046289cc96bb62a756b7,165982,png,448x448,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/star_empty.png,d0620a87d09c4149b969a91e5faeee88,67379,png,264x247,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV02/star_gold.png,4d0872d8505549bfb2789b76e4d586ad,59146,png,262x245,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV02,Visual Pack v0.2,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_arrow_left_disabled.png,b58324e48269475998c946fa688b6f52,3500,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_arrow_left_normal.png,7eee8ef7b1484c4cbd0dfa3786c355a4,3131,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_arrow_right_disabled.png,804fbdb4f4c14a8faa3c9786af5292ab,3433,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_arrow_right_normal.png,64e3cdb37b4048c387a58c4b98fc7777,3147,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_book_disabled.png,90c3fa18382e4913bbce0273db470a93,5987,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_book_normal.png,80fd3cc988244d9cb641a3f14617cab4,5528,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_calendar_disabled.png,a4e8fd940e634575b3e9ef4ef1b45235,4361,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_calendar_normal.png,1e16ed500d4842a59be5895d065bff11,4041,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_check_disabled.png,377eadf4cfa542128e3ec8f5d97e7ff6,3651,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_check_normal.png,bb2f2f28817b43ffaf4155c29a65a169,3425,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_close_disabled.png,a2291e6d773a4f41a7de6a3ce88b664e,2733,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_close_normal.png,064f49c88e254c7cbf1976b91a571462,2491,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_gamepad_disabled.png,9e22ec7aa6244c17a017c5f86c023268,6876,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_gamepad_normal.png,8372ea2134884e5b92d8209e020f2df8,6259,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_home_disabled.png,3d434719cbbb4658a7764811ad7d662a,3340,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_home_normal.png,978b06a4deeb4a258ae737ebb8f3c24a,3094,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_life_disabled.png,6921acf540c4463d8744d077abfa4f00,4341,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_life_normal.png,ead680844f07432db264178b6068f97f,4054,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_pause_disabled.png,721a9d0640bc4569b5f84ad4ea05f8a4,1348,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_pause_normal.png,56e6277254ca42e080ff23e342d7df63,1299,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_play_disabled.png,c4aef371a603422ca3e68965fb3283b3,2657,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_play_normal.png,6c99ec11d5a147d29fdae3bf47786846,2474,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_plus_disabled.png,444973dcd1d94d958abc93645bb9f31b,1830,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_plus_normal.png,e3a0565b337d4e4dbdbda669f29e750d,1672,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_retry_disabled.png,3548c9d6b9b34b3686f4f6022db0aafe,5715,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_retry_normal.png,e72d3c1f1eba4cf8a4d1a238a46afd8e,5296,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_settings_disabled.png,72b86e4130344dde97b62b29b25a0987,9771,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_settings_normal.png,55eb7a394dce4970ac870cab772763d6,8984,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_sound_disabled.png,2cf1e8e684424807b6181020b450edc5,4739,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_sound_normal.png,450c4fd92958468b93922694e63e723a,4427,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_sound_off_disabled.png,6f7dd965be87448e9efd150832b69058,2448,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_sound_off_normal.png,8323f8085ca74268b260d0cff9b80677,2358,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_swap_disabled.png,4ed76ccf1fef4a3abcba9804f130c999,2838,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV03/glyph_swap_normal.png,acb1fb8ed83a4b32b661810988e4fdc9,2666,png,256x256,TextureImporter,8,256,0,0,SweetHalloween/Resources/GlossyV03,Visual Pack v0.3,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/anchor_rail.png,b0317b21b6d34218b1d476909d2014ac,134433,png,560x221,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/bonus_creature_blue.png,45250a376d6d44b797ee941c1dfe1973,208371,png,512x512,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/bubble_blue_moon_candidate.png,a4bcdf9b03c349a3bbf1b0a46517fffa,235820,png,512x512,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/bubble_yellow_sun_candidate.png,da1dfdec2bd74c69933ebea6f0d35aa2,232601,png,512x512,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/button_pause_decorative_candidate.png,c4eb5170252c48c68cfe4145952c8988,65196,png,233x232,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/button_primary_orange_v04.png,14c06efab2be4d5e98269a15f38b0784,115240,png,581x212,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/button_secondary_purple_v04.png,ba37d29d7160451091b529af0b72e915,110295,png,570x197,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/character_boo_happy_candidate.png,635e76ccc38242f6b8b6284ca9977569,290551,png,512x512,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/gameplay_pumpkin_village.png,b11cdfc6451c4aae9236524b76c64205,1624323,png,941x1672,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/level_tile_available_purple.png,0bb15062c6724edaa8be04ae4138305c,64944,png,256x239,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/level_tile_gold_outlined_candidate.png,f9a0ca0c4fe543f7bddaafacb667f8bc,74538,png,257x247,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/level_tile_locked_purple.png,8cc73dd97742483ca78ad2b939d332e5,76449,png,259x243,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/logo_ghost_bubble.png,504bd1b365de4675b4467be4ff3c3d19,1493261,png,1289x1036,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/menu_pumpkin_village.png,41264cb26f46488bb2d4e226e334604b,2082791,png,941x1672,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/ribbon_purple_v04.png,5c35275265de4c5db48ee7dbb19f5d54,146813,png,688x247,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/score_cup_pumpkin.png,402932b5cc8848359de6b981587d5ea9,266655,png,512x512,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/special_ghost_orb.png,1f60a9852de94ec988102a278366906d,273403,png,512x512,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/special_inferno_ball.png,abaf3bd154194a61a39b6381280d936d,286231,png,512x512,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/special_pumpkin_bomb.png,6d890590f8334f66a50f69628980db94,237995,png,512x512,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/special_rainbow_orb.png,b02f06b04f9047d980c3f36010a420da,226581,png,512x512,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/special_thunder_spell.png,113f506a966b48fb8b0f36bc05dd08ea,302467,png,512x512,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
+Assets/SweetHalloween/Resources/GlossyV04/special_witch_rocket.png,db5c56dbfee6472e8b6a5d06fdc95efb,138495,png,512x512,TextureImporter,8,2048,0,0,SweetHalloween/Resources/GlossyV04,Consolidated v0.4,internal evaluation
 Assets/SweetHalloween/Resources/LegacyLinks.txt,38222c355745246549c64225bdac16a5,904,txt,,TextScriptImporter,,,,,SweetHalloween/Resources,repository,unverified
 Assets/SweetHalloween/Resources/Levels/1.tmx,416c936711e89d24b8d776d65bc1c261,16173,tmx,,DefaultImporter,,,,,SweetHalloween/Resources/Levels,repository,unverified
 Assets/SweetHalloween/Resources/Levels/1.txt,c22d03c64e9dafb4faf1902a9acdcc0d,17024,txt,,TextScriptImporter,,,,,SweetHalloween/Resources/Levels,repository,unverified
@@ -407,73 +416,95 @@ Assets/SweetHalloween/Resources/Levels/96.txt,bdde635470134179a80db6bc5248f40e,2
 Assets/SweetHalloween/Resources/Levels/97.txt,d52c1a1f542c400090d0524b8e78ca3e,20120,txt,,TextScriptImporter,,,,,SweetHalloween/Resources/Levels,repository,unverified
 Assets/SweetHalloween/Resources/Levels/98.txt,92df78e8b9404c008ba0fc04cde02a86,20295,txt,,TextScriptImporter,,,,,SweetHalloween/Resources/Levels,repository,unverified
 Assets/SweetHalloween/Resources/Levels/99.txt,219758c97d174356bde2911df39b2e12,20300,txt,,TextScriptImporter,,,,,SweetHalloween/Resources/Levels,repository,unverified
+Assets/SweetHalloween/Resources/ModeBoards.txt,f2781b1e1bc4404b85c7b2e9cdb31201,11088,txt,,TextScriptImporter,,,,,SweetHalloween/Resources,project mode layouts,project source
 Assets/SweetHalloween/Resources/Particles/BubbleExplosion.prefab,38ce9868dc39c9e48b6f1bda28ee99ea,356168,prefab,,NativeFormatImporter,,,,,SweetHalloween/Resources/Particles,repository,unverified
-Assets/SweetHalloween/Resources/Particles/Fireball.prefab,0bf004ae9f3b78c4291f0eea9cdb620e,58784,prefab,,NativeFormatImporter,,,,,SweetHalloween/Resources/Particles,repository,unverified
+Assets/SweetHalloween/Resources/Particles/Fireball.prefab,0bf004ae9f3b78c4291f0eea9cdb620e,199732,prefab,,NativeFormatImporter,,,,,SweetHalloween/Resources/Particles,repository,unverified
 Assets/SweetHalloween/Resources/Particles/PopupScores.prefab,045b1a17bc5268b419f9a7fa7af3c2ba,4235,prefab,,NativeFormatImporter,,,,,SweetHalloween/Resources/Particles,repository,unverified
 Assets/SweetHalloween/Resources/Particles/Rainbow.prefab,4d9f9700ecf2e364fb1547e3e4ab177c,3852,prefab,,NativeFormatImporter,,,,,SweetHalloween/Resources/Particles,repository,unverified
 Assets/SweetHalloween/Resources/Particles/white_line.prefab,ea778d4fa15737a469ab440ca6fd61a4,2501,prefab,,NativeFormatImporter,,,,,SweetHalloween/Resources/Particles,repository,unverified
 Assets/SweetHalloween/Resources/Prefabs/AvatarTexture.prefab,9d2919afc5208e44f9e36a64d565cd44,4920,prefab,,NativeFormatImporter,,,,,SweetHalloween/Resources/Prefabs,repository,unverified
 Assets/SweetHalloween/Resources/Prefabs/Expl.prefab,a1f17c5c5c6c33849887b7374874103d,3142,prefab,,NativeFormatImporter,,,,,SweetHalloween/Resources/Prefabs,repository,unverified
 Assets/SweetHalloween/Resources/Prefabs/TargetStar.prefab,45dc5ddc815c0c2479dde4c611c2993d,5384,prefab,,NativeFormatImporter,,,,,SweetHalloween/Resources/Prefabs,repository,unverified
-Assets/SweetHalloween/Resources/Soomla/CoreEvents.prefab,8caea933ce8781b4c8052778c90d93cd,1242,prefab,,NativeFormatImporter,,,,,SweetHalloween/Resources/Soomla,repository,unverified
-Assets/SweetHalloween/Resources/Soomla/StoreEvents.prefab,4e0390c4110a770439a4964ee195a539,1243,prefab,,NativeFormatImporter,,,,,SweetHalloween/Resources/Soomla,repository,unverified
+Assets/SweetHalloween/Resources/PressureStages.txt,789ec99658b64488bfab81c45d47e9ff,4043,txt,,,,,,,SweetHalloween/Resources,project mode layouts,project source
+Assets/SweetHalloween/Resources/Village/BeVietnamPro-ExtraBold.ttf,4e5c0fd7382754325811fde146169729,139680,ttf,,TrueTypeFontImporter,,,,,SweetHalloween/Resources/Village,google/fonts Be Vietnam Pro,OFL-1.1
+Assets/SweetHalloween/Resources/Village/Night.png,f78f1fa6343744fdd9e6720df8d6f8ca,1881341,png,898x1752,TextureImporter,8,2048,0,0,SweetHalloween/Resources/Village,generated for Village,prototype
+Assets/SweetHalloween/Resources/Village/OFL.txt,984ea6037407b4a4697ed2471cbfa082,4397,txt,,TextScriptImporter,,,,,SweetHalloween/Resources/Village,google/fonts Be Vietnam Pro,OFL-1.1
+Assets/SweetHalloween/Resources/VillagePuzzles.txt,315c3a5f4fee4d7da5da7aa2bca2d8f1,1126,txt,,TextScriptImporter,,,,,SweetHalloween/Resources,project campaign layouts,project source
 Assets/SweetHalloween/Scenes/game.unity,00a82a29244fb469fb78b4a9750164c0,703337,unity,,DefaultImporter,,,,,SweetHalloween/Scenes,repository,unverified
 Assets/SweetHalloween/Scenes/gameSettings.lighting,fd8573fa755da6b4c89fb76d345d5c12,1973,lighting,,NativeFormatImporter,,,,,SweetHalloween/Scenes,repository,unverified
 Assets/SweetHalloween/Scenes/map.unity,8478902f3fcb3a141af31f058a6159d2,632302,unity,,DefaultImporter,,,,,SweetHalloween/Scenes,repository,unverified
 Assets/SweetHalloween/Scenes/mapSettings.lighting,92c91c8a29f00be40815395537a8ddfb,1972,lighting,,NativeFormatImporter,,,,,SweetHalloween/Scenes,repository,unverified
-Assets/SweetHalloween/Scenes/menu.unity,0eb3846d64bee476ba3f59c8917504a9,48693,unity,,DefaultImporter,,,,,SweetHalloween/Scenes,repository,unverified
+Assets/SweetHalloween/Scenes/menu.unity,0eb3846d64bee476ba3f59c8917504a9,45768,unity,,DefaultImporter,,,,,SweetHalloween/Scenes,repository,unverified
 Assets/SweetHalloween/Scenes/menuSettings.lighting,39b8ae7abc083cd4c902aea3aa7d4eb7,1973,lighting,,NativeFormatImporter,,,,,SweetHalloween/Scenes,repository,unverified
-Assets/SweetHalloween/Scripts/Bubbles/AutoDestroy.cs,984174fe1be48484fb009800be8e4064,280,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
-Assets/SweetHalloween/Scripts/Bubbles/BoardEngine.cs,174bd96e6b4cc46e7a2029fbc0c21cdf,4749,cs,,,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
-Assets/SweetHalloween/Scripts/Bubbles/BoardView.cs,fa8e4db865cf5454eb9d81388b329d1d,3396,cs,,,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
-Assets/SweetHalloween/Scripts/Bubbles/Bug.cs,376cf19177459fa41969256b21cc520e,6268,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
+Assets/SweetHalloween/Scripts/Bubbles/AutoDestroy.cs,984174fe1be48484fb009800be8e4064,204,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
+Assets/SweetHalloween/Scripts/Bubbles/BoardEngine.cs,174bd96e6b4cc46e7a2029fbc0c21cdf,7976,cs,,,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
+Assets/SweetHalloween/Scripts/Bubbles/BoardView.cs,fa8e4db865cf5454eb9d81388b329d1d,20815,cs,,,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
+Assets/SweetHalloween/Scripts/Bubbles/Bug.cs,376cf19177459fa41969256b21cc520e,6978,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Bubbles/Button.cs,70774a4044902444ca4f82031b814a55,2982,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Bubbles/CharAnim.cs,551a20bc372d5d9458f4bd895826673f,323,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
-Assets/SweetHalloween/Scripts/Bubbles/ColorBallScript.cs,324f04a34f3ae554594d340eeb6b932d,1540,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
-Assets/SweetHalloween/Scripts/Bubbles/DrawLine.cs,2f4b74edfb7ae844e88c3c1e59026075,7828,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
-Assets/SweetHalloween/Scripts/Bubbles/GamePlay.cs,cc27629c4f722274fbe1531228757aeb,9107,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
-Assets/SweetHalloween/Scripts/Bubbles/Grid.cs,00c6dadae11e95940b7aefb843b6bfeb,5461,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
-Assets/SweetHalloween/Scripts/Bubbles/LevelData.cs,14c74278ff54abc4583e561d531d042e,11685,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
-Assets/SweetHalloween/Scripts/Bubbles/LinePoint.cs,2da871b4ee1fbbc47a615f57890d63a9,1162,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
-Assets/SweetHalloween/Scripts/Bubbles/LockLevelRounded.cs,a449208ffde81ef4382e4839143ac754,1135,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
+Assets/SweetHalloween/Scripts/Bubbles/ColorBallScript.cs,324f04a34f3ae554594d340eeb6b932d,1753,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
+Assets/SweetHalloween/Scripts/Bubbles/DrawLine.cs,2f4b74edfb7ae844e88c3c1e59026075,8078,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
+Assets/SweetHalloween/Scripts/Bubbles/GamePlay.cs,cc27629c4f722274fbe1531228757aeb,9386,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
+Assets/SweetHalloween/Scripts/Bubbles/Grid.cs,00c6dadae11e95940b7aefb843b6bfeb,5643,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
+Assets/SweetHalloween/Scripts/Bubbles/LevelData.cs,14c74278ff54abc4583e561d531d042e,15812,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
+Assets/SweetHalloween/Scripts/Bubbles/LinePoint.cs,2da871b4ee1fbbc47a615f57890d63a9,677,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
+Assets/SweetHalloween/Scripts/Bubbles/LockLevelRounded.cs,a449208ffde81ef4382e4839143ac754,1190,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Bubbles/Mission.cs,5f6c89d1f4fbf0e43bb0549941c0057e,303,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Bubbles/MissionManager.cs,7dafc29fe79df5c42b2ea1b13d3eebbf,1295,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Bubbles/MoveUp.cs,b63ac9a9e6d3041449e68322a3d6fec7,374,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
-Assets/SweetHalloween/Scripts/Bubbles/Pot.cs,869088aa36b767a40a796a98188d2058,1463,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
+Assets/SweetHalloween/Scripts/Bubbles/Pot.cs,869088aa36b767a40a796a98188d2058,2649,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Bubbles/RemainLine.cs,0a3d269e271945c469b23092bc79e98c,943,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
+Assets/SweetHalloween/Scripts/Bubbles/ShotProbe.cs,1a9963b7a668b4833a926b246611d94c,6600,cs,,,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Bubbles/SmoothMove.cs,ae12d1744059fc34f802ce79575be212,1316,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Bubbles/SoundBase.cs,2dcae87cba276d84da88cca70d5ab1cc,982,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Bubbles/TargetIcon.cs,570794f80c2ff5c4f923c072a3ca8bb3,1077,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
-Assets/SweetHalloween/Scripts/Bubbles/ball.cs,874c74a952017a44e9030e4a79ea43aa,22256,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
+Assets/SweetHalloween/Scripts/Bubbles/VillagePuzzles.cs,9f9e25e5df744f49917d645a07f30460,2059,cs,,,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
+Assets/SweetHalloween/Scripts/Bubbles/ball.cs,874c74a952017a44e9030e4a79ea43aa,27081,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Bubbles/bonus.cs,31fed5bdf6ffb154eaf7f18e0aa21de0,2624,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Bubbles/bouncer.cs,d8ff7449bda01c14e9fed3536b655055,4577,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Bubbles/butterfly.cs,c6bda0119deb8f14eaae7286895c0f93,2220,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
-Assets/SweetHalloween/Scripts/Bubbles/creatorBall.cs,b4d8150231db9d24db2b542626be297d,16150,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
+Assets/SweetHalloween/Scripts/Bubbles/creatorBall.cs,b4d8150231db9d24db2b542626be297d,23338,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Bubbles/creatorButterFly.cs,9671635b1ce7cd04f868afe95799635e,602,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
-Assets/SweetHalloween/Scripts/Bubbles/mainscript.cs,d488fa377ab50ae43b45c1f52ebe4072,15854,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
+Assets/SweetHalloween/Scripts/Bubbles/mainscript.cs,d488fa377ab50ae43b45c1f52ebe4072,20688,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Effects/Gradient.cs,eec9fda1c6efbc74cb0aa5aff52664af,1155,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Effects,repository,unverified
 Assets/SweetHalloween/Scripts/Effects/HotPot.cs,e603137a41a52ee4db21715862ae4b15,205,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Effects,repository,unverified
-Assets/SweetHalloween/Scripts/GUI/AnimationManager.cs,bc7085809eecd9e4bb4fd338d824e8f3,17655,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
+Assets/SweetHalloween/Scripts/GUI/AnimationManager.cs,bc7085809eecd9e4bb4fd338d824e8f3,17745,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/AudioSettingsUI.cs,4eb0374ae4db4994f974586c4ab7f6ea,834,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/BoostShop.cs,2eef42dd0743a7048952e3ed0996ddd5,1071,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
-Assets/SweetHalloween/Scripts/GUI/Counter.cs,b520d330405a8c2469d986e6097e8c18,3054,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
+Assets/SweetHalloween/Scripts/GUI/Counter.cs,b520d330405a8c2469d986e6097e8c18,3088,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/LIFESAddCounter.cs,914631e573b6dff42af5e525b29e729c,606,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/Level.cs,c3d0edc514523ce44bb957fb98e7dd6b,978,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/MapLevelNumber.cs,66a44144ac868ec448df1a8385efa817,743,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
+Assets/SweetHalloween/Scripts/GUI/ModePresentation.cs,147c2d3906c94da9b9b6482971ba7144,12104,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/Offlineleadboard.cs,25dc43bb154527f44912cca74819acbc,454,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/ParticleSorting.cs,215a3b0fdbb5c184ea3bbaaa02cd04fb,432,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/Perfect.cs,1e212440d286c924b9d42014b1ff34ea,647,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
-Assets/SweetHalloween/Scripts/GUI/PortraitViewport.cs,13a97ecc2b6397a4f836d9993d070fdb,16581,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
-Assets/SweetHalloween/Scripts/GUI/PreTutorial.cs,4adfdeea7d4f8b64baa0b466fdd16ae2,2754,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
+Assets/SweetHalloween/Scripts/GUI/PortraitViewport.cs,13a97ecc2b6397a4f836d9993d070fdb,16658,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
+Assets/SweetHalloween/Scripts/GUI/PreTutorial.cs,4adfdeea7d4f8b64baa0b466fdd16ae2,2753,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/ProgressBarScript.cs,b7cf5834445c290468fa6277f059d562,1339,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/SelectLevels.cs,5744c07b78ad32347a23e72f53332726,211,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/Slot.cs,579fe8ba9a9972d41ba64b91d257962a,221,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/SoundParticle.cs,9a5ec48a395dcf94eb330f716d3a7849,448,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/Tutorial.cs,3b69126a936fd4e42956caa4696a8ade,1363,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
-Assets/SweetHalloween/Scripts/InitScript.cs,0c358c77e98a956459c2d5fec25ed717,10741,cs,,MonoImporter,,,,,SweetHalloween/Scripts,repository,unverified
+Assets/SweetHalloween/Scripts/GUI/VillageArt.cs,4cb105a0a1e904288bd830ccae2117ad,1789,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
+Assets/SweetHalloween/Scripts/GUI/VillageHud.cs,b19d500d6414944abafbdfdf988288b3,47075,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
+Assets/SweetHalloween/Scripts/GUI/VillageScreen.cs,3b8af72cbcb694b778d7f37b0f862d97,52716,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
+Assets/SweetHalloween/Scripts/InitScript.cs,0c358c77e98a956459c2d5fec25ed717,11058,cs,,MonoImporter,,,,,SweetHalloween/Scripts,repository,unverified
 Assets/SweetHalloween/Scripts/OfflinePlatform.cs,4fc5ef0525e3c4a45b8235778945fbee,1839,cs,,,,,,,SweetHalloween/Scripts,repository,unverified
-Assets/SweetHalloween/Scripts/SoomlaEventsHandler.cs,f0255bbc49d4833469917799219c2d42,5977,cs,,MonoImporter,,,,,SweetHalloween/Scripts,repository,unverified
-Assets/SweetHalloween/Scripts/SoomlaIntegration.cs,3960777181dac8e428d5823e27a3e66a,3643,cs,,MonoImporter,,,,,SweetHalloween/Scripts,repository,unverified
+Assets/SweetHalloween/Scripts/Progression/LocalPlatform.cs,d8e596f1efa94188baec8fd5ac6fc449,6911,cs,,,,,,,SweetHalloween/Scripts/Progression,repository,unverified
+Assets/SweetHalloween/Scripts/Progression/Profile.cs,bac5b253786a4cb3b800819b0e917257,15543,cs,,,,,,,SweetHalloween/Scripts/Progression,repository,unverified
+Assets/SweetHalloween/Scripts/Progression/ProfileStore.cs,aee6fc25190e4f29acc2692a3e75f9a7,7482,cs,,,,,,,SweetHalloween/Scripts/Progression,repository,unverified
+Assets/SweetHalloween/Scripts/Progression/Progress.cs,316b91f9dd964c11adbae30c882a437e,24167,cs,,,,,,,SweetHalloween/Scripts/Progression,repository,unverified
+Assets/SweetHalloween/Scripts/Progression/StoreLedger.cs,8d816707c3c8455b8c99bcc826de3a1e,5369,cs,,,,,,,SweetHalloween/Scripts/Progression,repository,unverified
+Assets/SweetHalloween/Scripts/Specials/CampaignCup.cs,5adf9099eb004caa83bebfd51402f476,1300,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
+Assets/SweetHalloween/Scripts/Specials/ChallengeRules.cs,1add5c2f6e6b4b6a9f8610497b94514e,7745,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
+Assets/SweetHalloween/Scripts/Specials/ChallengeRun.cs,caa2ec5ad7364444a48120b4be35b48b,12216,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
+Assets/SweetHalloween/Scripts/Specials/GameplayPressure.cs,f60fc5d251a343a28427a8421da3ca31,3962,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
+Assets/SweetHalloween/Scripts/Specials/ModeTactics.cs,a563860600e84040a2da2e034caa80d1,2717,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
+Assets/SweetHalloween/Scripts/Specials/SpecialDisplay.cs,23670b84cf5dd49b5b2e799da4761394,11093,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
+Assets/SweetHalloween/Scripts/Specials/SpecialEngine.cs,5e87fe7b83f4049e08944bc9d5149f63,8784,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
+Assets/SweetHalloween/Scripts/Specials/SpecialInventory.cs,831d2295983d743b7abc68a414ecd7c5,3597,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
+Assets/SweetHalloween/Scripts/Specials/StageRules.cs,d49b0d2fc22634a5195e77dcdb225cb8,7307,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
 Assets/SweetHalloween/Scripts/map.cs,7572be328bae88b44b83e6cc24f36e36,515,cs,,MonoImporter,,,,,SweetHalloween/Scripts,repository,unverified
 Assets/SweetHalloween/Sweet Halloween Description.pdf,836eb8047e514cb4c90aca42bcc31a49,1000187,pdf,,DefaultImporter,,,,,SweetHalloween,repository,unverified
 Assets/SweetHalloween/Textures/Font/AdobeFnt14.lst,cf8bd7e722a8d7a47b40e751618a5b12,2648,lst,,DefaultImporter,,,,,SweetHalloween/Textures/Font,repository,unverified
@@ -662,3 +693,40 @@ Assets/SweetHalloween/Textures/menu/text/perfect.png,a781b84def1307747b405c87e31
 Assets/SweetHalloween/Textures/menu/text/wonderful.png,6c40d7af2034e7944a937700050f5223,31497,png,527x185,TextureImporter,8,1024,0,0,SweetHalloween/Textures/menu/text,repository,unverified
 Assets/SweetHalloween/Textures/play_button.png,ccd4b5b63519cce42b8cea3a4ddc2137,34843,png,381x141,TextureImporter,8,1024,1,0,SweetHalloween/Textures,repository,unverified
 Assets/SweetHalloween/Textures/star2.png,26b9cedaba2de3b40b482c3891c9be56,1771,png,36x36,TextureImporter,8,1024,0,0,SweetHalloween/Textures,repository,unverified
+Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt,6e59c59b81ab47f9b6ec5781fa725d2c,4469,txt,,TextScriptImporter,,,,,TextMesh Pro/Fonts,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Fonts/LiberationSans.ttf,e3265ab4bf004d28a9537516768c1c75,350200,ttf,,TrueTypeFontImporter,,,,,TextMesh Pro/Fonts,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Drop Shadow.mat,e73a58f6e2794ae7b1b7e50b7fb811b0,2975,mat,,NativeFormatImporter,,,,,TextMesh Pro/Resources/Fonts & Materials,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset,2e498d1c8094910479dc3e1b768306a4,9365,asset,,NativeFormatImporter,,,,,TextMesh Pro/Resources/Fonts & Materials,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat,79459efec17a4d00a321bdcc27bbc385,2889,mat,,NativeFormatImporter,,,,,TextMesh Pro/Resources/Fonts & Materials,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset,8f586378b4e144a9851e7b34d9b748ee,2256862,asset,,NativeFormatImporter,,,,,TextMesh Pro/Resources/Fonts & Materials,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Resources/LineBreaking Following Characters.txt,fade42e8bc714b018fac513c043d323b,269,txt,,TextScriptImporter,,,,,TextMesh Pro/Resources,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Resources/LineBreaking Leading Characters.txt,d82c1b31c7e74239bff1220585707d2b,95,txt,,TextScriptImporter,,,,,TextMesh Pro/Resources,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Resources/Sprite Assets/EmojiOne.asset,c41005c129ba4d66911b75229fd70b45,13441,asset,,NativeFormatImporter,,,,,TextMesh Pro/Resources/Sprite Assets,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Resources/Style Sheets/Default Style Sheet.asset,f952c082cb03451daed3ee968ac6c63e,5539,asset,,NativeFormatImporter,,,,,TextMesh Pro/Resources/Style Sheets,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Resources/TMP Settings.asset,3f5b5dff67a942289a9defa416b206f3,1852,asset,,NativeFormatImporter,,,,,TextMesh Pro/Resources,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/SDFFunctions.hlsl,96de908384869cd409c75efa351d5edf,6021,hlsl,,ShaderImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMP_Bitmap-Custom-Atlas.shader,48bb5f55d8670e349b6e614913f9d910,3836,shader,,ShaderImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMP_Bitmap-Mobile.shader,1e3b057af24249748ff873be7fafee47,4071,shader,,ShaderImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMP_Bitmap.shader,128e987d567d4e2c824d754223b3f3b0,3839,shader,,ShaderImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMP_SDF Overlay.shader,dd89cf5b9246416f84610a006f916af7,11054,shader,,ShaderImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMP_SDF SSD.shader,14eb328de4b8eb245bb7cea29e4ac00b,12438,shader,,ShaderImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMP_SDF-HDRP LIT.shadergraph,ca2ed216f98028c4dae6c5224a952b3c,287427,shadergraph,,ScriptedImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMP_SDF-HDRP UNLIT.shadergraph,f63d574838ccfb44f84acc05fed0af48,279909,shadergraph,,ScriptedImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile Masking.shader,bc1ede39bf3643ee8e493720e4259791,8273,shader,,ShaderImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile Overlay.shader,a02a7d8c237544f1962732b55a9aebf1,8081,shader,,ShaderImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile SSD.shader,c8d12adcee749c344b8117cf7c7eb912,3064,shader,,ShaderImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile-2-Pass.shader,0178fcb869bafef4690d177d31d17db8,11795,shader,,ShaderImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader,fe393ace9b354375a9cb14cdbbc28be4,8074,shader,,ShaderImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMP_SDF-Surface-Mobile.shader,85187c2149c549c5b33f0cdb02836b17,3523,shader,,ShaderImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMP_SDF-Surface.shader,f7ada0af4f174f0694ca6a487b8f543d,4353,shader,,ShaderImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMP_SDF-URP Lit.shadergraph,a3d800b099a06e0478fb790c5e79057a,283866,shadergraph,,ScriptedImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMP_SDF-URP Unlit.shadergraph,124c112a6e8f1a54e8b0870e881b56d8,277012,shadergraph,,ScriptedImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMP_SDF.shader,68e6db2ebdc24f95958faec2be5558d6,11027,shader,,ShaderImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMP_Sprite.shader,cf81c85f95fe47e1a27f6ae460cf182c,3446,shader,,ShaderImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMPro.cginc,407bc68d299748449bbf7f48ee690f8d,2277,cginc,,ShaderImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMPro_Mobile.cginc,c334973cef89a9840b0b0c507e0377ab,5453,cginc,,ShaderImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMPro_Properties.cginc,3997e2241185407d80309a82f9148466,2707,cginc,,ShaderImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Shaders/TMPro_Surface.cginc,d930090c0cd643c7b55f19a38538c162,3515,cginc,,ShaderImporter,,,,,TextMesh Pro/Shaders,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Sprites/EmojiOne Attribution.txt,381dcb09d5029d14897e55f98031fca5,185,txt,,TextScriptImporter,,,,,TextMesh Pro/Sprites,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Sprites/EmojiOne.json,8f05276190cf498a8153f6cbe761d4e6,3966,json,,TextScriptImporter,,,,,TextMesh Pro/Sprites,Unity uGUI TMP Essential Resources,see bundled notices
+Assets/TextMesh Pro/Sprites/EmojiOne.png,dffef66376be4fa480fb02b19edbe903,112319,png,512x512,TextureImporter,0,2048,1,1,TextMesh Pro/Sprites,Unity uGUI TMP Essential Resources,see bundled notices

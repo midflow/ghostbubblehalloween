@@ -28,7 +28,6 @@ public class mainscript : MonoBehaviour {
 	Vector2 worldPos;
 	Vector2 startPos;
 	float startTime;
-	float duration = 1.0f;
 	bool setTarget;
 	float mTouchOffsetX;
 	float mTouchOffsetY;
@@ -41,8 +40,13 @@ public class mainscript : MonoBehaviour {
 	public GameObject checkBall;
 	public GameObject newBall;
 	float waitTime = 0f;
-	int revertButterFly = 1;
     private static int score;
+
+    public int SpareShots { get; private set; }
+    internal Pot[] scorePots;
+    internal float impactUntil;
+    internal bool HoldFeed => ChallengeRun.Survival && Time.time < impactUntil;
+    internal bool BoardBusy => HoldFeed || creatorBall.Moving;
 
     public static int Score
     {
@@ -116,6 +120,13 @@ public class mainscript : MonoBehaviour {
 
     private int _ComboCount;
 
+    public void RestoreCombo(int count)
+    {
+        _ComboCount = count;
+        doubleScore = count >= 6 ? 2 : 1;
+        FireEffect.SetActive(count >= 6);
+    }
+
     public int ComboCount
     {
         get { return _ComboCount; }
@@ -167,7 +178,6 @@ public class mainscript : MonoBehaviour {
     internal float BottomLayoutOffset { get; set; }
     internal float MinimumAimY => -1.5f + BottomLayoutOffset;
     internal float BoardAnchorY => 530f / 640f * 6.7f + BoardLayoutOffset;
- 	int stageTemp;
 	public GameObject newBall2;
 
 //	public int[][] meshMatrix = new int[15][17];
@@ -177,7 +187,8 @@ public class mainscript : MonoBehaviour {
         if( InitScript.Instance == null ) gameObject.AddComponent<InitScript>();
 
 
-        currentLevel = PlayerPrefs.GetInt( "OpenLevel", 1 );
+        currentLevel = ChallengeRun.Active ? ChallengeRun.Level : PlayerPrefs.GetInt( "OpenLevel", 1 );
+        score = 0;
         Instance = this;
         InitScript.Instance.BoostActivated = false;
         doubleScore = 1;
@@ -190,8 +201,7 @@ public class mainscript : MonoBehaviour {
 			//SwitchLianaBoost();
 			//arcadeMode = true;
 		}
-        GameObject.Find( "Music" ).GetComponent<AudioSource>().volume = PlayerPrefs.GetInt( "Music" );
-        SoundBase.Instance.GetComponent<AudioSource>().volume = PlayerPrefs.GetInt( "Sound" );
+        VillageScreen.ApplyAudio();
 
         creatorBall = GameObject.Find("Creator").GetComponent<creatorBall>();
 
@@ -199,9 +209,47 @@ public class mainscript : MonoBehaviour {
 
     }
 
-    public readonly GameSession Session = new();
+    public GameSession Session { get; private set; } = new();
+    public SpecialInventory Specials { get; private set; } = new();
+
+    internal void ResetAttempt()
+    {
+        StopAllCoroutines();
+        Session=new GameSession();
+        Specials=new SpecialInventory();
+        Score=stars=TargetCounter=SpareShots=FirstWall=ImpactAxis=0;
+        BankShot=StopControl=Grid.waitForAnim=false;
+        stage=1;
+        RestoreCombo(0);
+        PendingImpact=null;
+        impactUntil=0;
+        newBall=newBall2=checkBall=null;
+        boxCatapult.GetComponent<Grid>().Busy=null;
+        boxSecond.GetComponent<Grid>().Busy=null;
+        animTable.Clear();
+        arrows.SetActive(false);
+        creatorBall.ClearAttempt(this);
+    }
+
+    internal bool BankShot;
+    public int FirstWall { get; internal set; }
+#if UNITY_EDITOR
+    public int ReplayWallContacts { get; internal set; }
+#endif
+    internal int ImpactAxis;
+    internal ball PendingImpact;
+
+    public void ToggleSpecial(int slot)
+    {
+        if (Session.Phase != ShotPhase.Ready || BoardBusy || Grid.waitForAnim || StopControl ||
+            GamePlay.Instance.GameStatus != GameState.Playing || InitScript.Instance.BoostActivated) return;
+        Specials.Toggle(slot);
+    }
+
     float shotDeadline;
     int shotColor;
+    public CampaignCup Cup { get; internal set; }
+    int launchSide;
     Vector2 shotAim;
     int attachment;
     public int LastAttachment => attachment;
@@ -209,16 +257,33 @@ public class mainscript : MonoBehaviour {
 
     public bool BeginShot(ball bubble, Vector2 aim)
     {
-        if (GamePlay.Instance.GameStatus != GameState.Playing || Grid.waitForAnim || StopControl ||
-            creatorBall.Moving || boxCatapult.GetComponent<Grid>().Busy != bubble.gameObject ||
+        if (ChallengeRun.Pressure?.Expired==true || GamePlay.Instance.GameStatus != GameState.Playing || Grid.waitForAnim || StopControl ||
+            BoardBusy || boxCatapult.GetComponent<Grid>().Busy != bubble.gameObject ||
             !Session.Launch((int)LevelData.LimitAmount)) return false;
+        FirstWall = 0;
+        BankShot = false;
+#if UNITY_EDITOR
+        ReplayWallContacts = 0;
+#endif
+        creatorBall.Board.BeginTurn();
+        Specials.Begin(Session.Sequence, bubble.CompareTag("Ball"));
         shotDeadline = Time.time + 8f;
         newBall = newBall2 = bubble.gameObject;
         boxCatapult.GetComponent<Grid>().Busy = null;
         shotColor = (int)bubble.GetComponent<ColorBallScript>().mainColor;
         shotAim = aim;
+        launchSide = System.Math.Sign(aim.x-bubble.transform.position.x);
         attachment = -1;
         before = creatorBall.Board.Model.Fingerprint();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (ChallengeRun.Survival)
+        {
+            var spare=boxSecond.GetComponent<Grid>().Busy;
+            Debug.Log($"GB_AMMO seq={Session.Sequence} current={shotColor} next={(spare ? (int)spare.GetComponent<ColorBallScript>().mainColor : 0)} cursor={LevelData.ShotDraws}");
+        }
+        if (ChallengeRun.Active)
+            Debug.Log($"GB_PRESSURE mode={ChallengeRun.Mode} seq={Session.Sequence} tick={ChallengeRun.Pressure.tick} rows={ChallengeRun.Pressure.rows} remaining={ChallengeRun.Remaining} seed={LevelData.AttemptSeed}");
+#endif
         return true;
     }
 
@@ -235,23 +300,64 @@ public class mainscript : MonoBehaviour {
         LevelData.LimitAmount--;
         Session.Resolve(() =>
         {
-            if (checkBall != null && attachment >= 0)
+            if (Specials.Active)
+            {
+                Specials.Resolve(Session.Sequence, attachment >= 0, 0, 0, 0, false);
+                if (attachment >= 0) board.Activate(attachment, ImpactAxis, Specials.LastFirst, Specials.LastSecond);
+            }
+            else if (checkBall != null && attachment >= 0)
                 board.Match(checkBall.GetComponent<ball>());
-        }, board.Fall, () => LevelData.mode == ModeGame.Rounded
-            ? board.Model.GhostFree() : TargetCounter >= 6, (int)LevelData.LimitAmount);
+        }, board.Fall, () =>
+        {
+            if (Specials.Pending)
+                Specials.Resolve(Session.Sequence, attachment >= 0, board.Matched, board.Fallen, ComboCount, BankShot);
+            bool released = LevelData.mode == ModeGame.Rounded && board.Model.GhostFree();
+            bool done = LevelData.mode == ModeGame.Rounded ? released : TargetCounter >= 6;
+            int earnedStars = LevelData.Rating(Score);
+            bool complete = board.Stage.Evaluate(Session.Sequence, Score, earnedStars, done, released,
+                Specials.LastEarned != SpecialKind.None, Specials.LastSecond != SpecialKind.None);
+            return ChallengeRun.Objective(board.Stage.Goals.Count == 0 ? done : complete,board);
+        }, (int)LevelData.LimitAmount);
+        // Keep the pressure clock running. Only the actual insertion waits for impact and catches.
+        if (ChallengeRun.Survival)
+            impactUntil=Time.time+(board.Fallen>0 ? .89f : .36f);
+        ChallengeRun.Boundary(this,true);
+        Cup?.Shot(Session.Sequence,launchSide,FirstWall,
+            Specials.LastSecond!=SpecialKind.None ? 2 : Specials.LastFirst!=SpecialKind.None ? 1 : 0);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (Cup!=null && Session.Phase==ShotPhase.Win)
+            Debug.Log($"GB_CUP level={currentLevel} count={Cup.Count} target={Cup.Target} earned={Cup.Earned}");
+#endif
+        // Settle once before either save or the victory animation consumes the reserve.
+        if (Session.Phase == ShotPhase.Win && !ChallengeRun.Active)
+        {
+            SpareShots = (int)LevelData.LimitAmount;
+            Score = checked(Score + GameSession.SpareScore(SpareShots));
+        }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        Debug.Log($"SCORE_STEP level={currentLevel} turn={Session.Sequence} total={Score}");
+#endif
+        if (Specials.LastEarned != SpecialKind.None || Specials.LastFirst != SpecialKind.None)
+            SpecialDisplay.Feedback(Specials);
+        if (ChallengeRun.Mode == ChallengeMode.Boss && Session.Phase == ShotPhase.Ready)
+            board.BossResponse(Session.Sequence);
         newBall = newBall2 = checkBall = null;
         GetColorsInGame();
-        SetColorsForNewBall();
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        Debug.Log(System.FormattableString.Invariant($"SHOT level={currentLevel} seed={LevelData.AttemptSeed} seq={Session.Sequence} color={shotColor} aim={shotAim.x:R},{shotAim.y:R} cell={attachment} before={before:X8} after={board.Model.Fingerprint():X8} left={LevelData.LimitAmount} result={Session.Phase}"));
+#if UNITY_EDITOR || (DEVELOPMENT_BUILD || GB_RELEASE_PROBE)
+        Debug.Log(System.FormattableString.Invariant($"SHOT level={currentLevel} seed={LevelData.AttemptSeed} seq={Session.Sequence} color={shotColor} aim={shotAim.x:R},{shotAim.y:R} cell={attachment} before={before:X8} after={board.Model.Fingerprint():X8} left={LevelData.LimitAmount} result={Session.Phase} cast={Specials.LastFirst}+{Specials.LastSecond} earned={Specials.LastEarned}"));
 #endif
+        if (ChallengeRun.Active && Session.Phase is ShotPhase.Win or ShotPhase.Lose)
+        {
+            ChallengeRun.Resolve(Session.Phase == ShotPhase.Win);
+            return;
+        }
         if (Session.Phase == ShotPhase.Win)
         {
-            if (LevelData.mode == ModeGame.Rounded) StartCoroutine(CheckFreeChickenCor());
+            if (LevelData.mode == ModeGame.Rounded && board.Model.GhostFree()) StartCoroutine(CheckFreeChickenCor());
             GamePlay.Instance.GameStatus = GameState.Win;
         }
         else if (Session.Phase == ShotPhase.Lose) GamePlay.Instance.GameStatus = GameState.GameOver;
-        else if (LevelData.mode == ModeGame.Vertical) creatorBall.MoveLevelDown();
+        else if (LevelData.mode == ModeGame.Vertical && !ChallengeRun.Descending) creatorBall.MoveLevelDown();
     }
 
     private void DestroyBugs()
@@ -277,7 +383,8 @@ public class mainscript : MonoBehaviour {
 
     public void PopupScore(int value, Vector3 pos)
     {
-        Score += value;
+        if (Session.Phase is ShotPhase.Win or ShotPhase.Lose) return;
+        Score = checked(Score + value);
         if (scoreCanvas == null) scoreCanvas = GameObject.Find("CanvasScore").transform;
         GameObject poptxt = Instantiate( popupScore, pos, Quaternion.identity ) as GameObject;
         poptxt.transform.GetComponentInChildren<Text>().text = "" + value;
@@ -307,14 +414,11 @@ public class mainscript : MonoBehaviour {
         //		if(DisplayMetricsAndroid.WidthPixels>700){
         //			hd = true;
         //		}
-        stageTemp = 1;
         RandomizeWaitTime();
-        score = 0;
         noSound = PlayerPrefs.GetInt("Sound", PlayerPrefs.GetInt("noSound") == 1 ? 0 : 1) == 0;
         //		if(PlayerPrefs.GetInt("arcade")==1){ arcadeMode = true; 		highScore = PlayerPrefs.GetInt("scoreArcade");}
         //		if(PlayerPrefs.GetInt("arcade")==0){ arcadeMode = false;		highScore = PlayerPrefs.GetInt("score");}
 
-        GamePlay.Instance.GameStatus = GameState.BlockedGame;
         //		GameObject.Find("GUIHighscore").GetComponent<GUIText>().text = "High Score: " + highScore+"";
     }
 	
@@ -324,14 +428,16 @@ public class mainscript : MonoBehaviour {
 			GetComponent<AudioSource>().volume = 0;
 		if(!noSound)
 			GetComponent<AudioSource>().volume = 0.5f;
-        if (Input.GetKeyDown(KeyCode.Escape))
-        {
-            Application.Quit();
-            //			GameObject.Find("PauseButton").GetComponent<clickButton>().OnMouseDown();
-        }
-
         if (GamePlay.Instance.GameStatus == GameState.Playing)
         {
+            if (ChallengeRun.Pressure!=null && !creatorBall.Moving && !ChallengeRun.Finished)
+            {
+                ChallengeRun.Pressure.Advance(Time.deltaTime);
+                ChallengeRun.Boundary(this,false);
+                if (ChallengeRun.Finished) return;
+            }
+            if (PendingImpact != null) PendingImpact.FlushSpecialContact();
+            PendingImpact = null;
             if (Session.Phase == ShotPhase.Lose && LevelData.LimitAmount > 0) Session.Rescue();
             if (Session.Phase == ShotPhase.Shooting && (newBall == null || Time.time >= shotDeadline))
             {
@@ -388,29 +494,18 @@ public class mainscript : MonoBehaviour {
 	    waitTime = Time.time + Random.Range(minimumWaitTime, maximumWaitTime);
 	}
 	
-    public void SetColorsForNewBall()
-    {
-        Refresh(boxCatapult);
-        Refresh(boxSecond);
-
-        void Refresh(GameObject slot)
-        {
-            var bubble = slot.GetComponent<Grid>().Busy;
-            if (bubble == null || colorsDict.Count == 0 || bubble.CompareTag("Ball")) return;
-            var color = bubble.GetComponent<ColorBallScript>();
-            if (!colorsDict.ContainsValue(color.mainColor))
-                color.SetColor(colorsDict[LevelData.ShotColorIndex(colorsDict.Count)]);
-        }
-    }
-
     public void GetColorsInGame()
     {
         colorsDict.Clear();
         if (creatorBall.Board == null) return;
         var board = creatorBall.Board.Model;
         for (int i = 0; i < board.Count; i++)
-            if (board[i] >= 1 && board[i] <= 5 && !colorsDict.ContainsValue((BallColor)board[i]))
-                colorsDict.Add(colorsDict.Count, (BallColor)board[i]);
+        {
+            // A key must remain obtainable even when its last visible copy is matched.
+            int color = CoverRules.Kind(board[i]) == CoverKind.Lock ? board[i] % 10 : board[i];
+            if (color >= 1 && color <= 5 && !colorsDict.ContainsValue((BallColor)color))
+                colorsDict.Add(colorsDict.Count, (BallColor)color);
+        }
     }
 
     IEnumerator CheckFreeChickenCor()
@@ -439,7 +534,7 @@ public class mainscript : MonoBehaviour {
     public void ChangeBoost()
     {
         DrawLine.CancelAim();
-        if (Grid.waitForAnim || StopControl || Session.Phase != ShotPhase.Ready || GamePlay.Instance.GameStatus != GameState.Playing)
+        if (Grid.waitForAnim || StopControl || BoardBusy || Session.Phase != ShotPhase.Ready || GamePlay.Instance.GameStatus != GameState.Playing)
             return;
 
         var launcher = boxCatapult.GetComponent<Grid>();

@@ -1,0 +1,38 @@
+CORE_CHECKS passed hex, match, occupancy, connectivity, score, objectives, session, seed and 99 boards
+SURGE_CHECKS warning, rescue, resume and simultaneous timer passed
+PRESSURE_CHECKS 40 connected layouts, expiry, last shot, resume, 30/60/120 Hz, feed and cap passed
+ROOF_CHECKS alternating adjacency, detached diagonal and Wave streak passed
+FLAME_CHECKS 27 Rescue stages x 3 seeds expiry and last rescue
+SPECIAL_CHECKS passed 6 singles, 21 pairs, inventory, obstacles, objectives, checkpoint, 4 challenge rules
+WAVE_SAVE_CHECKS separate slots, budget, carry, continue and rune checks passed
+VIDEO_CHECKS offline verified callback contract only
+LEDGER_CHECKS local deferred cancel failure disk rollback grant restart duplicate account confirmation refund ticket cost
+RELIEF_CHECKS coin and ticket interruption, refund once and confirmed restart passed
+RESTART_CHECKS Rescue missing generation, stale writer, replay, reward and debit passed
+PROGRESS_CHECKS passed migration, backup, corruption, resource idempotency, account isolation and simulated campaign
+PROGRAM_CHECKS passed
+Validated 99 unique levels, objectives, tiles, opening shots, effective connectivity for all boards, chapter distribution and map configuration.
+Precision 30 139
+Rescue.log 0
+Rescue 30 156
+Boss.log 0
+Boss 15 59
+Endless.log 0
+Endless seed 1729, 60/60 wins, 60 terminals, editor exit 0
+Variable pacing seed=1729 frames=2467 shots=32 wins=2
+Variable pacing seed=42 frames=1809 shots=18 wins=2
+Variable pacing seed=2026 frames=3103 shots=36 wins=2
+Six singles and 21 pairs verified on alternating levels 56/70 with controlled slots, live impact and pulse cleanup.
+TimeAttack-1729-1.log 0
+TimeAttack-42-1.log 0
+TimeAttack-2026-1.log 0
+ClearAll-1729-1.log 0
+ClearAll-42-1.log 0
+ClearAll-2026-1.log 0
+ProgramChecks -nographics exit 132 after checks. Graphics-enabled batch exit 0.
+Smoke, casts, castreview, jitter, campaign, waves, pressure exit 0.
+Temporary mode collector exit 1 (string IDs), integer-ID trace review exit 0.
+150 campaign terminals, 935 steps, seed 1729. Six pressure batches, 120 wins.
+Python host tests 21, PlayIntegration 17, MemoryLab 10 OK.
+Synthetic controller 348 gestures, 58 restarts, deliberately excessive PSS rejected.
+No new Android or Play session.

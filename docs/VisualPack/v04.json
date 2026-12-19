@@ -1,0 +1,513 @@
+{
+  "pack": "GhostBubble Consolidated Handoff v0.4",
+  "status": "INTEGRATION_CANDIDATES_NOT_RELEASE_ACCEPTED",
+  "source": "Generated artwork in this conversation, isolated using original alpha and native pixels; old v0.2 user reference rights unverified. No independent clearance.",
+  "assets": [
+    {
+      "file": "assets/v04/branding/logo_ghost_bubble.png",
+      "role": "V01 title lockup",
+      "canvas_px": [
+        1289,
+        1036
+      ],
+      "visible_bbox_px": [
+        12,
+        12,
+        1277,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "caf96e2ec3ef764fdf45dc6b2e3f6b3b362a1218cf729b05b2c81f5e26587ad0",
+      "source": "glossy_halloween_ghost_bubble_logo.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Contains Boo and bubbles as part of logo; do not duplicate full hero cluster. Fixed brand lettering only; UI labels remain TMP."
+    },
+    {
+      "file": "assets/v04/backgrounds/menu_pumpkin_village.png",
+      "role": "Menu background",
+      "canvas_px": [
+        941,
+        1672
+      ],
+      "visible_bbox_px": [
+        0,
+        0,
+        941,
+        1672
+      ],
+      "alpha": false,
+      "sha256": "c4a1f0f2ff32f9b700ec13d6eb4e289123bc1ace4ac2573ab85f3989236d59e2",
+      "source": "gloaming_hollow_halloween_village.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Native 941x1672; crop horizontally for 9:20, never stretch; baked scenic art only, no gameplay objects. No parallax layers."
+    },
+    {
+      "file": "assets/v04/backgrounds/gameplay_pumpkin_village.png",
+      "role": "Gameplay background",
+      "canvas_px": [
+        941,
+        1672
+      ],
+      "visible_bbox_px": [
+        0,
+        0,
+        941,
+        1672
+      ],
+      "alpha": false,
+      "sha256": "e552225063f69279ca752ec9436ba544abf25a341b0824fc249d38a0b1d8191a",
+      "source": "pumpkin_village_under_a_moonlit_sky.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Native 941x1672; crop horizontally for 9:20, never stretch; baked scenic art only, no gameplay objects. No parallax layers."
+    },
+    {
+      "file": "assets/v04/gameplay/special_rainbow_orb.png",
+      "role": "S04 Rainbow",
+      "canvas_px": [
+        512,
+        512
+      ],
+      "visible_bbox_px": [
+        50,
+        49,
+        462,
+        463
+      ],
+      "alpha": true,
+      "sha256": "f60cafe2aeb3215f0ff1da66566049e9426c52c03ad47aeefbf2b08e1e02bad5",
+      "source": "glossy_halloween_bubble_icon_collection.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Use as earned slot and cast."
+    },
+    {
+      "file": "assets/v04/gameplay/special_pumpkin_bomb.png",
+      "role": "S01 Bomb",
+      "canvas_px": [
+        512,
+        512
+      ],
+      "visible_bbox_px": [
+        58,
+        20,
+        454,
+        492
+      ],
+      "alpha": true,
+      "sha256": "364786828a491484c768d77a581936c2b25bb9b405017c4267f4f2d18ffd0a2f",
+      "source": "glossy_halloween_bubble_icon_collection.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Fuse included; decorative silhouette not collider."
+    },
+    {
+      "file": "assets/v04/gameplay/special_witch_rocket.png",
+      "role": "S02 Rocket",
+      "canvas_px": [
+        512,
+        512
+      ],
+      "visible_bbox_px": [
+        29,
+        149,
+        484,
+        370
+      ],
+      "alpha": true,
+      "sha256": "87294738c475270aad5ae99406dbeb49eedcd7074ef5f88d1030cb544280240c",
+      "source": "glossy_halloween_bubble_icon_collection.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Source points upper right; rotated 45 degrees clockwise so points right. Rotate runtime by cast direction."
+    },
+    {
+      "file": "assets/v04/gameplay/bubble_yellow_sun_candidate.png",
+      "role": "B05 sun candidate",
+      "canvas_px": [
+        512,
+        512
+      ],
+      "visible_bbox_px": [
+        46,
+        42,
+        466,
+        469
+      ],
+      "alpha": true,
+      "sha256": "5f684c630e892d726f161463dbad99ddb503ee6b50991c0de529f790139832eb",
+      "source": "glossy_halloween_bubble_icon_collection.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Generated alternate; compare diameter and readability, keep existing palette until matched."
+    },
+    {
+      "file": "assets/v04/gameplay/bubble_blue_moon_candidate.png",
+      "role": "B01 moon candidate",
+      "canvas_px": [
+        512,
+        512
+      ],
+      "visible_bbox_px": [
+        45,
+        42,
+        467,
+        469
+      ],
+      "alpha": true,
+      "sha256": "e4350e1d7d6145fe568475cd642c329eb828c8644bb9182cbe1ed9dc2cd99688",
+      "source": "glossy_halloween_bubble_icon_collection.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Extra sparkles may confuse special vs normal; candidate only."
+    },
+    {
+      "file": "assets/v04/gameplay/character_boo_happy_candidate.png",
+      "role": "C01 Boo",
+      "canvas_px": [
+        512,
+        512
+      ],
+      "visible_bbox_px": [
+        33,
+        20,
+        479,
+        491
+      ],
+      "alpha": true,
+      "sha256": "1f29f16e505a6b596fb96ebf90f21598f8fe801a1957392ef3bcd84e7a2b7b3b",
+      "source": "glossy_halloween_bubble_icon_collection.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Alternate idle still; no animation frames."
+    },
+    {
+      "file": "assets/v04/gameplay/special_thunder_spell.png",
+      "role": "S03 Thunder",
+      "canvas_px": [
+        512,
+        512
+      ],
+      "visible_bbox_px": [
+        28,
+        28,
+        484,
+        483
+      ],
+      "alpha": true,
+      "sha256": "e476ca19ae112af118a495aa77bbc8eb864f1f1c4fb6705f391bc157d16d80df",
+      "source": "a_clean_png_style_game_asset_sheet_on_a_transparen.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Lightning icon."
+    },
+    {
+      "file": "assets/v04/gameplay/special_ghost_orb.png",
+      "role": "S05 Ghost",
+      "canvas_px": [
+        512,
+        512
+      ],
+      "visible_bbox_px": [
+        27,
+        28,
+        485,
+        484
+      ],
+      "alpha": true,
+      "sha256": "6f32131fc44aab7c2aeb2ef67fa2bf1a00385011a22581e1123641cd255c24f5",
+      "source": "a_clean_png_style_game_asset_sheet_on_a_transparen.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Ghost symbol distinct from normal blue moon."
+    },
+    {
+      "file": "assets/v04/gameplay/special_inferno_ball.png",
+      "role": "S06 Inferno",
+      "canvas_px": [
+        512,
+        512
+      ],
+      "visible_bbox_px": [
+        26,
+        27,
+        486,
+        484
+      ],
+      "alpha": true,
+      "sha256": "8b9e1b7bebd7a5b65012736652e6228ee3f9516b2aadd67daafb9475aa2aa6ed",
+      "source": "a_clean_png_style_game_asset_sheet_on_a_transparen.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Flame symbol distinct from red heart."
+    },
+    {
+      "file": "assets/v04/gameplay/score_cup_pumpkin.png",
+      "role": "V18 score cup",
+      "canvas_px": [
+        512,
+        512
+      ],
+      "visible_bbox_px": [
+        20,
+        61,
+        492,
+        451
+      ],
+      "alpha": true,
+      "sha256": "2cac0174359b335b39b0bf961204d3636887f896027e0f7f631171ef0dc813ab",
+      "source": "a_clean_png_style_game_asset_sheet_on_a_transparen.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Place behind live score numbers; no new score rules."
+    },
+    {
+      "file": "assets/v04/gameplay/bonus_creature_blue.png",
+      "role": "V19 bonus creature",
+      "canvas_px": [
+        512,
+        512
+      ],
+      "visible_bbox_px": [
+        41,
+        49,
+        470,
+        462
+      ],
+      "alpha": true,
+      "sha256": "95e6cb90b41bfb64d546706412607f2187ee188cc2bd6f19aa6454d1ed90512c",
+      "source": "a_clean_png_style_game_asset_sheet_on_a_transparen.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Replace only presentation; preserve hitbox and reward rules."
+    },
+    {
+      "file": "assets/v04/gameplay/anchor_rail.png",
+      "role": "Visual anchor rail",
+      "canvas_px": [
+        560,
+        221
+      ],
+      "visible_bbox_px": [
+        12,
+        12,
+        548,
+        209
+      ],
+      "alpha": true,
+      "sha256": "4bb52da8c3d0619c92af51048cedf6055c3b538e289e0023e65122b8a7ad3702",
+      "source": "a_clean_png_style_game_asset_sheet_on_a_transparen.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Visual-only; original board anchors and geometry unchanged. Verify not misleading as a collision surface."
+    },
+    {
+      "file": "assets/v04/ui/ribbon_purple_v04.png",
+      "role": "V05 banner",
+      "canvas_px": [
+        688,
+        247
+      ],
+      "visible_bbox_px": [
+        12,
+        12,
+        676,
+        235
+      ],
+      "alpha": true,
+      "sha256": "87df77ddfb5968c43389b80617d08b4a99a1bc56db7f3ed9277d05e35bac0f01",
+      "source": "ghost_bubble_halloween_ui_assets.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Blank ribbon; overlay TMP text."
+    },
+    {
+      "file": "assets/v04/ui/level_tile_available_purple.png",
+      "role": "V02 open tile",
+      "canvas_px": [
+        256,
+        239
+      ],
+      "visible_bbox_px": [
+        12,
+        12,
+        244,
+        227
+      ],
+      "alpha": true,
+      "sha256": "e219acd8eef1789defa6e76500021b4ddbf5e1d2d14dad7d1a24a83aba0909cc",
+      "source": "ghost_bubble_halloween_ui_assets.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "No number baked; overlay TMP and actual stars."
+    },
+    {
+      "file": "assets/v04/ui/level_tile_locked_purple.png",
+      "role": "Locked tile",
+      "canvas_px": [
+        259,
+        243
+      ],
+      "visible_bbox_px": [
+        12,
+        12,
+        247,
+        231
+      ],
+      "alpha": true,
+      "sha256": "86aff7141fd14e385fc3e89c6a191e18a02887c861aaa048ecf35db78eb67670",
+      "source": "ghost_bubble_halloween_ui_assets.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Lock art baked as state decoration; number live."
+    },
+    {
+      "file": "assets/v04/ui/level_tile_gold_outlined_candidate.png",
+      "role": "V03 gold tile candidate",
+      "canvas_px": [
+        257,
+        247
+      ],
+      "visible_bbox_px": [
+        12,
+        12,
+        245,
+        235
+      ],
+      "alpha": true,
+      "sha256": "d11e8b279da045c1c3b3cf7f97bdd8d96ead90f9b32097fd7ba7d6818342c540",
+      "source": "ghost_bubble_halloween_ui_assets.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Three empty outlines baked; use only if dynamic fill aligns, otherwise use existing gold tile."
+    },
+    {
+      "file": "assets/v04/ui/button_primary_orange_v04.png",
+      "role": "Primary button",
+      "canvas_px": [
+        581,
+        212
+      ],
+      "visible_bbox_px": [
+        12,
+        12,
+        569,
+        200
+      ],
+      "alpha": true,
+      "sha256": "16bab6d4c0d9e18e20cde0726ea244c3ddeb942b62afb742b7ce5915f4e8647b",
+      "source": "ghost_bubble_halloween_ui_assets.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Blank face; preserve ratio; do not use as 9-slice without seam review."
+    },
+    {
+      "file": "assets/v04/ui/button_secondary_purple_v04.png",
+      "role": "Secondary button",
+      "canvas_px": [
+        570,
+        197
+      ],
+      "visible_bbox_px": [
+        12,
+        12,
+        558,
+        185
+      ],
+      "alpha": true,
+      "sha256": "677eb70dbed4ecc036ea4c970c874f1b8bf23593fa0f2b3a3b7abb8ada64d7bf",
+      "source": "ghost_bubble_halloween_ui_assets.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Blank face; live text."
+    },
+    {
+      "file": "assets/v04/ui/button_pause_decorative_candidate.png",
+      "role": "Pause candidate",
+      "canvas_px": [
+        233,
+        232
+      ],
+      "visible_bbox_px": [
+        12,
+        12,
+        221,
+        220
+      ],
+      "alpha": true,
+      "sha256": "b5732d8f78d4eedb66c9162ce75b9e86a5fb228226a08cb77cd1e8d9ee2a84d3",
+      "source": "ghost_bubble_halloween_ui_assets.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "status": "INTEGRATION_CANDIDATE",
+      "notes": "Pause mark baked; choose either this or glyph overlay, not both."
+    }
+  ]
+}
