@@ -1,6 +1,8 @@
 # Changelog
 
 ## Internal 2.0.0 (2)
+Xiaomi retest confirmed Play Games sign-in and four priced products in one Play-installed session. No checkout or cross-account claims.
+
 Activated four existing Play purchase options without repricing and verified direct draft Play Games access list membership for the four shared testers. Checkout remains disabled.
 
 Added isolated Play Games sign-in with local saves and read-only Play prices. Validate both bundle metadata and the compiled Android project string. Play Console confirmed code 2 active on Internal Testing. Verified Play installation and Android OAuth certificate match on Xiaomi 14T. Observed incomplete PGS sign-in and two connected Billing queries with no prices. Separate sign-in errors from network loss in the next build.
