@@ -2,7 +2,7 @@
 
 ## Internal 3 • test checkout
 
-Two license testers in scope. Version 2 remains the last observed Play build. Code 3 adds separate PGS test wallets and four consumables. See [verification steps](GOOGLE_PLAY_GAMES.md#internal-3--two-license-testers-only). Unity IntegrationChecks passed offline, including token and profile mismatch rejection, stale writes, duplicate callback recovery and A-B-A balance persistence. Python PlayIntegration suite passed 26 checks. The initial host used obsolete login result definitions. The clean host includes current OfflinePlatform.cs. No live checkout or device fulfillment result yet. Never promote the test wallet build.
+Two license testers in scope. Version 2 remains the last observed Play build. Code 3 adds separate PGS test wallets and four consumables. See [verification steps](GOOGLE_PLAY_GAMES.md#internal-3--two-license-testers-only). Unity IntegrationChecks passed offline, including token and profile mismatch rejection, stale writes, duplicate callback recovery and A-B-A balance persistence. Python PlayIntegration suite passed 26 checks. The initial host used obsolete login result definitions. The clean host includes current OfflinePlatform.cs. Unsigned code 3 from 8cd235a is 47,102,144 bytes, SHA-256 `325b85eae6952860e4d75165ffa45361052c65c748be64ddace8bee1d34d9c94`. Gradle needed a cache refill for Android plugin 9.1.1. Compared 136 dependency coordinates with code 2, no differences. Bundletool validation, code 3 checkout marker, PGS metadata, billing permission, IL2CPP instrumentation exclusion and 16 KiB native alignment checks passed. Owner signing and Internal Testing distribution pending. No live checkout or device fulfillment result yet. Never promote the test wallet build.
 
 ## Internal 2
 
