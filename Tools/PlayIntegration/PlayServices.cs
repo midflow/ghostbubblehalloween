@@ -23,7 +23,7 @@ namespace GhostBubble
     public sealed class PlayServices : IPlatformService
     {
         static readonly PlayGamesPlatform Games=PlayGamesPlatform.Instance;
-        static bool Bound(string id) => !string.IsNullOrEmpty(id) && id!="guest" &&
+        internal static bool Bound(string id) => !string.IsNullOrEmpty(id) && id!="guest" &&
             Games.IsAuthenticated() && Games.GetUserId()==id;
 
         public Task<(ServiceResult result,string account)> SignIn() => Authenticate(false);

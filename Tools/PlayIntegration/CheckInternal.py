@@ -9,11 +9,11 @@ A = '{http://schemas.android.com/apk/res/android}'
 GAMES = 'com.google.android.gms.games.'
 
 
-def validate(xml, project, payload):
+def validate(xml, project, payload, code=2):
     root = ET.fromstring(xml)
     if not re.fullmatch('[1-9][0-9]{5,18}', project):
         raise ValueError('invalid project')
-    if root.get('package') != 'com.midflow.ghostbubble' or root.get(A+'versionCode') != '2':
+    if root.get('package') != 'com.midflow.ghostbubble' or code not in (2, 3) or root.get(A+'versionCode') != str(code):
         raise ValueError('unexpected internal build')
     app = root.find('application')
     if app is None or app.get(A+'debuggable', 'false') != 'false':
@@ -29,6 +29,8 @@ def validate(xml, project, payload):
     permissions = {e.get(A+'name') for e in root.findall('uses-permission')}
     if 'com.android.vending.BILLING' not in permissions or 'com.google.android.gms.permission.AD_ID' in permissions:
         raise ValueError('unexpected billing or advertising permissions')
+    if (b'QA test card only' in payload) != (code == 3):
+        raise ValueError('checkout variant mismatch')
     if b'Signed in ' not in payload or b'Play Games not configured' in payload:
         raise ValueError('incorrect sign-in implementation')
 
@@ -38,8 +40,9 @@ if __name__ == '__main__':
     parser.add_argument('bundle', type=Path)
     parser.add_argument('manifest', type=Path)
     parser.add_argument('project')
+    parser.add_argument("--code", type=int, default=2)
     args = parser.parse_args()
     with ZipFile(args.bundle) as archive:
         validate(args.manifest.read_bytes(), args.project,
-                 archive.read('base/assets/bin/Data/Managed/Metadata/global-metadata.dat'))
+                 archive.read('base/assets/bin/Data/Managed/Metadata/global-metadata.dat'), args.code)
     print('Internal manifest and sign-in payload verified. Live authentication and purchases untested.')

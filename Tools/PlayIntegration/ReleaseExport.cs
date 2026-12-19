@@ -39,24 +39,36 @@ internal static class ReleaseExport
         PlayerSettings.SetIl2CppCodeGeneration(android,Il2CppCodeGeneration.OptimizeSize);
         var project=Environment.GetEnvironmentVariable("GB_INTERNAL_PGS_ID");
         bool internalPlay=!string.IsNullOrEmpty(project);
+        bool sandbox=Environment.GetEnvironmentVariable("GB_TEST_CHECKOUT")=="1";
+        if (sandbox && !internalPlay) throw new BuildFailedException("PGS required");
         if (internalPlay)
         {
             const string asset="Assets/Resources/PlayGamesSettings.asset";
             if (probe || project.Length<6 || project.Length>19 || project[0]=='0' ||
-                project.Any(ch=>ch<'0' || ch>'9') || PlayerSettings.Android.bundleVersionCode!=1 || File.Exists(asset))
+                project.Any(ch=>ch<'0' || ch>'9') || (sandbox && File.Exists(asset) ? PlayerSettings.Android.bundleVersionCode!=2
+                    : PlayerSettings.Android.bundleVersionCode!=1 || File.Exists(asset)))
                 throw new BuildFailedException("Expected a fresh isolated host and numeric Play Games project");
-            Directory.CreateDirectory("Assets/Resources");
-            AssetDatabase.Refresh();
-            var settings=ScriptableObject.CreateInstance<GooglePlayGames.PlayGamesSettings>();
-            settings.AppId=project;
-            AssetDatabase.CreateAsset(settings,asset);
-            AssetDatabase.SaveAssets();
-            PlayerSettings.Android.bundleVersionCode=2;
+            if (sandbox && File.Exists(asset))
+            {
+                if (GooglePlayGames.PlayGamesSettings.LoadInstance().AppId!=project)
+                    throw new BuildFailedException("Wrong PGS host");
+            }
+            else
+            {
+                Directory.CreateDirectory("Assets/Resources");
+                AssetDatabase.Refresh();
+                var settings=ScriptableObject.CreateInstance<GooglePlayGames.PlayGamesSettings>();
+                settings.AppId=project;
+                AssetDatabase.CreateAsset(settings,asset);
+                AssetDatabase.SaveAssets();
+            }
+            PlayerSettings.Android.bundleVersionCode=sandbox ? 3 : 2;
         }
         var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
             scenes=scenes, target=BuildTarget.Android, locationPathName=path,
             options=BuildOptions.AcceptExternalModificationsToPlayer,
             extraScriptingDefines=probe ? new[]{"GB_RELEASE_PROBE"} :
+                sandbox ? new[]{"GB_INTERNAL_PLAY","GB_TEST_CHECKOUT"} :
                 internalPlay ? new[]{"GB_INTERNAL_PLAY"} : Array.Empty<string>()
         }).summary;
         if (result.result!=BuildResult.Succeeded || result.totalErrors!=0 ||

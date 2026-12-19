@@ -9,7 +9,7 @@ tmp=$(mktemp -d)
 manifest="$tmp/manifest.xml"
 trap 'rm -f "$manifest" "$tmp/check.apks" "$tmp/check.apk"; rmdir "$tmp"' EXIT
 "$jdk/bin/java" -jar "$jdk/../Tools/bundletool-all-1.17.2.jar" dump manifest --bundle="$bundle" --module=base > "$manifest"
-python3 -B Tools/PlayIntegration/CheckInternal.py "$bundle" "$manifest" "$project"
+python3 -B Tools/PlayIntegration/CheckInternal.py "$bundle" "$manifest" "$project" --code "${3:-2}"
 "$jdk/bin/java" -jar "$jdk/../Tools/bundletool-all-1.17.2.jar" build-apks \
     --bundle="$bundle" --mode=universal --output="$tmp/check.apks"
 unzip -p "$tmp/check.apks" universal.apk > "$tmp/check.apk"

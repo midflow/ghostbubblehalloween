@@ -698,6 +698,9 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     void Prices(System.Func<string,string> lookup)
     {
+#if UNITY_ANDROID && GB_INTERNAL_PLAY && GB_TEST_CHECKOUT
+        TestStore();
+#else
         Modal("Google Play");
         backAction=Shop;
         string[] skus={StoreLedger.Coins,StoreLedger.CoinsLarge,StoreLedger.Ticket,StoreLedger.Tickets};
@@ -712,6 +715,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         var status=Label(dialog,L("QA only • Purchases disabled","Bản thử • Tắt thanh toán"),0,-153,25,552,Gold);
         ActionButton(dialog,L("Check Play prices","Tra giá Google Play"),0,-250,506,()=>FetchPrices(status,()=>Prices(lookup)),h:93);
         ActionButton(dialog,L("Back","Quay lại"),0,-369,410,Shop);
+#endif
     }
 
 

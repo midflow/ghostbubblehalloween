@@ -6,25 +6,28 @@ using UnityEngine.Purchasing;
 
 namespace GhostBubble
 {
-    // No PurchaseProduct entry point in QA. Fetch outstanding orders only after
-    // an account-bound verifier and a durable fulfillment sink are supplied.
+    // Only the isolated internal checkout variant may initiate orders. Require
+    // an account-bound verifier and a durable fulfillment sink.
     public sealed class PlayCatalog
     {
         readonly StoreController store=UnityIAPServices.StoreController(GooglePlay.Name);
         readonly Dictionary<string,string> confirming=new();
-        readonly Func<Order,string,string,bool> verified;
-        readonly PlayWallet wallet;
+        Func<Order,string,string,bool> verified;
+        PlayWallet wallet;
+        bool catalogLoaded;
         public string Status {get;private set;}="offline";
 
         public PlayCatalog(Func<Order,string,string,bool> verifier,
             PlayWallet boundWallet)
         {
+            // Reconcile pending orders once through OnPurchasesFetched.
+            store.ProcessPendingOrdersOnPurchasesFetched(false);
             store.OnStoreConnected+=()=>UnityEngine.Debug.Log("GB_STORE connected=GooglePlay");
             verified=verifier;
             wallet=boundWallet;
-            store.OnStoreDisconnected+=_=>{ confirming.Clear(); Status="disconnected"; };
+            store.OnStoreDisconnected+=_=>{ catalogLoaded=false; confirming.Clear(); Status="disconnected"; };
             store.OnProductsFetchFailed+=failure=>{
-                Status="catalog unavailable";
+                catalogLoaded=false; Status="catalog unavailable";
                 UnityEngine.Debug.Log("GB_STORE products=unavailable");
                 // Never log raw provider messages, receipts or account data.
                 if (failure?.FailedFetchProducts==null) return;
@@ -33,15 +36,16 @@ namespace GhostBubble
                         UnityEngine.Debug.Log($"GB_STORE unfetched={definition.id} type={definition.type}");
             };
             store.OnProductsFetched+=products=>{
-                Status="catalog";
+                catalogLoaded=true; Status="catalog";
                 UnityEngine.Debug.Log("GB_STORE catalog=true");
                 foreach (var sku in new[]{StoreLedger.Coins,StoreLedger.CoinsLarge,StoreLedger.Ticket,StoreLedger.Tickets})
                     UnityEngine.Debug.Log($"GB_STORE sku={sku} priced={Price(sku)!=null}");
-                if (verified!=null && wallet?.Active==true) store.FetchPurchases();
+                if (verified!=null && wallet?.Active==true) { Status="recovering"; store.FetchPurchases(); }
             };
             store.OnPurchasesFetchFailed+=_=>Status="reconciliation failed";
             store.OnPurchasesFetched+=orders=>{
                 if (wallet?.Active!=true || verified==null) { Status="account unavailable"; return; }
+                if (Status=="recovering") Status="catalog";
                 bool review=false;
                 foreach (var order in orders.ConfirmedOrders)
                 {
@@ -79,7 +83,7 @@ namespace GhostBubble
             try
             {
                 UnityEngine.Debug.Log("GB_STORE default="+UnityIAPServices.GetDefaultStore()+" requested="+GooglePlay.Name);
-                Status="connecting";
+                catalogLoaded=false; Status="connecting";
                 await store.Connect();
                 store.FetchProducts(new List<ProductDefinition>{
                     new(StoreLedger.Coins,ProductType.Consumable),new(StoreLedger.Ticket,ProductType.Consumable),
@@ -95,27 +99,68 @@ namespace GhostBubble
 
         public string Price(string sku)
         {
-            if (Status!="catalog" || !StoreLedger.Known(sku)) return null;
+            if (!catalogLoaded || !StoreLedger.Known(sku)) return null;
             var product=store.GetProductById(sku);
             return product==null ? null : DisplayPrice(product.StoreName,product.availableToPurchase,product.metadata?.localizedPriceString);
         }
+#if (GB_INTERNAL_PLAY && GB_TEST_CHECKOUT) || UNITY_EDITOR
+        Profile testProfile;
+        string player;
+        public bool BoundTest => player!=null && wallet?.Active==true;
+        public string Balance => BoundTest ? $"{testProfile.coins} coins • {testProfile.tickets} tickets" : "Sign in to Play Games";
+        public static bool Matches(string expected,string returned,string token,string key,string sku) =>
+            !string.IsNullOrWhiteSpace(expected) && expected==returned &&
+            !string.IsNullOrWhiteSpace(token) && token==key && StoreLedger.Known(sku);
+
+        // SDK correlation for a test balance only. Not proof of payment or tester status.
+        public void BindTest(string account)
+        {
+            if (!PlayServices.Bound(account)) return;
+            if (player!=null && player!=account) throw new InvalidOperationException("Restart after switching profiles");
+            if (player!=null) return;
+            using var hash=System.Security.Cryptography.SHA256.Create();
+            var id=BitConverter.ToString(hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes("gb-test-v3/"+account))).Replace("-","");
+            var disk=new ProfileStore(System.IO.Path.Combine(UnityEngine.Application.persistentDataPath,"test-wallet"),id);
+            var profile=disk.Load(()=>new Profile {owner=id});
+            var sink=new PlayWallet(profile,disk,()=>PlayServices.Bound(account) ? profile : null);
+            store.GooglePlayStoreExtendedService.SetObfuscatedAccountId(id);
+            player=account;
+            wallet=sink;
+            testProfile=profile;
+            verified=(order,key,sku)=>Matches(id,order.Info.Google?.ObfuscatedAccountId,order.Info.Google?.PurchaseToken,key,sku);
+            catalogLoaded=false;
+        }
+        public bool Busy => Status is "opening" or "confirming" or "recovering" or "connecting";
+        public bool CanOpen(string sku) => BoundTest && !Busy && confirming.Count==0 &&
+            Status is ("catalog" or "cancelled" or "failed" or "confirmed") && Price(sku)!=null;
+        public void OpenTest(string sku,string quoted)
+        {
+            if (!CanOpen(sku) || Price(sku)!=quoted) return;
+            Status="opening";
+            try { store.PurchaseProduct(sku); }
+            catch (Exception) { Status="failed"; }
+        }
+#endif
         void Pending(PendingOrder order)
         {
-            Status="pending verification";
+
             var items=order.CartOrdered.Items();
             string key=order.Info?.TransactionID;
             if (items.Count!=1 || items[0].Quantity!=1 || string.IsNullOrEmpty(key) ||
-                confirming.ContainsKey(key) || verified==null || wallet?.Active!=true) return;
+                verified==null || wallet?.Active!=true) { Status="review"; return; }
+            if (confirming.ContainsKey(key)) return;
+            Status="pending verification";
             var sku=items[0].Product.definition.id;
             try
             {
-                if (!StoreLedger.Known(sku) || !verified(order,key,sku)) return;
+                if (!StoreLedger.Known(sku) || !verified(order,key,sku)) { Status="review"; return; }
                 var result=wallet.Write(key,sku,PaymentState.Verified);
                 if (result!=PaymentState.Granted || !wallet.Active)
                 {
                     Status=result==PaymentState.Confirmed ? "already confirmed" : "review";
                     return;
                 }
+                Status="confirming";
                 confirming.Add(key,sku);
                 store.ConfirmPurchase(order);
             }

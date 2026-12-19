@@ -21,6 +21,14 @@ class InternalBuild(unittest.TestCase):
             with self.subTest(before=before), self.assertRaises(ValueError):
                 validate(XML.replace(before, after), '123456', b'Signed in ')
 
+    def test_checkout_variant(self):
+        xml=XML.replace('versionCode="2"', 'versionCode="3"')
+        payload=b'Signed in QA test card only'
+        validate(xml,'123456',payload,3)
+        for manifest,data,code in [(xml,b'Signed in ',3),(XML,payload,2),(xml,payload,2)]:
+            with self.assertRaises(ValueError):
+                validate(manifest,'123456',data,code)
+
     def test_guest(self):
         with self.assertRaises(ValueError):
             validate(XML, '123456', b'Play Games not configured')

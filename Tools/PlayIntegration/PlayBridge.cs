@@ -305,13 +305,80 @@ public sealed partial class VillageScreen
             for (int i=0;i<75 && status && catalog.Status=="connecting";i++)
                 await System.Threading.Tasks.Task.Delay(200);
             if (!status) return;
-            if (catalog.Status=="catalog" && catalog.HasPrices) { refresh(); return; }
+            if (catalog.HasPrices) { refresh(); return; }
         }
         catch (Exception) { Debug.LogWarning("Play catalog unavailable"); }
         finally { fetching=false; }
         if (status) status.text=L("Play prices unavailable","Google Play chưa có giá");
     }
 
+#if (GB_INTERNAL_PLAY && GB_TEST_CHECKOUT) || UNITY_EDITOR
+    void TestStore()
+    {
+        Modal("Google Play QA");
+        backAction=Shop;
+        catalog??=new PlayCatalog(null,null);
+        if (!catalog.BoundTest)
+        {
+            var help=Label(dialog,L("Sign in for an isolated test wallet","Đăng nhập để dùng ví thử riêng"),0,162,26,546);
+            ActionButton(dialog,"Google Play Games",0,30,510,()=>ConnectPlay(help));
+            ActionButton(dialog,L("Open test wallet","Mở ví thử"),0,-110,500,TestStore);
+        }
+        else
+        {
+            var balance=Label(dialog,"",0,300,26,532,Gold);
+            var status=Label(dialog,"",0,226,25,536);
+            var ids=new[]{StoreLedger.Coins,StoreLedger.CoinsLarge,StoreLedger.Ticket,StoreLedger.Tickets};
+            var names=new[]{L("100 coins","100 xu"),L("500 coins","500 xu"),L("1 ticket","1 vé"),L("5 tickets","5 vé")};
+            for(int i=0;i<ids.Length;i++)
+            {
+                string sku=ids[i],name=names[i],price=catalog.Price(sku);
+                ActionButton(dialog,name+" • "+(price??"—"),0,130-i*95,498,
+                    ()=>TestWarning(sku,name,price),h:84,enabled:price!=null);
+            }
+            ActionButton(dialog,L("Check Play prices","Tra giá Google Play"),0,-264,498,()=>{
+                if (!catalog.Busy && catalog.BoundTest) FetchPrices(status,TestStore);
+            },h:84);
+            StartCoroutine(TestStatus(balance,status));
+        }
+        ActionButton(dialog,L("Back","Quay lại"),0,-372,420,Shop,h:86);
+    }
+
+    System.Collections.IEnumerator TestStatus(TMP_Text balance,TMP_Text status)
+    {
+        var delay=new WaitForSecondsRealtime(.4f);
+        while (status && balance)
+        {
+            balance.text="QA • "+catalog.Balance;
+            if (!fetching) status.text=catalog.Status switch
+            {
+                "offline" => L("Tap Check Play prices","Bấm Tra giá Google Play"),
+                "catalog" => L("Test card only","Chỉ dùng thẻ thử"),
+                "confirmed" => L("Test grant confirmed","Đã xác nhận cấp thử"),
+                "opening" => L("Check the test card in Play","Kiểm tra thẻ thử trong Play"),
+                "deferred" => L("Awaiting payment • Check again","Đang chờ • Tra lại sau"),
+                _ => catalog.Status
+            };
+            yield return delay;
+        }
+    }
+
+    void TestWarning(string sku,string name,string price)
+    {
+        if (!catalog.CanOpen(sku)) { TestStore(); return; }
+        Modal("QA test card only");
+        backAction=TestStore;
+        Label(dialog,name+" • "+price,0,245,30,542,Gold);
+        Label(dialog,L("Isolated test wallet. Verify your tester account and Test card in Google Play. Cancel if any real payment method appears.",
+            "Ví thử riêng. Kiểm tra tài khoản thử và Thẻ kiểm thử trên Google Play. Hủy nếu thấy phương thức thanh toán thật."),
+            0,43,28,510,Cream,290).textWrappingMode=TextWrappingModes.Normal;
+        ActionButton(dialog,L("Open Play • Test card","Mở Play • Thẻ thử"),0,-188,510,()=>{
+            TestStore();
+            catalog.OpenTest(sku,price);
+        });
+        ActionButton(dialog,L("Cancel","Hủy"),0,-322,410,TestStore);
+    }
+#endif
     static PlayCatalog catalog;
     static string[] achievements, leaderboards;
     static bool connecting;
@@ -362,6 +429,10 @@ public sealed partial class VillageScreen
                 return;
             }
 #if GB_INTERNAL_PLAY
+#if GB_TEST_CHECKOUT
+            catalog??=new PlayCatalog(null,null);
+            catalog.BindTest(user.account);
+#endif
             label.text=L("Signed in • Local save unchanged","Đã đăng nhập • Giữ dữ liệu trên máy");
 #else
             if (!ReferenceEquals(profile,Progress.Current) || profile.owner!=user.account)

@@ -30,6 +30,12 @@ public static class IntegrationChecks
               PlayCatalog.DisplayPrice(play,true,"  ")==null &&
               PlayCatalog.DisplayPrice(play,true,"12.000 ₫")=="12.000 ₫","Play price provenance");
         Debug.Log("GB_PRICE_CHECKS provider, availability and localized price passed");
+        Check(PlayCatalog.Matches("A","A","tok","tok",StoreLedger.Ticket) &&
+              !PlayCatalog.Matches("A","B","tok","tok",StoreLedger.Ticket) &&
+              !PlayCatalog.Matches("A","A","tok","other",StoreLedger.Ticket) &&
+              !PlayCatalog.Matches("A","A","","",StoreLedger.Ticket) &&
+              !PlayCatalog.Matches("A","A","tok","tok","unknown"),"sandbox order correlation");
+        Debug.Log("GB_TEST_WALLET correlation passed");
         var budget=new AdPolicy();
         for (int i=0;i<8;i++)
             Check(!budget.CountWin(false,false,5,false,0) && !budget.CountWin(true,true,5,false,0) &&
@@ -48,6 +54,7 @@ public static class IntegrationChecks
         {
             Reports();
             Orders(root);
+            TwoWallets(Path.Combine(root,"two-testers"));
             Reconciliation(Path.Combine(root,"history"));
             Daily(Path.Combine(root,"rollover"));
             Bench(Path.Combine(root,"timing"));
@@ -131,6 +138,40 @@ public static class IntegrationChecks
         Check(stale.Write("other",sku,PaymentState.Verified)==PaymentState.Failed &&
               active.coins==600 && active.orders.Length==3,"failed disk grant rollback");
         Debug.Log("ORDER_CHECKS simulated only account switch stale callback relaunch duplicate confirm refund stale disk rollback");
+    }
+
+    static void TwoWallets(string path)
+    {
+        Profile active=null;
+        PlayWallet Load(string owner)
+        {
+            var disk=new ProfileStore(path,owner);
+            active=disk.Load(()=>new Profile {owner=owner});
+            return new PlayWallet(active,disk,()=>active);
+        }
+        void Buy(PlayWallet sink,string sku)
+        {
+            string token="simulated-"+sku;
+            Check(sink.Write(token,sku,PaymentState.Verified)==PaymentState.Granted,"first grant");
+            Check(sink.Write(token,sku,PaymentState.Confirmed)==PaymentState.Confirmed,"confirm after grant");
+        }
+        var a=Load("tester-A");
+        Buy(a,StoreLedger.Coins);
+        Buy(a,StoreLedger.Ticket);
+        var b=Load("tester-B");
+        Check(!a.Active && active.coins==0 && active.tickets==0,"second account empty");
+        Check(a.Write("late",StoreLedger.Coins,PaymentState.Verified)==PaymentState.Failed,"late first account");
+        Buy(b,StoreLedger.CoinsLarge);
+        Buy(b,StoreLedger.Tickets);
+        foreach (bool first in new[]{true,false,true})
+        {
+            var wallet=Load(first ? "tester-A" : "tester-B");
+            var sku=first ? StoreLedger.Coins : StoreLedger.Tickets;
+            Check(wallet.Write("simulated-"+sku,sku,PaymentState.Verified)==PaymentState.Confirmed &&
+                  active.coins==(first ? 100 : 500) && active.tickets==(first ? 1 : 5) &&
+                  active.orders.Length==2,"isolated balances after replay");
+        }
+        Debug.Log("ORDER_CHECKS simulated two wallets A=100/1 B=500/5 A-B-A restart replay passed");
     }
 
     static void Reconciliation(string path)

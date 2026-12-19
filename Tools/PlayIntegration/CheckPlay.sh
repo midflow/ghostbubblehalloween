@@ -45,7 +45,14 @@ if [[ "${2:-}" == "--guest-apk" || "${2:-}" == "--probe" || "${2:-}" == "--uploa
         if grep -q 'Script attached to.*is missing' "$host/export.log"; then exit 1; fi
         python3 -B Tools/PlayIntegration/FinishRelease.py "$GB_EXPORT" "$GB_VARIANT"
         if [[ "$GB_VARIANT" == upload ]]; then
-            bash Tools/Signing/verify-upload.sh "$GB_EXPORT/launcher/build/outputs/bundle/release/launcher-release.aab"
+            bundle="$GB_EXPORT/launcher/build/outputs/bundle/release/launcher-release.aab"
+            if [[ -n "${GB_INTERNAL_PGS_ID:-}" ]]; then
+                code=2
+                if [[ "${GB_TEST_CHECKOUT:-}" == 1 ]]; then code=3; fi
+                bash Tools/PlayIntegration/verify-internal.sh "$bundle" "$GB_INTERNAL_PGS_ID" "$code"
+            else
+                bash Tools/Signing/verify-upload.sh "$bundle"
+            fi
         else
             apk="$GB_EXPORT/launcher/build/outputs/apk/release/launcher-release.apk"
             python3 -B Tools/PlayIntegration/CheckReleaseVariant.py "$apk"
