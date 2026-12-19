@@ -10,7 +10,9 @@ input="${1:?Pass the upload Gradle project path}"
 [[ "$(basename "$input")" == upload && -f "$input/launcher/build.gradle" ]]
 unsigned="$input/launcher/build/outputs/bundle/release/launcher-release.aab"
 output="$input/GhostBubble-Upload-Signed.aab"
-[[ -s "$unsigned" && ! -e "$output" && ! -L "$output" && -t 0 ]]
+[[ -s "$unsigned" && ! -e "$output" && ! -L "$output" ]]
+mode="${2:-manual}"
+[[ "$mode" == --keychain || ( "$mode" == manual && -t 0 ) ]]
 [[ -s "$dir/public_certificate.pem" && -s "$dir/ghostbubble-upload.jks" ]]
 bash Tools/Signing/verify-upload.sh "$unsigned"
 python3 - "$unsigned" <<'PY'
@@ -22,8 +24,12 @@ with zipfile.ZipFile(sys.argv[1]) as z:
         sys.exit('Wrong bundle')
 PY
 tmp=$(mktemp -d "$input/sign.XXXXXX")
+if [[ "$mode" == --keychain ]]; then
+    "$HOME/Library/Application Support/GhostBubble/GhostBubbleSigner" sign "$unsigned" "$tmp/signed.aab"
+else
 "$jdk/bin/jarsigner" -keystore "$dir/ghostbubble-upload.jks" -storetype JKS \
     -sigalg SHA256withRSA -digestalg SHA-256 -signedjar "$tmp/signed.aab" "$unsigned" ghostbubble
+fi
 "$jdk/bin/jarsigner" -J-Duser.language=en -verify "$tmp/signed.aab" > "$tmp/verification.txt"
 grep -F 'jar verified.' "$tmp/verification.txt"
 "$jdk/bin/keytool" -printcert -jarfile "$tmp/signed.aab" -rfc > "$tmp/signer.pem"

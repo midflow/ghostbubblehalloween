@@ -1,5 +1,26 @@
 # Khóa tải lên · chỉ thực hiện tại Mac
 
+## Ký Internal bằng Keychain trên Mac của Owner
+
+Chỉ cài một lần trên Mac dùng Apple Silicon với dự án tại `~/Documents/Projects/ghostbubblehalloween`. Dùng khóa upload hiện có và JDK của Unity 6000.3.28f1. Mật khẩu alias phải giống mật khẩu kho. Không tạo lại khóa.
+
+```bash
+bash Tools/Signing/install-signer.sh
+"$HOME/Library/Application Support/GhostBubble/GhostBubbleSigner" setup
+```
+
+Owner nhập mật khẩu trong hộp thoại của tiện ích. Mục Keychain cục bộ `com.midflow.ghostbubble.upload` dành cho alias `ghostbubble`. Không chọn cho phép mọi ứng dụng truy cập. Khi Keychain bị khóa hoặc chương trình thay đổi, macOS có thể yêu cầu xác nhận lại. Nếu cần thu hồi, Owner xóa riêng mục này trong Keychain Access và giữ nguyên JKS.
+
+Với bản đã kiểm tra checksum, chạy trong thư mục dự án, thay R03 bằng thư mục build tương ứng.
+
+```bash
+bash Tools/Signing/sign-upload.sh Builds/R03/upload --keychain
+```
+
+Chỉ dùng với bản build đã kiểm tra trên máy tin cậy. Tiến trình cùng người dùng có thể gọi tiện ích ký trong thư mục Builds. Không cấp quyền cho runner PR. Script xác minh chứng chỉ upload và không tự tải lên Play. Bỏ đối số cuối để ký thủ công trong Terminal.
+
+## Thiết lập ban đầu và ký thủ công
+
 **Đã tạo ứng dụng, khóa tải lên và ký bản 2.0.0 (1).** Bỏ qua bước tạo và ký lại. Kiểm tra bản sao lưu riêng. Owner tải build/GhostBubble-Upload-Signed.aab lên Thử nghiệm nội bộ. Chỉ dùng chứng chỉ app signing của Play để thiết lập OAuth bản phân phối.
 
 Tại thư mục dự án, chạy trong Terminal. Không bật ghi phiên hoặc gửi mật khẩu, JKS, khóa riêng tư qua chat. Để Terminal tự hỏi mật khẩu. Nếu đã tạo khóa, bỏ qua bước tạo.

@@ -2,6 +2,8 @@
 
 ## Internal 2.0.0 (3) • prepared locally
 
+Added optional macOS Keychain upload signing via a local Swift helper. Manual signing remains available.
+
 Added opt-in Play checkout for four consumables with a test-card warning, obfuscated profile binding and a separate persistent QA wallet. Check the Play payment sheet manually. Guest balances are excluded. Added build variant checks and simulated two-account restart coverage. Live sandbox testing pending.
 
 ## Internal 2.0.0 (2)
