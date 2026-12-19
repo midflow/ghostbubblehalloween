@@ -326,11 +326,15 @@ public sealed partial class VillageScreen
     partial void PlayOptions(ref Action<TMP_Text> signIn,ref Func<string,string> price,ref string state)
     {
         price=sku=>catalog?.Price(sku);
+#if GB_INTERNAL_PLAY
+        state=L("Test sign-in • Saves stay local","Thử đăng nhập • Lưu trên máy");
+#else
         if (achievements==null)
         {
             state=L("Guest • Play Games not configured","Khách • Chưa cấu hình Play Games");
             return;
         }
+#endif
         signIn=ConnectPlay;
     }
 
@@ -350,6 +354,9 @@ public sealed partial class VillageScreen
                 label.text=L("Offline • Try again later","Ngoại tuyến • Thử lại sau");
                 return;
             }
+#if GB_INTERNAL_PLAY
+            label.text=L("Signed in • Local save unchanged","Đã đăng nhập • Giữ dữ liệu trên máy");
+#else
             if (!ReferenceEquals(profile,Progress.Current) || profile.owner!=user.account)
             {
                 label.text=L("Different profile • Local data kept","Khác hồ sơ • Giữ dữ liệu trên máy");
@@ -359,6 +366,7 @@ public sealed partial class VillageScreen
             var status=await queue.Flush(profile,()=>label && ReferenceEquals(profile,Progress.Current));
             if (label) label.text=status==ServiceResult.Success ? L("Synced","Đã đồng bộ") :
                 L("Local records retained","Đã giữ kỷ lục trên máy");
+#endif
         }
         catch (Exception) { if (label) label.text=L("Play unavailable","Play chưa sẵn sàng"); }
         finally { connecting=false; }

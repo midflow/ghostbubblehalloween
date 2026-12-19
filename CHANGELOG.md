@@ -1,5 +1,8 @@
 # Changelog
 
+## Internal 2.0.0 (2)
+Added isolated Play Games sign-in with local saves and read-only Play prices. Validate both bundle metadata and the compiled Android project string. Live account checks pending.
+
 Verified the signed 2.0.0 (1) internal bundle and preserved the installed label for the first Ghost Bubble Adventure test.
 
 ## GB-RELAUNCH-01

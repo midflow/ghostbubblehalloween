@@ -1,6 +1,10 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
-**WAITING_OWNER_CONFIGURATION** · [GB-RELAUNCH-01](relaunch/REPORT.md). Release QA APK verified on isolated Android including 16 KB. Owner created Ghost Bubble Adventure. Upload AAB signed and verified. Owner will upload to the Internal track. Installed name remains Ghost Bubble Halloween Shooter for this build. Runtime bc1e5bb. No Play or Xiaomi acceptance yet.
+**INTERNAL SIGNING PENDING** · Play distributes Guest 2.0.0 (1) on Internal Testing. The two six-person lists intentionally overlap by four. Keep them independent. Android OAuth and the internal games track are linked. Four Play products are drafts. No live purchase or sign-in result.
+
+Internal 2.0.0 (2) was exported in a fresh clone of the isolated relaunch SDK host. Use the updated PlayBridge.cs and Editor/{GuestBuild,ReleaseExport}.cs with GB_VARIANT=upload and GB_INTERNAL_PGS_ID set to the numeric Play Games project. Start from code 1 without PlayGamesSettings.asset. Run FinishRelease.py as for the Guest upload, then bash Tools/PlayIntegration/verify-internal.sh with bundle path and project number. Without the variable a fresh host still exports Guest.
+
+19 local tests passed. Unity 6000.3.28f1, offline Gradle, bundle validation, 16 KiB ELF alignment and compiled Android project string verified. Xiaomi had only the legacy package. Next sign locally and install code 2 from Play. Verify signer and use Collection → Profile → Google Play Games with each common tester. Check Shop → Play prices after catalog activation. No profile adoption, remote submissions, checkout or cloud writes in this build. See [earlier release](relaunch/REPORT.md) for historical evidence.
 
 ## Historical closure
 

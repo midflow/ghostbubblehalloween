@@ -1,0 +1,45 @@
+"""Validate the internal sign-in build using bundletool dump manifest output."""
+import argparse
+from pathlib import Path
+import re
+import xml.etree.ElementTree as ET
+from zipfile import ZipFile
+
+A = '{http://schemas.android.com/apk/res/android}'
+GAMES = 'com.google.android.gms.games.'
+
+
+def validate(xml, project, payload):
+    root = ET.fromstring(xml)
+    if not re.fullmatch('[1-9][0-9]{5,18}', project):
+        raise ValueError('invalid project')
+    if root.get('package') != 'com.midflow.ghostbubble' or root.get(A+'versionCode') != '2':
+        raise ValueError('unexpected internal build')
+    app = root.find('application')
+    if app is None or app.get(A+'debuggable', 'false') != 'false':
+        raise ValueError('expected release application')
+    ids = [e.get(A+'value') for e in app.findall('meta-data') if e.get(A+'name') == GAMES+'APP_ID']
+    # bundletool retains the plugin's Unicode escape in the raw XML. Check
+    # the compiled string independently with aapt in verify-internal.sh.
+    if ids != [r'\u003' + project]:
+        raise ValueError('project metadata mismatch')
+    providers = [e for e in app.findall('provider') if e.get(A+'name') == GAMES+'provider.PlayGamesInitProvider']
+    if len(providers) != 1 or providers[0].get(A+'enabled', 'true') != 'true':
+        raise ValueError('missing games initialization')
+    permissions = {e.get(A+'name') for e in root.findall('uses-permission')}
+    if 'com.android.vending.BILLING' not in permissions or 'com.google.android.gms.permission.AD_ID' in permissions:
+        raise ValueError('unexpected billing or advertising permissions')
+    if b'Signed in ' not in payload or b'Play Games not configured' in payload:
+        raise ValueError('incorrect sign-in implementation')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('bundle', type=Path)
+    parser.add_argument('manifest', type=Path)
+    parser.add_argument('project')
+    args = parser.parse_args()
+    with ZipFile(args.bundle) as archive:
+        validate(args.manifest.read_bytes(), args.project,
+                 archive.read('base/assets/bin/Data/Managed/Metadata/global-metadata.dat'))
+    print('Internal manifest and sign-in payload verified. Live authentication and purchases untested.')

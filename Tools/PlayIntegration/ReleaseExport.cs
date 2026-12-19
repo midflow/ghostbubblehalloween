@@ -37,10 +37,27 @@ internal static class ReleaseExport
         PlayerSettings.SetGraphicsAPIs(BuildTarget.Android,new[]{GraphicsDeviceType.OpenGLES3});
         PlayerSettings.Android.blitType = AndroidBlitType.Never;
         PlayerSettings.SetIl2CppCodeGeneration(android,Il2CppCodeGeneration.OptimizeSize);
+        var project=Environment.GetEnvironmentVariable("GB_INTERNAL_PGS_ID");
+        bool internalPlay=!string.IsNullOrEmpty(project);
+        if (internalPlay)
+        {
+            const string asset="Assets/Resources/PlayGamesSettings.asset";
+            if (probe || project.Length<6 || project.Length>19 || project[0]=='0' ||
+                project.Any(ch=>ch<'0' || ch>'9') || PlayerSettings.Android.bundleVersionCode!=1 || File.Exists(asset))
+                throw new BuildFailedException("Expected a fresh isolated host and numeric Play Games project");
+            Directory.CreateDirectory("Assets/Resources");
+            AssetDatabase.Refresh();
+            var settings=ScriptableObject.CreateInstance<GooglePlayGames.PlayGamesSettings>();
+            settings.AppId=project;
+            AssetDatabase.CreateAsset(settings,asset);
+            AssetDatabase.SaveAssets();
+            PlayerSettings.Android.bundleVersionCode=2;
+        }
         var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
             scenes=scenes, target=BuildTarget.Android, locationPathName=path,
             options=BuildOptions.AcceptExternalModificationsToPlayer,
-            extraScriptingDefines=probe ? new[]{"GB_RELEASE_PROBE"} : Array.Empty<string>()
+            extraScriptingDefines=probe ? new[]{"GB_RELEASE_PROBE"} :
+                internalPlay ? new[]{"GB_INTERNAL_PLAY"} : Array.Empty<string>()
         }).summary;
         if (result.result!=BuildResult.Succeeded || result.totalErrors!=0 ||
             (result.options & (BuildOptions.Development|BuildOptions.AllowDebugging))!=0)
