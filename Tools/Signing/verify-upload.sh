@@ -6,6 +6,7 @@ jdk="${JAVA_HOME:-$HOME/Applications/Unity/Hub/Editor/6000.3.28f1/PlaybackEngine
 bundle="${1:?Pass local AAB path}"
 tool="$jdk/../Tools/bundletool-all-1.17.2.jar"
 "$jdk/bin/java" -jar "$tool" validate --bundle="$bundle"
+python3 -B Tools/PlayIntegration/CheckReleaseVariant.py "$bundle"
 python3 -B Tools/AuditNative.py "$bundle"
 unzip -tq "$bundle"
 "$jdk/bin/java" -jar "$tool" dump manifest --bundle="$bundle" --module=base | python3 -c '

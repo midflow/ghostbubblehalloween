@@ -1,5 +1,19 @@
 # GB-FINAL-CLOSURE · scope of evidence
 
+## Current overrides · GB-RELAUNCH-01
+
+|Scope|Verdict|Evidence or remaining condition|
+|---|---|---|
+|A–B|PASS internal|New ID coexists with legacy app on GBQA. Private AI artwork approved and loaded. Third-party notices remain independent|
+|C–D|WAITING_OWNER_CONFIGURATION|APK QA signed. AAB validated unsigned. Upload certificate, Play App Signing and track installation pending|
+|E–G|MOCK_PASS only|36+6 and four SKUs prepared. Guest offline and unavailable-price behavior observed. Identity linking, cloud, billing verification, sample ads and sandbox not accepted|
+|H|NOT_RUN physical|Release telemetry present in QA and absent from AAB. No Xiaomi session granted. No memory exception|
+|I|PASS sampled|New package, all Unity route sets and EN/VI emulator interactions in [report](relaunch/REPORT.md). Full Android matrix open|
+|J|Draft|Store graphics and copy prepared. Public privacy URL, disclosures and approval pending|
+
+## Historical evidence
+
+
 Runtime 6e7182e, reviewed source 3c0b850, harness 0e488a1. The ZIP binds the final documentation HEAD. PASS applies only to the stated check. Prior captures are references. No LIVE_SANDBOX_PASS. None of these rows certifies the commercial binary.
 
 |Gate|Evidence and verdict|Still open|

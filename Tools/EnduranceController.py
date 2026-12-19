@@ -137,7 +137,7 @@ class Controller:
         self.incidents()
         live = self.command('pidof',PKG)
         require(live==self.pid,'PID_CHANGED')
-        focused = self.command('dumpsys','window','windows')
+        focused = self.command('dumpsys','window')
         require(any('mCurrentFocus' in l and PKG+'/com.unity3d.player.UnityPlayerActivity' in l
                     for l in focused.splitlines()),'FOCUS_LOST')
         self.log('focused')

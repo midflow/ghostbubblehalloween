@@ -1,3 +1,3 @@
-# Closure boundary
+# GB-RELAUNCH-01 · checkpoint 2
 
-Feature, gameplay architecture and art freeze. Resolve only verified defects or release blockers from [the matrix](ACCEPTANCE_MATRIX.md). [Owner inputs](OWNER_ACTIONS.md) are consolidated. Do not resume Development RAM experiments, touch the Xiaomi, enable services, change identity or publish. Once rights, QA instrumentation, input calibration and device access are verified, use one isolated full Release QA acceptance session per [test strategy](TEST_STRATEGY.md). Keep advertising measurements separate.
+Use [the five-phase guide](relaunch/OWNER_SETUP_GUIDE_VI.md). Internal Guest bundle staged unsigned. Verify code availability and the backed-up upload certificate before interactive signing. Never send credentials to the agent. After internal installation bind Play-generated resources and Play signing SHA to the new identity. Do not sign in using another app’s client. No physical testing until a dedicated session is granted. Scope and art direction stay frozen.

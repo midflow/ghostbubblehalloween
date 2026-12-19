@@ -1,5 +1,8 @@
 # Release engineering gate · closed to distribution
 
+Identity approved for the new app, AI artwork approved. Refer to [current results](relaunch/REPORT.md) for QA scope. Checkboxes below apply to the final Play-delivered artifact.
+
+
 Engineering verification only. [Owner inputs](OWNER_ACTIONS.md) are centralized. Recheck policy at submission. No waiver, upload or production action.
 
 - [ ] Verify approved ID, higher version code, name, private upload-key custody, backup rehearsal, [Play App Signing](https://developer.android.com/studio/publish/app-signing), actual installed certificate and upgrade path. Reject debug or QA signatures for public delivery.

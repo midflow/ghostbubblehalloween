@@ -1,4 +1,9 @@
 # QA status
+
+[Relaunch checks](relaunch/REPORT.md) supersede historical identity and artwork status. Clean Unity SDK integration, 53 Python tests, campaign, challenges, emulator offline launch, board continuity and 16 KB smoke passed. No live sandbox or physical performance claim.
+
+## Historical baseline
+
 [Closure matrix](ACCEPTANCE_MATRIX.md) · 150 Unity routes, 75 mode routes, 60 wave advances, 120 timed/clear cases and 48 Python tests. Historical Android data only. Physical and commerce gates remain open.
 
 ## Earlier QA

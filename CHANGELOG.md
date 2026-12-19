@@ -1,4 +1,8 @@
 # Changelog
+
+## GB-RELAUNCH-01
+Migrated Android identity, added Release QA instrumentation and isolated upload export, fixed stale and disputed PGS score handling, tightened offer checks and prepared the owner setup kit. Verified clean host, offline save continuity and Android 16 KB smoke.
+
 ## GB-FINAL-CLOSURE
 Unified Android endurance sampling and input, enforced physical thresholds, improved crash and divergence diagnostics, bounded Play Money values and protected ten-cycle ad evidence. Recorded rights, signing and release gates. Runtime unchanged.
 

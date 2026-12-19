@@ -1,0 +1,7 @@
+internal_key,name_en,name_vi,description,source,format,ordering,min,max,google_resource_id
+campaign,Campaign Champion,Nhà vô địch chiến dịch,Best campaign level score,bestScore,Numeric (0 decimals),Larger is better,,,
+orbit,Ghost Orbit,Quỹ đạo ma,Best Rounded campaign score,records[Rounded],Numeric (0 decimals),Larger is better,,,
+rescue,Ghost Rescue,Giải cứu ma,Best Rescue stage score,max(Rescue),Numeric (0 decimals),Larger is better,,,
+boss,Boss Battle,Đấu trùm,Best Boss stage score,max(Boss),Numeric (0 decimals),Larger is better,,,
+survival,Survival,Sinh tồn,Best Survival score,survivalScore,Numeric (0 decimals),Larger is better,,,
+precision,Precision Puzzle,Bắn chính xác,Best Precision stage score,max(Precision),Numeric (0 decimals),Larger is better,,,

@@ -1,5 +1,11 @@
 # Engineering blockers at closure
 
+## Current · GB-RELAUNCH-01
+Legacy signing recovery closed by relaunch. AI art approved. Full Release built. Remaining dependencies and engineering limitations are listed in [current report](relaunch/REPORT.md). No further legacy key or AI rights requests.
+
+## Historical closure
+
+
 |Impact|Evidence, attempted remedy and remaining cause|Bounded resolution|
 |---|---|---|
 |Physical input and endurance unreliable|Earlier restart 28 registered an unexpected aim. F12 separately lost ADB during restart 13. The latency process received SIGKILL and focus returned 255. ADB restarted. No proof of a USB fault, host memory kill or app crash. Separate clients previously polled and injected concurrently. A single persistent shell now locks, journals command latency and PID, checks activity/focus, compares aim plus cell/hash and stops on loss without retry. Dry-run cannot settle physical touch timing|Calibrate three exact inputs on a dedicated authorized host, correlate monotonic timestamps, thermal, available memory, lifecycle, gestures and SurfaceFlinger overlap. Stop on first mismatch. Determine whether aim differs before collision. Keep ad activities out of this test|

@@ -1,4 +1,7 @@
 # Google Play integration
+
+Use [the relaunch guide](relaunch/PGS_SETUP_GUIDE.md) for the new application and its 36+6 mapping. The full SDK Guest builds contain no live IDs.
+
 The regular APK has no Play SDK. The separate Android Guest APK runs the same game with the official [PGS 2.3.0 package](https://github.com/playgameservices/play-games-plugin-for-unity/releases/tag/v2.3.0) and [Unity IAP 5.6.2](https://packages.unity.com/com.unity.purchasing). The SDKs are packaged for compatibility checks. Play login, account adoption, cloud writes and live ordering are disabled in this artifact.
 
 ## Guest APK

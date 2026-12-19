@@ -1,5 +1,10 @@
 # Identity decision and migration boundary
 
+**Decision recorded** · New app com.midflow.ghostbubble. Google-managed app signing intended. Fresh data sandbox. Both packages installed side by side in isolated QA. No supported cross-package transfer was identified. No legacy files accessed.
+
+## Earlier comparison
+
+
 Use path names because earlier plans lettered these paths differently. New app remains the planning default. Only the Owner selects the final identifier or authorizes a legacy update. No identity changes made.
 
 | Surface | Legacy recovery | New app after approval |

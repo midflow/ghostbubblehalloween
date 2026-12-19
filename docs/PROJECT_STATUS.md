@@ -1,4 +1,9 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
+
+**WAITING_OWNER_CONFIGURATION** · [GB-RELAUNCH-01](relaunch/REPORT.md). Release QA APK verified on isolated Android including 16 KB. Upload AAB verified unsigned. Runtime bc1e5bb. No Play or Xiaomi acceptance yet.
+
+## Historical closure
+
 **COMPLETE_WITH_ENGINEERING_BLOCKERS** · [Closure report](FINAL_CLOSURE.md) · [Acceptance](ACCEPTANCE_MATRIX.md) · [Owner actions](OWNER_ACTIONS.md). Runtime 6e7182e retained. Development memory investigation stopped. No public build.
 
 ## Earlier checkpoints

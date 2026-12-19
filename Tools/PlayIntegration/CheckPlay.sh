@@ -48,6 +48,7 @@ if [[ "${2:-}" == "--guest-apk" || "${2:-}" == "--probe" || "${2:-}" == "--uploa
             bash Tools/Signing/verify-upload.sh "$GB_EXPORT/launcher/build/outputs/bundle/release/launcher-release.aab"
         else
             apk="$GB_EXPORT/launcher/build/outputs/apk/release/launcher-release.apk"
+            python3 -B Tools/PlayIntegration/CheckReleaseVariant.py "$apk"
             python3 -B Tools/AuditNative.py "$apk"
             python3 -B Tools/PlayIntegration/AuditGuest.py "$apk" "$ANDROID_HOME/build-tools/36.0.0" "$GB_EXPORT"
         fi
