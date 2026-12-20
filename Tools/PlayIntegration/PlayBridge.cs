@@ -332,12 +332,14 @@ public sealed partial class VillageScreen
             long revision=catalog.QuoteRevision;
             var ids=new[]{StoreLedger.Coins,StoreLedger.CoinsLarge,StoreLedger.Ticket,StoreLedger.Tickets};
             var names=new[]{L("100 coins","100 xu"),L("500 coins","500 xu"),L("1 ticket","1 vé"),L("5 tickets","5 vé")};
+            var quotes=new string[ids.Length];
             var buyButtons=new UnityEngine.UI.Button[ids.Length];
             for(int i=0;i<ids.Length;i++)
             {
                 string sku=ids[i],name=names[i],price=catalog.Price(sku);
+                quotes[i]=price;
                 buyButtons[i]=ActionButton(dialog,name+" • "+(price??"—"),0,145-i*83,498,
-                    ()=>TestWarning(sku,name,price),h:76,enabled:catalog.CanOpen(sku));
+                    ()=>TestWarning(sku,name,price),h:76,enabled:price!=null && catalog.CanOpen(sku));
             }
             var exchange=ActionButton(dialog,cost+L(" coins → 1 test ticket"," xu → 1 vé thử"),0,-188,498,()=>{
                 if (!catalog.Exchange(cost,revision))
@@ -355,7 +357,8 @@ public sealed partial class VillageScreen
                 if (!catalog.Busy && catalog.BoundTest) FetchPrices(status,TestStore);
             },h:84);
             StartCoroutine(TestStatus(balance,status,()=>{
-                for(int i=0;i<ids.Length;i++) buyButtons[i].interactable=catalog.CanOpen(ids[i]);
+                for(int i=0;i<ids.Length;i++) buyButtons[i].interactable=
+                    PlayCatalog.ValidQuote(quotes[i],catalog.Price(ids[i])) && catalog.CanOpen(ids[i]);
                 exchange.interactable=catalog.CanExchange(cost);
                 revision=catalog.QuoteRevision;
             }));
@@ -369,7 +372,7 @@ public sealed partial class VillageScreen
         while (status && balance)
         {
             updateButtons();
-            balance.text="QA • "+catalog.Balance;
+            balance.text="QA • "+catalog.Balance(Vietnamese);
             if (!catalog.BoundTest)
             {
                 status.text=L("Profile changed • Restart game","Đổi hồ sơ • Mở lại game");

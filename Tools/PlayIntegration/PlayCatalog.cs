@@ -147,7 +147,16 @@ namespace GhostBubble
             !wallet.NeedsConfirmation && cost>0 && testProfile.coins>=cost && testProfile.tickets<int.MaxValue;
         public bool Exchange(int cost,long revision) => CanExchange(cost) && cost==Progress.ContinueCost &&
             wallet.ExchangeTicket(cost,revision);
-        public string Balance => BoundTest ? $"{testProfile.coins} coins • {testProfile.tickets} tickets" : "Sign in to Play Games";
+        public static string FormatBalance(int coins,int tickets,bool vietnamese)
+        {
+            if (vietnamese) return $"{coins} xu • {tickets} vé";
+            string currency=coins==1 ? "coin" : "coins";
+            string item=tickets==1 ? "ticket" : "tickets";
+            return $"{coins} {currency} • {tickets} {item}";
+        }
+        public string Balance(bool vietnamese) => BoundTest
+            ? FormatBalance(testProfile.coins,testProfile.tickets,vietnamese)
+            : vietnamese ? "Đăng nhập Play Games" : "Sign in to Play Games";
         public static bool Matches(string expected,string returned,string token,string key,string sku) =>
             !string.IsNullOrWhiteSpace(expected) && expected==returned &&
             !string.IsNullOrWhiteSpace(token) && token==key && StoreLedger.Known(sku);
@@ -171,11 +180,13 @@ namespace GhostBubble
             catalogLoaded=false;
         }
         public bool Busy => Status is "opening" or "confirming" or "recovering" or "connecting";
+        public static bool ValidQuote(string shown,string current) =>
+            !string.IsNullOrWhiteSpace(shown) && shown==current;
         public bool CanOpen(string sku) => BoundTest && !Busy && !testProfile.reviewRefund && !wallet.NeedsConfirmation && confirming.Count==0 &&
             Status is ("catalog" or "cancelled" or "failed" or "confirmed" or "already confirmed") && Price(sku)!=null;
         public void OpenTest(string sku,string quoted)
         {
-            if (!CanOpen(sku) || Price(sku)!=quoted) return;
+            if (!CanOpen(sku) || !ValidQuote(quoted,Price(sku))) return;
             Status="opening";
             try { store.PurchaseProduct(sku); }
             catch (Exception) { Status="failed"; }

@@ -13,8 +13,21 @@ public static class IntegrationChecks
         if (!ok) throw new InvalidOperationException(message);
     }
 
+    public static void WalletPresentation()
+    {
+        Check(PlayCatalog.FormatBalance(70,1,false)=="70 coins • 1 ticket" &&
+              PlayCatalog.FormatBalance(1,2,false)=="1 coin • 2 tickets" &&
+              PlayCatalog.FormatBalance(500,0,false)=="500 coins • 0 tickets" &&
+              PlayCatalog.FormatBalance(70,1,true)=="70 xu • 1 vé","wallet localization");
+        Check(!PlayCatalog.ValidQuote(null,null) && !PlayCatalog.ValidQuote(" "," ") &&
+              !PlayCatalog.ValidQuote(null,"52.000 đ") && !PlayCatalog.ValidQuote("52.000 đ","53.000 đ") &&
+              PlayCatalog.ValidQuote("52.000 đ","52.000 đ"),"price shown must match Play");
+        Debug.Log("GB_WALLET_UI localized balances and quote guard passed");
+    }
+
     public static void Run()
     {
+        WalletPresentation();
         Check(PlayLogin.Result(null)==ServiceResult.TimedOut &&
               PlayLogin.Result(GooglePlayGames.BasicApi.SignInStatus.Canceled)==ServiceResult.NotSignedIn &&
               PlayLogin.Result(GooglePlayGames.BasicApi.SignInStatus.InternalError)==ServiceResult.Failed &&

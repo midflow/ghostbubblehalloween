@@ -1,5 +1,10 @@
 # Changelog
 
+## After Internal 5 • source only
+
+- Localize the test wallet balance and use singular English units where appropriate.
+- Disable stale or unpriced store buttons when an asynchronous refresh changes the displayed quote.
+
 ## Internal 5 • verification tooling
 
 - Match private native symbol tables to the signed ARM64 app bundle before packaging.

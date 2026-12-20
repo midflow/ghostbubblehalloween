@@ -1,5 +1,13 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
+## Internal 5 • Xiaomi device follow-up
+
+Confirmed code 5 from com.android.vending on Xiaomi 14T Android 16. Read-only wallet comparison passed across upgrade. PGS sign-in and all four automatic localized prices observed. One exchange in the isolated QA wallet changed 100/0 to 70/1. After force-stop, relaunch (Android reported WARM) and sign-in, the two wallets retained 70/1 and 500/0, one confirmed order each. Gameplay shop remained 0/0. No checkout or new purchase.
+
+Sample banner loaded and released. PSS in KiB before enabling samples, enabled, shown and later after disabling was 264568, 321297, 336376 and 344676. Above budget. One sequence cannot establish a leak. No sustained FPS or 20-minute measurement here. Samples turned off.
+
+Post-5 source fixes English singular, Vietnamese QA balance and enables a buy button only for a matching nonempty Play quote. Unity Android Editor IntegrationChecks.WalletPresentation passed. Device validation pending in a future build. Existing signed AAB unchanged.
+
 ## Internal 5 • upload and device baseline
 
 Play Console accepted bundle code 5 (2.0.0) on Internal Testing. Review reported one native symbols warning. All three private symbol tables now match the signed bundle by build ID. Symbol upload remains unverified. [Reproduction](NEXT_ACTION.md#internal-5-verification-tools).

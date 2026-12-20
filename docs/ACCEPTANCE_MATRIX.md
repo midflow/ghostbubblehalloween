@@ -5,9 +5,9 @@
 |Scope|Verdict|Evidence or remaining condition|
 |---|---|---|
 |A–B|PASS internal|New ID coexists with legacy app on GBQA. Private AI artwork approved and loaded. Third-party notices remain independent|
-|C–D|PASS Internal 3|Play track installation and two sandbox wallets observed on Xiaomi. Internal 4 has no track approval or device result.|
+|C–D|PASS Internal 5|Play upgrade, two QA wallets, exchange and restart observed on Xiaomi. Internal 4 has no track approval or device result.|
 |E–G|PARTIAL|Two Internal 3 coin grant cases confirmed. Billing identities, refunds, cloud, publishing, commercial verification and shipping ads remain open.|
-|H|NOT_RUN Internal 4|Dedicated native-resolution Xiaomi session and production SDK comparison outstanding.|
+|H|ABOVE TARGET Internal 5|Xiaomi banner session exceeded 250 MiB PSS. Sustained gameplay and FPS pending.|
 |I|PASS sampled|New package, all Unity route sets and EN/VI emulator interactions in [report](relaunch/REPORT.md). Full Android matrix open|
 |J|Draft|Store graphics and copy prepared. Public privacy URL, disclosures and approval pending|
 
