@@ -91,7 +91,7 @@ public sealed partial class VillageScreen
             if (!status) break;
             string state;
             try { state=AdRead("sdkState"); } catch(Exception) { break; }
-            if (state=="ready") { checking=false; ready(); yield break; }
+            if (state is "permitted" or "ready") { checking=false; ready(); yield break; }
             if (state=="blocked") break;
         }
         checking=false;
@@ -223,7 +223,7 @@ public sealed partial class VillageScreen
         string sdk;
         try { sdk=AdRead("sdkState"); }
         catch (Exception) { status.text=L("Unavailable","Chưa sẵn sàng"); return; }
-        if (sdk!="ready")
+        if (sdk is not ("ready" or "permitted"))
         {
             StartCoroutine(Consent(status,()=>StartVideo(status,refresh,preview,amount,day),false));
             return;
@@ -378,7 +378,8 @@ public sealed partial class VillageScreen
                 status.text=L("Profile changed • Restart game","Đổi hồ sơ • Mở lại game");
                 yield break;
             }
-            if (!fetching) status.text=catalog.Status switch
+            if (catalog.RefundReview) status.text=L("Refund under review • Wallet paused","Đang kiểm tra hoàn tiền • Tạm khóa ví");
+            else if (!fetching) status.text=catalog.Status switch
             {
                 "offline" => L("Tap Check Play prices","Bấm Tra giá Google Play"),
                 "catalog" => L("Test card only","Chỉ dùng thẻ thử"),

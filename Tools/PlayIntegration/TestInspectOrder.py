@@ -47,3 +47,18 @@ class OrderChecks(unittest.TestCase):
         self.assertEqual(client.request.call_args.args[0],'GET')
         self.assertTrue(client.request.call_args.args[1].endswith('/test%2Ftoken'))
         client.close.assert_called_once()
+
+    @patch('InspectOrder._get')
+    def test_void_review(self, read):
+        from InspectOrder import inspect_with_voids
+        def review(*pages):
+            read.side_effect = (self.order, *pages)
+            return inspect_with_voids('fake','test/token','abc','gb.coins.100')
+        first = dict(voidedPurchases=[dict(purchaseToken='other')], tokenPagination=dict(nextPageToken='a+b'))
+        self.assertEqual(review(first,dict(voidedPurchases=[dict(purchaseToken='test/token')])), 'REVIEW_VOIDED')
+        self.assertIn('token=a%2Bb',read.call_args.args[1])
+        self.assertEqual(review({}), 'TEST_CONSUMED_NO_MATCH_IN_WINDOW')
+        with self.assertRaises(ValueError):
+            review(first,first)
+        self.order['obfuscatedExternalAccountId']='changed'
+        self.assertEqual(review(), 'ACCOUNT_MISMATCH')

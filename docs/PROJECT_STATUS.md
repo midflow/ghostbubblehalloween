@@ -1,5 +1,19 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
+## GBA-R06 • SDK_BASELINE_COST on GBQA · RC blocked
+
+Internal 6 signed locally, no Play upload. Version 5 remains on Internal. Release ARM64 GLES3 on API 35 GBQA 720×1600 with universal debug-signed test installs. App PSS MiB at 120 seconds per checkpoint, renderer excluded.
+
+| Variant | Before | Enabled | Idle or visible | Off 1 | Off 10 |
+|---|---:|---:|---:|---:|---:|
+| 5 SDK only |139.99|174.86|175.04|175.40|180.80|
+| 5 SDK + sample banner |141.49|179.66|189.18|186.19|189.68|
+| 6 UMP first, Ads deferred until sample request |142.97|169.44|189.17|187.30|190.43|
+
+The control pays SDK and renderer costs without a banner. Subtracting each v5 enabled baseline and then control drift leaves +6.00 MiB after one cycle and +4.08 after ten. Both banner arms paired ten requests and releases. Four WebViews remained after cycles 1 and 10 in each banner arm. No attribution of retained objects without heap roots. No sustained post-use saving demonstrated. SwiftShader reports zero Graphics. Xiaomi 250 MiB FAILED from prior evidence. No new device authorization or waiver.
+
+17 focused host tests, Unity host checks including EN/VI quote guards and simulated voids, signed bundle verification and three native symbol matches passed. GBQA confirmed first-demand sample banner, interstitial and rewarded preview display. No reward, payment, Play upgrade or regional privacy validation in this run. [Actions](OWNER_ACTIONS.md) and [release gates](RELEASE_CHECKLIST.md) remain open.
+
 ## Internal 5 • Xiaomi device follow-up
 
 Confirmed code 5 from com.android.vending on Xiaomi 14T Android 16. Read-only wallet comparison passed across upgrade. PGS sign-in and all four automatic localized prices observed. One exchange in the isolated QA wallet changed 100/0 to 70/1. After force-stop, relaunch (Android reported WARM) and sign-in, the two wallets retained 70/1 and 500/0, one confirmed order each. Gameplay shop remained 0/0. No checkout or new purchase.

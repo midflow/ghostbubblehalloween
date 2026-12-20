@@ -143,6 +143,7 @@ namespace GhostBubble
         string player;
         public bool BoundTest => player!=null && wallet?.Active==true;
         public long QuoteRevision => BoundTest ? testProfile.revision : -1;
+        public bool RefundReview => BoundTest && testProfile.reviewRefund;
         public bool CanExchange(int cost) => BoundTest && !Busy && !testProfile.reviewRefund &&
             !wallet.NeedsConfirmation && cost>0 && testProfile.coins>=cost && testProfile.tickets<int.MaxValue;
         public bool Exchange(int cost,long revision) => CanExchange(cost) && cost==Progress.ContinueCost &&

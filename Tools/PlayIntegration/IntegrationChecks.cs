@@ -151,7 +151,8 @@ public static class IntegrationChecks
         sink=new PlayWallet(active,disk,()=>active);
         Check(sink.Write("test",sku,PaymentState.Verified)==PaymentState.Granted && active.coins==100,"resume grant");
         Check(sink.Write("test",sku,PaymentState.Confirmed)==PaymentState.Confirmed,"confirm");
-        Check(sink.Write("test",sku,PaymentState.Refunded)==PaymentState.Refunded,"review");
+        Check(sink.Write("test",sku,PaymentState.Refunded)==PaymentState.Failed &&
+              sink.ReconcileRevoked("test",sku,1,(a,k,s)=>a=="A" && k=="test" && s==sku)==PaymentState.Refunded,"review");
         active=disk.Load(()=>new Profile {owner="A"});
         Check(active.reviewRefund && active.coins==100 && active.orders.Length==1,"durable review");
         var packs=new PlayWallet(active,disk,()=>active);
@@ -229,6 +230,27 @@ public static class IntegrationChecks
             Check(wallet.ReconcileConfirmed("history",sku,1,()=>true)==PaymentState.Confirmed,"recover missed confirmation");
         p=Load();
         Check(p.tickets==1 && p.orders.Single().state==PaymentState.Confirmed,"one grant after relaunch");
+        wallet=new PlayWallet(p,disk,()=>p);
+        bool Authority(string account,string token,string item) =>
+            account=="A" && item==sku && (token=="history" || token=="early");
+        Check(wallet.ReconcileRevoked("unknown",sku,1,Authority)==PaymentState.Failed &&
+              wallet.ReconcileRevoked("history",sku,2,Authority)==PaymentState.Failed &&
+              wallet.ReconcileRevoked("history",sku,1,(a,k,s)=>throw new IOException())==PaymentState.Failed &&
+              wallet.ReconcileRevoked("history",sku,1,(a,k,s)=>{p=new Profile {owner="B"};return true;})==PaymentState.Failed,
+              "no unverified or stale revocation");
+        p=Load();
+        wallet=new PlayWallet(p,disk,()=>p);
+        Check(!p.reviewRefund && wallet.ReconcileRevoked("early",sku,1,Authority)==PaymentState.Refunded &&
+              wallet.Write("early",sku,PaymentState.Verified)==PaymentState.Refunded && !p.reviewRefund,
+              "void before pending delivery");
+        Check(wallet.ReconcileRevoked("history",sku,1,Authority)==PaymentState.Refunded,"confirmed void");
+        long revision=p.revision;
+        Check(wallet.ReconcileRevoked("history",sku,1,Authority)==PaymentState.Refunded && p.revision==revision,
+              "replayed void");
+        p=Load();
+        Check(p.reviewRefund && p.tickets==1 && p.orders.Length==2 && p.orders.All(x=>x.state==PaymentState.Refunded),
+              "no duplicate or blind debit after restart");
+        Debug.Log("GB_VOID_CHECK simulated verified void ordering, replay, stale account and restart passed");
         Debug.Log("ORDER_CHECKS simulated confirmed history missing grant duplicate verifier failure quantity SKU account switch restart");
     }
 

@@ -1,6 +1,6 @@
 # Internal commerce QA · next checks
 
-Internal 5 installed through Google Play on Xiaomi. Retain the QA wallet at 70 coins / 1 ticket. No further spend needed. Compare SDK activation and graphics PSS under matched conditions, then check the updated wallet labels and stale-price handling on the next build. Build with the verified SDK host from Internal 3, the private numeric GB_INTERNAL_PGS_ID and approved art. Use `GB_COMMERCE_QA=1 bash Tools/PlayIntegration/PlayerPreview.sh Builds/R03/fresh "$PWD/Builds/commerce-new"`. Leave the flag unset for preview 4. Both paths stop before signing.
+Internal 5 installed through Google Play on Xiaomi. Retain the QA wallet at 70 coins / 1 ticket. No further spend needed. Internal 6 signed locally. See [R06 results](PROJECT_STATUS.md) and [owner actions](OWNER_ACTIONS.md). Next isolate the physical Graphics delta with permission. Check wallet changes on Play delivery only when available. Build with the verified SDK host from Internal 3, the private numeric GB_INTERNAL_PGS_ID and approved art. Use `GB_COMMERCE_QA=1 bash Tools/PlayIntegration/PlayerPreview.sh Builds/R03/fresh "$PWD/Builds/commerce-new"`. Leave the flag unset for preview 4. Both paths stop before signing.
 
 1. Prior checks passed for automatic price display, exchange and persistence. Use existing credits only. Sandbox tickets stay in the sandbox. The Play payment sheet can expose a real payment method. Cancel if anything except an explicit no-charge test card appears.
 2. Optional private operator check using [ProductPurchaseV2](https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.productsv2/getproductpurchasev2). Run `python3 -B Tools/PlayIntegration/InspectOrder.py` in a private terminal with a short-lived authorized Publisher token, original purchase token and matching PGS player ID. Only the SKU is echoed. Never send credentials in chat or commit them. Journal hashes cannot restore a token. Missing data means unavailable. The command makes one GET, never grants, consumes, acknowledges or initiates a refund. A test consumption result alone cannot establish delivery.
@@ -22,3 +22,18 @@ To reproduce from a clean checkout install approved art per README. Set GB_INTER
 Use the single USB test phone. Before installing, run `python3 -B Tools/PlayIntegration/WalletSnapshot.py --version 3` for the two existing test wallets. After updating through the Play listing run with `--version 5`. After exchanging exactly 30 test coins for one ticket, add `--exchanged 100` or `--exchanged 500` according to the original pack. Repeat the read after relaunch. A failure requires investigation before any further spend. The check compares local balances, distinct confirmed orders, generations, owner binding, file hashes and installer. It does not authenticate the Google billing identity.
 
 For the native symbols warning, use `python3 -B Tools/PlayIntegration/NativeSymbols.py Builds/R05/run/upload/GhostBubble-Upload-Signed.aab Builds/R05/native-debug-symbols.zip` on the original build host. The output must be new. Rebuilding can change build IDs. Keep the resulting archive private and associate it only with version 5. Use the matching Bee libunity, Gradle IL2CPP and Release libmain artifacts. See [Android native symbols](https://developer.android.com/build/include-native-symbols).
+
+### Repeat R06 only if the affected inputs change
+
+Use the dedicated GBQA emulator-5582, API 35 ARM64 720×1600 at 320 dpi, English, immersive prompt dismissed, with ANDROID_HOME configured. Install the universal test APK derived from the matching AAB. In Tools/PlayIntegration run these commands with fresh output paths. Scripts restart the test app. Never target a personal device.
+
+```bash
+python3 -B AdIsolation.py /tmp/r06-control control --version 5
+python3 -B AdIsolation.py /tmp/r06-banner banner --version 5
+# Upgrade the emulator to Internal 6 with the same test signature
+python3 -B AdIsolation.py /tmp/r06-candidate banner --version 6
+python3 -B ReviewAdIsolation.py /tmp/r06-control /tmp/r06-banner --candidate /tmp/r06-candidate
+python3 -B PreviewAdDemand.py /tmp/r06-preview
+```
+
+Keep raw dumps local. Samples use KiB, with process ownership from service records. A repeated load can be an automatic refresh. Check requests and releases, timing, PID stability, renderer footprint and repeated off checkpoints. Display checks stop at the shown callback before closing the process, with no ad taps or saved reward.

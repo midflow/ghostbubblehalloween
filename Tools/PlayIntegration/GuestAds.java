@@ -26,7 +26,9 @@ public final class GuestAds {
     private static AdView banner;
     private static InterstitialAd interstitial;
     private static long loadedAt;
-    private static int generation;
+    private static int generation, consentEpoch;
+    // Only IDs cross initialization. Do not hold an Activity or an AdView in the callback.
+    private enum Demand { BANNER, BREAK, VIDEO }
     private static volatile String pending="", result="", bannerState="off", fullscreen="idle", sdk="idle";
     private static void event(String name) { android.util.Log.i("GB_SAMPLE",name); }
     private static boolean usable(Activity a) { return a!=null && !a.isFinishing() && !a.isDestroyed(); }
@@ -66,6 +68,8 @@ public final class GuestAds {
                     if (owner.get()!=activity) return;
                     discard();
                     finish(pending,"cancelled");
+                    consentEpoch++;
+                    if ("checking".equals(sdk) || "privacy".equals(sdk)) blocked();
                     owner.clear();
                     event("owner destroyed");
                 }
@@ -87,6 +91,7 @@ public final class GuestAds {
         }
         if (owner.get()!=a) {
             discard();
+            consentEpoch++;
             owner=new WeakReference<>(a);
         }
     }
@@ -100,10 +105,12 @@ public final class GuestAds {
             discard();
             updated=false;
             sdk="privacy";
+            int epoch=++consentEpoch;
             UserMessagingPlatform.showPrivacyOptionsForm(a,error->{
+                if (epoch!=consentEpoch) return;
                 options();
                 updated=error==null;
-                sdk=permitted() && initialized ? "ready" : "blocked";
+                sdk=permitted() ? (initialized ? "ready" : "permitted") : "blocked";
                 event("privacy "+sdk);
             });
         });
@@ -113,38 +120,66 @@ public final class GuestAds {
         sdk="blocked";
         event("consent blocked");
     }
-    private static void initialize() {
-        Activity a=owner.get();
-        options();
-        if (!usable(a) || !permitted()) { blocked(); return; }
-        if (initialized) { initializing=false; sdk="ready"; return; }
+    // UMP permission is not a request to allocate the Mobile Ads runtime.
+    private static boolean defer(Activity a,Demand demand,String id) {
+        if (initialized || !permitted() || owner.get()!=a || !usable(a) || !a.hasWindowFocus()) return false;
+        if (initializing) {
+            if (demand==Demand.VIDEO) result=id+":failed";
+            return true;
+        }
+        final int ticket=generation;
+        initializing=true;
+        sdk="starting";
+        event("sdk start");
         try {
             MobileAds.initialize(a.getApplicationContext(),status->main.post(()->{
                 initializing=false;
                 initialized=true;
                 sdk=permitted() ? "ready" : "blocked";
                 event("sdk "+sdk);
+                Activity current=owner.get();
+                if (ticket!=generation || !usable(current) || !permitted() || !current.hasWindowFocus()) {
+                    if (demand==Demand.VIDEO) result=id+":failed";
+                    return;
+                }
+                switch (demand) {
+                    case BANNER: shop(current,true); break;
+                    case BREAK: fullscreen="idle"; prepare(current); break;
+                    case VIDEO: video(current,id); break;
+                }
             }));
-        } catch (RuntimeException e) { blocked(); }
+        } catch (RuntimeException e) {
+            blocked();
+            if (demand==Demand.VIDEO) result=id+":failed";
+        }
+        return true;
     }
+
     public static void start(Activity a) {
         a.runOnUiThread(()->{
             if (!usable(a) || initializing || showing || "privacy".equals(sdk)) return;
             try {
                 bind(a);
-                if (initialized && permitted()) { sdk="ready"; return; }
+                if (permitted()) { sdk=initialized ? "ready" : "permitted"; return; }
                 initializing=true;
                 sdk="checking";
                 event("consent update");
+                int epoch=++consentEpoch;
                 consent.requestConsentInfoUpdate(a,new ConsentRequestParameters.Builder().build(),()->{
+                    if (epoch!=consentEpoch) return;
                     Activity current=owner.get();
                     if (!usable(current)) { blocked(); return; }
                     options();
                     UserMessagingPlatform.loadAndShowConsentFormIfRequired(current,error->{
+                        if (epoch!=consentEpoch) return;
                         updated=error==null;
-                        initialize();
+                        initializing=false;
+                        options();
+                        if (!permitted()) { blocked(); return; }
+                        sdk=initialized ? "ready" : "permitted";
+                        event("consent "+sdk);
                     });
-                },error->{ options(); blocked(); });
+                },error->{ if (epoch==consentEpoch) { options(); blocked(); } });
             } catch (RuntimeException e) { blocked(); }
         });
     }
@@ -156,19 +191,20 @@ public final class GuestAds {
         a.runOnUiThread(()->{
             if (owner.get()!=a) return;
             discard();
-            if (!show || !available(a)) return;
+            if (!show || defer(a,Demand.BANNER,"") || !available(a)) return;
             try {
                 bannerState="loading";
+                final int ticket=generation;
                 final AdView view=new AdView(a);
                 banner=view;
                 view.setAdSize(AdSize.BANNER);
                 view.setAdUnitId(TEST+"6300978111");
                 view.setAdListener(new AdListener() {
                     @Override public void onAdLoaded() {
-                        if (view==banner) { bannerState="ready"; event("banner loaded"); }
+                        if (ticket==generation && banner!=null) { bannerState="ready"; event("banner loaded"); }
                     }
                     @Override public void onAdFailedToLoad(LoadAdError error) {
-                        if (view==banner) { bannerState="failed"; remove(); }
+                        if (ticket==generation && banner!=null) { bannerState="failed"; remove(); }
                     }
                 });
                 a.addContentView(view,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL));
@@ -179,6 +215,7 @@ public final class GuestAds {
     }
     public static void prepare(Activity a) {
         a.runOnUiThread(()->{
+            if (defer(a,Demand.BREAK,"")) { fullscreen="loading"; return; }
             if (!available(a) || !"idle".equals(fullscreen)) return;
             discard();
             fullscreen="loading";
@@ -222,9 +259,16 @@ public final class GuestAds {
             try { ad.show(a); } catch (RuntimeException e) { showing=false; event("interstitial failed"); }
         });
     }
-    public static void cancel(Activity a,String id) { a.runOnUiThread(()->finish(id,"cancelled")); }
+    public static void cancel(Activity a,String id) {
+        a.runOnUiThread(()->{
+            if (owner.get()!=a) return;
+            if (initializing && "starting".equals(sdk)) generation++;
+            finish(id,"cancelled");
+        });
+    }
     public static void video(Activity a,String id) {
         a.runOnUiThread(()->{
+            if (defer(a,Demand.VIDEO,id)) return;
             if (!available(a)) { result=id+":failed"; return; }
             discard();
             pending=id;

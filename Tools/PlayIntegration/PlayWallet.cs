@@ -55,7 +55,28 @@ namespace GhostBubble
             catch (Exception) { return PaymentState.Failed; }
         }
 
-        public PaymentState Write(string key,string sku,PaymentState state)
+        // The injected authority must check Play for this exact identity, product and token.
+        // Never interpret a missing consumable in FetchPurchases as a revocation.
+        public PaymentState ReconcileRevoked(string key,string sku,int quantity,
+            Func<string,string,string,bool> verifiedVoid)
+        {
+            if (quantity!=1 || string.IsNullOrWhiteSpace(key) || !StoreLedger.Known(sku) ||
+                verifiedVoid==null) return PaymentState.Failed;
+            try
+            {
+                if (!Active || profile.pendingRelief!=0 || !verifiedVoid(owner,key,sku))
+                    return PaymentState.Failed;
+                // Commit rechecks the active object after the provider returns. A pre-grant
+                // void creates a tombstone. Existing grants require review, never a blind debit.
+                return Commit(key,sku,PaymentState.Refunded);
+            }
+            catch (Exception) { return PaymentState.Failed; }
+        }
+
+        public PaymentState Write(string key,string sku,PaymentState state) =>
+            state==PaymentState.Refunded ? PaymentState.Failed : Commit(key,sku,state);
+
+        PaymentState Commit(string key,string sku,PaymentState state)
         {
             if (!Active || profile.pendingRelief!=0) return PaymentState.Failed;
             try

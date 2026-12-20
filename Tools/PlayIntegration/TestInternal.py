@@ -53,3 +53,10 @@ class InternalBuild(unittest.TestCase):
                 validate(xml,'123456',payload.replace(marker,b''),5)
         with self.assertRaises(ValueError):
             validate(xml.replace('BILLING','missing'),'123456',payload,5)
+
+    def test_deferred_ads(self):
+        xml=XML.replace('versionCode="2"', 'versionCode="6"')
+        data=b'Signed in QA test card only 1 test ticket Do not repurchase'
+        with self.assertRaises(ValueError):
+            validate(xml,'123456',data,6)
+        validate(xml,'123456',data+b' permitted',6)

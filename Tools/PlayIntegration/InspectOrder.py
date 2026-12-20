@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import re
 import sys
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 CATALOG = Path(__file__).resolve().parents[2] / 'docs/relaunch/IAP_PRODUCT_CATALOG.csv'
 PATH = '/androidpublisher/v3/applications/com.midflow.ghostbubble/purchases/productsv2/tokens/'
@@ -44,15 +44,52 @@ def inspect_order(data, account, sku):
 def lookup(access, token):
     if not re.fullmatch(r'[A-Za-z0-9_.~-]+', access) or not token or token in ('.','..'):
         raise ValueError()
+    return _get(access, PATH+quote(token, safe=''))
+
+
+def _get(access, path):
     client = http.client.HTTPSConnection('androidpublisher.googleapis.com', timeout=12)
     try:
-        client.request('GET', PATH+quote(token, safe=''), headers={'Authorization': 'Bearer '+access})
+        client.request('GET', path, headers={'Authorization': 'Bearer '+access})
         response = client.getresponse()
         if response.status != 200:
             raise ValueError()
-        return json.loads(response.read(65536))
+        raw = response.read(131073)
+        if len(raw) > 131072:
+            raise ValueError('oversized response')
+        return json.loads(raw)
     finally:
         client.close()
+
+
+def inspect_with_voids(access, token, account, sku):
+    # Restrict the broader read to an already matched single sandbox purchase.
+    state = inspect_order(lookup(access, token), account, sku)
+    if state not in ('TEST_CONSUMED','TEST_UNCONSUMED','REVIEW_REFUND','CANCELLED'):
+        return state
+    page = ''
+    seen = set()
+    for _ in range(10):
+        params = dict(maxResults=100, includeQuantityBasedPartialRefund='true', type=0)
+        if page:
+            params['token'] = page
+        data = _get(access, '/androidpublisher/v3/applications/com.midflow.ghostbubble/purchases/voidedpurchases?'
+                    + urlencode(params))
+        entries = data.get('voidedPurchases', [])
+        if not isinstance(entries, list):
+            raise ValueError()
+        for item in entries:
+            if not isinstance(item.get('purchaseToken'), str) or not item['purchaseToken']:
+                raise ValueError()
+            if item['purchaseToken'] == token:
+                return 'REVIEW_VOIDED'
+        page = data.get('tokenPagination', {}).get('nextPageToken')
+        if page is None:
+            return state + '_NO_MATCH_IN_WINDOW'
+        if not isinstance(page, str) or not page or page in seen:
+            raise ValueError()
+        seen.add(page)
+    return 'REVIEW_INCOMPLETE'
 
 
 if __name__ == '__main__':
@@ -64,8 +101,14 @@ if __name__ == '__main__':
         if not player:
             raise ValueError()
         owner = hashlib.sha256(('gb-test-v3/'+player).encode()).hexdigest().upper()
-        result = inspect_order(lookup(getpass.getpass('Short-lived Publisher access token: '),
-                                      getpass.getpass('Play purchase token: ')), owner, sku)
+        if sys.argv[1:] not in ([], ['--voids']):
+            raise ValueError()
+        access = getpass.getpass('Short-lived Publisher access token: ')
+        token = getpass.getpass('Play purchase token: ')
+        if sys.argv[1:]:
+            result = inspect_with_voids(access, token, owner, sku)
+        else:
+            result = inspect_order(lookup(access, token), owner, sku)
     except Exception:
         sys.exit('Lookup unavailable. No action taken.')
     print(result)

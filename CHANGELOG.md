@@ -1,6 +1,10 @@
 # Changelog
 
-## After Internal 5 • source only
+## GBA-R06 • Internal 6 built locally
+
+- Delay Mobile Ads initialization until a permitted ad request. Invalidate stale consent and banner callbacks on teardown.
+- Add GBQA memory sampling, lifecycle checks and matched controls. Keep the physical RAM gate failed.
+- Add simulated trusted void reconciliation and a read-only operator check for voided test orders.
 
 - Localize the test wallet balance and use singular English units where appropriate.
 - Disable stale or unpriced store buttons when an asynchronous refresh changes the displayed quote.
