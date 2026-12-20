@@ -10,6 +10,16 @@ using UnityEngine.Scripting;
 public sealed partial class VillageScreen
 {
     static bool demoEnabled;
+
+#if !UNITY_EDITOR
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void UpdatePrivacyAtLaunch()
+    {
+        // Never wait for network on the menu, show a form, or request inventory here.
+        try { AdCall("launchPrivacy"); }
+        catch (Exception) { Debug.LogWarning("Privacy update unavailable"); }
+    }
+#endif
     static readonly AdPolicy breaks=new();
     bool checking, eligibleResult;
     bool bannerVisible,watching,fetching,preparing;
@@ -69,6 +79,47 @@ public sealed partial class VillageScreen
             else if (demoEnabled) StartCoroutine(Consent(adState,DemoPanel,false));
         },true);
         ActionButton(dialog,L("Back","Quay lại"),0,-351,399,Shop);
+    }
+
+    partial void PrivacyChoices(ref Action<TMP_Text> open)
+    {
+        open=note=>{
+            if (watching || checking || preparing) { note.text=L("Busy • Try later","Đang bận • Thử lại sau"); return; }
+            if (Application.internetReachability==NetworkReachability.NotReachable)
+            {
+                note.text=L("Connect to review choices","Cần kết nối mạng để xem tùy chọn");
+                return;
+            }
+            StartCoroutine(ReviewPrivacy(note));
+        };
+    }
+    System.Collections.IEnumerator ReviewPrivacy(TMP_Text note)
+    {
+        checking=true;
+        demoEnabled=false;
+        note.text=L("Checking privacy…","Đang kiểm tra quyền riêng tư…");
+        try
+        {
+            bool started=true;
+            try { AdCall("reviewPrivacy"); } catch (Exception) { started=false; }
+            for (int i=0;started && note && i<120;i++)
+            {
+                yield return new WaitForSecondsRealtime(.25f);
+                if (!note) yield break;
+                string state;
+                try { state=AdRead("reviewState"); } catch (Exception) { break; }
+                if (state=="waiting") continue;
+                if (state=="closed" || state=="none")
+                {
+                    note.text=state=="closed" ? L("Privacy form closed","Đã đóng tùy chọn") :
+                        L("No form available for this device","Thiết bị này chưa có biểu mẫu");
+                    yield break;
+                }
+                break;
+            }
+            if (note) note.text=L("Choices unavailable • Try later","Chưa xem được • Thử lại sau");
+        }
+        finally { checking=false; }
     }
 
     void Privacy()

@@ -1,6 +1,6 @@
 # Privacy Policy · Ghost Bubble Adventure
 
-Midflow provides Ghost Bubble Adventure for Android, package `com.midflow.ghostbubble`. This draft covers the guest test version 2.0.0. Use the developer contact email under **App support** on this game's Google Play listing to ask about privacy, access, correction or deletion. Please do not send your password, payment details or purchase tokens.
+Midflow provides Ghost Bubble Adventure for Android, package `com.midflow.ghostbubble`. This draft covers the Internal 8 test version 2.0.0. Use the developer contact email under **App support** on this game's Google Play listing to ask about privacy, access, correction or deletion. Please do not send your password, payment details or purchase tokens.
 
 ## Playing on your device
 
@@ -8,9 +8,9 @@ The game saves progress, scores, rewards, balances, game preferences and unfinis
 
 ## Connections to Google
 
-When the app checks product availability, Google Play Billing communicates with Google Play to retrieve localized offers. This test version does not accept real payments. The game does not request your card details. Play Games sign-in and cloud saves are unavailable in the unconfigured guest build.
+Google Play Games may sign you in automatically. The game uses your player ID to separate local test wallets. Guest play remains available without cloud saves. Unity IAP and Google Play Billing retrieve regional offers and process purchases. Play can receive a derived account identifier. The game handles order tokens and keeps local transaction fingerprints, products and grant status to prevent repeat credit. Testers must use only no-charge test cards. Play can display a real payment method. The game does not request your card details.
 
-When you request an ad, Google's consent tools can check applicable privacy choices. Google Mobile Ads can collect and share your IP address, approximate location inferred from it, device or account identifiers, interactions and diagnostics for advertising, analytics and fraud prevention. This may happen even for sample ads. Consent choices can affect the ads shown. Where offered, use **Privacy options** in the game to revisit your choices. You can also review your device's ad settings.
+On launch, Google's consent service checks which privacy choices apply. This check does not request an ad. Only sample ads are enabled. Google Mobile Ads can collect and share your IP address, approximate location inferred from it, device or account identifiers, interactions and diagnostics for advertising, analytics and fraud prevention. This may happen even for sample ads. Consent choices can affect the ads shown. Where offered, use **Settings → Privacy → Ad privacy choices** in the game to revisit your choices. You can also review your device's ad settings.
 
 Google's services handle data under [Google's Privacy Policy](https://policies.google.com/privacy), including Google's retention and deletion practices. Google Play may process installation and service diagnostics independently of this game. Network communications with Google services use their SDKs. No system is completely secure.
 
@@ -22,7 +22,7 @@ Contact Midflow if you believe a child has provided personal information through
 
 # Chính sách quyền riêng tư · Ghost Bubble Adventure
 
-Midflow cung cấp trò chơi Android có mã `com.midflow.ghostbubble`. Dự thảo này áp dụng cho bản thử nghiệm khách 2.0.0. Để hỏi về quyền riêng tư, yêu cầu truy cập, sửa hoặc xóa dữ liệu, hãy dùng email trong **Hỗ trợ ứng dụng** trên trang Google Play của trò chơi. Không gửi mật khẩu, thông tin thẻ hoặc mã xác thực giao dịch.
+Midflow cung cấp trò chơi Android có mã `com.midflow.ghostbubble`. Dự thảo này áp dụng cho bản thử nội bộ 8 (2.0.0). Để hỏi về quyền riêng tư, yêu cầu truy cập, sửa hoặc xóa dữ liệu, hãy dùng email trong **Hỗ trợ ứng dụng** trên trang Google Play của trò chơi. Không gửi mật khẩu, thông tin thẻ hoặc mã xác thực giao dịch.
 
 ## Dữ liệu trên máy
 
@@ -30,9 +30,9 @@ Trò chơi lưu tiến trình, điểm, phần thưởng, số dư, tùy chọn 
 
 ## Kết nối với Google
 
-Khi kiểm tra sản phẩm, Google Play Billing kết nối với Google Play để lấy báo giá theo khu vực. Bản thử nghiệm không nhận thanh toán thật. Trò chơi không yêu cầu thông tin thẻ. Bản khách chưa cấu hình đăng nhập Play Games hay lưu đám mây.
+Google Play Games có thể tự đăng nhập. Trò chơi dùng mã người chơi để tách ví thử trên máy. Bạn vẫn có thể chơi khách, chưa có lưu đám mây. Unity IAP và Google Play Billing tra giá theo vùng và xử lý đơn. Play có thể nhận mã dẫn xuất từ tài khoản. Game xử lý mã giao dịch và lưu dấu vân tay của đơn, sản phẩm và trạng thái cấp vật phẩm trên máy để tránh cấp trùng. Chỉ dùng thẻ thử miễn phí. Play có thể hiển thị phương thức thanh toán thật. Game không yêu cầu số thẻ.
 
-Khi bạn yêu cầu quảng cáo, công cụ của Google có thể kiểm tra các lựa chọn quyền riêng tư. Google Mobile Ads có thể thu thập và chia sẻ địa chỉ IP, vị trí gần đúng suy ra từ IP, định danh thiết bị hoặc tài khoản, dữ liệu tương tác và chẩn đoán cho mục đích quảng cáo, phân tích và chống gian lận. Điều này cũng có thể xảy ra với quảng cáo mẫu. Lựa chọn đồng ý có thể ảnh hưởng đến quảng cáo được hiển thị. Khi khả dụng, mở **Quyền riêng tư** trong trò chơi để xem hoặc thay đổi lựa chọn. Bạn cũng có thể kiểm tra cài đặt quảng cáo trên thiết bị.
+Khi mở game, dịch vụ của Google kiểm tra tùy chọn quyền riêng tư áp dụng. Bước này không yêu cầu tải quảng cáo. Bản thử chỉ dùng quảng cáo mẫu. Google Mobile Ads có thể thu thập và chia sẻ IP, vị trí gần đúng suy ra từ IP, mã thiết bị hoặc tài khoản, tương tác và dữ liệu chẩn đoán để quảng cáo, phân tích và chống gian lận. Khi Google cung cấp biểu mẫu, vào **Cài đặt → Riêng tư → Tùy chọn quảng cáo** để thay đổi lựa chọn. Bạn cũng có thể kiểm tra cài đặt quảng cáo trên thiết bị.
 
 Các dịch vụ Google xử lý dữ liệu theo [Chính sách quyền riêng tư của Google](https://policies.google.com/privacy?hl=vi), bao gồm quy định lưu giữ và xóa dữ liệu. Google Play có thể xử lý thông tin cài đặt và chẩn đoán dịch vụ độc lập với trò chơi. Kết nối mạng tới Google sử dụng bộ công cụ của Google. Không hệ thống nào an toàn tuyệt đối.
 

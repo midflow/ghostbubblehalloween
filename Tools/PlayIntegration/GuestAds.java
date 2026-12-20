@@ -99,6 +99,45 @@ public final class GuestAds {
     private static void options() {
         privacyRequired=consent.getPrivacyOptionsRequirementStatus()==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
     }
+    private static volatile String review="idle";
+    public static String reviewState() { return review; }
+
+    // Settings can refresh privacy options before the first ad. It must never
+    // initialize Mobile Ads or show an ad as a side effect of reviewing privacy.
+    public static void reviewPrivacy(Activity a) { refreshPrivacy(a,true); }
+    public static void launchPrivacy(Activity a) { refreshPrivacy(a,false); }
+    private static void refreshPrivacy(Activity a, boolean interactive) {
+        if (interactive) review="waiting";
+        a.runOnUiThread(()->{
+            if (!usable(a) || loading || showing || initializing || "privacy".equals(sdk)) {
+                if (interactive) review="error";
+                return;
+            }
+            try {
+                bind(a);
+                discard();
+                updated=false;
+                sdk="checking";
+                initializing=true;
+                int epoch=++consentEpoch;
+                consent.requestConsentInfoUpdate(a,new ConsentRequestParameters.Builder().build(),()->{
+                    if (epoch!=consentEpoch) return;
+                    initializing=false;
+                    options();
+                    Activity current=owner.get();
+                    if (!usable(current)) { blocked(); return; }
+                    if (!interactive || !privacyRequired) {
+                        if (interactive) review="none";
+                        else event("privacy refreshed");
+                        sdk="idle";
+                        return;
+                    }
+                    if (!current.hasWindowFocus()) { blocked(); return; }
+                    privacy(current);
+                },error->{ if (epoch==consentEpoch) blocked(); });
+            } catch (RuntimeException e) { blocked(); }
+        });
+    }
     public static void privacy(Activity a) {
         a.runOnUiThread(()->{
             if (!privacyRequired || !usable(a) || loading || showing || initializing) return;
@@ -106,18 +145,20 @@ public final class GuestAds {
             updated=false;
             sdk="privacy";
             int epoch=++consentEpoch;
-            UserMessagingPlatform.showPrivacyOptionsForm(a,error->{
+            try { UserMessagingPlatform.showPrivacyOptionsForm(a,error->{
                 if (epoch!=consentEpoch) return;
                 options();
                 updated=error==null;
                 sdk=permitted() ? (initialized ? "ready" : "permitted") : "blocked";
+                review=error==null ? "closed" : "error";
                 event("privacy "+sdk);
-            });
+            }); } catch (RuntimeException e) { blocked(); }
         });
     }
     private static void blocked() {
         initializing=false;
         sdk="blocked";
+        if ("waiting".equals(review)) review="error";
         event("consent blocked");
     }
     // UMP permission is not a request to allocate the Mobile Ads runtime.

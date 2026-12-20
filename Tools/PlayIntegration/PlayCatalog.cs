@@ -101,8 +101,9 @@ namespace GhostBubble
                 if (!wallet.Active) { Status="account changed"; return; }
                 if (order is not ConfirmedOrder) { Status="confirmation failed"; return; }
                 var items=order?.CartOrdered?.Items();
-                Status=items?.Count==1 && items[0]?.Quantity==1 && items[0].Product?.definition?.id==sku &&
-                    wallet.Write(key,sku,PaymentState.Confirmed)==PaymentState.Confirmed ?
+                Status=items?.Count==1 && items[0]?.Product?.definition?.id==sku &&
+                    wallet.ReconcileConfirmed(key,sku,items[0].Quantity,
+                        ()=>verified!=null && verified(order,key,sku))==PaymentState.Confirmed ?
                     "confirmed" : "review";
             };
         }
@@ -203,7 +204,11 @@ namespace GhostBubble
             string key=order?.Info?.TransactionID;
             if (items?.Count!=1 || items[0]?.Quantity!=1 || string.IsNullOrEmpty(key) ||
                 verified==null || wallet?.Active!=true) { Status="review"; return; }
-            if (confirming.ContainsKey(key)) return;
+            if (confirming.TryGetValue(key,out var inflight))
+            {
+                if (items[0].Product?.definition?.id!=inflight) Status="review";
+                return;
+            }
             Status="pending verification";
             var sku=items[0].Product?.definition?.id;
             try

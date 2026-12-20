@@ -1,9 +1,12 @@
-# Release engineering gate · closed to distribution
+# Release engineering gate · closed to production
 
-Identity approved for the new app, AI artwork approved. Refer to [current results](relaunch/REPORT.md) for QA scope. Checkboxes below apply to the final Play-delivered artifact.
+Identity approved for the new app, AI artwork approved. Refer to [current results](PROJECT_STATUS.md) for QA scope. Checkboxes below apply to the final Play-delivered artifact.
 
 
-Engineering verification only. [Owner inputs](OWNER_ACTIONS.md) are centralized. Recheck policy at submission. No waiver, upload or production action.
+Engineering verification only. [Owner inputs](OWNER_ACTIONS.md) are centralized. Recheck policy at submission. Internal 8 includes symbols and mapping. No production waiver.
+
+- [ ] Demonstrate trusted verification and durable entitlement reversal with Publisher data. Keep sandbox grants separate.
+- [ ] Confirm regional UMP withdrawal and public bilingual policy URL, support contact and final Data safety declarations.
 
 - [ ] Verify approved ID, higher version code, name, private upload-key custody, backup rehearsal, [Play App Signing](https://developer.android.com/studio/publish/app-signing), actual installed certificate and upgrade path. Reject debug or QA signatures for public delivery.
 - [ ] Produce reproducible full-art and SDK IL2CPP ARM64 AAB with Development and Script Debugging off, native GLES3 quality and tested R8. Inspect merged manifest, exported components, providers, permissions, billing version, SDK Index warnings, dependencies, notices, symbols and mapping. Remove legacy payment integration before release. Verify [phone target API](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en) ≥36 for new submissions and updates under the August 2026 rule.

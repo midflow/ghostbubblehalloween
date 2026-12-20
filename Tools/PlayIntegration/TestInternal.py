@@ -68,3 +68,12 @@ class InternalBuild(unittest.TestCase):
         for marker in [b'Reward saved',b'Checkout stopped',b'permitted']:
             with self.assertRaises(ValueError):
                 validate(xml,'123456',data.replace(marker,b''),7)
+
+    def test_privacy_center(self):
+        xml=XML.replace('versionCode="2"', 'versionCode="8"')
+        data=(b'Signed in QA test card only 1 test ticket Do not repurchase permitted Reward saved Checkout stopped '
+              b'Ad privacy choices reviewPrivacy launchPrivacy Contact and deletion')
+        validate(xml,'123456',data,8)
+        for marker in [b'Ad privacy choices',b'reviewPrivacy',b'launchPrivacy',b'Contact and deletion',b'Checkout stopped']:
+            with self.assertRaises(ValueError):
+                validate(xml,'123456',data.replace(marker,b''),8)

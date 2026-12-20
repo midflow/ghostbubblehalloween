@@ -1,6 +1,6 @@
 # Phase 3 · Google Play Billing
 
-**WAITING_OWNER_CONFIGURATION** · Chỉ dùng com.midflow.ghostbubble. SKU và số lượng khớp StoreLedger.cs, PlayCatalog.cs và Prices trong VillageScreen.cs. [Bảng nhập từng dòng](IAP_PRODUCT_CATALOG.csv) là dữ liệu để sao chép, không tải trực tiếp CSV lên Console. Giá USD đề xuất dùng để thử cân bằng. Xác nhận mức Google Play chấp nhận, thuế và giá quy đổi từng vùng. Game chỉ đọc giá địa phương từ Google Play.
+**Internal 8 · Đã có bốn sản phẩm. Giữ nguyên SKU và giá Play. Các bước tạo bên dưới chỉ để tham khảo** · Chỉ dùng com.midflow.ghostbubble. SKU và số lượng khớp StoreLedger.cs, PlayCatalog.cs và Prices trong VillageScreen.cs. [Bảng nhập từng dòng](IAP_PRODUCT_CATALOG.csv) là dữ liệu để sao chép, không tải trực tiếp CSV lên Console. Giá USD đề xuất dùng để thử cân bằng. Xác nhận mức Google Play chấp nhận, thuế và giá quy đổi từng vùng. Game chỉ đọc giá địa phương từ Google Play.
 
 ## Chuẩn bị bốn sản phẩm
 

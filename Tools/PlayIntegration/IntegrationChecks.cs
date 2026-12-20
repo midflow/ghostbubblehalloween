@@ -146,7 +146,7 @@ public static class IntegrationChecks
         var cash=shop.Load(()=>new Profile {owner="shop"});
         var isolated=new PlayWallet(cash,shop,()=>cash);
         Check(isolated.Write("pack",StoreLedger.Coins,PaymentState.Verified)==PaymentState.Granted &&
-              isolated.Write("pack",StoreLedger.Coins,PaymentState.Confirmed)==PaymentState.Confirmed,"purchase before exchange");
+              isolated.ReconcileConfirmed("pack",StoreLedger.Coins,1,()=>true)==PaymentState.Confirmed,"purchase before exchange");
         var quote=cash.revision;
         Check(!isolated.ExchangeTicket(0,quote) && !isolated.ExchangeTicket(101,quote) &&
               isolated.ExchangeTicket(50,quote) && !isolated.ExchangeTicket(50,quote),"atomic single exchange");
@@ -161,17 +161,13 @@ public static class IntegrationChecks
         Check(sink.Write("test",sku,PaymentState.Verified)==PaymentState.Granted && active.coins==100,"grant");
         Check(sink.NeedsConfirmation && !sink.ExchangeTicket(50,active.revision),"no spending incomplete grant");
         active=new Profile {owner="B"};
-        Check(sink.Write("test",sku,PaymentState.Confirmed)==PaymentState.Failed &&
+        Check(sink.ReconcileConfirmed("test",sku,1,()=>true)==PaymentState.Failed &&
               sink.Write("new",sku,PaymentState.Verified)==PaymentState.Failed && active.coins==0,"stale store");
         active=disk.Load(()=>new Profile {owner="A"});
         Check(!sink.Active && !ReferenceEquals(bound,active),"same account new session");
         sink=new PlayWallet(active,disk,()=>active);
         Check(sink.Write("test",sku,PaymentState.Verified)==PaymentState.Granted && active.coins==100,"resume grant");
-        Check(sink.Write("test",sku,PaymentState.Confirmed)==PaymentState.Confirmed,"confirm");
-        Check(sink.Write("test",sku,PaymentState.Refunded)==PaymentState.Failed &&
-              sink.ReconcileRevoked("test",sku,1,(a,k,s)=>a=="A" && k=="test" && s==sku)==PaymentState.Refunded,"review");
-        active=disk.Load(()=>new Profile {owner="A"});
-        Check(active.reviewRefund && active.coins==100 && active.orders.Length==1,"durable review");
+        Check(sink.ReconcileConfirmed("test",sku,1,()=>true)==PaymentState.Confirmed,"confirm");
         var packs=new PlayWallet(active,disk,()=>active);
         Check(packs.Write("bulk",StoreLedger.CoinsLarge,PaymentState.Verified)==PaymentState.Granted &&
               packs.Write("five",StoreLedger.Tickets,PaymentState.Verified)==PaymentState.Granted,"bulk packs");
@@ -185,6 +181,12 @@ public static class IntegrationChecks
         concurrent.SaveCritical(newer);
         Check(stale.Write("other",sku,PaymentState.Verified)==PaymentState.Failed &&
               active.coins==600 && active.orders.Length==3,"failed disk grant rollback");
+        active=disk.Load(()=>new Profile {owner="A"});
+        sink=new PlayWallet(active,disk,()=>active);
+        Check(sink.Write("test",sku,PaymentState.Refunded)==PaymentState.Failed &&
+              sink.ReconcileRevoked("test",sku,1,(a,k,s)=>a=="A" && k=="test" && s==sku)==PaymentState.Refunded,"review");
+        active=disk.Load(()=>new Profile {owner="A"});
+        Check(active.reviewRefund && active.coins==600 && active.tickets==5 && active.orders.Length==3,"durable review");
         Debug.Log("ORDER_CHECKS simulated only account switch stale callback relaunch duplicate confirm refund stale disk rollback");
     }
 
@@ -201,7 +203,7 @@ public static class IntegrationChecks
         {
             string token="simulated-"+sku;
             Check(sink.Write(token,sku,PaymentState.Verified)==PaymentState.Granted,"first grant");
-            Check(sink.Write(token,sku,PaymentState.Confirmed)==PaymentState.Confirmed,"confirm after grant");
+            Check(sink.ReconcileConfirmed(token,sku,1,()=>true)==PaymentState.Confirmed,"confirm after grant");
         }
         var a=Load("tester-A");
         Buy(a,StoreLedger.Coins);
@@ -234,6 +236,8 @@ public static class IntegrationChecks
         Check(wallet.Write("history",sku,PaymentState.Verified)==PaymentState.Granted,"durable ticket");
         p=Load();
         wallet=new PlayWallet(p,disk,()=>p);
+        Check(wallet.Write("history",sku,PaymentState.Confirmed)==PaymentState.Failed &&
+              wallet.NeedsConfirmation,"direct confirmation must not bypass account validation");
         var original=p;
         Check(wallet.ReconcileConfirmed("history",sku,2,()=>true)==PaymentState.Failed &&
               wallet.ReconcileConfirmed("history",StoreLedger.Coins,1,()=>true)==PaymentState.Failed &&
@@ -267,6 +271,10 @@ public static class IntegrationChecks
         p=Load();
         Check(p.reviewRefund && p.tickets==1 && p.orders.Length==2 && p.orders.All(x=>x.state==PaymentState.Refunded),
               "no duplicate or blind debit after restart");
+        wallet=new PlayWallet(p,disk,()=>p);
+        Check(wallet.Write("held",sku,PaymentState.Verified)==PaymentState.Failed && p.tickets==1,
+            "freeze additional grants while refund is unresolved");
+        Debug.Log("GB_CONFIRM_GUARD callback verification and refund hold passed");
         Debug.Log("GB_VOID_CHECK simulated verified void ordering, replay, stale account and restart passed");
         Debug.Log("ORDER_CHECKS simulated confirmed history missing grant duplicate verifier failure quantity SKU account switch restart");
     }

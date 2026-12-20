@@ -50,7 +50,7 @@ namespace GhostBubble
             try
             {
                 if (!Active || profile.pendingRelief!=0 || !trusted()) return PaymentState.Failed;
-                return Write(key,sku,PaymentState.Confirmed);
+                return Commit(key,sku,PaymentState.Confirmed);
             }
             catch (Exception) { return PaymentState.Failed; }
         }
@@ -74,11 +74,12 @@ namespace GhostBubble
         }
 
         public PaymentState Write(string key,string sku,PaymentState state) =>
-            state==PaymentState.Refunded ? PaymentState.Failed : Commit(key,sku,state);
+            state is PaymentState.Refunded or PaymentState.Confirmed ? PaymentState.Failed : Commit(key,sku,state);
 
         PaymentState Commit(string key,string sku,PaymentState state)
         {
-            if (!Active || profile.pendingRelief!=0) return PaymentState.Failed;
+            if (!Active || profile.pendingRelief!=0 ||
+                (state==PaymentState.Verified && profile.reviewRefund)) return PaymentState.Failed;
             try
             {
                 return StoreLedger.Apply(profile,owner,key,sku,state,p=>{

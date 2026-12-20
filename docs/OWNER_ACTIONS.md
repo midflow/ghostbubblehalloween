@@ -1,10 +1,8 @@
-# GB-RELAUNCH-01
+# Ghost Bubble Adventure · Internal 8
 
-Dùng [checklist năm giai đoạn](relaunch/OWNER_SETUP_GUIDE_VI.md) và [một biểu mẫu riêng](relaunch/OWNER_CONFIG_INPUT_TEMPLATE.json). Không gửi mật khẩu hoặc khóa bí mật.
+Chỉ thử nội bộ. Giữ nguyên bốn sản phẩm và hai danh sách thử nghiệm. Không gửi mã đơn, tài khoản, khóa hoặc token trong chat. Không cần mua lại.
 
-## GBA-R07 • Ghost Bubble Adventure
-
-Play Console đã phát hành 7 (2.0.0) cho nhóm nội bộ hiện có. Đã đính kèm native symbols cho 5 và 7. Không cần tải lại AAB hoặc symbols. Bỏ qua bản 6. APK debug trong gói chỉ dùng cho máy ảo. Không cài đè bản Google Play.
-
-1. Khi cho phép dùng Xiaomi, xác nhận ngưỡng PSS ứng dụng ≤300 MiB khi chơi thông thường, ≤350 MiB trong và sau quảng cáo. Giữ nguyên độ phân giải và GLES3. Đánh giá trong QA trên thiết bị thật cùng FPS, phục hồi sau khi chạy nền, crash/ANR và áp lực bộ nhớ trên máy cấu hình thấp. Đã tạm dừng tối ưu chuyên sâu. Không cần xin ngoại lệ 250 MiB.
-2. Trước khi mở thương mại cần môi trường xác minh tin cậy, quyền Publisher giới hạn và kho giao dịch bền vững. Không đưa thông tin xác thực vào game. Chỉ kiểm tra đơn thử đã có khi có quyền. Kiểm tra cấu hình thông báo quyền riêng tư UMP theo khu vực, từ chối, đổi lựa chọn, mất mạng và mở lại. Không bật quảng cáo thật hoặc giao dịch thật.
+1. Xác nhận kênh hỗ trợ, đối tượng tuổi, thời hạn lưu và URL HTTPS công khai cho chính sách song ngữ trước khi khai báo trên Play. Đối chiếu Data safety với luồng dữ liệu thực tế của bản phân phối. Bản nháp ở docs/relaunch/store chưa được nộp.
+2. Cấu hình thông báo UMP theo vùng cho ứng dụng trong AdMob khi có quyền. Kiểm tra từ chối và đổi lựa chọn với mẫu thử. Chưa bật quảng cáo thật.
+3. Chỉ cấp quyền đọc đơn và đơn hủy của ứng dụng cho môi trường tin cậy được duyệt. Cần dịch vụ xác thực tài khoản, lưu quyền lợi và chống cấp trùng liên thiết bị trước khi bán thật. Công cụ cục bộ chỉ đối soát, không đồng bộ quyền lợi vào game.
+4. Khi cho phép dùng Xiaomi, cập nhật qua Play, giữ nguyên ví thử. Theo dõi ổn định và PSS ≤300 MiB khi chơi, ≤350 MiB khi có quảng cáo. Không cài APK debug trong ZIP lên bản Play.

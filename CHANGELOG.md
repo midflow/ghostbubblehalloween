@@ -1,5 +1,11 @@
 # Changelog
 
+## GBA-R08 · Internal 8 · 2026-12-21
+
+- Recheck purchase identity and product on confirmation. Hold new grants while refunds need review.
+- Add a private read-only Play order and void reconciliation tool with offline regression coverage.
+- Refresh privacy state on launch and expose bilingual notices and ad choices in Settings. Keep sample ads and the sandbox wallet isolated.
+
 ## GBA-R07 • Internal 7 released on 2026-12-21
 
 - Released build 7 to the existing Internal Testing group and uploaded matching native debug symbols for builds 5 and 7. Retained both ReTrace mappings.

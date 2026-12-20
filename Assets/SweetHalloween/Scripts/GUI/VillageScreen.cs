@@ -787,8 +787,57 @@ public sealed partial class VillageScreen : MonoBehaviour
         }
         ActionButton(dialog,L("Done","Xong"),0,-302,509,backAction,true,96);
 #if UNITY_ANDROID
-        ActionButton(dialog,L("Graphics","Đồ họa"),0,-409,432,GraphicsOptions,false,88);
+        ActionButton(dialog,L("Graphics","Đồ họa"),-137,-409,254,GraphicsOptions,false,88);
+        ActionButton(dialog,L("Privacy","Riêng tư"),137,-409,254,()=>PrivacyCenter(0),false,88);
 #endif
+    }
+
+    partial void PrivacyChoices(ref Action<TMP_Text> open);
+
+    // Offline pages remain readable even when the ad or payment provider is unavailable.
+    void PrivacyCenter(int page)
+    {
+        Modal(L("Privacy","Quyền riêng tư"));
+        backAction=Settings;
+        Action<TMP_Text> options=null;
+        PrivacyChoices(ref options);
+        bool ads=options!=null;
+        int pages=ads ? 4 : 3;
+        string title,body;
+        switch (page)
+        {
+            case 0:
+                title=L("On this device","Trên thiết bị");
+                body=L("Ghost Bubble Adventure saves progress, rewards, settings and unfinished games on this device. You can play offline. Clearing app storage can permanently erase progress. There is no cloud save in this build.",
+                       "Ghost Bubble Adventure lưu tiến trình, phần thưởng, cài đặt và ván dở trên máy. Bạn có thể chơi ngoại tuyến. Xóa dữ liệu ứng dụng có thể làm mất tiến trình vĩnh viễn. Bản này chưa lưu trên đám mây.");
+                break;
+            case 1:
+                title=L("Google Play","Google Play");
+                body=ads ? L("Play Games can sign you in. Play handles payments. The test wallet uses a derived player ID, product IDs and transaction records to prevent duplicate grants. It stays separate from your game. Only use test cards.",
+                             "Play Games có thể tự đăng nhập. Play xử lý thanh toán. Ví thử dùng mã tạo từ ID người chơi, mã sản phẩm và lịch sử đơn để tránh cấp trùng. Ví thử tách khỏi trò chơi. Chỉ dùng thẻ thử.")
+                         : L("Play Games may sign you in and process your player ID. Signing in does not move your local progress between devices.",
+                             "Play Games có thể đăng nhập và xử lý mã người chơi. Đăng nhập không chuyển tiến trình cục bộ giữa các thiết bị.");
+                break;
+            case 2 when ads:
+                title=L("Advertising","Quảng cáo");
+                body=L("Google may process IP address, approximate location, device IDs, interactions and diagnostics for ads, analytics and fraud prevention, even for tests. Review your choices below where available. Videos are optional.",
+                       "Google có thể xử lý IP, vị trí gần đúng, mã thiết bị, tương tác và chẩn đoán để quảng cáo, phân tích và chống gian lận, kể cả khi thử. Xem lựa chọn bên dưới nếu có. Xem video là tự nguyện.");
+                break;
+            default:
+                title=L("Contact and deletion","Liên hệ và xóa dữ liệu");
+                body=L("Local records remain until replaced or deleted. Clearing storage does not delete Google's records. Manage those in your Google Account. Contact Midflow via App support on Google Play for privacy requests. Never send payment tokens.",
+                       "Dữ liệu trên máy được giữ tới khi bị thay thế hoặc xóa. Xóa trên máy không xóa hồ sơ của Google. Quản lý hồ sơ trong Tài khoản Google. Liên hệ Midflow qua Hỗ trợ ứng dụng trên Play. Không gửi mã giao dịch.");
+                break;
+        }
+        Label(dialog,title,0,297,32,530,Gold);
+        Label(dialog,body,0,111,27,532,Cream,291).textWrappingMode=TextWrappingModes.Normal;
+        ActionButton(dialog,L("Previous","Trước"),-190,-115,184,()=>PrivacyCenter(page-1),h:80,enabled:page>0);
+        Label(dialog,(page+1)+" / "+pages,0,-115,25,155);
+        ActionButton(dialog,L("Next","Sau"),190,-115,184,()=>PrivacyCenter(page+1),h:80,enabled:page+1<pages);
+        var note=Label(dialog,"",0,-302,22,544,Gold,62);
+        note.textWrappingMode=TextWrappingModes.Normal;
+        if (ads) ActionButton(dialog,L("Ad privacy choices","Tùy chọn quảng cáo"),0,-218,510,()=>options(note),h:84);
+        ActionButton(dialog,L("Back","Quay lại"),0,-393,408,Settings,h:87);
     }
 
     void GraphicsOptions()

@@ -1,5 +1,11 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
+## GBA-R08 · Internal 8 released · RC blocked
+
+On 2026-12-21 Play Console showed 8 (2.0.0) released to existing internal testers with native symbols and ReTrace. Signed AAB SHA-256 `7bdf13803a8320dd30fc4d77761f89722fdc34d3badfefad3f691439cd837a62`. No public track change. Do not upload again.
+
+21 host tests and Unity offline commerce checks passed. Signed bundle validation passed. GBQA ran a debug-signed universal APK derived from the bundle, navigated four VI privacy pages and switched to EN. Launch refreshed UMP. Ad privacy choices reported no form. Regional consent, Play-installed build 8, live order reconciliation and cross-device enforcement remain unverified. [Next steps](NEXT_ACTION.md).
+
 ## GBA-R07 • Internal 7 released to testers • RC blocked
 
 Play Console confirmed Ghost Bubble Adventure (com.midflow.ghostbubble) 7 (2.0.0) released to internal testers on 2026-12-21. Build 5 is inactive. Both 5 and 7 have native debug symbols and ReTrace mapping. No tester list or public track changes. The runtime is commit be8151fe38966230950bb8f07f8b34f590f1c8fa. Installation of the Play-delivered update on Xiaomi is unobserved.
