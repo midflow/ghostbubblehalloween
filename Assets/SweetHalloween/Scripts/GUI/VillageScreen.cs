@@ -684,10 +684,10 @@ public sealed partial class VillageScreen : MonoBehaviour
         backAction=shopFromHome ? Build : Collection;
         var p=Progress.Current;
         Picture(dialog,"coin_gold",-220,285,64);
-        Label(dialog,p.coins+L(" coins"," xu"),-105,285,30,181,Gold);
+        Label(dialog,p.coins+L(p.coins==1 ? " coin" : " coins"," xu"),-105,285,30,181,Gold);
         Picture(dialog,"score_cup_pumpkin",58,285,66);
-        Label(dialog,p.tickets+L(" tickets"," vé"),168,285,29,155,Mint);
-        Label(dialog,L("One ticket • Choose one rescue","Một vé • Chọn một trợ giúp"),0,203,30,553);
+        Label(dialog,p.tickets+L(p.tickets==1 ? " ticket" : " tickets"," vé"),168,285,29,155,Mint);
+        Label(dialog,L("1 ticket • Effect by mode","1 vé • Tác dụng tùy chế độ"),0,203,30,553);
         string[] names={L("+3 shots","+3 lượt"),L("+10 sec","+10 giây"),L("Refill flame","Hồi lửa")};
         string[] art={"bubble_blue_moon","special_thunder_spell","special_inferno_ball"};
         for (int i=0;i<3;i++)
@@ -695,7 +695,7 @@ public sealed partial class VillageScreen : MonoBehaviour
             Picture(dialog,art[i],(i-1)*166,114,90);
             Label(dialog,names[i],(i-1)*166,42,24,158,Gold);
         }
-        Label(dialog,L("Effect depends on mode. Retry is always free.","Tùy chế độ. Chơi lại luôn miễn phí."),0,-11,23,548);
+        Label(dialog,L("Continue or equip a spell. Retry is free.","Tiếp tục hoặc chọn phép. Chơi lại miễn phí."),0,-11,23,548);
         bool enough=p.coins>=Progress.ContinueCost;
         var message=Label(dialog,enough ? L("Assisted runs stay off the rankings.","Ván dùng trợ giúp không xếp hạng.") :
             L("Earn coins from clears and daily gifts.","Kiếm xu khi qua màn và nhận quà ngày."),0,-169,23,552);
@@ -847,6 +847,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         backAction=PauseMenu;
         var wallet=Progress.Current;
         bool ticket=wallet.tickets>0;
+        var quote=new AidQuote(wallet,Progress.ContinueCost);
         string cost=ticket ? L("1 ticket","1 vé") : Progress.ContinueCost+L(" coins"," xu");
         Label(dialog,L("Choose one • ","Chọn một • ")+cost,0,295,32,550,Gold);
         Label(dialog,L("Replaces Continue • Unranked • At most 1 medal","Thay quyền tiếp tục • Không xếp hạng • Tối đa 1 huy chương"),
@@ -864,7 +865,7 @@ public sealed partial class VillageScreen : MonoBehaviour
                 Label(dialog,L("Equip for ","Trang bị với ")+cost+"?",0,27,31,500);
                 var result=Label(dialog,"",0,-40,24,500,Gold);
                 ActionButton(dialog,L("Equip","Trang bị"),0,-139,431,()=>{
-                    if (ChallengeRun.Equip(spell)) ResumeGame();
+                    if (ChallengeRun.Equip(spell,quote)) ResumeGame();
                     else result.text=L("Unavailable • No charge","Không khả dụng • Chưa trừ");
                 },true);
                 ActionButton(dialog,L("Cancel","Hủy"),0,-300,360,SpellOffer);

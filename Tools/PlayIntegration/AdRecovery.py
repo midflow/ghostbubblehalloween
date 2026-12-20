@@ -6,6 +6,7 @@ import statistics
 import secrets
 import time
 from pathlib import Path
+from PssPolicy import ADS_MIB, within_budget
 from MeasureGuestMemory import COLUMNS, PACKAGE, read_memory, shell
 
 MILESTONES = (0, 5, 15, 30, 60)
@@ -55,6 +56,11 @@ def review(rows, events, kind):
     peak = max(showing, key=lambda r:r[1])
     result = dict(base=base, peak=peak[1]/1024, graphics_at_peak=peak[2]/1024,
                   peak_after_request_s=(peak[0]-opening)/1000)
+    # Include load, display, dismissal and the full recovery tail. Subsequent
+    # cycles may already have an initialized SDK before the next request.
+    after = [r[1] for r in rows if r[0] >= opening]
+    result.update(ads_limit_mib=ADS_MIB, peak_through_recovery=max(after)/1024,
+                  samples_over_limit=sum(not within_budget(v, ads=True) for v in after))
     for t, tag in times:
         near = min(rows,key=lambda r:abs(r[0]-t))
         require(abs(near[0]-t)<=1200, 'missing callback observation')

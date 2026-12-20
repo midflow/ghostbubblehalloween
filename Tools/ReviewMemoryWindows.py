@@ -14,7 +14,7 @@ def review(folder):
     for k in rows[0]:
         values=[row[k] for row in rows]
         print(k, ' '.join(f'{median(values[i:i+20]):.2f}' for i in range(0,80,20)))
-    print('under 250 MiB',sum(row['TOTAL PSS']<250 for row in rows),'/ 80')
+    print('within 300 MiB',sum(row['TOTAL PSS']<=300 for row in rows),'/ 80')
     frames=list(map(int,(folder/'frames-ns.txt').read_text().splitlines()))
     for before,after in zip(frames,frames[1:]):
         if after-before>50_000_000:

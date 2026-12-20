@@ -103,6 +103,7 @@ class Tests(unittest.TestCase):
         self.assertTrue(fake.closed)
         self.assertGreaterEqual(len(fake.calls),300)
         self.assertIn('active=20/20',capture.getvalue())
+        self.assertIn('PSS samples >300 MiB: 80',capture.getvalue())
         self.assertIn('PSS samples >=250 MiB: 80',capture.getvalue())
         records=[json.loads(x) for x in (out/'controller.jsonl').read_text().splitlines()]
         self.assertEqual(records[-1]['kind'],'capture_verified')

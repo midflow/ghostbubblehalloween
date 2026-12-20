@@ -1,5 +1,11 @@
 # Changelog
 
+## GBA-R07 • Internal 7 built locally
+
+- Protect Continue and spell costs from changes while offers are open. Explain defeat causes and show balances after a saved video reward.
+- Disable QA exchange during unresolved Play orders and give checkout feedback on stale price or unavailable purchase.
+- Apply approved 300/350 MiB app PSS ceilings, checking peaks as well as median reports. Pause deep RAM work.
+
 ## GBA-R06 • Internal 6 built locally
 
 - Delay Mobile Ads initialization until a permitted ad request. Invalidate stale consent and banner callbacks on teardown.

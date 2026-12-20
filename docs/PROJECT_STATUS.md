@@ -1,5 +1,11 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
+## GBA-R07 • Internal 7 local only • RC blocked
+
+Internal 5 remains on Play. AAB 7 SHA-256 `9e016eaf264b7aca6beb14282aeff4ddcf0d236c28da37cab2bba0937cfb0462`. ARM64 GLES3 release verified with matched symbols. 39 Python tests and Unity host checks passed. GBQA Android 35 720×1600 upgraded from the universal v6 APK to v7. Shop sample video issued one guest ticket, persisted across restart. Time Attack 1 expired after two shots, Continue spent the ticket and accepted a third shot. Second timeout showed assisted status without another Continue. Restarted wallet 0/0. Vietnamese Time Attack blocked the empty-wallet action. A second test video from Continue credited one ticket. Declining Continue preserved that ticket in Shop. No Play purchase.
+
+Use [current RAM limits](PRODUCT_REQUIREMENTS.md). No new device measurements or Xiaomi authorization. [Release gates](RELEASE_CHECKLIST.md) include live verification, durable entitlement handling, consent, RC distribution configuration, content acceptance and hardware validation. The isolated store wallet cannot fund the guest game.
+
 ## GBA-R06 • SDK_BASELINE_COST on GBQA · RC blocked
 
 Internal 6 signed locally, no Play upload. Version 5 remains on Internal. Release ARM64 GLES3 on API 35 GBQA 720×1600 with universal debug-signed test installs. App PSS MiB at 120 seconds per checkpoint, renderer excluded.

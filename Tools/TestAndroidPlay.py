@@ -111,6 +111,7 @@ class AndroidPlay(unittest.TestCase):
             output=io.StringIO()
             with contextlib.redirect_stdout(output):
                 review.review(folder)
+            self.assertIn('PSS samples >300 MiB: 0',output.getvalue())
             self.assertIn('PSS samples >=250 MiB: 80',output.getvalue())
             for invalid in [records[:2],records[::-1],[records[0].replace('shots=3','shots=4')]+records[1:]]:
                 (folder/'windows.txt').write_text('\n'.join(invalid))

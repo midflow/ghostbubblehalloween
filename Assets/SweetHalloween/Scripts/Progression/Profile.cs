@@ -3,6 +3,29 @@ using System.Linq;
 
 namespace GhostBubble
 {
+    // A delayed reward can change the preferred currency while an offer is visible.
+    // Keep this snapshot outside the save schema and validate it before any mutation.
+    public readonly struct AidQuote
+    {
+        readonly Profile wallet;
+        readonly string owner;
+        readonly int coins, tickets, price;
+
+        public AidQuote(Profile profile, int cost)
+        {
+            wallet=profile;
+            owner=profile.owner;
+            coins=profile.coins;
+            tickets=profile.tickets;
+            price=cost;
+        }
+
+        public bool Matches(Profile current,int cost) =>
+            current!=null && ReferenceEquals(wallet,current) && owner==current.owner &&
+            current.pendingRelief==0 && coins==current.coins && tickets==current.tickets &&
+            price==cost && cost>0 && (tickets>0 || coins>=cost);
+    }
+
     [Serializable]
     public sealed class Economy
     {

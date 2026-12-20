@@ -1,6 +1,7 @@
 """Foreground Unity SurfaceView timing on one USB phone, starting at Rescue selection."""
 import argparse,os,re,statistics,subprocess,time
 from pathlib import Path
+from PlayIntegration.PssPolicy import GAMEPLAY_MIB, within_budget
 
 PKG='com.midflow.ghostbubble'
 def shell(*args):
@@ -55,14 +56,19 @@ def window(times):
     require(len(times)>=3 and times[-1]-times[0]>=60_000_000_000,'incomplete minute')
     return summarize(times)
 
-def pss_report(out):
+def pss_samples(out):
     samples=[]
     for path in sorted(out.glob('pss-*.txt')):
         m=re.search(r'TOTAL PSS:\s+(\d+)',path.read_text())
         require(m,'missing PSS')
         samples.append(int(m[1]))
     require(samples,'no periodic PSS samples')
-    return (f'pss_samples={len(samples)} median_mib={statistics.median(samples)/1024:.2f} '
+    return samples
+
+def pss_report(out):
+    samples=pss_samples(out)
+    return (f'over_{GAMEPLAY_MIB}={sum(not within_budget(x) for x in samples)} '
+            f'pss_samples={len(samples)} median_mib={statistics.median(samples)/1024:.2f} '
             f'peak_mib={max(samples)/1024:.2f} at_or_above_250={sum(x>=250*1024 for x in samples)}')
 
 def measure(out,play,minutes=0,controller=None):

@@ -9,7 +9,9 @@ import sys
 from MeasureAndroidPlay import require, window
 from ReviewRescueSoak import check_turns
 
-BUDGET = 250 * 1024
+from PlayIntegration.PssPolicy import GAMEPLAY_MIB
+
+BUDGET = GAMEPLAY_MIB * 1024
 
 
 def counters(text):
@@ -45,11 +47,11 @@ def budget(root):
     cases = [min(pss), median(pss), max(pss), median(graphics), median(code), median(swap),
              median(p-c for p,g,c,s in rows), median(p-g/2 for p,g,c,s in rows),
              median(p-BUDGET for p in pss)]
-    print(root, render.pop(), len(windows), shots, len(rows), sum(p < BUDGET for p in pss),
+    print(root, render.pop(), len(windows), shots, len(rows), sum(p <= BUDGET for p in pss),
           *(f'{x/1024:.2f}' for x in cases))
 
 
 if __name__ == '__main__':
-    print('capture render minutes shots samples under250 min median max graphics code swap zeroCode halfGraphics gap_MiB')
+    print('capture render minutes shots samples within300 min median max graphics code swap zeroCode halfGraphics gap_MiB')
     for path in sys.argv[1:]:
         budget(Path(path))

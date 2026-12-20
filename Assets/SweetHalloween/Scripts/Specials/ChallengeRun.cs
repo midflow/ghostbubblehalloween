@@ -137,13 +137,13 @@ public static class ChallengeRun
         !Grid.waitForAnim && !mainscript.Instance.creatorBall.Moving && !mainscript.Instance.Specials.Pending &&
         (mainscript.Instance.Specials[0]==SpecialKind.None || mainscript.Instance.Specials[1]==SpecialKind.None);
 
-    public static bool Equip(SpecialKind kind)
+    public static bool Equip(SpecialKind kind,GhostBubble.AidQuote quote)
     {
         if (!CanEquip) return false;
         var pouch=mainscript.Instance.Specials;
         int previous=pouch.Save();
         if (!pouch.Grant(kind)) return false;
-        if (!GhostBubble.Progress.ReserveAid())
+        if (!GhostBubble.Progress.ReserveAid(quote))
         {
             pouch.Restore(previous);
             return false;
@@ -155,9 +155,9 @@ public static class ChallengeRun
     public static bool CanContinue => Finished && !Won && !RecordFailed && !Assisted && Pressure!=null &&
         Mode is not (ChallengeMode.Survival or ChallengeMode.Precision) &&
         Failure is "shots" or "time" or "fuse" && (Failure!="fuse" || LevelData.LimitAmount>0);
-    public static bool Continue()
+    public static bool Continue(GhostBubble.AidQuote quote)
     {
-        if (!CanContinue || !GhostBubble.Progress.ReserveAid()) return false;
+        if (!CanContinue || !GhostBubble.Progress.ReserveAid(quote)) return false;
         if (Failure=="fuse") Tactics.Refill();
         else if (Failure=="time") Pressure.deadline+=10*GameplayPressure.Hz;
         else LevelData.LimitAmount+=3;

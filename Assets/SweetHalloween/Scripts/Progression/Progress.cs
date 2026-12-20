@@ -144,8 +144,9 @@ namespace GhostBubble
         });
 
         // Call only from the settled challenge flow after validating eligibility.
-        internal static bool ReserveAid()
+        internal static bool ReserveAid(AidQuote quote)
         {
+            if (!quote.Matches(profile,ContinueCost)) return false;
             if (!ChallengeRun.Active || ChallengeRun.Assisted || Isolated || store==null) return false;
             if (!profile.ReserveRelief(config)) return false;
             if (WriteProfile(true,true)) return true;

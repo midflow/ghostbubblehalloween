@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import statistics
 
+from PlayIntegration.PssPolicy import GAMEPLAY_MIB, within_budget
 from MeasureAndroidPlay import require,window,summarize
 from RescueSoak import CELLS,HASHES
 
@@ -65,6 +66,8 @@ def memory(folder):
         print(f'{field} MiB samples={len(values)} min={min(values):.2f} median={statistics.median(values):.2f} '
               f'max={max(values):.2f} first5min={statistics.median(values[:20]):.2f} last5min={statistics.median(values[-20:]):.2f}')
         if field=='TOTAL PSS':
+            print(f'PSS samples >{GAMEPLAY_MIB} MiB: {sum(not within_budget(v*1024) for v in values)}')
+            # Keep historical output for comparing old captures.
             print(f'PSS samples >=250 MiB: {sum(v>=250 for v in values)}')
     return medians
 

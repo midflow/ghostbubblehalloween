@@ -28,6 +28,23 @@ public static class IntegrationChecks
     public static void Run()
     {
         WalletPresentation();
+        var walletQuoteProfile=new Profile {coins=30};
+        var quote=new AidQuote(walletQuoteProfile,30);
+        Check(quote.Matches(walletQuoteProfile,30) && !quote.Matches(walletQuoteProfile,31) &&
+              !quote.Matches(new Profile { coins=30 },30),"aid quote identity and cost");
+        walletQuoteProfile.tickets=1;
+        Check(!quote.Matches(walletQuoteProfile,30),"async ticket must not silently replace coins");
+        var ticketQuote=new AidQuote(walletQuoteProfile,30);
+        Check(ticketQuote.Matches(walletQuoteProfile,30),"ticket valid");
+        walletQuoteProfile.tickets=0;
+        Check(!ticketQuote.Matches(walletQuoteProfile,30),"missing ticket cannot substitute coins");
+        walletQuoteProfile.pendingRelief=-1;
+        Check(!quote.Matches(walletQuoteProfile,30),"pending relief");
+        foreach (string phase in new[]{"deferred","review","recovering","confirming","retry reconciliation",
+                                       "reconciliation failed","opening","unknown"})
+            Check(!PlayCatalog.ExchangeAllowed(phase),"unsafe exchange "+phase);
+        Check(PlayCatalog.ExchangeAllowed("confirmed") && PlayCatalog.ExchangeAllowed("catalog"),"settled exchange");
+        Debug.Log("GB_AID_CHECK stale currency, wallet identity and unresolved order guards passed");
         Check(PlayLogin.Result(null)==ServiceResult.TimedOut &&
               PlayLogin.Result(GooglePlayGames.BasicApi.SignInStatus.Canceled)==ServiceResult.NotSignedIn &&
               PlayLogin.Result(GooglePlayGames.BasicApi.SignInStatus.InternalError)==ServiceResult.Failed &&

@@ -144,7 +144,10 @@ namespace GhostBubble
         public bool BoundTest => player!=null && wallet?.Active==true;
         public long QuoteRevision => BoundTest ? testProfile.revision : -1;
         public bool RefundReview => BoundTest && testProfile.reviewRefund;
-        public bool CanExchange(int cost) => BoundTest && !Busy && !testProfile.reviewRefund &&
+        public static bool ExchangeAllowed(string state) => state is
+            "offline" or "catalog" or "confirmed" or "already confirmed" or "cancelled" or "failed" or
+            "catalog unavailable" or "disconnected";
+        public bool CanExchange(int cost) => BoundTest && ExchangeAllowed(Status) && !testProfile.reviewRefund &&
             !wallet.NeedsConfirmation && cost>0 && testProfile.coins>=cost && testProfile.tickets<int.MaxValue;
         public bool Exchange(int cost,long revision) => CanExchange(cost) && cost==Progress.ContinueCost &&
             wallet.ExchangeTicket(cost,revision);
@@ -185,12 +188,12 @@ namespace GhostBubble
             !string.IsNullOrWhiteSpace(shown) && shown==current;
         public bool CanOpen(string sku) => BoundTest && !Busy && !testProfile.reviewRefund && !wallet.NeedsConfirmation && confirming.Count==0 &&
             Status is ("catalog" or "cancelled" or "failed" or "confirmed" or "already confirmed") && Price(sku)!=null;
-        public void OpenTest(string sku,string quoted)
+        public bool OpenTest(string sku,string quoted)
         {
-            if (!CanOpen(sku) || !ValidQuote(quoted,Price(sku))) return;
+            if (!CanOpen(sku) || !ValidQuote(quoted,Price(sku))) return false;
             Status="opening";
-            try { store.PurchaseProduct(sku); }
-            catch (Exception) { Status="failed"; }
+            try { store.PurchaseProduct(sku); return true; }
+            catch (Exception) { Status="failed"; return false; }
         }
 #endif
         void Pending(PendingOrder order)

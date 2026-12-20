@@ -49,10 +49,11 @@ export GB_VARIANT=upload GB_EXPORT="$out/upload" GB_PLAYER_PREVIEW=1 GB_TEST_CHE
 editor=("$E/Unity.app/Contents/MacOS/Unity" -batchmode -quit -projectPath "$host" -buildTarget Android)
 code=4
 if [[ "$GB_COMMERCE_QA" == 1 ]]; then
-    code=6
+    code=7
     export GB_PLAYER_PREVIEW=0 GB_TEST_CHECKOUT=1
     "${editor[@]}" -executeMethod IntegrationChecks.Run -campaignSeed 1729 -logFile "$out/tests.log"
     grep 'GB_COMMERCE recovery' "$out/tests.log"
+    grep 'GB_AID_CHECK' "$out/tests.log"
     grep 'GB_VOID_CHECK simulated' "$out/tests.log"
     grep 'GB_WALLET_UI localized' "$out/tests.log"
     grep 'PLAY_HOST_CHECKS passed' "$out/tests.log"
@@ -65,7 +66,7 @@ grep '^GB_RELEASE upload' "$out/export.log"
 if grep -q 'Script attached to.*is missing' "$out/export.log"; then exit 1; fi
 python3 -B "$tools/FinishRelease.py" "$GB_EXPORT" upload
 grep -F 'com.google.android.gms:play-services-games-v2:' "$GB_EXPORT/graph.txt"
-if [[ "$code" == 6 ]]; then
+if [[ "$code" == 7 ]]; then
     grep -F 'com.android.billingclient:billing:' "$GB_EXPORT/graph.txt"
     grep -F 'com.google.android.gms:play-services-ads:' "$GB_EXPORT/graph.txt"
     if grep -F ' FAILED' "$GB_EXPORT/graph.txt"; then exit 1; fi

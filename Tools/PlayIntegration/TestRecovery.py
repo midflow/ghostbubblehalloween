@@ -13,9 +13,20 @@ class Recovery(unittest.TestCase):
         result=review(self.rows,self.events,'video')
         self.assertEqual(result['graphics_at_peak'],7)
         self.assertEqual(result['peak'],600)
+        self.assertEqual(result['ads_limit_mib'],350)
+        self.assertEqual(result['samples_over_limit'],1)
         self.assertEqual(result['post_60'],300)
         self.assertEqual(result['delta_60'],50)
         self.assertEqual(result['video_earned'],600)
+
+    def test_recovery_spike_between_milestones(self):
+        rows = list(self.rows)
+        rows[7] = (7000, 350*1024, 100)
+        rows[20] = (20000, 350*1024+1, 100)
+        result = review(rows,self.events,'video')
+        self.assertEqual(result['peak'],350)
+        self.assertEqual(result['samples_over_limit'],1)
+        self.assertGreater(result['peak_through_recovery'],350)
 
     def test_missing_or_duplicate(self):
         for bad in [self.events[:-2]+self.events[-1:],self.events+self.events[-1:],

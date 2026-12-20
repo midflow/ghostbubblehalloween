@@ -163,6 +163,7 @@ public sealed partial class VillageScreen
         };
         var wallet=Progress.Current;
         bool ticket=wallet.tickets>0;
+        var quote=new AidQuote(wallet,Progress.ContinueCost);
         Label(dialog,effect,0,240,37,540,Gold);
         Label(dialog,L("Once per run • 1 medal max • No ranking","Một lần mỗi ván • Tối đa 1 huy chương • Không xếp hạng"),0,138,27,540,Cream,91).textWrappingMode=TextWrappingModes.Normal;
         var status=Label(dialog,L("Coins ","Xu ")+wallet.coins+L("   Tickets ","   Vé ")+wallet.tickets,0,10,29,556);
@@ -170,7 +171,8 @@ public sealed partial class VillageScreen
         ActionButton(dialog,ticket ? L("Use 1 ticket","Dùng 1 vé") : enough ?
             L("Spend ","Dùng ")+Progress.ContinueCost+L(" coins"," xu") :
             L("Need ","Cần ")+Progress.ContinueCost+L(" coins"," xu"),0,-134,514,()=>{
-                if (!ChallengeRun.Continue()) { status.text=L("Could not save","Không lưu được"); return; }
+                if (!quote.Matches(Progress.Current,Progress.ContinueCost)) { ReliefOffer(); return; }
+                if (!ChallengeRun.Continue(quote)) { status.text=L("Unavailable • No charge","Chưa thể tiếp tục • Chưa trừ"); return; }
                 backAction=null;
                 ResetPanel(ref dialog);
                 shownTurn=tacticalTurn=lastTurn=-1;
@@ -186,6 +188,24 @@ public sealed partial class VillageScreen
     }
 
     partial void PrepareResultBreak();
+    static string RetryHint(string failure, ChallengeMode mode)
+    {
+        return failure switch
+        {
+            "bank" => L("Follow LEFT or RIGHT for the first bounce. FREE allows any shot.",
+                "Dội tường đầu tiên theo TRÁI hoặc PHẢI. TỰ DO cho phép mọi hướng."),
+            "line" when mode==ChallengeMode.Survival => L("Drop loose groups. Two shots without a drop push the board down.",
+                "Cắt cụm cho bóng rơi. Hai cú không làm rơi bóng sẽ ép bàn xuống."),
+            "line" => L("Clear the lowest bubbles before they cross the danger line.",
+                "Dọn bóng thấp nhất trước khi chúng chạm vạch đỏ."),
+            "time" => L("Cut support bubbles to drop several groups in one shot.",
+                "Bắn đứt điểm nối để làm rơi nhiều cụm trong một lượt."),
+            "fuse" => L("Rescue a ghost before the flame runs out to refill it.",
+                "Cứu một ma trước khi lửa tắt để hồi đầy."),
+            _ => null
+        };
+    }
+
     void ModeResult(int points)
     {
         bool won=ChallengeRun.Won;
@@ -226,9 +246,9 @@ public sealed partial class VillageScreen
         else
         {
             Picture(dialog,ModeIcon(),0,253,154);
-            if (ChallengeRun.Failure=="fuse")
-                Label(dialog,L("Flame reached 0. Rescue a ghost to refill it before it runs out.",
-                    "Lửa đã về 0. Cứu một ma trước khi lửa tắt để hồi đầy."),0,120,28,544,Gold,81).textWrappingMode=TextWrappingModes.Normal;
+            string hint=RetryHint(ChallengeRun.Failure,mode);
+            if (hint!=null)
+                Label(dialog,hint,0,120,26,544,Gold,81).textWrappingMode=TextWrappingModes.Normal;
             else Label(dialog,endless ? L("Wave ","Đợt ")+wave : MedalGoal(),0,125,32,546,Gold);
         }
         Label(dialog,ModeProgress()+(mode==ChallengeMode.Boss ? "  "+TacticStatus() : "")+(ChallengeRun.Needed>0 ? L(" • Pumpkins "," • Bí ngô ")+ChallengeRun.Lanterns+"/"+ChallengeRun.Needed : ""),0,31,38,572,Mint);

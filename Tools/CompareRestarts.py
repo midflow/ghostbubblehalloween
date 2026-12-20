@@ -39,7 +39,7 @@ def probe(root):
     size = sizes.pop()
     print(f'{size} shots={shots} completed_triples={shots//3}', summarize(frames[:start+1]))
     print(f'PSS MiB median={statistics.median(samples):.2f} max={max(samples):.2f} '
-          f'under250={sum(x < 250 for x in samples)}/12')
+          f'within300={sum(x <= 300 for x in samples)}/12')
     print('PSS component medians MiB', ', '.join(
         f'{label}={statistics.median(values):.2f}' for label, values in categories.items()))
     launches = [s for s in selected if s.startswith('GB_LAUNCH ')]

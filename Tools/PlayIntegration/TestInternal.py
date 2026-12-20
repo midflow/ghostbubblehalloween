@@ -60,3 +60,11 @@ class InternalBuild(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(xml,'123456',data,6)
         validate(xml,'123456',data+b' permitted',6)
+
+    def test_commerce_feedback(self):
+        xml=XML.replace('versionCode="2"', 'versionCode="7"')
+        data=b'Signed in QA test card only 1 test ticket Do not repurchase permitted Reward saved Checkout stopped'
+        validate(xml,'123456',data,7)
+        for marker in [b'Reward saved',b'Checkout stopped',b'permitted']:
+            with self.assertRaises(ValueError):
+                validate(xml,'123456',data.replace(marker,b''),7)

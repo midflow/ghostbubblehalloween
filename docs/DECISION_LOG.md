@@ -1,5 +1,9 @@
 # Decisions
 
+## GBA-R07
+
+Owner approved inclusive app PSS limits of 300 MiB during gameplay and 350 MiB with ads. Pause deep memory optimization. Retain historic failures without applying the old 250 MiB release gate. Keep device validation, stability and frame targets.
+
 GB-RELAUNCH-01 supersedes the original package freeze. Owner selected com.midflow.ghostbubble, authorizes AI art use and will create the Play app. Keep version 2.0.0 code 1 unless taken. Preserve draft PR #2 on the existing branch. Local checkpoint codex/gb-pre-relaunch-01 pins f4ea8b5. No legacy update, Production or paid services.
 
 Owner approved Master Plan v1.2, S00–01 only, offline campaign, identity freeze, Plan A default and deferred real PGS, billing, new artwork and publishing. Plan B needs owner action.

@@ -1,5 +1,9 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
+## GBA-R07
+
+Prioritize commerce reconciliation, explicit player feedback and safe in-game aid. Use [approved memory limits](PRODUCT_REQUIREMENTS.md). Deep memory optimization is paused. Preserve prior device measurements.
+
 ## GB-RELAUNCH-01
 Owner approved a new application, com.midflow.ghostbubble, and supplied AI artwork. This decision supersedes earlier identity and AI restrictions. Keep the active gameplay scope and approved quality. Release probes are separate from upload artifacts. [Acceptance](ACCEPTANCE_MATRIX.md) and [owner setup](relaunch/OWNER_SETUP_GUIDE_VI.md) track all five phases.
 

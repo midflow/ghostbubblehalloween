@@ -13,7 +13,8 @@ import subprocess
 import tempfile
 import time
 
-from MeasureAndroidPlay import measure, PKG, require
+from PlayIntegration.PssPolicy import GAMEPLAY_MIB, within_budget
+from MeasureAndroidPlay import measure, PKG, require, pss_samples
 from RescueSoak import ACTIONS, state
 from ReviewRescueSoak import check_surface, review
 
@@ -257,14 +258,15 @@ def run(out,width):
                             ctl.log('diagnostic',reason=str(diagnostic))
                     raise
                 pss,fps=review(out,width,True)
+                peak=max(pss_samples(out))
             finally:
                 transport.close()
     except BaseException as exc:
         ctl.log('aborted',reason=str(exc) if isinstance(exc,RuntimeError) else type(exc).__name__)
         raise
-    ctl.log('capture_verified',median_pss_mib=pss,average_fps=fps,
-            memory_target=pss<250,frame_target=fps>=59)
-    require(pss<250 and fps>=59,'PERFORMANCE_TARGET_MISSED')
+    ctl.log('capture_verified',median_pss_mib=pss,peak_pss_mib=peak/1024,average_fps=fps,
+            memory_limit_mib=GAMEPLAY_MIB,memory_target=within_budget(peak),frame_target=fps>=59)
+    require(within_budget(peak) and fps>=59,'PERFORMANCE_TARGET_MISSED')
 
 
 if __name__=='__main__':

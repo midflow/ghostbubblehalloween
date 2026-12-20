@@ -284,7 +284,16 @@ public sealed partial class VillageScreen
         }
         // Only the sample SDK's earned callback can reach the QA journal.
         // Do not treat this local check as production verification.
-        if (Grant()==PaymentState.Granted) refresh();
+        if (Grant()==PaymentState.Granted)
+        {
+            Modal(L("Reward saved","Đã lưu phần thưởng"));
+            backAction=refresh;
+            Picture(dialog,amount==0 ? "score_cup_pumpkin" : "coin_gold",0,180,170);
+            Label(dialog,amount==0 ? L("+1 ticket","+1 vé") : "+"+amount+L(" coins"," xu"),0,27,40,520,Gold);
+            Label(dialog,L("Coins ","Xu ")+profile.coins+L("   Tickets ","   Vé ")+profile.tickets,0,-62,29,540);
+            ActionButton(dialog,ChallengeRun.Active ? L("Review Continue","Xem trợ giúp") : L("Back to shop","Về cửa hàng"),
+                0,-217,479,refresh,true);
+        }
         else status.text=L("Reward not saved","Chưa lưu được quà");
     }
     partial void FetchPrices(TMP_Text status,Action refresh) => RequestPrices(status,refresh);
@@ -353,12 +362,13 @@ public sealed partial class VillageScreen
             {
                 FetchPrices(status,TestStore);
             }
-            ActionButton(dialog,L("Check Play prices","Tra giá Google Play"),0,-275,498,()=>{
+            var checkPrices=ActionButton(dialog,L("Check Play prices","Tra giá Google Play"),0,-275,498,()=>{
                 if (!catalog.Busy && catalog.BoundTest) FetchPrices(status,TestStore);
             },h:84);
             StartCoroutine(TestStatus(balance,status,()=>{
                 for(int i=0;i<ids.Length;i++) buyButtons[i].interactable=
                     PlayCatalog.ValidQuote(quotes[i],catalog.Price(ids[i])) && catalog.CanOpen(ids[i]);
+                checkPrices.interactable=catalog.BoundTest && !fetching && !catalog.Busy;
                 exchange.interactable=catalog.CanExchange(cost);
                 revision=catalog.QuoteRevision;
             }));
@@ -385,6 +395,8 @@ public sealed partial class VillageScreen
                 "catalog" => L("Test card only","Chỉ dùng thẻ thử"),
                 "confirmed" => L("Test grant confirmed","Đã xác nhận cấp thử"),
                 "opening" => L("Check the test card in Play","Kiểm tra thẻ thử trong Play"),
+                "reconciliation failed" => L("Orders unavailable • Check again","Chưa tra được đơn • Tra lại"),
+                "disconnected" => L("Disconnected • Check prices again","Mất kết nối • Tra lại giá"),
                 "deferred" => L("Awaiting payment • Check again","Đang chờ • Tra lại sau"),
                 "confirming" => L("Saved • Confirming with Play","Đã lưu • Đang xác nhận"),
                 "connecting" or "recovering" => L("Checking orders…","Đang đối soát…"),
@@ -400,7 +412,7 @@ public sealed partial class VillageScreen
 
     void TestWarning(string sku,string name,string price)
     {
-        if (!catalog.CanOpen(sku)) { TestStore(); return; }
+        if (!catalog.CanOpen(sku) || !PlayCatalog.ValidQuote(price,catalog.Price(sku))) { TestStore(); return; }
         Modal("QA test card only");
         backAction=TestStore;
         Label(dialog,name+" • "+price,0,245,30,542,Gold);
@@ -408,8 +420,13 @@ public sealed partial class VillageScreen
             "Ví thử riêng. Kiểm tra tài khoản thử và Thẻ kiểm thử trên Google Play. Hủy nếu thấy phương thức thanh toán thật."),
             0,43,28,510,Cream,290).textWrappingMode=TextWrappingModes.Normal;
         ActionButton(dialog,L("Open Play • Test card","Mở Play • Thẻ thử"),0,-188,510,()=>{
-            TestStore();
-            catalog.OpenTest(sku,price);
+            if (catalog.OpenTest(sku,price)) { TestStore(); return; }
+            Modal(L("Checkout stopped","Đã dừng thanh toán"));
+            backAction=TestStore;
+            Label(dialog,L("Check the current price and order status before trying again.",
+                "Kiểm tra giá mới nhất và trạng thái đơn trước khi thử lại."),0,94,29,505,Cream,170)
+                .textWrappingMode=TextWrappingModes.Normal;
+            ActionButton(dialog,L("Review wallet","Kiểm tra ví"),0,-126,476,TestStore);
         });
         ActionButton(dialog,L("Cancel","Hủy"),0,-322,410,TestStore);
     }
