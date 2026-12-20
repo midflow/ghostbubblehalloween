@@ -1,5 +1,10 @@
 # Changelog
 
+## GBA-R09 · Production free build 9
+
+- Added a standalone Android upload build for Ghost Bubble Adventure. Retains offline play, Play Games sign-in and earned-coin shop. Excludes the sandbox wallet, Unity IAP, sample ads and UMP.
+- Matched the launcher label to the store and updated the bilingual privacy notice for this variant.
+
 ## GBA-R08 · Internal 8 · 2026-12-21
 
 - Recheck purchase identity and product on confirmation. Hold new grants while refunds need review.

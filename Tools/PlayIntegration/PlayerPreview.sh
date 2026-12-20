@@ -4,16 +4,8 @@ cd "$(git rev-parse --show-toplevel)"
 sdk="${1:?Existing isolated Play host}"
 out="${2:?Fresh absolute output directory}"
 [[ "$out" = /* && ! -e "$out" && "${GB_INTERNAL_PGS_ID:-}" =~ ^[1-9][0-9]{5,18}$ ]]
-host="$out/sdk"
-tools=Tools/PlayIntegration
-mkdir -p "$host/Tools"
-cp -R Assets Packages ProjectSettings docs "$host/"
-mkdir -p "$host/Assets/Editor"
-cp -R Tools/Campaign "$host/Tools/"
-cp -R "$sdk"/Assets/{GooglePlayGames,GooglePlayGames.meta,ExternalDependencyManager,ExternalDependencyManager.meta} "$host/Assets/"
-android="$host/Assets/Plugins/Android"
-cp "$sdk"/Assets/Plugins/Android/{mainTemplate.gradle*,settingsTemplate.gradle*,gradleTemplate.properties*} "$android/"
-lib="$android/GooglePlayGamesManifest.androidlib"
+source Tools/PlayIntegration/StageAndroid.sh
+stageAndroidHost
 export GB_COMMERCE_QA="${GB_COMMERCE_QA:-0}"
 if [[ "$GB_COMMERCE_QA" == 1 ]]; then
     mkdir -p "$lib/src/main/java/com/midflow/qa" "$host/Assets/Resources"
@@ -27,21 +19,7 @@ if [[ "$GB_COMMERCE_QA" == 1 ]]; then
     cp "$sdk/Packages/"{manifest.json,packages-lock.json} "$host/Packages/"
     grep -F '"com.unity.purchasing": "5.6.2"' "$host/Packages/manifest.json"
 else
-mkdir "$lib"
-cp "$sdk/Assets/Plugins/Android/GooglePlayGamesManifest.androidlib/project.properties" "$lib/"
-sed '/^dependencies/,$d' "$tools/Guest.gradle" > "$lib/build.gradle"
-sed '/^<!--/d;/<meta-data/d' "$tools/GuestManifest.xml" > "$lib/AndroidManifest.xml"
-cp "$tools"/{PlayerBridge,PlayServices}.cs "$host/Assets/"
-cp "$tools"/{GuestBuild,ReleaseExport}.cs "$host/Assets/Editor/"
-python3 - "$host/Packages/manifest.json" <<'PY'
-import json,sys
-from pathlib import Path
-p=Path(sys.argv[1])
-m=json.loads(p.read_text())
-assert 'com.unity.purchasing' not in m['dependencies']
-m['dependencies']['com.unity.modules.unitywebrequesttexture']='1.0.0'
-p.write_text(json.dumps(m,indent=2))
-PY
+    stagePlayerServices
 fi
 E="$HOME/Applications/Unity/Hub/Editor/6000.3.28f1"
 export JAVA_HOME="$E/PlaybackEngines/AndroidPlayer/OpenJDK" ANDROID_HOME="$HOME/Library/Android/sdk"

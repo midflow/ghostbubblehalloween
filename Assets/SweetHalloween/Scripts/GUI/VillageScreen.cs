@@ -702,7 +702,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         ActionButton(dialog,L("1 ticket • ","1 vé • ")+Progress.ContinueCost+L(" coins"," xu"),0,-92,494,()=>{
             if (Progress.BuyTicket()) Shop(); else message.text=L("Not saved","Chưa lưu được");
         },true,99,enabled:enough);
-#if GB_PLAYER_PREVIEW
+#if GB_PLAYER_PREVIEW || GB_PRODUCTION_FREE
         ActionButton(dialog,L("Ticket guide","Cách dùng vé"),0,-249,459,TicketGuide,h:88);
         ActionButton(dialog,L("Back","Quay lại"),0,-369,410,backAction);
 #else
@@ -734,7 +734,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         ActionButton(dialog,L("Back","Quay lại"),0,-362,407,Shop);
     }
 
-#if !GB_PLAYER_PREVIEW
+#if !GB_PLAYER_PREVIEW && !GB_PRODUCTION_FREE
     void Prices(System.Func<string,string> lookup)
     {
 #if UNITY_ANDROID && GB_INTERNAL_PLAY && GB_TEST_CHECKOUT
@@ -813,6 +813,10 @@ public sealed partial class VillageScreen : MonoBehaviour
                 break;
             case 1:
                 title=L("Google Play","Google Play");
+#if GB_PRODUCTION_FREE
+                body=L("Play Games may sign you in and process your player ID. Progress stays on this device. The shop uses coins earned in the game. No ads or real-money purchases.",
+                       "Play Games có thể đăng nhập và xử lý mã người chơi. Tiến trình lưu trên máy. Cửa hàng dùng xu kiếm trong game. Không quảng cáo, không mua bằng tiền thật.");
+#else
                 body=ads ? L("Play Games can sign you in. Play handles payments. The test wallet uses a derived player ID, product IDs and transaction records to prevent duplicate grants. It stays separate from your game. Only use test cards.",
                              "Play Games có thể tự đăng nhập. Play xử lý thanh toán. Ví thử dùng mã tạo từ ID người chơi, mã sản phẩm và lịch sử đơn để tránh cấp trùng. Ví thử tách khỏi trò chơi. Chỉ dùng thẻ thử.")
                          : L("Play Games may sign you in and process your player ID. Signing in does not move your local progress between devices.",
@@ -822,6 +826,7 @@ public sealed partial class VillageScreen : MonoBehaviour
                 title=L("Advertising","Quảng cáo");
                 body=L("Google may process IP address, approximate location, device IDs, interactions and diagnostics for ads, analytics and fraud prevention, even for tests. Review your choices below where available. Videos are optional.",
                        "Google có thể xử lý IP, vị trí gần đúng, mã thiết bị, tương tác và chẩn đoán để quảng cáo, phân tích và chống gian lận, kể cả khi thử. Xem lựa chọn bên dưới nếu có. Xem video là tự nguyện.");
+#endif
                 break;
             default:
                 title=L("Contact and deletion","Liên hệ và xóa dữ liệu");

@@ -44,6 +44,11 @@ internal static class ReleaseExport
         if (commerce && (!sandbox || !File.Exists("Assets/PlayCatalog.cs") || File.Exists("Assets/PlayerBridge.cs")))
             throw new BuildFailedException("Expected isolated checkout host");
         bool preview=Environment.GetEnvironmentVariable("GB_PLAYER_PREVIEW")=="1";
+        bool production=Environment.GetEnvironmentVariable("GB_PRODUCTION_FREE")=="1";
+        if (production && (preview || sandbox || commerce || probe || !internalPlay ||
+            !File.Exists("Assets/PlayerBridge.cs") || File.Exists("Assets/PlayBridge.cs") ||
+            File.Exists("Assets/PlayCatalog.cs") || File.Exists("Assets/PlayWallet.cs")))
+            throw new BuildFailedException("Expected isolated free production host");
         if (preview && (!internalPlay || sandbox || !File.Exists("Assets/PlayerBridge.cs") || File.Exists("Assets/PlayBridge.cs")))
             throw new BuildFailedException("Expected isolated preview host");
         if (sandbox && !internalPlay) throw new BuildFailedException("PGS required");
@@ -68,12 +73,13 @@ internal static class ReleaseExport
                 AssetDatabase.CreateAsset(settings,asset);
                 AssetDatabase.SaveAssets();
             }
-            PlayerSettings.Android.bundleVersionCode=commerce ? 8 : preview ? 4 : sandbox ? 3 : 2;
+            PlayerSettings.Android.bundleVersionCode=production ? 9 : commerce ? 8 : preview ? 4 : sandbox ? 3 : 2;
         }
         var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
             scenes=scenes, target=BuildTarget.Android, locationPathName=path,
             options=BuildOptions.AcceptExternalModificationsToPlayer,
             extraScriptingDefines=probe ? new[]{"GB_RELEASE_PROBE"} :
+                production ? new[]{"GB_PRODUCTION_FREE"} :
                 preview ? new[]{"GB_INTERNAL_PLAY","GB_PLAYER_PREVIEW"} :
                 sandbox ? new[]{"GB_INTERNAL_PLAY","GB_TEST_CHECKOUT"} :
                 internalPlay ? new[]{"GB_INTERNAL_PLAY"} : Array.Empty<string>()

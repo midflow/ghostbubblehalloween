@@ -1,3 +1,7 @@
+# Production free 9 · not published
+
+The production free variant is a local handoff only. Use the signed AAB in the release ZIP, never the Internal 8 sandbox bundle. Use [free release privacy copy](relaunch/store/privacy-free.md) and review the actual Play Games audience, public contact and store declarations before distribution. Commerce steps below concern a separate future monetized version.
+
 # Internal 8 · RC blocked
 
 See [current delivery](PROJECT_STATUS.md) and [owner dependencies](OWNER_ACTIONS.md). Reserve a higher code for the next upload. Do not repeat prior purchases or spend tickets. The Play sheet can expose real payment methods. Cancel unless an explicit no-charge test method is shown.

@@ -1,5 +1,11 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
+## GBA-R09 · Free production bundle prepared locally · not published
+
+Ghost Bubble Adventure 2.0.0 (9), com.midflow.ghostbubble, signed with the existing upload key. 36,056,196 bytes, SHA-256 `e148654b4a5b5e9dfa028b4feaf6c9b4dc384bf2e31369ba7efe55a720985c95`. ARM64 symbols matched. No new test runs by owner request. No Play submission or change to Internal 8. No live commerce or sample ads in 9. This is a free build, not approval of the monetized RC.
+
+Build with private GB_INTERNAL_PGS_ID and local art via `bash Tools/PlayIntegration/ProductionFree.sh Builds/R03/fresh "$PWD/Builds/new-free"` then `bash Tools/Signing/sign-upload.sh "$PWD/Builds/new-free/upload" --keychain`. Use a fresh directory. Reserve a new version code for any subsequent upload.
+
 ## GBA-R08 · Internal 8 released · RC blocked
 
 On 2026-12-21 Play Console showed 8 (2.0.0) released to existing internal testers with native symbols and ReTrace. Signed AAB SHA-256 `7bdf13803a8320dd30fc4d77761f89722fdc34d3badfefad3f691439cd837a62`. No public track change. Do not upload again.
