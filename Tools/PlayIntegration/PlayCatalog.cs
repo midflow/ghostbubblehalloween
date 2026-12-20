@@ -15,7 +15,33 @@ namespace GhostBubble
         Func<Order,string,string,bool> verified;
         PlayWallet wallet;
         bool catalogLoaded;
-        public string Status {get;private set;}="offline";
+        string phase="offline";
+        double started;
+        bool reviewRequired, deferred;
+        static double Now => UnityEngine.Time.realtimeSinceStartupAsDouble;
+        public static string DisplayState(string state,bool review,bool waiting,int outstanding,bool unconfirmed,double elapsed)
+        {
+            if (state is "connecting" or "recovering" or "opening" or "confirming")
+            {
+                if (elapsed>=60) return "retry reconciliation";
+                return state;
+            }
+            if (review) return "review";
+            if (waiting) return "deferred";
+            if (outstanding>0 || unconfirmed) return "retry reconciliation";
+            return state;
+        }
+        public string Status
+        {
+            get => DisplayState(phase,reviewRequired,deferred,confirming.Count,wallet?.NeedsConfirmation==true,Now-started);
+            private set
+            {
+                if (value=="review") reviewRequired=true;
+                if (value=="deferred") deferred=true;
+                phase=value;
+                started=Now;
+            }
+        }
 
         public PlayCatalog(Func<Order,string,string,bool> verifier,
             PlayWallet boundWallet)
@@ -45,12 +71,14 @@ namespace GhostBubble
             store.OnPurchasesFetchFailed+=_=>Status="reconciliation failed";
             store.OnPurchasesFetched+=orders=>{
                 if (wallet?.Active!=true || verified==null) { Status="account unavailable"; return; }
-                if (Status=="recovering") Status="catalog";
+                reviewRequired=false;
+                deferred=false;
+                Status="catalog";
                 bool review=false;
                 foreach (var order in orders.ConfirmedOrders)
                 {
-                    var key=order.Info?.TransactionID;
-                    var items=order.CartOrdered?.Items();
+                    var key=order?.Info?.TransactionID;
+                    var items=order?.CartOrdered?.Items();
                     if (items==null || items.Count!=1) { review=true; continue; }
                     var sku=items[0]?.Product?.definition?.id;
                     if (wallet.ReconcileConfirmed(key,sku,items[0]?.Quantity??0,
@@ -59,21 +87,21 @@ namespace GhostBubble
                     else review=true;
                 }
                 foreach (var order in orders.PendingOrders) Pending(order);
-                if (review) Status="review";
-                else if (orders.DeferredOrders.Count>0) Status="deferred";
+                reviewRequired|=review;
+                deferred|=orders.DeferredOrders.Count>0;
             };
             store.OnPurchasePending+=Pending;
             store.OnPurchaseDeferred+=_=>Status="deferred";
             store.OnPurchaseFailed+=order=>Status=order.FailureReason is PurchaseFailureReason.UserCancelled
                 or PurchaseFailureReason.OrderCancelled ? "cancelled" : "failed";
             store.OnPurchaseConfirmed+=order=>{
-                string key=order.Info?.TransactionID;
+                string key=order?.Info?.TransactionID;
                 if (string.IsNullOrEmpty(key) || !confirming.TryGetValue(key,out var sku)) return;
                 confirming.Remove(key);
                 if (!wallet.Active) { Status="account changed"; return; }
                 if (order is not ConfirmedOrder) { Status="confirmation failed"; return; }
-                var items=order.CartOrdered.Items();
-                Status=items.Count==1 && items[0].Quantity==1 && items[0].Product.definition.id==sku &&
+                var items=order?.CartOrdered?.Items();
+                Status=items?.Count==1 && items[0]?.Quantity==1 && items[0].Product?.definition?.id==sku &&
                     wallet.Write(key,sku,PaymentState.Confirmed)==PaymentState.Confirmed ?
                     "confirmed" : "review";
             };
@@ -83,6 +111,13 @@ namespace GhostBubble
             try
             {
                 UnityEngine.Debug.Log("GB_STORE default="+UnityIAPServices.GetDefaultStore()+" requested="+GooglePlay.Name);
+                if (phase is "connecting" or "recovering" or "opening" or "confirming")
+                {
+                    if (Now-started<60) return;
+                }
+                // Forget only volatile callbacks. The durable grant blocks new checkout
+                // until Play replays a pending order or supplies a confirmed order.
+                confirming.Clear();
                 catalogLoaded=false; Status="connecting";
                 await store.Connect();
                 store.FetchProducts(new List<ProductDefinition>{
@@ -107,6 +142,11 @@ namespace GhostBubble
         Profile testProfile;
         string player;
         public bool BoundTest => player!=null && wallet?.Active==true;
+        public long QuoteRevision => BoundTest ? testProfile.revision : -1;
+        public bool CanExchange(int cost) => BoundTest && !Busy && !testProfile.reviewRefund &&
+            !wallet.NeedsConfirmation && cost>0 && testProfile.coins>=cost && testProfile.tickets<int.MaxValue;
+        public bool Exchange(int cost,long revision) => CanExchange(cost) && cost==Progress.ContinueCost &&
+            wallet.ExchangeTicket(cost,revision);
         public string Balance => BoundTest ? $"{testProfile.coins} coins • {testProfile.tickets} tickets" : "Sign in to Play Games";
         public static bool Matches(string expected,string returned,string token,string key,string sku) =>
             !string.IsNullOrWhiteSpace(expected) && expected==returned &&
@@ -131,8 +171,8 @@ namespace GhostBubble
             catalogLoaded=false;
         }
         public bool Busy => Status is "opening" or "confirming" or "recovering" or "connecting";
-        public bool CanOpen(string sku) => BoundTest && !Busy && confirming.Count==0 &&
-            Status is ("catalog" or "cancelled" or "failed" or "confirmed") && Price(sku)!=null;
+        public bool CanOpen(string sku) => BoundTest && !Busy && !testProfile.reviewRefund && !wallet.NeedsConfirmation && confirming.Count==0 &&
+            Status is ("catalog" or "cancelled" or "failed" or "confirmed" or "already confirmed") && Price(sku)!=null;
         public void OpenTest(string sku,string quoted)
         {
             if (!CanOpen(sku) || Price(sku)!=quoted) return;
@@ -144,13 +184,13 @@ namespace GhostBubble
         void Pending(PendingOrder order)
         {
 
-            var items=order.CartOrdered.Items();
-            string key=order.Info?.TransactionID;
-            if (items.Count!=1 || items[0].Quantity!=1 || string.IsNullOrEmpty(key) ||
+            var items=order?.CartOrdered?.Items();
+            string key=order?.Info?.TransactionID;
+            if (items?.Count!=1 || items[0]?.Quantity!=1 || string.IsNullOrEmpty(key) ||
                 verified==null || wallet?.Active!=true) { Status="review"; return; }
             if (confirming.ContainsKey(key)) return;
             Status="pending verification";
-            var sku=items[0].Product.definition.id;
+            var sku=items[0].Product?.definition?.id;
             try
             {
                 if (!StoreLedger.Known(sku) || !verified(order,key,sku)) { Status="review"; return; }

@@ -1,3 +1,11 @@
+# Internal commerce QA · next checks
+
+Internal 5 is local only. Build with the verified SDK host from Internal 3, the private numeric GB_INTERNAL_PGS_ID and approved art. Use `GB_COMMERCE_QA=1 bash Tools/PlayIntegration/PlayerPreview.sh Builds/R03/fresh "$PWD/Builds/commerce-new"`. Leave the flag unset for preview 4. Both paths stop before signing.
+
+1. For a future approved Play test, use existing test credits. Check price refresh, single ticket exchange, restart and per-game account isolation. Do not repeat the coin purchases. Sandbox tickets stay in the sandbox. The Play payment sheet can expose a real payment method. Cancel if anything except an explicit no-charge test card appears.
+2. Optional private operator check using [ProductPurchaseV2](https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.productsv2/getproductpurchasev2). Run `python3 -B Tools/PlayIntegration/InspectOrder.py` in a private terminal with a short-lived authorized Publisher token, original purchase token and matching PGS player ID. Only the SKU is echoed. Never send credentials in chat or commit them. Journal hashes cannot restore a token. Missing data means unavailable. The command makes one GET, never grants, consumes, acknowledges or initiates a refund. A test consumption result alone cannot establish delivery.
+3. Before real sales, bind an authenticated commerce account to the actual game profile, implement trusted token uniqueness and durable entitlements across devices, verify refunds and voids, and complete consent, ads and Play declarations. The SDK test binding correlates callbacks only. No commercial authorization follows from these checks.
+
 # Internal player preview · next checks
 
 Internal 3 remains the last confirmed Play track build. Keep its sandbox records private. Do not repeat successful coin grants. Internal 4 is a local candidate for gameplay checks with Google Play Games sign-in and device-local records. It intentionally excludes ads and billing. Keep the commercial integration branch available for later verification.

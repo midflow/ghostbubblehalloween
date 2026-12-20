@@ -1,5 +1,11 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
+## Internal 5 • local commerce QA
+
+Signed local AAB 47,167,151 bytes SHA-256 `5ddabcdf1841decfe6813f71fcc28ec0d95b4cfb4551762a2dc390fb72dce898`. Internal 3 remains the last confirmed Play release. No new purchase, track change or wallet migration. This variant combines the current gameplay with Unity IAP 5.6.2, Google Play Billing 9.0.0, Play Games and sample ad units only.
+
+PASS offline Unity IntegrationChecks (seed 1729) and 17 Python checks. Validated recovery ordering, timeout, exchange, persistence, stale quote and repeated order handling with simulated data. Initial harness run lacked the seed, now fixed. No device, authenticated Publisher API, real refund or live ads tested. See [next checks](NEXT_ACTION.md).
+
 ## Internal 4 • local player preview
 
 Upload-signed AAB 36,053,163 bytes, SHA-256 `1cd64ef8e17b2963d11766ce763ef237bd0c010c6e322713e7f3d0a1177a401a`. No Play change. Code 3 remains the sandbox reference. Code 4 isolates PGS login, local records and earned ticket exchange from the QA wallet and ad SDKs. This build cannot validate commercial behavior.

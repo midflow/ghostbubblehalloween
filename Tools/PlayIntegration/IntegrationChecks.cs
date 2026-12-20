@@ -107,12 +107,29 @@ public static class IntegrationChecks
 
     static void Orders(string dir)
     {
+        Check(PlayCatalog.DisplayState("confirming",false,false,1,true,59)=="confirming" &&
+              PlayCatalog.DisplayState("confirming",false,false,1,true,60)=="retry reconciliation" &&
+              PlayCatalog.DisplayState("confirmed",true,false,0,false,1)=="review" &&
+              PlayCatalog.DisplayState("confirmed",false,true,0,false,1)=="deferred" &&
+              PlayCatalog.DisplayState("catalog",false,false,0,true,1)=="retry reconciliation","reconciliation precedence");
+        var shop=new ProfileStore(dir,"shop");
+        var cash=shop.Load(()=>new Profile {owner="shop"});
+        var isolated=new PlayWallet(cash,shop,()=>cash);
+        Check(isolated.Write("pack",StoreLedger.Coins,PaymentState.Verified)==PaymentState.Granted &&
+              isolated.Write("pack",StoreLedger.Coins,PaymentState.Confirmed)==PaymentState.Confirmed,"purchase before exchange");
+        var quote=cash.revision;
+        Check(!isolated.ExchangeTicket(0,quote) && !isolated.ExchangeTicket(101,quote) &&
+              isolated.ExchangeTicket(50,quote) && !isolated.ExchangeTicket(50,quote),"atomic single exchange");
+        var reopened=new ProfileStore(dir,"shop").Load(()=>new Profile{owner="shop"});
+        Check(reopened.coins==50 && reopened.tickets==1 && reopened.orders.Length==1,"exchange after restart");
+        Debug.Log("GB_COMMERCE recovery, stale quote, grant and exchange persistence passed");
         var disk=new ProfileStore(dir,"A");
         var active=disk.Load(()=>new Profile {owner="A"});
         var bound=active;
         var sink=new PlayWallet(active,disk,()=>active);
         string sku=StoreLedger.Coins;
         Check(sink.Write("test",sku,PaymentState.Verified)==PaymentState.Granted && active.coins==100,"grant");
+        Check(sink.NeedsConfirmation && !sink.ExchangeTicket(50,active.revision),"no spending incomplete grant");
         active=new Profile {owner="B"};
         Check(sink.Write("test",sku,PaymentState.Confirmed)==PaymentState.Failed &&
               sink.Write("new",sku,PaymentState.Verified)==PaymentState.Failed && active.coins==0,"stale store");

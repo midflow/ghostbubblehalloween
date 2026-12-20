@@ -43,3 +43,13 @@ class InternalBuild(unittest.TestCase):
                               (clean,payload+b'GuestAds'),(clean,payload+b'QA test card only')]:
             with self.assertRaises(ValueError):
                 validate(manifest,'123456',data,4)
+
+    def test_commerce_build(self):
+        xml=XML.replace('versionCode="2"', 'versionCode="5"')
+        payload=b'Signed in QA test card only 1 test ticket Do not repurchase'
+        validate(xml,'123456',payload,5)
+        for marker in [b'QA test card only',b'1 test ticket',b'Do not repurchase']:
+            with self.assertRaises(ValueError):
+                validate(xml,'123456',payload.replace(marker,b''),5)
+        with self.assertRaises(ValueError):
+            validate(xml.replace('BILLING','missing'),'123456',payload,5)

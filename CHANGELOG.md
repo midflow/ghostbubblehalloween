@@ -1,5 +1,12 @@
 # Changelog
 
+## Internal 2.0.0 (5) • commerce QA
+
+- Fetch localized Play prices on opening a bound test wallet and refresh purchase controls as orders reconcile.
+- Keep unresolved credits from unlocking a second checkout, allow a fresh lookup after stalled confirmations and preserve outstanding review or deferred status across callbacks.
+- Exchange test coins at the configured ticket cost with a revision guard. Keep test tickets separate from gameplay.
+- Add a read-only Publisher API sandbox inspector outside the player.
+
 ## Internal 2.0.0 (4) • local preview only
 
 - Offer resume, back or explicit replacement when selecting a new Survival, Time Attack or Clear All run over a valid shared checkpoint.

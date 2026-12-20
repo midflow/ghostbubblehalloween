@@ -40,6 +40,9 @@ internal static class ReleaseExport
         var project=Environment.GetEnvironmentVariable("GB_INTERNAL_PGS_ID");
         bool internalPlay=!string.IsNullOrEmpty(project);
         bool sandbox=Environment.GetEnvironmentVariable("GB_TEST_CHECKOUT")=="1";
+        bool commerce=Environment.GetEnvironmentVariable("GB_COMMERCE_QA")=="1";
+        if (commerce && (!sandbox || !File.Exists("Assets/PlayCatalog.cs") || File.Exists("Assets/PlayerBridge.cs")))
+            throw new BuildFailedException("Expected isolated checkout host");
         bool preview=Environment.GetEnvironmentVariable("GB_PLAYER_PREVIEW")=="1";
         if (preview && (!internalPlay || sandbox || !File.Exists("Assets/PlayerBridge.cs") || File.Exists("Assets/PlayBridge.cs")))
             throw new BuildFailedException("Expected isolated preview host");
@@ -65,7 +68,7 @@ internal static class ReleaseExport
                 AssetDatabase.CreateAsset(settings,asset);
                 AssetDatabase.SaveAssets();
             }
-            PlayerSettings.Android.bundleVersionCode=preview ? 4 : sandbox ? 3 : 2;
+            PlayerSettings.Android.bundleVersionCode=commerce ? 5 : preview ? 4 : sandbox ? 3 : 2;
         }
         var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
             scenes=scenes, target=BuildTarget.Android, locationPathName=path,

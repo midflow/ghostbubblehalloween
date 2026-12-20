@@ -328,28 +328,53 @@ public sealed partial class VillageScreen
         {
             var balance=Label(dialog,"",0,300,26,532,Gold);
             var status=Label(dialog,"",0,226,25,536);
+            int cost=Progress.ContinueCost;
+            long revision=catalog.QuoteRevision;
             var ids=new[]{StoreLedger.Coins,StoreLedger.CoinsLarge,StoreLedger.Ticket,StoreLedger.Tickets};
             var names=new[]{L("100 coins","100 xu"),L("500 coins","500 xu"),L("1 ticket","1 vé"),L("5 tickets","5 vé")};
+            var buyButtons=new UnityEngine.UI.Button[ids.Length];
             for(int i=0;i<ids.Length;i++)
             {
                 string sku=ids[i],name=names[i],price=catalog.Price(sku);
-                ActionButton(dialog,name+" • "+(price??"—"),0,130-i*95,498,
-                    ()=>TestWarning(sku,name,price),h:84,enabled:price!=null);
+                buyButtons[i]=ActionButton(dialog,name+" • "+(price??"—"),0,145-i*83,498,
+                    ()=>TestWarning(sku,name,price),h:76,enabled:catalog.CanOpen(sku));
             }
-            ActionButton(dialog,L("Check Play prices","Tra giá Google Play"),0,-264,498,()=>{
+            var exchange=ActionButton(dialog,cost+L(" coins → 1 test ticket"," xu → 1 vé thử"),0,-188,498,()=>{
+                if (!catalog.Exchange(cost,revision))
+                {
+                    status.text=L("Reopen wallet to refresh","Mở lại ví để cập nhật");
+                    return;
+                }
+                TestStore();
+            },h:76,enabled:catalog.CanExchange(cost));
+            if (!catalog.HasPrices && !catalog.Busy && !fetching && catalog.Status=="offline")
+            {
+                FetchPrices(status,TestStore);
+            }
+            ActionButton(dialog,L("Check Play prices","Tra giá Google Play"),0,-275,498,()=>{
                 if (!catalog.Busy && catalog.BoundTest) FetchPrices(status,TestStore);
             },h:84);
-            StartCoroutine(TestStatus(balance,status));
+            StartCoroutine(TestStatus(balance,status,()=>{
+                for(int i=0;i<ids.Length;i++) buyButtons[i].interactable=catalog.CanOpen(ids[i]);
+                exchange.interactable=catalog.CanExchange(cost);
+                revision=catalog.QuoteRevision;
+            }));
         }
         ActionButton(dialog,L("Back","Quay lại"),0,-372,420,Shop,h:86);
     }
 
-    System.Collections.IEnumerator TestStatus(TMP_Text balance,TMP_Text status)
+    System.Collections.IEnumerator TestStatus(TMP_Text balance,TMP_Text status,Action updateButtons)
     {
         var delay=new WaitForSecondsRealtime(.4f);
         while (status && balance)
         {
+            updateButtons();
             balance.text="QA • "+catalog.Balance;
+            if (!catalog.BoundTest)
+            {
+                status.text=L("Profile changed • Restart game","Đổi hồ sơ • Mở lại game");
+                yield break;
+            }
             if (!fetching) status.text=catalog.Status switch
             {
                 "offline" => L("Tap Check Play prices","Bấm Tra giá Google Play"),
@@ -357,7 +382,13 @@ public sealed partial class VillageScreen
                 "confirmed" => L("Test grant confirmed","Đã xác nhận cấp thử"),
                 "opening" => L("Check the test card in Play","Kiểm tra thẻ thử trong Play"),
                 "deferred" => L("Awaiting payment • Check again","Đang chờ • Tra lại sau"),
-                _ => catalog.Status
+                "confirming" => L("Saved • Confirming with Play","Đã lưu • Đang xác nhận"),
+                "connecting" or "recovering" => L("Checking orders…","Đang đối soát…"),
+                "cancelled" => L("Cancelled • No grant","Đã hủy • Không cấp quà"),
+                "already confirmed" => L("Already credited","Đã cấp trước đó"),
+                "review" => L("Order needs review • Do not repurchase","Cần kiểm tra đơn • Đừng mua lại"),
+                "retry reconciliation" or "confirmation failed" => L("Check orders again • Do not repurchase","Tra lại đơn • Đừng mua lại"),
+                _ => L("Play unavailable • Check again","Play chưa sẵn sàng • Tra lại")
             };
             yield return delay;
         }

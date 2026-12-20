@@ -22,6 +22,25 @@ namespace GhostBubble
         }
 
         public bool Active => ReferenceEquals(current(),profile) && profile.owner==owner;
+        public bool NeedsConfirmation => Array.Exists(profile.orders ?? Array.Empty<StoreEntry>(),
+            entry=>entry.state==PaymentState.Granted && entry.videoCoins==0 && entry.bonusDay==0);
+
+        public bool ExchangeTicket(int cost,long quotedRevision)
+        {
+            if (!Active || cost<=0 || profile.coins<cost || profile.tickets==int.MaxValue ||
+                profile.revision!=quotedRevision || profile.pendingRelief!=0 || profile.reviewRefund ||
+                NeedsConfirmation) return false;
+            profile.coins-=cost;
+            profile.tickets++;
+            try { store.SaveCritical(profile); return true; }
+            catch (Exception)
+            {
+                profile.coins+=cost;
+                profile.tickets--;
+                return false;
+            }
+        }
+
         // Recovery after the store confirmed but the process died before the
         // callback. Never grant from purchase history, even on a fresh device.
         public PaymentState ReconcileConfirmed(string key,string sku,int quantity,Func<bool> trusted)
