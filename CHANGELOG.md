@@ -8,6 +8,8 @@ Added optional macOS Keychain upload signing via a local Swift helper. Manual si
 
 Added opt-in Play checkout for four consumables with a test-card warning, obfuscated profile binding and a separate persistent QA wallet. Check the Play payment sheet manually. Guest balances are excluded. Added build variant checks and simulated two-account restart coverage. Live sandbox testing pending.
 
+Xiaomi profile switch verified. The first tester opened an empty QA wallet while the second tester’s 500-coin grant remained on disk.
+
 ## Internal 2.0.0 (2)
 
 Verified rendered VND prices for all four items and observed Play Games sign-in in a second Xiaomi session after a reported tester switch.
