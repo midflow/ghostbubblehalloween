@@ -1,3 +1,10 @@
-# GB-RELAUNCH-01 · checkpoint 2
+# Internal player preview · next checks
 
-Use [the five-phase guide](relaunch/OWNER_SETUP_GUIDE_VI.md). Owner uploads verified GhostBubble-Upload-Signed.aab to Ghost Bubble Adventure internal testing. Do not create a second app, replace the key or re-sign version 1. Never send credentials to the agent. After internal installation bind Play-generated resources and Play signing SHA to the new identity. Do not sign in using another app’s client. No physical testing until a dedicated session is granted. Scope and art direction stay frozen.
+Internal 3 remains the last confirmed Play track build. Keep its sandbox records private. Do not repeat successful coin grants. Internal 4 is a local candidate for gameplay checks with Google Play Games sign-in and device-local records. It intentionally excludes ads and billing. Keep the commercial integration branch available for later verification.
+
+1. In a dedicated test environment, save a Survival run and select Time Attack. Back must preserve the shot queue and score. Resume must restore Survival. Select a new stage explicitly and verify the replacement after a cold start. Repeat in reverse with Clear All and check that Wave Run remains independent.
+2. Check both record pages in English and Vietnamese, including long labels and large scores. Confirm that sign-in cancellation keeps guest progress and the shop offers ticket help without QA controls.
+3. Measure native-resolution gameplay and restarts for 20 minutes on Xiaomi against 250 MiB PSS and 60 FPS. Record frame pacing. Measure monetization overhead separately when the shipping SDK set exists.
+4. Outstanding release gates include account-safe publishing, commercial transaction reconciliation, consent, store declarations, content acceptance and final Android regression. No public release authorized.
+
+To reproduce from a clean checkout install approved art per README. Set GB_INTERNAL_PGS_ID privately and run `bash Tools/PlayIntegration/PlayerPreview.sh Builds/R03/fresh "$PWD/Builds/preview-new"` using an existing verified Play host for the plugin and templates. Gradle requires a warm offline cache including transitive AndroidX dependencies. The script stops at an unsigned, verified bundle. See [signing](relaunch/SIGNING_GUIDE.md) for the separate upload key process.

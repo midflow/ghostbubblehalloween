@@ -14,7 +14,8 @@ public static class ChallengeRun
     public static int NextWall => Tactics?.Wall(mainscript.Instance.Session.Sequence+1) ?? 0;
     public static GameplayPressure Pressure { get; private set; }
     public static GhostBubble.Checkpoint Resume { get; private set; }
-    public static bool Expanded => Mode is ChallengeMode.Survival or ChallengeMode.TimeAttack or ChallengeMode.ClearAll;
+    public static bool Expanded => UsesPressureSlot(Mode);
+    public static bool UsesPressureSlot(ChallengeMode mode) => mode is ChallengeMode.Survival or ChallengeMode.TimeAttack or ChallengeMode.ClearAll;
     public static bool SavesRun => Expanded || Mode==ChallengeMode.Endless;
     public static int CarriedScore => carriedScore;
     public static bool PreviousAid => waveAssisted;

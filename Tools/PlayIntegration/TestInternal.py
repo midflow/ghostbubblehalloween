@@ -32,3 +32,14 @@ class InternalBuild(unittest.TestCase):
     def test_guest(self):
         with self.assertRaises(ValueError):
             validate(XML, '123456', b'Play Games not configured')
+
+    def test_player_preview(self):
+        billed=XML.replace('versionCode="2"', 'versionCode="4"')
+        clean=billed.replace('<uses-permission android:name="com.android.vending.BILLING"/>','')
+        ads=clean.replace('<application>', '<application><meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"/>')
+        payload=b'Signed in Saved on this device'
+        validate(clean,'123456',payload,4)
+        for manifest,data in [(billed,payload),(ads,payload),(clean,b'Signed in '),
+                              (clean,payload+b'GuestAds'),(clean,payload+b'QA test card only')]:
+            with self.assertRaises(ValueError):
+                validate(manifest,'123456',data,4)

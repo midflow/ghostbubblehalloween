@@ -5,9 +5,9 @@
 |Scope|Verdict|Evidence or remaining condition|
 |---|---|---|
 |A–B|PASS internal|New ID coexists with legacy app on GBQA. Private AI artwork approved and loaded. Third-party notices remain independent|
-|C–D|WAITING_OWNER_CONFIGURATION|APK QA signed. Upload-signed AAB verified. Owner upload, Play App Signing and track installation pending|
-|E–G|MOCK_PASS only|36+6 and four SKUs prepared. Guest offline and unavailable-price behavior observed. Identity linking, cloud, billing verification, sample ads and sandbox not accepted|
-|H|NOT_RUN physical|Release telemetry present in QA and absent from AAB. No Xiaomi session granted. No memory exception|
+|C–D|PASS Internal 3|Play track installation and two sandbox wallets observed on Xiaomi. Internal 4 has no track approval or device result.|
+|E–G|PARTIAL|Two Internal 3 coin grant cases confirmed. Billing identities, refunds, cloud, publishing, commercial verification and shipping ads remain open.|
+|H|NOT_RUN Internal 4|Dedicated native-resolution Xiaomi session and production SDK comparison outstanding.|
 |I|PASS sampled|New package, all Unity route sets and EN/VI emulator interactions in [report](relaunch/REPORT.md). Full Android matrix open|
 |J|Draft|Store graphics and copy prepared. Public privacy URL, disclosures and approval pending|
 

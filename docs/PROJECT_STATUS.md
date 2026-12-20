@@ -1,5 +1,11 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
+## Internal 4 • local player preview
+
+Upload-signed AAB 36,053,163 bytes, SHA-256 `1cd64ef8e17b2963d11766ce763ef237bd0c010c6e322713e7f3d0a1177a401a`. No Play change. Code 3 remains the sandbox reference. Code 4 isolates PGS login, local records and earned ticket exchange from the QA wallet and ad SDKs. This build cannot validate commercial behavior.
+
+Unity ProgressChecks passed including record round-trip and pressure slot selection. Verified 47 sprites, five internal verifier tests, ARM64 GLES3 export, Gradle release graph, bundle metadata, native alignment and upload signature. Initial duplicate test variable and missing art manifest corrected. Offline Gradle lacked AndroidX artifacts, resolved using the configured repositories. Device interactions, PGS login, PSS and pacing on this variant remain NOT_RUN. [Focused follow-up](NEXT_ACTION.md).
+
 ## Internal 3 • test checkout
 
 Xiaomi Internal 3 sandbox closeout. PASS for the two tested coin grants. Tester 1 displayed Test grant confirmed at 100 coins and zero tickets. Checksum-validated local QA records showed two separate profiles with distinct order keys, exactly one confirmed order each, 100 and 500 coins respectively, zero tickets. No duplicate or cross-credit observed. Billing identities were not independently verified. No Production verification implied.

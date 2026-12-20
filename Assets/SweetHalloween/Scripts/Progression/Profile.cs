@@ -309,10 +309,14 @@ namespace GhostBubble
                 if (value >= thresholds[i]) achievements |= 1L << (offset + i);
         }
 
+        int Maximum(ChallengeMode mode) => Enumerable.Range(1,ChallengeRules.Count(mode))
+                .Max(stage=>modeScores[Slot(mode,stage)]);
+
+        public int[] OtherRecords() => new[]{endlessScore,Maximum(ChallengeMode.TimeAttack),
+            Maximum(ChallengeMode.ClearAll),endlessWave,survivalWave};
+
         public int[] PersonalRecords()
         {
-            int Maximum(ChallengeMode mode) => Enumerable.Range(1,ChallengeRules.Count(mode))
-                .Max(stage=>modeScores[Slot(mode,stage)]);
             return new[]{bestScore,records[(int)ModeGame.Rounded],Maximum(ChallengeMode.Rescue),
                 Maximum(ChallengeMode.Boss),survivalScore,Maximum(ChallengeMode.Precision)};
         }

@@ -13,7 +13,7 @@ def validate(xml, project, payload, code=2):
     root = ET.fromstring(xml)
     if not re.fullmatch('[1-9][0-9]{5,18}', project):
         raise ValueError('invalid project')
-    if root.get('package') != 'com.midflow.ghostbubble' or code not in (2, 3) or root.get(A+'versionCode') != str(code):
+    if root.get('package') != 'com.midflow.ghostbubble' or code not in (2, 3, 4) or root.get(A+'versionCode') != str(code):
         raise ValueError('unexpected internal build')
     app = root.find('application')
     if app is None or app.get(A+'debuggable', 'false') != 'false':
@@ -27,7 +27,12 @@ def validate(xml, project, payload, code=2):
     if len(providers) != 1 or providers[0].get(A+'enabled', 'true') != 'true':
         raise ValueError('missing games initialization')
     permissions = {e.get(A+'name') for e in root.findall('uses-permission')}
-    if 'com.android.vending.BILLING' not in permissions or 'com.google.android.gms.permission.AD_ID' in permissions:
+    if code == 4:
+        if any(e.get(A+'name','').startswith('com.google.android.gms.ads.') for e in app.findall('meta-data')):
+            raise ValueError('unexpected ads metadata')
+        if b'Saved on this device' not in payload or any(m in payload for m in (b'GuestAds', b'Test grant confirmed', b'Test ads', b'Play prices', b'QA only')):
+            raise ValueError('incorrect preview payload')
+    if ('com.android.vending.BILLING' in permissions) != (code in (2, 3)) or 'com.google.android.gms.permission.AD_ID' in permissions:
         raise ValueError('unexpected billing or advertising permissions')
     if (b'QA test card only' in payload) != (code == 3):
         raise ValueError('checkout variant mismatch')

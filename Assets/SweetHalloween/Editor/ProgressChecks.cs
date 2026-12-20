@@ -17,6 +17,15 @@ public static class ProgressChecks
 #if UNITY_EDITOR
         TestResume();
         TestWaveSave();
+        var records=new Profile{endlessScore=101,endlessWave=14,survivalWave=9,survivalScore=77};
+        records.modeScores[Profile.Slot(ChallengeMode.TimeAttack,20)]=205;
+        records.modeScores[Profile.Slot(ChallengeMode.ClearAll,1)]=301;
+        records.modeScores[Profile.Slot(ChallengeMode.ClearAll,20)]=300;
+        var recordCopy=ProfileStore.Decode(ProfileStore.Encode(records),"guest");
+        Check(recordCopy.OtherRecords().SequenceEqual(new[]{101,205,301,14,9}),"additional local records");
+        Check(recordCopy.PersonalRecords().SequenceEqual(new[]{0,0,0,0,77,0}),"leaderboard order unchanged");
+        foreach (ChallengeMode mode in Enum.GetValues(typeof(ChallengeMode)))
+            Check(ChallengeRun.UsesPressureSlot(mode)==((int)mode>=5 && (int)mode<=7),"save routing "+mode);
 #endif
         var legacy = JsonUtility.FromJson<Checkpoint>("{\"level\":13,\"shots\":7,\"score\":3200}");
         Check(legacy.layoutVersion == 0 && legacy.starVersion == 0 && legacy.shots == 7 && legacy.score == 3200, "missing version preserves old attempt");
