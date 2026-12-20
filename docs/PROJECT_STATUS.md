@@ -8,6 +8,10 @@ Two license testers in scope. Play Console confirmed 3 (2.0.0) as the latest Int
 
 Tester 2, Internal 3, December 20. PASS for balance persistence and no duplicate credit in this cold restart. The new game process loaded all four prices twice at 07:12:21 and 07:12:24 local. The reopened wallet still showed 500 coins and 0 tickets. No further checkout. Live redelivery of the same token was not observed. Duplicate callback tests remain simulated. Never promote the test wallet build.
 
+Xiaomi follow-up. The latest persisted QA profile passed its file checksum and contained 500 coins, zero tickets and exactly one gb.coins.500 entry in state 6 (Confirmed). No new purchase. The legacy app com.midflow.ghostbubblehalloween was initially foregrounded. Exclude its UI from the account comparison. Use only com.midflow.ghostbubble code 3 installed through Play.
+
+A Play Store account switch alone left the prior 500-coin wallet visible on code 3 before a per-game profile change. The owner reported Play Games still used the previous account. This is not evidence of a grant to another profile. No checkout attempted. See the per-game profile steps in docs/GOOGLE_PLAY_GAMES.md.
+
 ## Internal 2
 
 **HISTORICAL · PARTIAL DEVICE QA** · Play Console confirmed 2.0.0 (2) as latest active Internal Testing release. Signed AAB 47,139,867 bytes, SHA-256 `3ae6d7948ffe7307657e83060c67cbc6cc9457f4b65180b6cb710a0af2e018a1`. Upload certificate matched. Play warned about missing native debug symbols. The two six-person lists intentionally overlap by four. Keep them independent. Android OAuth and the internal games track are linked. All four backward-compatible Buy options are active at their configured prices. Verified that all four shared testers are now listed directly in draft Play Games, with the prior tester retained (five total). No edits to either source list. Before activation and direct enrollment, one device session was observed, account identity unverified. The login button returned Offline and the plugin logged its unauthenticated callback. Billing connected twice with zero of four prices returned. Checkout NOT_RUN.

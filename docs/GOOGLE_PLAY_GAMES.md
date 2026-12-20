@@ -15,6 +15,16 @@ Use the isolated host command below with `--upload`, numeric `GB_INTERNAL_PGS_ID
 
 The local SDK checks bind a returned token, product and obfuscated player ID to an isolated journal. They do not establish whether payment was simulated. Test-card selection is a mandatory manual check. No backend verification, automatic refund detection or real-money fulfillment.
 
+### Switching the test profile on Xiaomi
+
+Play Store billing and the Play Games player can differ. Internal 3 reuses an authenticated player. Changing the store alone does not rebind the wallet. In [Play Games sign-in settings](https://support.google.com/googleplay/answer/14754238), change only this game under the per-game section. Keep global defaults unchanged. On the tested Xiaomi the settings screen is available through this action in Google Play services.
+
+```sh
+adb -d shell am start -a com.google.android.gms.games.ui.settings.LAUNCH_GAMES_SETTINGS_V2 -p com.google.android.gms
+```
+
+If unavailable, use Android Settings → Google → All services → Settings for Google apps → Play Games → Sign in account. After saving, cold start com.midflow.ghostbubble. Check the selected profile and wallet before attempting checkout. Stop on unexpected balances. Do not clear storage or uninstall to simulate isolation.
+
 ## Guest APK
 Set UNITY_EDITOR to Unity 6000.3.28f1. Restore the local art and run the existing host command below with a second argument `--guest-apk`. The first output line is HOST. In HOST/Library/Bee/Android/Prj/IL2CPP/Gradle, use Unity's JDK and Gradle to write `:launcher:dependencies --configuration debugRuntimeClasspath` to HOST/graph.txt. From the repository run
 
