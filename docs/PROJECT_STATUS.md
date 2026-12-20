@@ -1,6 +1,8 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
-## GBA-R10 · Signed monetized bundle prepared locally · not published
+## GBA-R10 · Production 10 saved as draft · not submitted
+
+Play Console confirmed the production draft with ReTrace and native symbols. Ads declaration saved. Both AdMob regional messages remain drafts. No review submission or publication.
 
 Ghost Bubble Adventure 2.0.0 (10), com.midflow.ghostbubble. Signed ARM64 GLES3 AAB 47,196,941 bytes. SHA-256 `ec3cf807d2f88036adba4042f19fc1019edd39d90bd301b784070ce48289ac24`. Unity 6000.3.28f1, Unity IAP 5.6.2, Billing 9.0.0, Mobile Ads 25.6.0, UMP 4.0.0 and Games v2 22.1.0. Native symbols and mapping packaged privately. Local free variant 9 superseded. Internal 8 unchanged.
 

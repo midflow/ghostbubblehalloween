@@ -2,6 +2,7 @@
 
 ## GBA-R10 · Commercial Android release build
 
+- Saved Production 10 as a draft with symbols, the ads disclosure and two unpublished UMP drafts.
 - Add a distinct production build with AdMob shop banners, voluntary rewarded videos, paced interstitials and consent controls.
 - Integrate four Play consumables with local receipt signature verification, Play Games account binding, persistent inventory, ticket exchange and eligible assists. Separate earned, QA and purchased balances.
 - Update privacy and store text. No live transaction, runtime test or public distribution.
