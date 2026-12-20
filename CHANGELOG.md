@@ -12,6 +12,8 @@ Xiaomi profile switch verified. The first tester opened an empty QA wallet while
 
 Verified the always-approving test card and no-charge notice for the 100-coin Play checkout.
 
+Confirmed separate 100-coin and 500-coin sandbox grants on Xiaomi with one distinct order per QA wallet.
+
 ## Internal 2.0.0 (2)
 
 Verified rendered VND prices for all four items and observed Play Games sign-in in a second Xiaomi session after a reported tester switch.
