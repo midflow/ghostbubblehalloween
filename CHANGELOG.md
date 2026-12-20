@@ -10,6 +10,8 @@ Added opt-in Play checkout for four consumables with a test-card warning, obfusc
 
 Xiaomi profile switch verified. The first tester opened an empty QA wallet while the second tester’s 500-coin grant remained on disk.
 
+Verified the always-approving test card and no-charge notice for the 100-coin Play checkout.
+
 ## Internal 2.0.0 (2)
 
 Verified rendered VND prices for all four items and observed Play Games sign-in in a second Xiaomi session after a reported tester switch.
