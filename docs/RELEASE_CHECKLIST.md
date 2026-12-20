@@ -17,7 +17,8 @@ Engineering verification only. [Owner inputs](OWNER_ACTIONS.md) are centralized.
 
 ### R06 • still open before public distribution
 
-- [ ] Confirm per-version symbol uploads in [Owner actions](OWNER_ACTIONS.md), reviewed crash reports, physical-device PSS including graphics and low-RAM resilience. Use ≤300 MiB app PSS for gameplay and ≤350 MiB with ads. No unresolved leaks, ANR or crashes.
+- [x] Play Console shows native symbols and ReTrace for versions 5 and 7. Internal 7 is active.
+- [ ] Review crash reports, physical-device PSS including graphics and low-RAM resilience. Use ≤300 MiB app PSS for gameplay and ≤350 MiB with ads. No unresolved leaks, ANR or crashes.
 - [ ] Validate [UMP](https://developers.google.com/admob/android/privacy) in applicable regions including no consent, options redisplay and activity destruction. Preserve opt-in rewarded, natural breaks and gameplay banner off. Remove internal checkout and sample surfaces before public distribution.
 - [ ] Require [trusted verification](https://developer.android.com/google/play/billing/security) bound to account, package, token, SKU, quantity and state before durable unique grant and acknowledgement. Exercise retries, outage, account change, cross-device reconciliation and revocation. Connect verified voids to review and resolve prior grants. A local test tombstone cannot authorize production.
 - [ ] Reconcile [voided purchases](https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.voidedpurchases/list) with continuous coverage and durable cursors. An optional private `InspectOrder.py --voids` checks only a matched test token against up to ten pages in the default window, including partial refunds. A miss is inconclusive. Never grant or debit from this diagnostic.

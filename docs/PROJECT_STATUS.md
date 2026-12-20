@@ -1,8 +1,10 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
-## GBA-R07 • Internal 7 local only • RC blocked
+## GBA-R07 • Internal 7 released to testers • RC blocked
 
-Internal 5 remains on Play. AAB 7 SHA-256 `9e016eaf264b7aca6beb14282aeff4ddcf0d236c28da37cab2bba0937cfb0462`. ARM64 GLES3 release verified with matched symbols. 39 Python tests and Unity host checks passed. GBQA Android 35 720×1600 upgraded from the universal v6 APK to v7. Shop sample video issued one guest ticket, persisted across restart. Time Attack 1 expired after two shots, Continue spent the ticket and accepted a third shot. Second timeout showed assisted status without another Continue. Restarted wallet 0/0. Vietnamese Time Attack blocked the empty-wallet action. A second test video from Continue credited one ticket. Declining Continue preserved that ticket in Shop. No Play purchase.
+Play Console confirmed Ghost Bubble Adventure (com.midflow.ghostbubble) 7 (2.0.0) released to internal testers on 2026-12-21. Build 5 is inactive. Both 5 and 7 have native debug symbols and ReTrace mapping. No tester list or public track changes. The runtime is commit be8151fe38966230950bb8f07f8b34f590f1c8fa. Installation of the Play-delivered update on Xiaomi is unobserved.
+
+AAB 7 SHA-256 `9e016eaf264b7aca6beb14282aeff4ddcf0d236c28da37cab2bba0937cfb0462`. ARM64 GLES3 release verified with matched symbols. 39 Python tests and Unity host checks passed. GBQA Android 35 720×1600 upgraded from the universal v6 APK to v7. Shop sample video issued one guest ticket, persisted across restart. Time Attack 1 expired after two shots, Continue spent the ticket and accepted a third shot. Second timeout showed assisted status without another Continue. Restarted wallet 0/0. Vietnamese Time Attack blocked the empty-wallet action. A second test video from Continue credited one ticket. Declining Continue preserved that ticket in Shop. No Play purchase.
 
 Use [current RAM limits](PRODUCT_REQUIREMENTS.md). No new device measurements or Xiaomi authorization. [Release gates](RELEASE_CHECKLIST.md) include live verification, durable entitlement handling, consent, RC distribution configuration, content acceptance and hardware validation. The isolated store wallet cannot fund the guest game.
 

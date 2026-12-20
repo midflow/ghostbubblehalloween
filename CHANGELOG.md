@@ -1,6 +1,8 @@
 # Changelog
 
-## GBA-R07 • Internal 7 built locally
+## GBA-R07 • Internal 7 released on 2026-12-21
+
+- Released build 7 to the existing Internal Testing group and uploaded matching native debug symbols for builds 5 and 7. Retained both ReTrace mappings.
 
 - Protect Continue and spell costs from changes while offers are open. Explain defeat causes and show balances after a saved video reward.
 - Disable QA exchange during unresolved Play orders and give checkout feedback on stale price or unavailable purchase.
