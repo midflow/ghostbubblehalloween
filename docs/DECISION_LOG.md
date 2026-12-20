@@ -1,5 +1,9 @@
 # Decisions
 
+## GBA-R10
+
+Owner requested a monetized build and authorized separate AdMob registration and units for the new game on the current account. Supersede the free delivery. Keep the old game intact, skip further testing, avoid paid infrastructure and leave publishing to Owner. Local receipt validation is a client check. The trusted verification and automatic refund requirements remain open.
+
 ## GBA-R07
 
 Owner approved inclusive app PSS limits of 300 MiB during gameplay and 350 MiB with ads. Pause deep memory optimization. Retain historic failures without applying the old 250 MiB release gate. Keep device validation, stability and frame targets.

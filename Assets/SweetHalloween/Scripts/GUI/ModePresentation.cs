@@ -161,9 +161,10 @@ public sealed partial class VillageScreen
             "fuse"=>L("Flame potion • Full flame","Thuốc lửa • Hồi đầy lửa"),
             _=>L("+3 shots","+3 lượt bắn")
         };
-        var wallet=Progress.Current;
+        var wallet=Progress.AidWallet;
         bool ticket=wallet.tickets>0;
         var quote=new AidQuote(wallet,Progress.ContinueCost);
+        if (wallet!=Progress.Current) effect+=" • Google Play";
         Label(dialog,effect,0,240,37,540,Gold);
         Label(dialog,L("Once per run • 1 medal max • No ranking","Một lần mỗi ván • Tối đa 1 huy chương • Không xếp hạng"),0,138,27,540,Cream,91).textWrappingMode=TextWrappingModes.Normal;
         var status=Label(dialog,L("Coins ","Xu ")+wallet.coins+L("   Tickets ","   Vé ")+wallet.tickets,0,10,29,556);
@@ -171,7 +172,7 @@ public sealed partial class VillageScreen
         ActionButton(dialog,ticket ? L("Use 1 ticket","Dùng 1 vé") : enough ?
             L("Spend ","Dùng ")+Progress.ContinueCost+L(" coins"," xu") :
             L("Need ","Cần ")+Progress.ContinueCost+L(" coins"," xu"),0,-134,514,()=>{
-                if (!quote.Matches(Progress.Current,Progress.ContinueCost)) { ReliefOffer(); return; }
+                if (!quote.Matches(Progress.AidWallet,Progress.ContinueCost)) { ReliefOffer(); return; }
                 if (!ChallengeRun.Continue(quote)) { status.text=L("Unavailable • No charge","Chưa thể tiếp tục • Chưa trừ"); return; }
                 backAction=null;
                 ResetPanel(ref dialog);

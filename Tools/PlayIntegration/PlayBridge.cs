@@ -9,14 +9,22 @@ using UnityEngine.Scripting;
 // the validated mapping and account profile before any submission can run.
 public sealed partial class VillageScreen
 {
+#if GB_PRODUCTION_COMMERCE
+    static bool demoEnabled=true;
+#else
     static bool demoEnabled;
+#endif
 
 #if !UNITY_EDITOR
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void UpdatePrivacyAtLaunch()
     {
-        // Never wait for network on the menu, show a form, or request inventory here.
+        // Refresh consent without blocking play or requesting inventory.
+#if GB_PRODUCTION_COMMERCE
+        try { AdCall("start"); }
+#else
         try { AdCall("launchPrivacy"); }
+#endif
         catch (Exception) { Debug.LogWarning("Privacy update unavailable"); }
     }
 #endif
@@ -46,6 +54,10 @@ public sealed partial class VillageScreen
     partial void DemoAds(ref Action<TMP_Text,Action> video,ref Action banner)
     {
         video=Watch;
+#if GB_PRODUCTION_COMMERCE
+        banner=null;
+    }
+#else
         banner=DemoPanel;
     }
     void DemoPanel()
@@ -81,6 +93,7 @@ public sealed partial class VillageScreen
         ActionButton(dialog,L("Back","Quay lại"),0,-351,399,Shop);
     }
 
+#endif
     partial void PrivacyChoices(ref Action<TMP_Text> open)
     {
         open=note=>{
@@ -96,7 +109,9 @@ public sealed partial class VillageScreen
     System.Collections.IEnumerator ReviewPrivacy(TMP_Text note)
     {
         checking=true;
+#if !GB_PRODUCTION_COMMERCE
         demoEnabled=false;
+#endif
         note.text=L("Checking privacy…","Đang kiểm tra quyền riêng tư…");
         try
         {
@@ -122,12 +137,14 @@ public sealed partial class VillageScreen
         finally { checking=false; }
     }
 
+#if !GB_PRODUCTION_COMMERCE
     void Privacy()
     {
         if (watching || checking) return;
         HideBanner();
         StartCoroutine(Consent(adState,DemoPanel,true));
     }
+#endif
     System.Collections.IEnumerator Consent(TMP_Text status,Action ready,bool privacy)
     {
         if (checking || !status) yield break;
@@ -148,10 +165,13 @@ public sealed partial class VillageScreen
         checking=false;
         if (status)
         {
+#if !GB_PRODUCTION_COMMERCE
             if (privacy || status==adState) { demoEnabled=false; DemoPanel(); status=adState; }
+#endif
             status.text=L("Ads unavailable • Try later","Chưa có QC • Thử lại sau");
         }
     }
+#if !GB_PRODUCTION_COMMERCE
     void ShowSampleBanner()
     {
         if (!demoEnabled || checking || watching || preparing || bannerVisible) return;
@@ -182,6 +202,7 @@ public sealed partial class VillageScreen
         if (bannerVisible) HideBanner();
         if (status && !preparing && !watching) status.text=L("Unavailable","Chưa sẵn sàng");
     }
+#endif
     partial void HideBanner()
     {
         if (!bannerVisible && !preparing) return;
@@ -209,6 +230,7 @@ public sealed partial class VillageScreen
         breaks.Reserve(now);
         try { AdCall("atBreak"); } catch (Exception) { Debug.LogWarning("Guest break unavailable"); }
     }
+#if !GB_PRODUCTION_COMMERCE
     void PreviewBreak()
     {
         if (watching || preparing || checking) return;
@@ -242,6 +264,7 @@ public sealed partial class VillageScreen
         HideBanner();
         if (status) status.text=L("Unavailable","Chưa sẵn sàng");
     }
+#endif
     void Watch(TMP_Text status,Action refresh)
     {
         if (Application.internetReachability==NetworkReachability.NotReachable || ChallengeRun.Active || scene!="menu") { StartVideo(status,refresh,false); return; }
@@ -285,7 +308,11 @@ public sealed partial class VillageScreen
         catch (Exception) { status.text=L("Video unavailable","Video chưa sẵn sàng"); return; }
         request=id;
         watching=true;
+#if GB_PRODUCTION_COMMERCE
+        status.text=L("Loading video…","Đang tải video…");
+#else
         status.text=L("Loading test video…","Đang tải video mẫu…");
+#endif
         StartCoroutine(AwaitVideo(id,owner,status,refresh,preview,amount,day));
     }
     void CancelRequest()
@@ -315,6 +342,7 @@ public sealed partial class VillageScreen
             yield break;
         }
         if (!status) yield break;
+#if !GB_PRODUCTION_COMMERCE
         if (preview)
         {
             var wallet=new Profile();
@@ -328,12 +356,13 @@ public sealed partial class VillageScreen
                 L("Preview • No reward","Xem thử • Không thưởng");
             yield break;
         }
+#endif
         if (state!=id+":earned")
         {
             status.text=L("No reward • Video incomplete","Chưa có quà • Video chưa xong");
             yield break;
         }
-        // Only the sample SDK's earned callback can reach the QA journal.
+        // Only a matching earned event can reach the local journal.
         // Do not treat this local check as production verification.
         if (Grant()==PaymentState.Granted)
         {
@@ -496,7 +525,10 @@ public sealed partial class VillageScreen
     partial void PlayOptions(ref Action<TMP_Text> signIn,ref Func<string,string> price,ref string state)
     {
         price=sku=>catalog?.Price(sku);
-#if GB_INTERNAL_PLAY
+#if GB_PRODUCTION_COMMERCE
+        state=GooglePlayGames.PlayGamesPlatform.Instance.IsAuthenticated() ?
+            L("Signed in • Saved locally","Đã đăng nhập • Lưu trên máy") : L("Guest • Saved locally","Khách • Lưu trên máy");
+#elif GB_INTERNAL_PLAY
         state=L("Test sign-in • Saves stay local","Thử đăng nhập • Lưu trên máy");
 #else
         if (achievements==null)
@@ -531,7 +563,7 @@ public sealed partial class VillageScreen
                 };
                 return;
             }
-#if GB_INTERNAL_PLAY
+#if GB_INTERNAL_PLAY || GB_PRODUCTION_COMMERCE
 #if GB_TEST_CHECKOUT
             catalog??=new PlayCatalog(null,null);
             catalog.BindTest(user.account);

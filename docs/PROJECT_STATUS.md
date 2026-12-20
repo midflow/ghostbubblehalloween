@@ -1,5 +1,11 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
+## GBA-R10 · Signed monetized bundle prepared locally · not published
+
+Ghost Bubble Adventure 2.0.0 (10), com.midflow.ghostbubble. Signed ARM64 GLES3 AAB 47,196,941 bytes. SHA-256 `ec3cf807d2f88036adba4042f19fc1019edd39d90bd301b784070ce48289ac24`. Unity 6000.3.28f1, Unity IAP 5.6.2, Billing 9.0.0, Mobile Ads 25.6.0, UMP 4.0.0 and Games v2 22.1.0. Native symbols and mapping packaged privately. Local free variant 9 superseded. Internal 8 unchanged.
+
+AdMob confirmed a new Android app with three placements. Limited serving pending store association and review. On-device receipt verification and profile-bound paid inventory are implemented. No trusted server or automatic void feed. Runtime, payment and ad tests NOT_RUN by request. No transactions or production rollout. [Open items](OWNER_ACTIONS.md) and [build instructions](NEXT_ACTION.md).
+
 ## GBA-R09 · Free production bundle prepared locally · not published
 
 Ghost Bubble Adventure 2.0.0 (9), com.midflow.ghostbubble, signed with the existing upload key. 36,056,196 bytes, SHA-256 `e148654b4a5b5e9dfa028b4feaf6c9b4dc384bf2e31369ba7efe55a720985c95`. ARM64 symbols matched. No new test runs by owner request. No Play submission or change to Internal 8. No live commerce or sample ads in 9. This is a free build, not approval of the monetized RC.

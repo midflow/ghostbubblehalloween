@@ -22,6 +22,8 @@ Earn special bubbles as you play. Pair a Pumpkin Bomb with a Witch Rocket and se
 
 Play the campaign offline as a guest. Switch between English and Vietnamese and adjust music, sound effects, vibrations and motion in Settings.
 
+Includes ads and optional purchases. Sign in to Play Games to buy coins or tickets. Purchased balances are separate from earned rewards and stored on this device. Changing devices or clearing app data may erase them.
+
 ## Release notes
 
 Explore Pumpkin Village, rescue ghosts and combine special bubbles in this new Halloween adventure. This is a separate app. Progress from the earlier app does not transfer automatically.

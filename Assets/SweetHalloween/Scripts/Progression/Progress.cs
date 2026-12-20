@@ -144,10 +144,41 @@ namespace GhostBubble
         });
 
         // Call only from the settled challenge flow after validating eligibility.
+#if GB_PRODUCTION_COMMERCE
+        internal static Func<Profile> StoreBalance;
+        internal static Func<Profile,bool> StoreSave;
+        static Profile reservedStore;
+#endif
+        public static Profile AidWallet
+        {
+            get
+            {
+                var local=Current;
+#if GB_PRODUCTION_COMMERCE
+                var paid=StoreBalance?.Invoke();
+                // Earned funds always take priority. Never combine two balances.
+                if (local.tickets==0 && local.coins<ContinueCost && paid!=null &&
+                    !paid.reviewRefund && (paid.tickets>0 || paid.coins>=ContinueCost)) return paid;
+#endif
+                return local;
+            }
+        }
+
         internal static bool ReserveAid(AidQuote quote)
         {
-            if (!quote.Matches(profile,ContinueCost)) return false;
+            var source=AidWallet;
+            if (!quote.Matches(source,ContinueCost)) return false;
             if (!ChallengeRun.Active || ChallengeRun.Assisted || Isolated || store==null) return false;
+#if GB_PRODUCTION_COMMERCE
+            if (reservedStore!=null) return false;
+            if (source!=profile)
+            {
+                if (!source.ReserveRelief(config)) return false;
+                if (StoreSave(source)) { reservedStore=source; return true; }
+                source.RecoverRelief();
+                return false;
+            }
+#endif
             if (!profile.ReserveRelief(config)) return false;
             if (WriteProfile(true,true)) return true;
             profile.RecoverRelief();
@@ -156,6 +187,23 @@ namespace GhostBubble
 
         internal static void ConfirmRelief()
         {
+#if GB_PRODUCTION_COMMERCE
+            if (reservedStore!=null)
+            {
+                var paid=reservedStore;
+                int held=paid.pendingRelief;
+                paid.pendingRelief=0;
+                if (!StoreSave(paid)) { paid.pendingRelief=held; return; }
+                reservedStore=null;
+                if (ChallengeRun.Mode==ChallengeMode.Endless)
+                {
+                    profile.waveSession=null;
+                    Capture(true,true);
+                    if (profile.waveSession==null) { lastSequence=-1; WriteProfile(true,true); }
+                }
+                return;
+            }
+#endif
             if (profile.pendingRelief==0) return;
             profile.pendingRelief=0;
             // Never publish a pre-aid Wave save with an already debited balance.

@@ -22,6 +22,8 @@ Kiếm bóng đặc biệt khi chơi. Thử kết hợp bom bí ngô với tên 
 
 Bạn có thể chơi chiến dịch ngoại tuyến mà không cần đăng nhập. Trong Cài đặt, hãy chọn tiếng Việt hoặc tiếng Anh, chỉnh nhạc, âm thanh, rung và giảm chuyển động.
 
+Game có quảng cáo và giao dịch mua tùy chọn. Bạn cần đăng nhập Play Games để mua xu hoặc vé. Số dư mua được lưu trên thiết bị, tách khỏi quà chơi. Đổi máy hoặc xóa dữ liệu có thể làm mất số dư.
+
 ## Release notes
 
 Khám phá làng bí ngô, giải cứu ma nhỏ và kết hợp bóng đặc biệt trong chuyến phiêu lưu Halloween mới. Đây là ứng dụng riêng. Tiến trình từ ứng dụng cũ không tự động chuyển sang.

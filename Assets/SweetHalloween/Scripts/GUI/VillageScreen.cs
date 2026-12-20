@@ -702,7 +702,9 @@ public sealed partial class VillageScreen : MonoBehaviour
         ActionButton(dialog,L("1 ticket • ","1 vé • ")+Progress.ContinueCost+L(" coins"," xu"),0,-92,494,()=>{
             if (Progress.BuyTicket()) Shop(); else message.text=L("Not saved","Chưa lưu được");
         },true,99,enabled:enough);
-#if GB_PLAYER_PREVIEW || GB_PRODUCTION_FREE
+#if GB_PRODUCTION_COMMERCE
+        ProductionShop(message);
+#elif GB_PLAYER_PREVIEW || GB_PRODUCTION_FREE
         ActionButton(dialog,L("Ticket guide","Cách dùng vé"),0,-249,459,TicketGuide,h:88);
         ActionButton(dialog,L("Back","Quay lại"),0,-369,410,backAction);
 #else
@@ -734,7 +736,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         ActionButton(dialog,L("Back","Quay lại"),0,-362,407,Shop);
     }
 
-#if !GB_PLAYER_PREVIEW && !GB_PRODUCTION_FREE
+#if !GB_PLAYER_PREVIEW && !GB_PRODUCTION_FREE && !GB_PRODUCTION_COMMERCE
     void Prices(System.Func<string,string> lookup)
     {
 #if UNITY_ANDROID && GB_INTERNAL_PLAY && GB_TEST_CHECKOUT
@@ -813,7 +815,15 @@ public sealed partial class VillageScreen : MonoBehaviour
                 break;
             case 1:
                 title=L("Google Play","Google Play");
-#if GB_PRODUCTION_FREE
+#if GB_PRODUCTION_COMMERCE
+                body=L("Google Play handles purchases. A code derived from your Play Games ID links purchases to a separate balance on this device. We save product and order records to prevent duplicate rewards. Used items cannot be restored.",
+                       "Google Play xử lý thanh toán. Mã tạo từ ID Play Games liên kết đơn với ví riêng trên máy. Game lưu thông tin sản phẩm và đơn để tránh cấp trùng. Không thể khôi phục vật phẩm đã dùng.");
+            break;
+            case 2 when ads:
+                title=L("Advertising","Quảng cáo");
+                body=L("Google may process IP address, approximate location, device IDs, interactions and diagnostics for ads, analytics and fraud prevention. Review choices below where available. Reward videos are optional.",
+                       "Google có thể xử lý IP, vị trí gần đúng, mã thiết bị, tương tác và chẩn đoán để quảng cáo, phân tích và chống gian lận. Xem tùy chọn bên dưới nếu có. Xem video nhận quà là tự nguyện.");
+#elif GB_PRODUCTION_FREE
                 body=L("Play Games may sign you in and process your player ID. Progress stays on this device. The shop uses coins earned in the game. No ads or real-money purchases.",
                        "Play Games có thể đăng nhập và xử lý mã người chơi. Tiến trình lưu trên máy. Cửa hàng dùng xu kiếm trong game. Không quảng cáo, không mua bằng tiền thật.");
 #else
@@ -899,10 +909,11 @@ public sealed partial class VillageScreen : MonoBehaviour
     {
         Modal(L("Special bubble","Bóng đặc biệt"));
         backAction=PauseMenu;
-        var wallet=Progress.Current;
+        var wallet=Progress.AidWallet;
         bool ticket=wallet.tickets>0;
         var quote=new AidQuote(wallet,Progress.ContinueCost);
         string cost=ticket ? L("1 ticket","1 vé") : Progress.ContinueCost+L(" coins"," xu");
+        if (wallet!=Progress.Current) cost+=" • Google Play";
         Label(dialog,L("Choose one • ","Chọn một • ")+cost,0,295,32,550,Gold);
         Label(dialog,L("Replaces Continue • Unranked • At most 1 medal","Thay quyền tiếp tục • Không xếp hạng • Tối đa 1 huy chương"),
             0,222,24,532,Cream,74).textWrappingMode=TextWrappingModes.Normal;

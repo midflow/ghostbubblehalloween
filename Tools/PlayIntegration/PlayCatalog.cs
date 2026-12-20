@@ -6,9 +6,9 @@ using UnityEngine.Purchasing;
 
 namespace GhostBubble
 {
-    // Only the isolated internal checkout variant may initiate orders. Require
+    // Both checkout variants require
     // an account-bound verifier and a durable fulfillment sink.
-    public sealed class PlayCatalog
+    public sealed partial class PlayCatalog
     {
         readonly StoreController store=UnityIAPServices.StoreController(GooglePlay.Name);
         readonly Dictionary<string,string> confirming=new();

@@ -1,5 +1,11 @@
 # Changelog
 
+## GBA-R10 · Commercial Android release build
+
+- Add a distinct production build with AdMob shop banners, voluntary rewarded videos, paced interstitials and consent controls.
+- Integrate four Play consumables with local receipt signature verification, Play Games account binding, persistent inventory, ticket exchange and eligible assists. Separate earned, QA and purchased balances.
+- Update privacy and store text. No live transaction, runtime test or public distribution.
+
 ## GBA-R09 · Production free build 9
 
 - Added a standalone Android upload build for Ghost Bubble Adventure. Retains offline play, Play Games sign-in and earned-coin shop. Excludes the sandbox wallet, Unity IAP, sample ads and UMP.
