@@ -16,3 +16,9 @@ Internal 3 remains the last confirmed Play track build. Keep its sandbox records
 4. Outstanding release gates include account-safe publishing, commercial transaction reconciliation, consent, store declarations, content acceptance and final Android regression. No public release authorized.
 
 To reproduce from a clean checkout install approved art per README. Set GB_INTERNAL_PGS_ID privately and run `bash Tools/PlayIntegration/PlayerPreview.sh Builds/R03/fresh "$PWD/Builds/preview-new"` using an existing verified Play host for the plugin and templates. Gradle requires a warm offline cache including transitive AndroidX dependencies. The script stops at an unsigned, verified bundle. See [signing](relaunch/SIGNING_GUIDE.md) for the separate upload key process.
+
+## Internal 5 verification tools
+
+Use the single USB test phone. Before installing, run `python3 -B Tools/PlayIntegration/WalletSnapshot.py --version 3` for the two existing test wallets. After updating through the Play listing run with `--version 5`. After exchanging exactly 30 test coins for one ticket, add `--exchanged 100` or `--exchanged 500` according to the original pack. Repeat the read after relaunch. A failure requires investigation before any further spend. The check compares local balances, distinct confirmed orders, generations, owner binding, file hashes and installer. It does not authenticate the Google billing identity.
+
+For the native symbols warning, use `python3 -B Tools/PlayIntegration/NativeSymbols.py Builds/R05/run/upload/GhostBubble-Upload-Signed.aab Builds/R05/native-debug-symbols.zip` on the original build host. The output must be new. Rebuilding can change build IDs. Keep the resulting archive private and associate it only with version 5. Use the matching Bee libunity, Gradle IL2CPP and Release libmain artifacts. See [Android native symbols](https://developer.android.com/build/include-native-symbols).

@@ -1,5 +1,10 @@
 # Changelog
 
+## Internal 5 • verification tooling
+
+- Match private native symbol tables to the signed ARM64 app bundle before packaging.
+- Check the two existing QA wallets and a single 30-coin exchange through read-only ADB snapshots without exporting identifiers.
+
 ## Internal 2.0.0 (5) • commerce QA
 
 - Fetch localized Play prices on opening a bound test wallet and refresh purchase controls as orders reconcile.
