@@ -2,7 +2,7 @@
 
 ## Internal 2.0.0 (3) • released to internal testers
 
-Signed through macOS Keychain. Verified the upload certificate and the new internal release in Play Console. Confirmed the Play-installed code 3 on Xiaomi, matching signer and successful menu launch. Verified an empty test wallet and four localized prices on the device. Verified the Play test card and no-charge notice for the 500-coin checkout. The QA wallet showed a confirmed grant of 500 coins with zero tickets before cold restart.
+Signed through macOS Keychain. Verified the upload certificate and the new internal release in Play Console. Confirmed the Play-installed code 3 on Xiaomi, matching signer and successful menu launch. Verified an empty test wallet and four localized prices on the device. Verified the Play test card and no-charge notice for the 500-coin checkout. The QA wallet showed a confirmed grant of 500 coins with zero tickets before cold restart. It retained 500 coins and zero tickets after two fresh catalog loads in the new process.
 
 Added optional macOS Keychain upload signing via a local Swift helper. Manual signing remains available.
 
