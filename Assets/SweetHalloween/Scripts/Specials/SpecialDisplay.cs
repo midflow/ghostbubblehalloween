@@ -85,6 +85,14 @@ public static class SpecialDisplay
             CoverKind.Barrier => ("<>", new Color(0.79f, 0.41f, 0.24f)),
             _ => ("", Color.white)
         };
+        if(AdventureArt.Available)
+        {
+            string slot=CoverRules.Kind(tile) switch {
+                CoverKind.Frozen=>"obstacle_ice_full",CoverKind.Shield=>"obstacle_armor",
+                CoverKind.Lock=>"obstacle_locked_overlay",CoverKind.Web=>"obstacle_chain_overlay",_=>null};
+            var skin=AdventureArt.Get(slot);
+            if(skin) {sprite.sprite=skin;sprite.color=Color.white;label.text="";}
+        }
         if (ChallengeRun.Mode==ChallengeMode.Boss && CoverRules.Kind(tile) is CoverKind.Shield or CoverKind.Frozen)
         {
             label.text=CoverRules.Kind(tile)==CoverKind.Shield ? "2" : "1";
@@ -140,6 +148,7 @@ public static class SpecialDisplay
     {
         if (PlayerPrefs.GetInt("ReducedMotion", 0) != 0) return;
         var origin = cells[impact].transform.position;
+        if (AdventureFx.Cast(origin,first,second)) return;
         if (!source) source = cells[impact].GetComponent<Grid>().Busy?.GetComponent<SpriteRenderer>();
         if (!source) return;
         var material = source.sharedMaterial;

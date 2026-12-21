@@ -16,7 +16,7 @@ public sealed partial class VillageScreen : MonoBehaviour
     static readonly Color Mint = new(.29f,.95f,.77f);
     static readonly Color Cream = new(1f,.95f,.84f);
     static readonly string[] Companions = {"Boo","Luna","Pumpkin Jack","Ember","Frosty","Shadow"};
-    static readonly string[] Chapters = {"Pumpkin Village","Moonlight Forest","Ghost Mansion","Witch's Candleworks","Stone Graveyard","Haunted Clocktower","Forbidden Library"};
+    static readonly string[] Chapters = {"Pumpkin Village","Moonlight Forest","Ghost Mansion","Witch's Candleworks","Stone Graveyard","Haunted Clocktower","Forbidden Library","Frozen Hollow","Midnight Carnival","Shadow Kingdom"};
     static bool Vietnamese => PlayerPrefs.GetInt("Language") == 1;
     static string L(string en, string vi) => Vietnamese ? vi : en;
     static bool Reduced => PlayerPrefs.GetInt("ReducedMotion") == 1;
@@ -93,6 +93,7 @@ public sealed partial class VillageScreen : MonoBehaviour
             Hide(child.gameObject);
         }
         root = Node(transform, "Village", 0, 0, 800, 1280);
+        if(AdventureArt.Available) AdventureFx.Mount(root,cam);
         if (scene == "game")
         {
             game = mainscript.Instance;
@@ -180,6 +181,23 @@ public sealed partial class VillageScreen : MonoBehaviour
     static Image Face(string type,Transform parent,float x,float y,float w,float h)
     {
         var image = Control(type,parent,x,y,w,h).GetComponent<Image>();
+        if(AdventureArt.Available)
+        {
+            string slot=type switch {
+                "Primary"=>"button_primary_normal","Secondary"=>"button_secondary_normal",
+                "Round"=>"button_icon_only_round_normal","Capsule"=>"ui_resource_chip",
+                "Tile"=>"level_tile_gold","Parchment"=>"panel_victory","Ribbon"=>"ribbon_purple",_=>null
+            };
+            Style(image,slot);
+            if(slot!=null && slot.EndsWith("_normal") && image.TryGetComponent<UiButton>(out var button))
+            {
+                string prefix=slot.Substring(0,slot.Length-6);
+                button.transition=Selectable.Transition.SpriteSwap;
+                button.spriteState=new SpriteState { pressedSprite=AdventureArt.Get(prefix+"pressed"),
+                    disabledSprite=AdventureArt.Get(prefix+"disabled") };
+            }
+            return image;
+        }
         var sprite = image.sprite;
         if (sprite.border.x > 0 && w / h > sprite.rect.width / sprite.rect.height)
         {
@@ -253,7 +271,8 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     static bool Glyph(Transform host,string id,float x,float size,bool enabled=true)
     {
-        var sprite = Resources.Load<Sprite>("GlossyV03/glyph_"+id+(enabled ? "_normal" : "_disabled"));
+        string key="glyph_"+id+(enabled ? "_normal" : "_disabled");
+        var sprite = AdventureArt.Get(key) ?? Resources.Load<Sprite>("GlossyV03/"+key);
         if (!sprite) return false;
         var image = Control("Glyph",host,x,1,size,size).GetComponent<Image>();
         image.name = sprite.name;
@@ -279,7 +298,13 @@ public sealed partial class VillageScreen : MonoBehaviour
         page.anchorMin = Vector2.zero;
         page.anchorMax = Vector2.one;
         if (game) { Hud(); return; }
-        if (scene == "map") { Map(); return; }
+        if (scene == "map")
+        {
+            if(AdventureArt.Available && LevelData.CampaignLength==150) JourneyMap();
+            else Map();
+            return;
+        }
+        if(AdventureArt.Available) { AdventureHome(); return; }
 
         hero = Band(Picture(page,"logo_ghost_bubble",0,0,742).rectTransform,.306f);
         ScaleArt();
@@ -308,6 +333,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         var names=ModeNames();
         string[] icons = { Boo,"star_gold","special_pumpkin_bomb","special_thunder_spell",
             "special_witch_rocket","special_rainbow_orb","special_inferno_ball" };
+        if(AdventureArt.Available) icons=new[]{"icon_rescue","icon_precision","icon_boss","icon_wave","icon_time_attack","icon_clear_all","icon_survival"};
         var saved = Progress.Current.pressureSession;
         if (Progress.ValidPressure(saved))
         {
@@ -340,6 +366,12 @@ public sealed partial class VillageScreen : MonoBehaviour
                     else if (infinite) RequestMode(mode,1,Modes);
                     else ChooseStage(mode,title,ChallengeRun.Unlocked(mode));
                 },survival,120);
+            if(AdventureArt.Available)
+            {
+                tile.transition=Selectable.Transition.ColorTint;
+                Style(tile.image,survival?"ui_card_selected":"ui_card_normal");
+                IconAction(tile.transform,"icon_info",survival?211:119,0,62,()=>ModeHelp(mode,title));
+            }
             Picture(tile.transform,icons[i],survival ? -166 : -96,0,survival ? 88 : 61);
             var name=Caption(tile.transform);
             name.text=title;
@@ -386,6 +418,15 @@ public sealed partial class VillageScreen : MonoBehaviour
             if (id>max)
             {
                 tile.image.sprite=VillageArt.Load("level_tile_locked_purple");
+                if(AdventureArt.Available)
+                {
+                    tile.transition=Selectable.Transition.None;
+                    tile.image.overrideSprite=null;
+                    Picture(tile.transform,"icon_lock",0,-16,38);
+                    number.rectTransform.anchoredPosition=new Vector2(0,18);
+                    number.fontSizeMax=28;
+                    continue;
+                }
                 tile.image.color=new Color(.78f,.72f,.88f);
                 number.rectTransform.sizeDelta=new Vector2(55,40);
                 number.rectTransform.anchoredPosition=new Vector2(-25,28);
@@ -558,6 +599,22 @@ public sealed partial class VillageScreen : MonoBehaviour
         ResetPanel(ref dialog);
         dialog = Node(root,"Dialog",0,0,720,1100);
         Dim(dialog);
+        if(AdventureArt.Available)
+        {
+            string slot=title==L("Settings","Cài đặt") ? "panel_settings" : title==L("Collection","Bộ sưu tập") ? "panel_collection" :
+                title==L("Shop","Cửa hàng") ? "panel_shop" : "panel_large";
+            var panel=Picture(dialog,slot,0,0,780);
+            panel.rectTransform.sizeDelta=new Vector2(774,1100);
+            Style(panel,slot);
+            // A screen-owned sprite preserves the lifecycle contract on direct scene changes.
+            if(frame) Destroy(frame);
+            frame=Instantiate(panel.sprite);
+            panel.sprite=frame;
+            panel.raycastTarget=true;
+            Face("Capsule",dialog,0,458,594,92);
+            Label(dialog,title,0,458,40,525,Gold);
+            return;
+        }
         var art = VillageArt.Load("panel_purple_witch");
         if (art)
         {
@@ -577,9 +634,9 @@ public sealed partial class VillageScreen : MonoBehaviour
     void Daily()
     {
         Modal(L("Daily challenge","Thử thách ngày"));
-        Picture(dialog,"special_pumpkin_bomb",0,214,212);
+        Picture(dialog,AdventureArt.Available?"icon_gift":"special_pumpkin_bomb",0,214,212);
         Label(dialog,L("Weekly wins  ","Thắng tuần  ")+Progress.WeeklyWins+" / "+Progress.WeeklyTarget,0,43,36);
-        ActionButton(dialog,Progress.DailyReady ? L("Claim gift","Nhận quà") : L("Claimed","Đã nhận"),0,-88,495,()=>{Progress.ClaimDaily();Daily();}).interactable = Progress.DailyReady;
+        ActionButton(dialog,Progress.DailyReady ? L("Claim gift","Nhận quà") : L("Claimed","Đã nhận"),0,-88,495,()=>{if(Progress.ClaimDaily()) AdventureFx.Accent("chest_opening",Vector2.zero);Daily();}).interactable = Progress.DailyReady;
         ActionButton(dialog,L("Play level ","Chơi màn ")+Progress.DailyLevel,0,-225,515,()=>Launch(Progress.DailyLevel),true);
         ActionButton(dialog,L("Back","Quay lại"),0,-373,309,Build);
     }
@@ -685,7 +742,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         var p=Progress.Current;
         Picture(dialog,"coin_gold",-220,285,64);
         Label(dialog,p.coins+L(p.coins==1 ? " coin" : " coins"," xu"),-105,285,30,181,Gold);
-        Picture(dialog,"score_cup_pumpkin",58,285,66);
+        Picture(dialog,AdventureArt.Available?"icon_ticket":"score_cup_pumpkin",58,285,66);
         Label(dialog,p.tickets+L(p.tickets==1 ? " ticket" : " tickets"," vé"),168,285,29,155,Mint);
         Label(dialog,L("1 ticket • Effect by mode","1 vé • Tác dụng tùy chế độ"),0,203,30,553);
         string[] names={L("+3 shots","+3 lượt"),L("+10 sec","+10 giây"),L("Refill flame","Hồi lửa")};
@@ -780,10 +837,19 @@ public sealed partial class VillageScreen : MonoBehaviour
                 Settings();
             });
             {
+                if(AdventureArt.Available)
+                {
+                    row.transition=Selectable.Transition.ColorTint;
+                    Style(row.image,"ui_card_normal");
+                    var suffixId=on?"_on":"_off";
+                    string kind=i switch {0=>"music"+suffixId,1=>"sound"+suffixId,2=>"vibration"+suffixId,
+                        3=>"reduced_motion",_=>"language"};
+                    Picture(row.transform,"icon_"+kind,-212,0,55);
+                }
                 var title = Caption(row.transform);
                 title.alignment = TextAlignmentOptions.MidlineLeft;
                 title.rectTransform.sizeDelta = new Vector2(295,65);
-                title.rectTransform.anchoredPosition = new Vector2(-57,3);
+                title.rectTransform.anchoredPosition = new Vector2(AdventureArt.Available?-24:-57,3);
                 Label(row.transform,suffix.Trim(),153,3,34,105,on ? Mint : Cream);
             }
         }
@@ -1026,6 +1092,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         backAction=null;
         GamePlay.Instance.GameStatus=GameState.BlockedGame;
         ChallengeRun.Begin(ChallengeRun.Mode,ChallengeRun.StageId);
+        AdventureFx.ResetPool();
         game.ResetAttempt();
         ResetPanel(ref page);
         // Finish delayed Destroy calls before spawning the next board.

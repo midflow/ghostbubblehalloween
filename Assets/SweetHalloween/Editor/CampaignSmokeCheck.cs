@@ -166,7 +166,15 @@ internal static class CampaignSmokeCheck
                 var map = Object.FindFirstObjectByType<LevelsMap>();
                 if (map == null || map.CharacterLevel == null)
                     return;
-                Require(markers.Select(marker => marker.Number).SequenceEqual(Enumerable.Range(1, LevelData.CampaignLength)),
+                // The 99 serialized markers remain intact. The QA journey additionally
+                // supplies 150 distinct authored coordinates, including the original IDs.
+                bool journey = AdventureArt.Available && LevelData.CampaignLength==150;
+                if (journey)
+                {
+                    var ui=Object.FindFirstObjectByType<VillageScreen>();
+                    Require(ui && ui.ValidateJourney(), "Incomplete virtual campaign map");
+                }
+                Require(markers.Select(marker => marker.Number).SequenceEqual(Enumerable.Range(1, journey ? 99 : LevelData.CampaignLength)),
                     $"Map marker IDs are incorrect. Found {markers.Length} markers, highest ID {markers.LastOrDefault()?.Number}.");
                 var mover = Object.FindFirstObjectByType<WaypointsMover>();
                 int lastLegacyWaypoint = mover.Path.Waypoints.IndexOf(markers[54].PathPivot);

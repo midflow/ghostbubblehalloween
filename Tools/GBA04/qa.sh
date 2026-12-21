@@ -33,6 +33,13 @@ check)
  grep 'PLAY_HOST_CHECKS passed' "$out/tests.log"
  ;;
 build)
+ # Restore the pristine project settings before a repeat export. Keep the Library.
+ [[ ! -e "$GB_EXPORT" ]]
+ cp ProjectSettings/ProjectSettings.asset "$host/ProjectSettings/"
+ if [[ -f "$host/Assets/Resources/PlayGamesSettings.asset" ]]; then
+    backup=$(mktemp -d "$out/prior-sdk.XXXXXX")
+    mv "$host/Assets/Resources/PlayGamesSettings.asset"{,.meta} "$backup/"
+ fi
  python3 Tools/GBA04/prepare.py
  "${editor[@]}" -executeMethod VisualExport.Run -logFile "$out/export.log"
  grep '^GB_RELEASE upload' "$out/export.log"

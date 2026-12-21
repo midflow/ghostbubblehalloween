@@ -1,0 +1,141 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+// No game timers or inventory callbacks. One fixed UI pool per scene.
+public sealed class AdventureFx : MonoBehaviour
+{
+    [Serializable] class Spec { public Event[] events; public Combo[] combos; }
+    [Serializable] class Event { public string id,texture; public int timing_ms,max_particles; }
+    [Serializable] class Combo { public string[] pair; public string lead,accent; }
+    class Flash
+    {
+        public Image image;
+        public Vector2 anchor,drift;
+        public float age,duration,size;
+        public bool ui,still;
+    }
+    static AdventureFx current;
+    readonly Dictionary<string,Event> events=new();
+    readonly Flash[] pool=new Flash[40];
+    Combo[] pairs;
+    RectTransform root;
+    Camera world;
+    float trailTime;
+    int cursor;
+
+    public static void Mount(RectTransform owner,Camera camera)
+    {
+        var data=Resources.Load<TextAsset>("Adventure/VFX_SPEC");
+        if(!data) return;
+        var spec=JsonUtility.FromJson<Spec>(data.text);
+        var fx=owner.gameObject.AddComponent<AdventureFx>();
+        fx.root=owner;
+        fx.world=camera;
+        fx.pairs=spec.combos;
+        foreach(var e in spec.events)
+        {
+            e.texture=System.IO.Path.GetFileNameWithoutExtension(e.texture).Replace("gba_shared_","");
+            fx.events[e.id]=e;
+        }
+        for(int i=0;i<fx.pool.Length;i++)
+        {
+            var image=new GameObject("Spark",typeof(RectTransform)).AddComponent<Image>();
+            image.transform.SetParent(owner,false);
+            image.raycastTarget=false;
+            image.enabled=false;
+            image.preserveAspect=true;
+            fx.pool[i]=new Flash{image=image};
+        }
+        current=fx;
+    }
+    public static void ResetPool()
+    {
+        if(!current) return;
+        foreach(var f in current.pool) { f.image.enabled=false; f.image.sprite=null; }
+        current.trailTime=0;
+    }
+    void OnDestroy(){if(current==this) current=null;}
+    public static void Accent(string id,Vector2 position)
+    {
+        if(current) current.Emit(id,position,true);
+    }
+    public static void At(string id,Vector3 position)
+    {
+        if(!current || Time.timeScale==0) return;
+        var pos=current.world.WorldToScreenPoint(position);
+        if(RectTransformUtility.ScreenPointToLocalPointInRectangle(current.root,pos,current.uiCamera,out var local))
+            current.Emit(id,local,false);
+    }
+    Camera uiCamera;
+    void Awake()
+    {
+        var canvas=GetComponentInParent<Canvas>();
+        if(canvas.renderMode!=RenderMode.ScreenSpaceOverlay) uiCamera=canvas.worldCamera;
+    }
+    public static bool Cast(Vector3 origin,SpecialKind first,SpecialKind second)
+    {
+        if(!current) return false;
+        var a=VillageArt.Special(first);
+        if(second==SpecialKind.None) { At(a,origin);return true; }
+        var b=VillageArt.Special(second);
+        foreach(var pair in current.pairs)
+        {
+            if(!(a=="special_"+pair.pair[0] && b=="special_"+pair.pair[1] ||
+                 a=="special_"+pair.pair[1] && b=="special_"+pair.pair[0])) continue;
+            At("special_"+pair.lead,origin);
+            if(!string.IsNullOrEmpty(pair.accent)) At("special_"+pair.accent,origin);
+            At("combo_explosion",origin);
+            return true;
+        }
+        return false;
+    }
+    void Emit(string id,Vector2 where,bool ui)
+    {
+        if(id==null || !events.TryGetValue(id,out var e)) return;
+        bool reduced=PlayerPrefs.GetInt("ReducedMotion")==1;
+        var sprite=AdventureArt.Get(e.texture);
+        if(!sprite) return;
+        int n=reduced||id=="shooting_trail"?1:Mathf.Min(e.max_particles,id=="bubble_pop"?3:6);
+        for(int i=0;i<n;i++)
+        {
+            var f=pool[cursor++%pool.Length];
+            float angle=i*2.4f;
+            f.anchor=where;
+            f.drift=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(i==0?0:ui?125:58);
+            f.age=0;
+            f.duration=reduced?.28f:Mathf.Max(.12f,e.timing_ms*.001f);
+            f.size=id=="shooting_trail"?28:i==0?(ui?148:id=="bubble_pop"?73:128):46;
+            f.ui=ui;
+            f.still=reduced;
+            f.image.sprite=sprite;
+            f.image.transform.SetAsLastSibling();
+            f.image.enabled=true;
+            Draw(f);
+        }
+    }
+    static void Draw(Flash f)
+    {
+        float t=Mathf.Clamp01(f.age/f.duration);
+        f.image.rectTransform.anchoredPosition=f.anchor+(f.still?Vector2.zero:f.drift*(1-Mathf.Pow(1-t,3)));
+        f.image.rectTransform.sizeDelta=Vector2.one*f.size*(f.still?.6f:.55f+t);
+        f.image.color=new Color(1,1,1,(1-t)*(f.still?.45f:.7f));
+    }
+    void Update()
+    {
+        var game=mainscript.Instance;
+        if(game && game.newBall && game.Session.Phase==ShotPhase.Shooting && Time.time>trailTime && PlayerPrefs.GetInt("ReducedMotion")==0)
+        {
+            At("shooting_trail",game.newBall.transform.position);
+            trailTime=Time.time+.07f;
+        }
+        foreach(var f in pool)
+        {
+            if(!f.image.enabled) continue;
+            f.age+=f.ui?Time.unscaledDeltaTime:Time.deltaTime;
+            if(f.age>=f.duration) {f.image.enabled=false; f.image.sprite=null;}
+            else Draw(f);
+        }
+    }
+}

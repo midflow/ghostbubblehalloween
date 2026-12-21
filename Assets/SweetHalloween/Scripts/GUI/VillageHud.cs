@@ -127,10 +127,12 @@ public sealed partial class VillageScreen
         objective = boss ? Label(top,"",-112,28,30,160) : Label(top,"",flame?108:89,flame?25:1,29,flame?90:118,Mint);
         if (ChallengeRun.Mode==ChallengeMode.Endless) objective.rectTransform.sizeDelta=new Vector2(129,54);
         ActionButton(top,L("Pause","Tạm dừng"),337,0,102,PauseGame,false,102,"Round","pause");
-        ActionButton(top,"!",224,0,96,()=>Brief(false),false,96,"Round");
+        if(AdventureArt.Available) IconAction(top,"icon_info",224,0,96,()=>Brief(false));
+        else ActionButton(top,"!",224,0,96,()=>Brief(false),false,96,"Round");
         var bottom = pouch = Node(page,"Pouch",0,78,800,114);
         bottom.anchorMin = bottom.anchorMax = new Vector2(.5f,0);
-        Face("Capsule",bottom,-257,0,265,103);
+        var moves=Face("Capsule",bottom,-257,0,265,103);
+        if(AdventureArt.Available) Style(moves,"hud_moves_counter");
         shots = Label(bottom,"",-257,1,30,191,Gold);
         if (!ChallengeRun.Active)
             ActionButton(bottom,"+",331,0,114,OpenMagic,false,114,"Round","plus");
@@ -189,6 +191,7 @@ public sealed partial class VillageScreen
         int left=rule.Fuse;
         bool low=left<=2;
         flameFill.fillAmount=Mathf.Clamp01((float)left/rule.MaxFuse);
+        if(AdventureArt.Available) flameFill.sprite=AdventureArt.Get("hud_flame_meter_fill_"+(low?"critical":left*2<=rule.MaxFuse?"warning":"safe"));
         flameFill.color=low ? new Color(1,.32f,.23f) : Color.white;
         flameCount.text=L("Flame ","Lửa ")+left+"/"+rule.MaxFuse+L(" turns"," lượt");
         flameCount.color=low ? new Color(1,.55f,.34f) : Gold;
@@ -204,6 +207,8 @@ public sealed partial class VillageScreen
 #endif
             }
         }
+        if(lastFlame>=0 && (low || left>lastFlame))
+            AdventureFx.Accent(left==0?"flame_out":low?"flame_low":"season_transition",new Vector2(-185,root.sizeDelta.y*.4f));
         lastFlame=left;
 #if DEVELOPMENT_BUILD
         Debug.Log($"GB_FLAME stage={ChallengeRun.Wave} left={left} max={rule.MaxFuse}");
@@ -214,7 +219,9 @@ public sealed partial class VillageScreen
     {
         var track=Face("Capsule",parent,-193,y,400,61);
         track.raycastTarget=false;
-        var fill=Picture(track.transform,sprite,0,0,1);
+        string kind=y>0?"hud_boss_health_":"hud_boss_armor_";
+        if(AdventureArt.Available) Style(track,kind+"track");
+        var fill=Picture(track.transform,AdventureArt.Available?kind+"fill":sprite,0,0,1);
         fill.preserveAspect=false;
         fill.rectTransform.sizeDelta=new Vector2(MeterWidth,44);
         fill.type=Image.Type.Filled;
@@ -329,6 +336,7 @@ public sealed partial class VillageScreen
             if (lastArmor>=0 && layers!=lastArmor)
                 Alert(layers==0 ? L("Armor broken!","Đã phá hết giáp!") :
                     L("Armor ","Giáp ")+(layers>lastArmor ? "+" : "")+(layers-lastArmor),layers>lastArmor);
+            if(lastArmor>layers) AdventureFx.Accent("armor_break",new Vector2(-193,root.sizeDelta.y*.41f));
             lastArmor=layers;
 #if DEVELOPMENT_BUILD
             Debug.Log($"GB_ARMOR layers={layers} peak={peakArmor}");
@@ -336,6 +344,8 @@ public sealed partial class VillageScreen
         }
         if (king && lastLife!=ChallengeRun.Progress)
         {
+            if(lastLife>=0 && lastLife<ChallengeRun.Progress)
+                AdventureFx.Accent(ChallengeRun.Progress>=ChallengeRun.Target?"boss_defeat":"boss_hit",new Vector2(-193,root.sizeDelta.y*.44f));
             lastLife=ChallengeRun.Progress;
             life.fillAmount=Mathf.Clamp01(1f-(float)lastLife/ChallengeRun.Target);
 #if DEVELOPMENT_BUILD
@@ -704,6 +714,8 @@ public sealed partial class VillageScreen
                 else if (game.Specials.LastEarned!=SpecialKind.None) Alert(L("Spell ready!","Đã nhận phép!"));
                 else if (game.ComboCount>=2) Alert("Combo ×"+game.ComboCount);
                 else if (LevelData.mode==ModeGame.Rounded && game.BankShot) Alert(L("Bank shot!","Dội tường!"));
+                if(game.ComboCount>=2) AdventureFx.Accent("chain_reaction",new Vector2(0,-210));
+                if(LevelData.LimitAmount==1) AdventureFx.Accent("last_shot",new Vector2(-225,-root.sizeDelta.y*.42f));
                 if (LevelData.LimitAmount==1) Alert(L("Last shot!","Lượt cuối!"),true);
             }
         }
@@ -727,6 +739,7 @@ public sealed partial class VillageScreen
             int display = frozen ? -10-(clock.frozen+GameplayPressure.Hz-1)/GameplayPressure.Hz : seconds;
             if (display != lastWarning)
             {
+                if(ChallengeRun.Survival && display==2) AdventureFx.Accent("survival_danger",new Vector2(0,-200));
                 lastWarning = display;
                 if (frozen)
                 {
@@ -857,7 +870,7 @@ public sealed partial class VillageScreen
         if (!won && !rescue && !lose.gameObject.activeInHierarchy) return;
         if (won) { Victory(); return; }
         Modal(L("Out of shots","Hết lượt bắn"));
-        Picture(dialog,"character_boo_happy",0,181,270);
+        Picture(dialog,AdventureArt.Available?"boo_sad":"character_boo_happy",0,181,270);
         Label(dialog,L("Score  ","Điểm  ")+mainscript.Score,0,-6,43);
         if (rescue)
             ActionButton(dialog,"+"+AnimationManager.RescueShots+L(" shots • "," lượt • ")+AnimationManager.RescuePrice+L(" gems"," ngọc"),0,-137,570,()=>{
@@ -875,7 +888,7 @@ public sealed partial class VillageScreen
         int points = mainscript.Score;
         int stars = LevelData.Rating(points);
         var panel = Face("Parchment",dialog,0,-89,795,643);
-        Picture(dialog,"character_boo_happy",0,457,348);
+        Picture(dialog,AdventureArt.Available?"boo_victory":"character_boo_happy",0,457,348);
         Face("Ribbon",dialog,0,119,668,291);
         Label(dialog,game.Cup?.Earned==true ? L("Cup won!","Đạt cúp!") : L("Victory!","Chiến thắng!"),0,150,55,386,Gold);
         for (int i=0;i<3;i++)
@@ -901,6 +914,9 @@ public sealed partial class VillageScreen
             Face("Capsule",panel.transform,0,-92,402,77);
             Label(panel.transform,L("Rewards","Phần thưởng"),0,-90,29,315);
         }
+        AdventureFx.Accent("victory",new Vector2(0,335));
+        if(coins>0) AdventureFx.Accent("coin_collection",new Vector2(-126,-164));
+        if(gems>0) AdventureFx.Accent("gem_collection",new Vector2(126,-164));
         if (coins>0) Reward("coin_gold",coins,gems>0?-128:0);
         if (gems>0) Reward("gem_pink",gems,coins>0?128:0);
         if (coins==0 && gems==0)

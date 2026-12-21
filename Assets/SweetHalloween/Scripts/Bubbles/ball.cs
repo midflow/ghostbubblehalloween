@@ -511,7 +511,7 @@ public class ball : MonoBehaviour
             if (mainscript.Instance.FirstWall==0 && DrawLine.Reflects(coll.collider))
                 mainscript.Instance.FirstWall = transform.position.x < 0 ? -1 : 1;
 #if UNITY_EDITOR
-            if (DrawLine.Reflects(coll.collider)) mainscript.Instance.ReplayWallContacts++;
+            if (DrawLine.Reflects(coll.collider)) { mainscript.Instance.ReplayWallContacts++; AdventureFx.At("shooting_trail",transform.position); }
 #endif
         }
         OnTriggerEnter2D( coll.collider );
@@ -704,11 +704,15 @@ public class ball : MonoBehaviour
             yield return new WaitForEndOfFrame();
         }
         //      yield return new WaitForSeconds(0.01f );
+        if(AdventureArt.Available) AdventureFx.At("bubble_pop",transform.position);
+        else
+        {
         GameObject prefab = Resources.Load( "Particles/BubbleExplosion" ) as GameObject;
 
         GameObject explosion = (GameObject)Instantiate( prefab, gameObject.transform.position + Vector3.back * 20f, Quaternion.identity );
         if( mesh != null )
             explosion.transform.parent = mesh.transform;
+        }
         //   if( !isPaused )
         if (!ChallengeRun.Survival) CheckNearCloud();
 

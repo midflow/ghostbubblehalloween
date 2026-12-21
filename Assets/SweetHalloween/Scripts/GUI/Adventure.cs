@@ -1,0 +1,287 @@
+using System;
+using System.Collections.Generic;
+using GhostBubble;
+using UnityEngine;
+using UnityEngine.UI;
+using Assets.Plugins.SmartLevelsMap.Scripts;
+
+public static class AdventureArt
+{
+    const string Key="Adventure.Theme";
+    static readonly Dictionary<string,string> paths=new();
+    static readonly Dictionary<string,Sprite> loaded=new();
+    public static readonly string[] Themes={"classic","halloween","lunar_new_year"};
+    public static string Current {get;private set;}
+    static bool initialized;
+    public static bool Available
+    {
+        get
+        {
+            if(initialized) return paths.Count>0;
+            initialized=true;
+            var catalog=Resources.Load<TextAsset>("Adventure/catalog");
+            if(!catalog) return false;
+            foreach(string row in catalog.text.Split('\n'))
+            {
+                var parts=row.Trim().Split('=');
+                if(parts.Length==2) paths.Add(parts[0],parts[1]);
+            }
+            Current=PlayerPrefs.GetString(Key,Themes[0]);
+            if(Array.IndexOf(Themes,Current)<0) Current=Themes[0];
+            return true;
+        }
+    }
+
+    public static void Select(string theme)
+    {
+        if(!Available || Array.IndexOf(Themes,theme)<0 || Current==theme) return;
+        Current=theme;
+        PlayerPrefs.SetString(Key,theme);
+        PlayerPrefs.Save();
+        VillageArt.ReleaseSceneArt();
+    }
+    public static void Clear() => loaded.Clear();
+
+    public static Sprite Get(string id,string theme=null)
+    {
+        if(!Available || string.IsNullOrEmpty(id)) return null;
+        string slot=id switch {
+            "menu_pumpkin_village" => Screen.width>=Screen.height ? "bg_wide":"bg_menu",
+            "gameplay_pumpkin_village" => Screen.width>=Screen.height ? "bg_wide":"bg_gameplay",
+            "logo_ghost_bubble"=>"logo_lockup","shooter_pumpkin"=>"shooter",
+            "character_boo_happy"=>"boo_happy","anchor_rail"=>"shooter_anchor_rail",
+            "button_primary_orange"=>"button_primary_normal","button_secondary_purple"=>"button_secondary_normal",
+            "coin_gold" or "gem_pink" or "star_gold" or "star_empty"=>"icon_"+id,
+            "level_tile_available_purple"=>"level_tile_available","level_tile_locked_purple"=>"level_tile_locked",
+            "panel_purple_witch"=>"panel_standard","panel_parchment_pumpkin"=>"panel_victory",
+            "score_cup_pumpkin"=>"icon_trophy", _=>id
+        };
+        string key=(theme??Current)+":"+slot;
+        if(loaded.TryGetValue(key,out var sprite)) return sprite;
+        if(!paths.TryGetValue(key,out string path) && !paths.TryGetValue("shared:"+slot,out path)
+            && !paths.TryGetValue("classic:"+slot,out path)) return null;
+        loaded[key]=sprite=Resources.Load<Sprite>(path);
+        if(!sprite) Debug.LogWarning("Missing Adventure slot "+key);
+        return sprite;
+    }
+}
+
+public sealed partial class VillageScreen
+{
+    static void Style(Image target,string slot)
+    {
+        var sprite=AdventureArt.Get(slot);
+        if(!sprite) return;
+        target.sprite=sprite;
+        target.type=sprite.border.sqrMagnitude>0 ? Image.Type.Sliced:Image.Type.Simple;
+        target.preserveAspect=target.type==Image.Type.Simple;
+        target.pixelsPerUnitMultiplier=Mathf.Max(1,sprite.rect.height/Mathf.Max(1,target.rectTransform.sizeDelta.y));
+    }
+
+    void AdventureHome()
+    {
+        hero=Band(Picture(page,"logo_wordmark",0,0,665).rectTransform,.254f);
+        var mascot=Band(Picture(page,"boo_happy",0,0,295).rectTransform,.471f);
+        if(!Reduced) { StartCoroutine(FloatBoo(mascot)); StartCoroutine(PopIn(hero,0)); }
+        var wallet=Band(Node(page,"Wallet",0,0,760,80),.059f);
+        Face("Capsule",wallet,-235,0,253,79);
+        Picture(wallet,"coin_gold",-316,0,60);
+        Label(wallet,Progress.Current.coins.ToString("N0"),-206,0,32,146,Gold);
+        Face("Capsule",wallet,0,0,189,79);
+        Picture(wallet,"gem_pink",-53,0,57);
+        Label(wallet,InitScriptName.InitScript.Gems.ToString(),22,0,30,104);
+        IconAction(wallet,"icon_settings",306,0,94,Settings);
+        bool resume=Progress.CanResume;
+        Band(ActionButton(page,resume?L("Resume","Chơi tiếp"):L("Play","Chơi"),0,0,555,
+            resume ? (Action)(()=>Progress.Resume()) : ()=>Go("map"),true,143,glyph:"play").image.rectTransform,.65f);
+        Band(ActionButton(page,L("Modes","Chế độ chơi"),resume?143:0,0,resume?278:497,Modes,false,101).image.rectTransform,.749f);
+        if(resume) Band(ActionButton(page,L("Map","Bản đồ"),-143,0,278,()=>Go("map"),false,101).image.rectTransform,.749f);
+        var nav=Band(Node(page,"Navigation",0,0,782,145),.885f);
+        string[] names={L("Daily","Hằng ngày"),L("Collection","Bộ sưu tập"),L("Themes","Chủ đề"),L("Shop","Cửa hàng")};
+        string[] icons={"icon_daily_challenge","icon_collection","icon_theme","icon_shop"};
+        Action[] actions={Daily,Collection,ThemePicker,()=>OpenShop(true)};
+        for(int i=0;i<4;i++)
+        {
+            var b=ActionButton(nav,names[i],(i-1.5f)*188,0,180,actions[i],false,138);
+            Style(b.image,"ui_card_normal");
+            Picture(b.transform,icons[i],0,21,68);
+            var text=Caption(b.transform);
+            text.rectTransform.anchoredPosition=new Vector2(0,-35);
+            text.fontSizeMax=23;
+        }
+    }
+
+    System.Collections.IEnumerator FloatBoo(RectTransform target)
+    {
+        while(target && target.gameObject.activeInHierarchy && !Reduced)
+        {
+            target.anchoredPosition=new Vector2(0,Mathf.Sin(Time.unscaledTime*2.4f)*8);
+            yield return null;
+        }
+    }
+
+    void IconAction(Transform parent,string icon,float x,float y,float size,Action onClick)
+    {
+        var b=ActionButton(parent,"",x,y,size,onClick,false,size,"Round");
+        b.name=icon;
+        Picture(b.transform,icon,0,0,size*.65f);
+    }
+
+    void ModeHelp(ChallengeMode mode,string title)
+    {
+        Modal(title);
+        backAction=Modes;
+        var (icon,goal,fail)=mode switch {
+            ChallengeMode.Rescue=>("icon_rescue",L("Free trapped ghosts.","Giải cứu ma bị nhốt."),L("Watch shots and the flame when shown.","Đừng để hết lượt hoặc tắt lửa khi có thanh lửa.")),
+            ChallengeMode.Precision=>("icon_precision",L("Follow the wall cue before each shot.","Bắn theo chỉ dẫn trái, phải hoặc tự do."),L("Missed banks cost shots.","Dội sai hướng sẽ phí lượt.")),
+            ChallengeMode.Boss=>("icon_boss",L("Break armor, then deplete HP.","Phá giáp rồi hạ máu trùm."),L("Beat the counterattacks before shots run out.","Coi chừng phản đòn và số lượt còn lại.")),
+            ChallengeMode.Survival=>("icon_survival",L("Drop clusters to hold back the rows.","Làm rơi cụm bóng để kìm các hàng mới."),L("Cross the danger line and the run ends.","Chạm vạch nguy hiểm sẽ kết thúc lượt chơi.")),
+            ChallengeMode.Endless=>("icon_wave",L("Clear each wave and earn more shots.","Vượt từng đợt để kiếm thêm lượt."),L("Watch the shot budget and danger line.","Tránh hết lượt hoặc chạm vạch nguy hiểm.")),
+            ChallengeMode.TimeAttack=>("icon_time_attack",L("Clear the board.","Dọn sạch bàn."),L("Beat the countdown.","Hoàn thành trước khi hết giờ.")),
+            _=>("icon_clear_all",L("Leave no bubbles behind.","Phá sạch toàn bộ bóng."),L("Finish before the last shot runs out.","Hoàn thành trước khi hết lượt."))
+        };
+        Picture(dialog,icon,0,215,205);
+        Label(dialog,goal,0,32,36,660);
+        Label(dialog,fail,0,-68,30,650,Gold);
+        ActionButton(dialog,L("Back","Quay lại"),0,-334,412,Modes);
+    }
+
+    void ThemePicker()
+    {
+        Modal(L("Themes","Chủ đề"));
+        string[] names={L("Classic Adventure","Phiêu lưu Cổ điển"),L("Halloween Festival","Lễ hội Halloween"),L("Lunar New Year","Tết Nguyên Đán")};
+        for(int n=0;n<3;n++)
+        {
+            var id=AdventureArt.Themes[n];
+            bool selected=id==AdventureArt.Current;
+            var b=ActionButton(dialog,names[n],0,243-n*230,660,()=>{
+                AdventureArt.Select(id);
+                background.sprite=AdventureArt.Get("bg_menu");
+                if(Screen.width>=Screen.height) background.sprite=AdventureArt.Get("bg_wide");
+                Layout(Screen.safeArea,new Vector2(Screen.width,Screen.height));
+                Build();
+                AdventureFx.Accent("season_transition",Vector2.zero);
+                Resources.UnloadUnusedAssets();
+            },false,202);
+            Style(b.image,selected?"ui_card_selected":"ui_card_normal");
+            var preview=Picture(b.transform,"thumbnail",-199,0,199);
+            preview.sprite=AdventureArt.Get("thumbnail",id);
+            var text=Caption(b.transform);
+            text.rectTransform.anchoredPosition=new Vector2(105,20);
+            text.rectTransform.sizeDelta=new Vector2(368,60);
+            Label(b.transform,selected?L("Selected","Đang dùng"):L("Apply","Áp dụng"),110,-34,26,280,selected?Gold:Mint);
+        }
+        ActionButton(dialog,L("Back","Quay lại"),0,-421,355,Build);
+    }
+
+    [Serializable] class Journey {public Module[] scenes;}
+    [Serializable] class Module {public Point[] levels;}
+    [Serializable] class Point {public int x,y,level_id;}
+    static float lastJourney=-1;
+    static int lastFrontier;
+    readonly Dictionary<int,RectTransform> visibleModules=new();
+    RectTransform route;
+    Journey world;
+    int frontier;
+#if UNITY_EDITOR
+    public bool ValidateJourney()
+    {
+        if(!route || world.scenes.Length!=10 || visibleModules.Count==0) return false;
+        int expected=1;
+        foreach(var m in world.scenes)
+        {
+            if(m.levels.Length!=15) return false;
+            foreach(var pt in m.levels)
+                if(pt.level_id!=expected++ || pt.x<70 || pt.x>730 || pt.y<65 || pt.y>2335 ||
+                    !Resources.Load<TextAsset>("Levels/"+pt.level_id)) return false;
+        }
+        return expected==151;
+    }
+#endif
+    void JourneyMap()
+    {
+        world=JsonUtility.FromJson<Journey>(Resources.Load<TextAsset>("Adventure/CAMPAIGN_MAP").text);
+        frontier=1;
+        while(frontier<LevelData.CampaignLength && PlayerPrefsMapProgressManager.IsCompleted(frontier)) frontier++;
+        if(frontier!=lastFrontier) lastJourney=-1;
+        lastFrontier=frontier;
+        visibleModules.Clear();
+        float height=root.sizeDelta.y-260;
+        var viewport=Node(page,"Journey",0,0,800,height);
+        viewport.gameObject.AddComponent<RectMask2D>();
+        var surface=viewport.gameObject.AddComponent<Image>();
+        surface.color=Color.clear;
+        var scroll=viewport.gameObject.AddComponent<ScrollRect>();
+        route=Node(viewport,"Route",0,0,800,24000);
+        route.anchorMin=route.anchorMax=route.pivot=new Vector2(.5f,1);
+        scroll.content=route;
+        scroll.viewport=viewport;
+        scroll.horizontal=false;
+        scroll.movementType=ScrollRect.MovementType.Clamped;
+        int module=(frontier-1)/15;
+        float focus=(9-module)*2400+world.scenes[module].levels[(frontier-1)%15].y;
+        route.anchoredPosition=new Vector2(0,Mathf.Clamp(lastJourney<0?focus-height/2:lastJourney,0,24000-height));
+        RefreshRoute(height);
+        scroll.onValueChanged.AddListener(_=>RefreshRoute(height));
+        var top=Band(Node(page,"Header",0,0,800,120),.05f);
+        Face("Capsule",top,0,0,650,105);
+        Label(top,L("Adventure Map","Bản đồ Phiêu lưu"),0,0,40,535,Gold);
+        var nav=Band(Node(page,"Nav",0,0,800,105),.95f);
+        ActionButton(nav,L("Home","Trang chủ"),-253,0,235,()=>Go("menu"),glyph:"home");
+        ActionButton(nav,L("Chapters","Chương"),0,0,251,()=>ChaptersDialog(scroll,height),glyph:"arrow_right");
+        ActionButton(nav,L("Current","Hiện tại"),253,0,235,()=>{scroll.StopMovement();route.anchoredPosition=new Vector2(0,Mathf.Clamp(focus-height/2,0,24000-height));});
+    }
+
+    void ChaptersDialog(ScrollRect scroll,float height)
+    {
+        Modal(L("Chapters","Chương"));
+        backAction=()=>ResetPanel(ref dialog);
+        for(int i=0;i<10;i++)
+        {
+            int index=i;
+            int earned=0;
+            for(int j=1;j<=15;j++) earned+=Stars(i*15+j);
+            var b=ActionButton(dialog,(i+1)+". "+Chapters[i]+"\n"+earned+" / 45",i%2==0?-168:168,300-i/2*148,322,()=>{
+                ResetPanel(ref dialog);
+                scroll.StopMovement();
+                route.anchoredPosition=new Vector2(0,Mathf.Clamp((9-index)*2400+2100-height/2,0,24000-height));
+            },false,136);
+            Style(b.image,"ui_card_normal");
+            Caption(b.transform).fontSizeMax=26;
+            if(i*15+1>frontier) Picture(b.transform,"icon_lock",127,34,42);
+        }
+        ActionButton(dialog,L("Back","Quay lại"),0,-426,325,backAction);
+    }
+
+    void RefreshRoute(float height)
+    {
+        lastJourney=route.anchoredPosition.y;
+        for(int i=0;i<10;i++)
+        {
+            float top=(9-i)*2400;
+            bool show=top<lastJourney+height+80 && top+2400>lastJourney-80;
+            if(!show)
+            {
+                if(visibleModules.Remove(i,out var old)) Destroy(old.gameObject);
+                continue;
+            }
+            if(visibleModules.ContainsKey(i)) continue;
+            var module=visibleModules[i]=Node(route,"Chapter "+(i+1),0,10800-top,800,2400);
+            for(int layer=0;layer<2;layer++)
+                for(int t=0;t<3;t++) Picture(module,(layer==0?"map_landscape_":"map_route_")+t,0,800-t*800,800);
+            foreach(var point in world.scenes[i].levels)
+            {
+                int n=point.level_id;
+                bool done=PlayerPrefsMapProgressManager.IsCompleted(n);
+                bool available=n<=LevelData.CampaignLength && (done || n==1 || PlayerPrefsMapProgressManager.IsCompleted(n-1));
+                var b=ActionButton(module,n.ToString(),point.x-400,1200-point.y,140,()=>Launch(n),false,130,"Tile");
+                b.interactable=available;
+                Style(b.image,"map_node_"+(done?"cleared":!available?"locked":n==frontier?"current":"open"));
+                Caption(b.transform).rectTransform.anchoredPosition=new Vector2(0,6);
+                if(!available) Picture(b.transform,"icon_lock",45,-15,43);
+                for(int j=0;j<Stars(n);j++) Picture(b.transform,"icon_star_gold",(j-1)*32,-40,36);
+                if(n==frontier&&!done) Picture(b.transform,"pin",68,40,92);
+            }
+        }
+    }
+}
