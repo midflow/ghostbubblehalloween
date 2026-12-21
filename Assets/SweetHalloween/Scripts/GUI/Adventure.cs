@@ -181,6 +181,19 @@ public sealed partial class VillageScreen
     static int lastFrontier;
     readonly Dictionary<int,RectTransform> visibleModules=new();
     RectTransform route;
+    float journeyHeight;
+    void ResizeJourney()
+    {
+        if(!route) return;
+        float height=root.sizeDelta.y-260;
+        if(Mathf.Abs(journeyHeight-height)<.01f) return;
+        var view=(RectTransform)route.parent;
+        bool bottom=lastJourney>=24000-journeyHeight-1;
+        view.sizeDelta=new Vector2(800,height);
+        journeyHeight=height;
+        route.anchoredPosition=new Vector2(0,bottom?24000-height:Mathf.Clamp(lastJourney,0,24000-height));
+        RefreshRoute(height);
+    }
     Journey world;
     int frontier;
 #if UNITY_EDITOR
@@ -206,7 +219,7 @@ public sealed partial class VillageScreen
         if(frontier!=lastFrontier) lastJourney=-1;
         lastFrontier=frontier;
         visibleModules.Clear();
-        float height=root.sizeDelta.y-260;
+        float height=journeyHeight=root.sizeDelta.y-260;
         var viewport=Node(page,"Journey",0,0,800,height);
         viewport.gameObject.AddComponent<RectMask2D>();
         var surface=viewport.gameObject.AddComponent<Image>();
@@ -222,14 +235,14 @@ public sealed partial class VillageScreen
         float focus=(9-module)*2400+world.scenes[module].levels[(frontier-1)%15].y;
         route.anchoredPosition=new Vector2(0,Mathf.Clamp(lastJourney<0?focus-height/2:lastJourney,0,24000-height));
         RefreshRoute(height);
-        scroll.onValueChanged.AddListener(_=>RefreshRoute(height));
+        scroll.onValueChanged.AddListener(_=>RefreshRoute(journeyHeight));
         var top=Band(Node(page,"Header",0,0,800,120),.05f);
         Face("Capsule",top,0,0,650,105);
         Label(top,L("Adventure Map","Bản đồ Phiêu lưu"),0,0,40,535,Gold);
         var nav=Band(Node(page,"Nav",0,0,800,105),.95f);
         ActionButton(nav,L("Home","Trang chủ"),-253,0,235,()=>Go("menu"),glyph:"home");
-        ActionButton(nav,L("Chapters","Chương"),0,0,251,()=>ChaptersDialog(scroll,height),glyph:"arrow_right");
-        ActionButton(nav,L("Current","Hiện tại"),253,0,235,()=>{scroll.StopMovement();route.anchoredPosition=new Vector2(0,Mathf.Clamp(focus-height/2,0,24000-height));});
+        ActionButton(nav,L("Chapters","Chương"),0,0,251,()=>ChaptersDialog(scroll,journeyHeight),glyph:"arrow_right");
+        ActionButton(nav,L("Current","Hiện tại"),253,0,235,()=>{scroll.StopMovement();route.anchoredPosition=new Vector2(0,Mathf.Clamp(focus-journeyHeight/2,0,24000-journeyHeight));});
     }
 
     void ChaptersDialog(ScrollRect scroll,float height)
@@ -262,7 +275,7 @@ public sealed partial class VillageScreen
             bool show=top<lastJourney+height+80 && top+2400>lastJourney-80;
             if(!show)
             {
-                if(visibleModules.Remove(i,out var old)) Destroy(old.gameObject);
+                if(visibleModules.Remove(i,out var old)) { old.gameObject.SetActive(false); Destroy(old.gameObject); }
                 continue;
             }
             if(visibleModules.ContainsKey(i)) continue;
@@ -281,6 +294,18 @@ public sealed partial class VillageScreen
                 if(!available) Picture(b.transform,"icon_lock",45,-15,43);
                 for(int j=0;j<Stars(n);j++) Picture(b.transform,"icon_star_gold",(j-1)*32,-40,36);
                 if(n==frontier&&!done) Picture(b.transform,"pin",68,40,92);
+            }
+        }
+        foreach(var pair in visibleModules)
+        {
+            float start=(9-pair.Key)*2400-lastJourney;
+            int index=6; // Three landscape sections and three route sections.
+            foreach(var point in world.scenes[pair.Key].levels)
+            {
+                float center=start+point.y;
+                var tile=pair.Value.GetChild(index++).gameObject;
+                bool keep=center>=-64 && center<=height+64;
+                if(keep!=tile.activeSelf) tile.SetActive(keep);
             }
         }
     }

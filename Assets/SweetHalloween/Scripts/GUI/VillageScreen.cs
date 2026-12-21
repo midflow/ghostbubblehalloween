@@ -125,6 +125,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         root.anchoredPosition = (safe.center - screen/2) / scale;
         root.sizeDelta = new Vector2(800,safe.height/scale);
         ScaleArt();
+        ResizeJourney();
         if (background)
         {
             float ratio = background.sprite.rect.width / background.sprite.rect.height;
