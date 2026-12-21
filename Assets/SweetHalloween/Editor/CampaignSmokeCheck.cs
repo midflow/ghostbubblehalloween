@@ -864,8 +864,14 @@ internal static class CampaignSmokeCheck
         if (game.Session.Phase is ShotPhase.Shooting or ShotPhase.Attach) return false;
         if (castAt < 0) castAt = Time.time;
         var trails = game.GetComponentsInChildren<LineRenderer>();
-        pulse |= trails.Any(t => t.name == "Special trail" && t.loop && t.widthMultiplier > 0);
+        if(AdventureArt.Available && AdventureFx.ActiveCastParticles>0 && !pulse)
+        {
+            pulse=true;
+            Debug.Log($"ART_CAST {first}+{second} active={AdventureFx.ActiveCastParticles}");
+        }
+        if(!AdventureArt.Available) pulse |= trails.Any(t => t.name == "Special trail" && t.loop && t.widthMultiplier > 0);
         if (Time.time - castAt < .8f) return false;
+        Require(AdventureFx.ActiveCastParticles==0,"Cast pool did not drain "+first+"+"+second);
         Require(pulse && !trails.Any(t=>t.name=="Special trail"), "Pulse or cleanup "+first+"+"+second);
         Require(game.Session.Sequence == 1 && LevelData.LimitAmount == initialShots-1 &&
             game.LastAttachment >= 0 && game.creatorBall.Board.Model.Fingerprint()!=initialBoard &&

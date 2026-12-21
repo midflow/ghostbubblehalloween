@@ -44,7 +44,25 @@ public sealed class AdventureFx : MonoBehaviour
             _=>"vfx_classic_magic_dust"
         };
     }
-    int cursor;
+    int cursor, castCursor;
+    // Keep up to three six-particle bursts visible through dense pop notifications.
+    const int CastCapacity=18;
+#if UNITY_EDITOR
+    public static int ActiveCastParticles
+    {
+        get
+        {
+            if(!current) return 0;
+            int count=0;
+            for(int i=0;i<CastCapacity;i++)
+            {
+                var image=current.pool[i].image;
+                if(image.isActiveAndEnabled && image.sprite && image.color.a>0 && !image.raycastTarget) count++;
+            }
+            return count;
+        }
+    }
+#endif
 
     public static void Mount(RectTransform owner,Camera camera)
     {
@@ -128,11 +146,13 @@ public sealed class AdventureFx : MonoBehaviour
         var sprite=AdventureArt.Get(e.texture);
         if(!sprite) return;
         int n=reduced||id=="shooting_trail"?1:Mathf.Min(e.max_particles,id=="bubble_pop"?3:6);
+        bool cast=id=="combo_explosion" || id.StartsWith("special_",StringComparison.Ordinal);
         var accent=n>1 ? AdventureArt.Get(SeasonAccent(id)) : null;
         for(int i=0;i<n;i++)
         {
-            var f=pool[cursor];
-            cursor=(cursor+1)%pool.Length;
+            var f=pool[cast?castCursor:CastCapacity+cursor];
+            if(cast) castCursor=(castCursor+1)%CastCapacity;
+            else cursor=(cursor+1)%(pool.Length-CastCapacity);
             float angle=i*2.4f;
             f.anchor=where;
             f.drift=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(i==0?0:ui?125:58);
