@@ -1,5 +1,9 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
+## GBA_ART_01 · Artwork handoff
+
+[Design handoff](artwork/ART_DIRECTION_REQUIREMENTS.md) reconciles 260 Unity images with 194 textures on the R11 build list. 619 private archive payload hashes verified. GhostBubble_Design_Handoff_GBA_ART_01.zip SHA-256 `81fcd96ab10cfb7bc7e2e58f0b8ee348ce84a498f3674068262a60f476b9a791`. Theme overrides proposed only. No new build or runtime checks.
+
 ## GBA-R11 · Local production bundle
 
 Signed com.midflow.ghostbubble 2.0.0 (11), 47,197,104 bytes, SHA-256 `fd36d6082809933e4fda339016ee1b4b41d72446a9cb88df125e5e0c42ed6aec`. Bundle validation, signature and manifest checks passed. Same upload certificate and AdMob/PGS IDs as R10. AD_ID is the only permission added. All three native symbols matched. Runtime NOT_RUN by request. Owner uploads manually.

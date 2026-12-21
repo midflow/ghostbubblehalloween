@@ -1,5 +1,9 @@
 # Changelog
 
+## GBA_ART_01 · Artwork handoff
+
+Document existing sprite bindings, Android formats, source inventory and proposed seasonal production slots. Keep reference art outside Git.
+
 ## GBA-R11 · Local production bundle
 
 Restore AD_ID for the commercial production build only. Check the unsigned and signed R11 manifests for AD_ID, billing and unexpected AdServices permissions.
