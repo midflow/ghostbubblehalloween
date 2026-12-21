@@ -294,3 +294,5 @@ Cross-cadence replay on 41 and 32 now passes 258/258 fixed-input transitions, 18
 
 GBA-04 Android QA is ongoing on codex/gba-04-visual-integration in draft PR #3. See GBA04_PROGRESS.md for the current checkpoint and GBA04_NEXT_ACTION.md for recovery. No release authorization.
 GBA-04 handoff is PARTIAL_IMPLEMENTATION. QA player source 2cb39e6e. See GBA04_PROGRESS.md for measured results and remaining engineering.
+
+GBA-04 follow-up on PR #3 supersedes the 2cb39e6e handoff. Runtime b1ad2b5d is COMPLETE_WITH_BLOCKERS for QA. See GBA04_PROGRESS.md for the 45-view breakdown, Android replay and ticket persistence, archive and storage audit. Eight views are fixture-only. No Production 11 change.

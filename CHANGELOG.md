@@ -267,3 +267,4 @@ Confirmed a second full replay pair, four Android campaign captures and four pra
 
 - Added Shop pack cards, local ticket exchange, companion grid and details, theme feedback and repeat victory copy.
 - Reserved effect slots for spell impacts and added isolated Unity cast and visual review workflows.
+- Verified Android replay reward suppression, Vietnamese local ticket exchange and persistence after process restart. The compact private handoff retains restore inputs and labels simulated views separately.
