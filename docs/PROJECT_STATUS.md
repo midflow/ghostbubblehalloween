@@ -293,3 +293,4 @@ Cross-cadence replay on 41 and 32 now passes 258/258 fixed-input transitions, 18
 83f2336 passed local build gates, the 153-shot parity suite, both seven-board runs, the 27 controlled casts and the adaptive search matrix with 408 contacts. Independent replay of all 258 adaptive winning shots matched the same frozen inputs. Four Android captures and four practice samples passed after recovery of the isolated emulator. No remote CI or physical device acceptance.
 
 GBA-04 Android QA is ongoing on codex/gba-04-visual-integration in draft PR #3. See GBA04_PROGRESS.md for the current checkpoint and GBA04_NEXT_ACTION.md for recovery. No release authorization.
+GBA-04 handoff is PARTIAL_IMPLEMENTATION. QA player source 2cb39e6e. See GBA04_PROGRESS.md for measured results and remaining engineering.
