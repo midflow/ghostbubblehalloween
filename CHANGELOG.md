@@ -1,5 +1,9 @@
 # Changelog
 
+## GBA-R11 · Local production bundle
+
+Restore AD_ID for the commercial production build only. Check the unsigned and signed R11 manifests for AD_ID, billing and unexpected AdServices permissions.
+
 ## GBA-R10 · Commercial Android release build
 
 - Saved Production 10 as a draft with symbols, the ads disclosure and two unpublished UMP drafts.

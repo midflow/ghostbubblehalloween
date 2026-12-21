@@ -24,7 +24,7 @@ public sealed class GuestBuild : IPostGenerateGradleAndroidProject
         else
         {
             var settings=GooglePlayGames.PlayGamesSettings.LoadInstance();
-            if (!settings || settings.AppId!=project || UnityEditor.PlayerSettings.Android.bundleVersionCode!=(System.Environment.GetEnvironmentVariable("GB_PRODUCTION_COMMERCE")=="1" ? 10 : System.Environment.GetEnvironmentVariable("GB_PRODUCTION_FREE")=="1" ? 9 : System.Environment.GetEnvironmentVariable("GB_COMMERCE_QA")=="1" ? 8 : System.Environment.GetEnvironmentVariable("GB_PLAYER_PREVIEW")=="1" ? 4 : System.Environment.GetEnvironmentVariable("GB_TEST_CHECKOUT")=="1" ? 3 : 2))
+            if (!settings || settings.AppId!=project || UnityEditor.PlayerSettings.Android.bundleVersionCode!=(System.Environment.GetEnvironmentVariable("GB_PRODUCTION_COMMERCE")=="1" ? 11 : System.Environment.GetEnvironmentVariable("GB_PRODUCTION_FREE")=="1" ? 9 : System.Environment.GetEnvironmentVariable("GB_COMMERCE_QA")=="1" ? 8 : System.Environment.GetEnvironmentVariable("GB_PLAYER_PREVIEW")=="1" ? 4 : System.Environment.GetEnvironmentVariable("GB_TEST_CHECKOUT")=="1" ? 3 : 2))
                 throw new UnityEditor.Build.BuildFailedException("Internal Play settings mismatch");
             var metadata=xml.CreateElement("meta-data");
             metadata.SetAttribute("name",android,"com.google.android.gms.games.APP_ID");
@@ -32,14 +32,18 @@ public sealed class GuestBuild : IPostGenerateGradleAndroidProject
             metadata.SetAttribute("value",android,@"\u003"+project);
             xml.SelectSingleNode("/manifest/application").AppendChild(metadata);
         }
+        // Only the monetized production variant may use the advertising ID.
+        bool liveAds=!string.IsNullOrEmpty(project) &&
+            System.Environment.GetEnvironmentVariable("GB_PRODUCTION_COMMERCE")=="1";
         foreach (string permission in new[]{"com.google.android.gms.permission.AD_ID",
             "android.permission.ACCESS_ADSERVICES_AD_ID","android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
             "android.permission.ACCESS_ADSERVICES_TOPICS"})
         {
-            var remove=xml.CreateElement("uses-permission");
-            remove.SetAttribute("name","http://schemas.android.com/apk/res/android",permission);
-            remove.SetAttribute("node","http://schemas.android.com/tools","remove");
-            xml.DocumentElement.AppendChild(remove);
+            var declaration=xml.CreateElement("uses-permission");
+            declaration.SetAttribute("name","http://schemas.android.com/apk/res/android",permission);
+            if (!liveAds || permission!="com.google.android.gms.permission.AD_ID")
+                declaration.SetAttribute("node","http://schemas.android.com/tools","remove");
+            xml.DocumentElement.AppendChild(declaration);
         }
         xml.Save(file);
     }

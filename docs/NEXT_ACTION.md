@@ -1,6 +1,6 @@
-# Production 10 · private build handoff
+# Production 11 · private build handoff
 
-Follow [owner actions](OWNER_ACTIONS.md). Use the monetized Android bundle, version code 10. Keep internal code 8 isolated. Code 9 was a local free variant and must not be uploaded instead.
+Follow [owner actions](OWNER_ACTIONS.md). Use the monetized Android bundle, version code 11. Replace the version 10 draft bundle and use matching symbols. Keep internal code 8 isolated. Code 9 was a local free variant and must not be uploaded instead.
 
 ## Build inputs
 

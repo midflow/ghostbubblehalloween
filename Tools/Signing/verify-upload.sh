@@ -18,5 +18,13 @@ if (m.get("package")!="com.midflow.ghostbubble" or m.get(a+"versionName")!="2.0.
     or m.find("application").get(a+"debuggable","false")!="false"
     or "com.midflow.ghostbubblehalloween" in E.tostring(m,encoding="unicode")):
     sys.exit("Invalid relaunch manifest")
+if m.get(a+"versionCode")=="11":
+    permissions=[p.get(a+"name") for p in m.findall("uses-permission")]
+    for required in ("com.google.android.gms.permission.AD_ID", "com.android.vending.BILLING"):
+        if permissions.count(required)!=1:
+            sys.exit("Production 11 requires exactly one "+required)
+    if any(p and p.startswith("android.permission.ACCESS_ADSERVICES_") for p in permissions):
+        sys.exit("Unexpected AdServices permission in Production 11")
+    print("Production 11 advertising ID and billing permissions verified")
 print(m.get("package"),m.get(a+"versionName"),m.get(a+"versionCode"))
 '

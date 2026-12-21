@@ -1,5 +1,9 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
+## GBA-R11 · Local production bundle
+
+Signed com.midflow.ghostbubble 2.0.0 (11), 47,197,104 bytes, SHA-256 `fd36d6082809933e4fda339016ee1b4b41d72446a9cb88df125e5e0c42ed6aec`. Bundle validation, signature and manifest checks passed. Same upload certificate and AdMob/PGS IDs as R10. AD_ID is the only permission added. All three native symbols matched. Runtime NOT_RUN by request. Owner uploads manually.
+
 ## GBA-R10 · Production 10 saved as draft · not submitted
 
 Play Console confirmed the production draft with ReTrace and native symbols. Ads declaration saved. Both AdMob regional messages remain drafts. No review submission or publication.
