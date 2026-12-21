@@ -26,6 +26,7 @@ public sealed partial class VillageScreen : MonoBehaviour
     readonly System.Collections.Generic.List<RectTransform> tiles = new();
     RectTransform hero;
     int initialCoins, initialGems;
+    bool replayingClear;
     TextMeshProUGUI lives;
     int previousLives;
     SpriteRenderer night;
@@ -98,6 +99,8 @@ public sealed partial class VillageScreen : MonoBehaviour
         {
             game = mainscript.Instance;
             initialCoins = Progress.Current.coins;
+            int index=game.currentLevel-1;
+            replayingClear=!ChallengeRun.Active && (uint)index<Progress.Current.cleared.Length && Progress.Current.cleared[index];
             initialGems = InitScript.Gems;
             InstallStage();
         }
@@ -660,6 +663,7 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     void Collection()
     {
+        if(AdventureArt.Available) { AlbumCards(Progress.Current.albumMask); return; }
         var p = Progress.Current;
         Modal(L("Ghost album","Bộ sưu tập ma"));
         Label(dialog,L("Tokens  ","Thẻ  ")+p.tokens+"     "+L("Coins  ","Xu  ")+p.coins,0,285,28);
@@ -754,6 +758,9 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     void Shop()
     {
+#if !GB_PRODUCTION_COMMERCE && !GB_PLAYER_PREVIEW && !GB_PRODUCTION_FREE
+        if(AdventureArt.Available) { ShopCards(); return; }
+#endif
         Modal(L("Shop","Cửa hàng"));
         backAction=shopFromHome ? Build : Collection;
         var p=Progress.Current;
@@ -1169,6 +1176,7 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     void Detail(int id)
     {
+        if(AdventureArt.Available) { AlbumDetail(id); return; }
         Modal(Companions[id]);
         backAction = Collection;
         Picture(dialog,id==0 && AdventureArt.Available ? "boo_happy" : VillageArt.Special(Profile.Spell(id)),0,205,176);

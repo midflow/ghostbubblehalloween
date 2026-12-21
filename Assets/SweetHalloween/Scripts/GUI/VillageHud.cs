@@ -932,7 +932,9 @@ public sealed partial class VillageScreen
         if (coins>0) Reward("coin_gold",coins,gems>0?-128:0);
         if (gems>0) Reward("gem_pink",gems,coins>0?128:0);
         if (coins==0 && gems==0)
-            Label(panel.transform,L("Level complete","Đã hoàn thành"),0,-129,36,468,dark,64,false);
+            Label(panel.transform,replayingClear && AdventureArt.Available ?
+                L("Replay • No first-clear bonus","Chơi lại • Không có thưởng lần đầu") :
+                L("Level complete","Đã hoàn thành"),0,-129,replayingClear?26:36,468,dark,64,false);
         void Reward(string id,int amount,int x)
         {
             Picture(panel.transform,id,x-62,-164,71);

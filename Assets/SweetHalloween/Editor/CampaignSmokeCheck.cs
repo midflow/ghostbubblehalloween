@@ -11,7 +11,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
-internal static class CampaignSmokeCheck
+internal static partial class CampaignSmokeCheck
 {
     static Sprite outgoingPanel;
 
@@ -120,6 +120,7 @@ internal static class CampaignSmokeCheck
             Scene activeScene = SceneManager.GetActiveScene();
             Require(EditorApplication.timeSinceStartup < deadline,
                 $"Timed out waiting for {(levelIndex < 0 ? "campaign map" : $"level {Levels[levelIndex]}")} in scene '{activeScene.path}'.");
+            if (reviewEnabled) { ReviewTick(activeScene); return; }
             if (resumeExpected != null && activeScene.name == "menu")
             {
                 if (activeScene.handle == sceneHandle) return;

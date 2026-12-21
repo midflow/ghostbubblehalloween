@@ -3,6 +3,8 @@ from pathlib import Path
 import shutil
 host=Path('Builds/G04/sdk/Assets')
 assert host.resolve().is_relative_to(Path('Builds').resolve())
+if (host/'PlayBridge.cs').is_file():
+    shutil.copy('Tools/PlayIntegration/PlayBridge.cs',host)
 for d in ('Scripts','Editor'):
     shutil.copytree(Path('Assets/SweetHalloween')/d, host/'SweetHalloween'/d,dirs_exist_ok=True)
 level=host/'SweetHalloween/Scripts/Bubbles/LevelData.cs'

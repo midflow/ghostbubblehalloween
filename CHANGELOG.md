@@ -262,3 +262,8 @@ Confirmed a second full replay pair, four Android campaign captures and four pra
 ## GBA-04 • Android QA
 - Added an isolated importer for ART-03, seasonal navigation, chapter map virtualization, hit feedback and a private QA restore workflow. Production 11 remains unchanged.
 - Corrected cold-menu gem presentation, bounded Rescue overlays, spaced mode help and language labels, and added manifest-aligned overrides for legacy aliases in QA.
+
+## GBA-04 · ART03 QA follow-up
+
+- Added Shop pack cards, local ticket exchange, companion grid and details, theme feedback and repeat victory copy.
+- Reserved effect slots for spell impacts and added isolated Unity cast and visual review workflows.

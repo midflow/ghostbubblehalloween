@@ -216,6 +216,36 @@ public sealed partial class VillageScreen
         if(locked) Picture(card.transform,"icon_lock",-70,56,44);
     }
 
+    void ThemeStatus(bool failed)
+    {
+        Modal(L("Themes","Chủ đề"));
+        backAction=ThemePicker;
+        Picture(dialog,failed?"icon_retry":"icon_settings",0,205,154);
+        Label(dialog,failed?L("Theme unavailable","Chủ đề chưa sẵn sàng"):L("Loading theme…","Đang tải chủ đề…"),0,35,34,558);
+        if(failed) ActionButton(dialog,L("Choose again","Chọn lại"),0,-172,471,ThemePicker);
+    }
+
+    System.Collections.IEnumerator ApplyTheme(string id)
+    {
+        ThemeStatus(false);
+        var pending=dialog;
+        yield return null;
+        if(!pending || pending!=dialog || loading) yield break;
+        string slot=Screen.width>=Screen.height?"bg_wide":"bg_menu";
+        if(!AdventureArt.Get(slot,id) || !AdventureArt.Get("thumbnail",id))
+        {
+            ThemeStatus(true);
+            yield break;
+        }
+        AdventureArt.Select(id);
+        background.sprite=AdventureArt.Get("bg_menu");
+        if(Screen.width>=Screen.height) background.sprite=AdventureArt.Get("bg_wide");
+        Layout(Screen.safeArea,new Vector2(Screen.width,Screen.height));
+        Build();
+        AdventureFx.Accent("season_transition",Vector2.zero);
+        Resources.UnloadUnusedAssets();
+    }
+
     void ThemePicker()
     {
         Modal(L("Themes","Chủ đề"));
@@ -225,13 +255,7 @@ public sealed partial class VillageScreen
             var id=AdventureArt.Themes[n];
             bool selected=id==AdventureArt.Current;
             var b=ActionButton(dialog,names[n],0,243-n*230,660,()=>{
-                AdventureArt.Select(id);
-                background.sprite=AdventureArt.Get("bg_menu");
-                if(Screen.width>=Screen.height) background.sprite=AdventureArt.Get("bg_wide");
-                Layout(Screen.safeArea,new Vector2(Screen.width,Screen.height));
-                Build();
-                AdventureFx.Accent("season_transition",Vector2.zero);
-                Resources.UnloadUnusedAssets();
+                StartCoroutine(ApplyTheme(id));
             },false,202);
             Style(b.image,selected?"ui_card_selected":"ui_card_normal");
             var preview=Picture(b.transform,"thumbnail",-199,0,199);

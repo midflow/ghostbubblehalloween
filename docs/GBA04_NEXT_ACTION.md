@@ -12,6 +12,8 @@ bash Tools/GBA04/qa.sh stage "$HANDOFF/05_ARTWORK/GhostBubbleAdventure_GBA_ART_0
 python3 Tools/GBA04/verify.py
 bash Tools/GBA04/qa.sh check
 bash Tools/GBA04/replay.sh
+bash Tools/GBA04/casts.sh
+bash Tools/GBA04/review.sh
 bash Tools/GBA04/qa.sh build
 ```
 
@@ -19,7 +21,7 @@ Use a new output directory on repeat export. Stage only once per clean checkout.
 
 ## Next gates
 
-1. Capture missing visual states from QA gameplay. Reach Rescue 4 through progression for Flame. Check the full set of paired casts, especially duplicate kinds, against actual hit sets. Use a separate emulator and overlay comparison for long VI strings.
+1. Compare the new gallery and ticket views against the private mockups. The 27 controlled casts, Rescue 4 Flame, Precision bank failure and Survival pressure are now covered in Unity. Keep actual store outcomes separate from the five Editor status previews. Check entry through progression and assisted play on a permitted QA device.
 2. Check actual haptic intensity, audio mixing, low-end GPU memory and ads with an authorized physical QA session. Do not exercise test checkout with production payment methods.
 3. Review candidates 100–150 separately before changing release availability. The build stages their data only in Builds/G04/sdk. No production promotion through this workflow.
 

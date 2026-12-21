@@ -18,13 +18,16 @@ def validate(archive):
         check('02_VISUAL_REVIEW/OWNER_REVIEW.html' in hashes,'review')
 def targets():
     check(base.resolve()==base and not (root/'Builds').is_symlink() and not base.is_symlink(),base)
-    for stage in ('iteration1','iteration2','iteration3'):
-        for item in ('upload','game.apks'):
+    for stage in ('iteration1','iteration2','iteration3','iteration4'):
+        for item in ('upload','game.apks','GhostBubbleAdventure_QA.apk'):
+            if item=='GhostBubbleAdventure_QA.apk' and stage=='iteration4': continue
             path=base/stage/item
             check(not path.parent.is_symlink() and not path.is_symlink(),path)
             if not path.exists(): continue
             check((path.parent/'GhostBubbleAdventure_QA.apk').is_file(),stage)
             if item=='upload': check((path/'graph.txt').is_file() and (path/'unityLibrary').is_dir(),path)
+            if item.endswith('.apk'):
+                check(path.is_file() and (path.parent/'verify.log').is_file() and zipfile.is_zipfile(path),path)
             size=0
             for p in [path,*path.rglob('*')]:
                 check(not p.is_symlink() and p.name.lower() not in ('.git','credentials','backup','saves') and p.suffix.lower() not in ('.jks','.keystore','.p12','.pem','.key','.cer','.pfx'),p)

@@ -11,3 +11,11 @@ APK source 2cb39e6e, built by qa.sh in an isolated Unity 6000.3.28f1 host. Versi
 - 39 final APK one-off emulator PSS samples ranged 183.4–217.2 MiB. The 1,205 s session was on feb6016 before final UI and texture overrides. Rescue 1, 64 restarts, 192 swipe inputs, peak PSS 212.16 MiB, Graphics reported zero. SurfaceFlinger window median 60 FPS and P95 18.19 ms. These observations do not certify the hardware budget or sustained performance on the final revision.
 - Repeated import passed with 311 bindings. ASTC metadata matches all slots. Atlas V2 generated 25 groups in a separate experiment. Cold Editor shutdown failed with exit 132 in Unity analytics dispatch. Warm repeat exited 0 and all atlas GUIDs matched. Leave atlases opt-in pending a residency comparison.
 - Visual coverage incomplete for the 45 references, full shop cards, companion artwork, Flame transitions, paired effects and assisted states. Review the private matrix and recordings before extending acceptance. The release package identity, signing and production services remain untouched.
+
+## QA follow-up · review coverage
+
+The ART03 gallery now uses four Play pack cards, a separate local exchange, six companion cards and unlock details. A purchase still requires the existing isolated wallet and a fresh quote. Production commerce and release content remain outside the QA build. Theme selection checks the preview and background before saving. A repeat win without new currency explains the first-clear rule.
+
+Unity 6000.3.28f1 batch Play Mode, seed 1729, disposable Android host. Tools/GBA04/casts.sh passed six singles and 21 pairs with supplied slots on levels 56 and 70. The pool reserves 18 of 40 entries for casts so a burst of pops cannot recycle the effect. Tools/GBA04/review.sh captured 19 distinct views. Rescue 4 depleted 7/7 to zero and offered relief after seven shots. Precision 5 lost on a straight shot. Survival overflowed after 10 shots and 10 rows. The first automation attempt tried to shoot during impact hold. It now waits for BoardBusy to clear. No gameplay delay was removed.
+
+Five payment outcomes use injected catalog states in a labelled Editor preview. Empty collection and two theme feedback states are isolated renderer cases. They do not prove store callbacks, asset failure recovery on a device or an attainable empty album.

@@ -402,6 +402,43 @@ public sealed partial class VillageScreen
     }
 
 #if (GB_INTERNAL_PLAY && GB_TEST_CHECKOUT) || UNITY_EDITOR
+#if UNITY_EDITOR
+    void OrderPreview(string state)
+    {
+        Modal("Google Play QA");
+        var status=Label(dialog,"",0,226,25,536);
+        PaintOrderStatus(status,state);
+        Label(dialog,"UI fixture • No transaction",0,-42,26,532,Gold);
+        ActionButton(dialog,L("Back","Quay lại"),0,-271,410,Shop);
+    }
+#endif
+    void PaintOrderStatus(TMP_Text status,string state)
+    {
+        status.color=state switch
+        {
+            "confirmed" or "already confirmed"=>Mint,
+            "connecting" or "recovering" or "deferred" or "confirming"=>Gold,
+            _=>Cream
+        };
+        status.text=state switch
+            {
+                "offline" => L("Tap Check Play prices","Bấm Tra giá Google Play"),
+                "catalog" => L("Test card only","Chỉ dùng thẻ thử"),
+                "confirmed" => L("Test grant confirmed","Đã xác nhận cấp thử"),
+                "opening" => L("Check the test card in Play","Kiểm tra thẻ thử trong Play"),
+                "reconciliation failed" => L("Orders unavailable • Check again","Chưa tra được đơn • Tra lại"),
+                "disconnected" => L("Disconnected • Check prices again","Mất kết nối • Tra lại giá"),
+                "deferred" => L("Awaiting payment • Check again","Đang chờ • Tra lại sau"),
+                "confirming" => L("Saved • Confirming with Play","Đã lưu • Đang xác nhận"),
+                "connecting" or "recovering" => L("Checking orders…","Đang đối soát…"),
+                "cancelled" => L("Cancelled • No grant","Đã hủy • Không cấp quà"),
+                "already confirmed" => L("Already credited","Đã cấp trước đó"),
+                "review" => L("Order needs review • Do not repurchase","Cần kiểm tra đơn • Đừng mua lại"),
+                "retry reconciliation" or "confirmation failed" => L("Check orders again • Do not repurchase","Tra lại đơn • Đừng mua lại"),
+                _ => L("Play unavailable • Check again","Play chưa sẵn sàng • Tra lại")
+            };
+    }
+
     void TestStore()
     {
         Modal("Google Play QA");
@@ -469,23 +506,7 @@ public sealed partial class VillageScreen
                 yield break;
             }
             if (catalog.RefundReview) status.text=L("Refund under review • Wallet paused","Đang kiểm tra hoàn tiền • Tạm khóa ví");
-            else if (!fetching) status.text=catalog.Status switch
-            {
-                "offline" => L("Tap Check Play prices","Bấm Tra giá Google Play"),
-                "catalog" => L("Test card only","Chỉ dùng thẻ thử"),
-                "confirmed" => L("Test grant confirmed","Đã xác nhận cấp thử"),
-                "opening" => L("Check the test card in Play","Kiểm tra thẻ thử trong Play"),
-                "reconciliation failed" => L("Orders unavailable • Check again","Chưa tra được đơn • Tra lại"),
-                "disconnected" => L("Disconnected • Check prices again","Mất kết nối • Tra lại giá"),
-                "deferred" => L("Awaiting payment • Check again","Đang chờ • Tra lại sau"),
-                "confirming" => L("Saved • Confirming with Play","Đã lưu • Đang xác nhận"),
-                "connecting" or "recovering" => L("Checking orders…","Đang đối soát…"),
-                "cancelled" => L("Cancelled • No grant","Đã hủy • Không cấp quà"),
-                "already confirmed" => L("Already credited","Đã cấp trước đó"),
-                "review" => L("Order needs review • Do not repurchase","Cần kiểm tra đơn • Đừng mua lại"),
-                "retry reconciliation" or "confirmation failed" => L("Check orders again • Do not repurchase","Tra lại đơn • Đừng mua lại"),
-                _ => L("Play unavailable • Check again","Play chưa sẵn sàng • Tra lại")
-            };
+            else if (!fetching) PaintOrderStatus(status,catalog.Status);
             yield return delay;
         }
     }
