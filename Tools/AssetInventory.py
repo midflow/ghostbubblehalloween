@@ -29,7 +29,29 @@ with open('docs/assets.csv', 'w', newline='') as output:
             pixels = '%dx%d' % struct.unpack('>II', header[14:22])[::-1]
         importer = re.search(r'^(\w+Importer):', meta, re.M)
         usage = '/'.join(path.parts[1:-1])
+        origin, license_status = 'repository', 'unverified'
+        if path.name == 'CampaignStars.txt':
+            origin, license_status = 'project campaign thresholds', 'project source'
+        elif path.name == 'VillagePuzzles.txt':
+            origin, license_status = 'project campaign layouts', 'project source'
+        elif path.name in ('ModeBoards.txt','PressureStages.txt'):
+            origin, license_status = 'project mode layouts', 'project source'
+        elif path.parent.name == 'GlossyV02':
+            origin, license_status = 'Visual Pack v0.2', 'internal evaluation'
+        elif path.parent.name == 'GlossyV04':
+            origin, license_status = 'Consolidated v0.4', 'internal evaluation'
+        elif path.parent.name == 'GlossyV03':
+            origin, license_status = 'Visual Pack v0.3', 'internal evaluation'
+        elif path.parts[1] == 'TextMesh Pro':
+            origin, license_status = 'Unity uGUI TMP Essential Resources', 'see bundled notices'
+        elif path.parent.name == 'Village':
+            if path.name == 'Night.png':
+                origin, license_status = 'generated for Village', 'prototype'
+            elif fmt in ('txt', 'ttf'):
+                origin, license_status = 'google/fonts Be Vietnam Pro', 'OFL-1.1'
+            else:
+                origin, license_status = 'Art Starter v0.1', 'local QA only'
         writer.writerow([path, guid, path.stat().st_size, fmt, pixels, importer[1] if importer else '',
                          field('textureType'), field('maxTextureSize'), field('enableMipMap'),
-                         field('textureCompression'), usage, 'repository', 'unverified'])
+                         field('textureCompression'), usage, origin, license_status])
 print('Unique asset GUIDs:', len(guids))

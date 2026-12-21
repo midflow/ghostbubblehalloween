@@ -39,6 +39,7 @@ public class ball : MonoBehaviour
     {
         waxLayers = Mathf.Max(0, waxLayers - amount);
         var model = creatorBall.Instance.Board.Model;
+        if (waxLayers == 0) creatorBall.Instance.Board.Stage.Break(model[Cell]);
         model.Remove(Cell);
         model.Place(Cell, waxLayers == 0 ? (int)coveredColor : 20 + (int)coveredColor);
         if (waxLayers == 0)
@@ -79,7 +80,6 @@ public class ball : MonoBehaviour
     Vector3 forceVect;
     public bool setTarget;
     public float startTime;
-    float duration = 1.0f;
     public GameObject mesh;
     Vector2[] meshArray;
     public bool findMesh;
@@ -125,22 +125,11 @@ public class ball : MonoBehaviour
     RaycastHit2D[] bugHits3;
     public bool falling;
     Animation character;
-    private int HitBug;
     private bool fireBall;
     private static int fireworks;
     private int fireBallLimit = 10;
     private bool launched;
     private bool animStarted;
-
-    public int HitBug1
-    {
-        get { return HitBug; }
-        set
-        {
-            if( value < 3 )
-                HitBug = value;
-        }
-    }
 
     // Use this for initialization
     void Start()
@@ -191,7 +180,7 @@ public class ball : MonoBehaviour
             }
         }
 
-        if( setTarget && launched )
+        if( setTarget && launched && !specialContact.HasValue )
             triggerEnter();
     }
 
@@ -211,15 +200,55 @@ public class ball : MonoBehaviour
         var body = GetComponent<Rigidbody2D>();
         body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         body.linearVelocity = direction.normalized * 15f;
+        incoming = body.linearVelocity;
         return true;
     }
 
+    Vector2 incoming;
+    int? specialContact;
+
+    // Flush after all callbacks of the first contacting step, before another simulation
+    // or the session deadline check, whichever comes first.
+    internal void FlushSpecialContact()
+    {
+        if (!specialContact.HasValue) return;
+        int cell = specialContact.Value;
+        specialContact = null;
+        StopBall(cell);
+    }
+
+    void ContactBoard(int cell)
+    {
+        if (!mainscript.Instance.Specials.Active)
+        {
+#if UNITY_EDITOR
+            // A normal shot ends at the rail. A side contact in the terminal
+            // step cannot redirect a later step, regardless of callback order.
+            if (cell == -1) mainscript.Instance.ReplayWallContacts = banksBeforeStep;
+#endif
+            StopBall(cell);
+            return;
+        }
+        specialContact = SpecialEngine.Contact(specialContact ?? -1, cell);
+        mainscript.Instance.PendingImpact = this;
+    }
+    int exitPortal = -1;
+    System.Collections.Generic.HashSet<int> traversed;
+
+#if UNITY_EDITOR
+    int banksBeforeStep;
+#endif
     void FixedUpdate()
     {
+        FlushSpecialContact();
+#if UNITY_EDITOR
+        if (launched && setTarget) banksBeforeStep = mainscript.Instance.ReplayWallContacts;
+#endif
         if (!setTarget || !launched) return;
         var body = GetComponent<Rigidbody2D>();
         if (body.linearVelocity.sqrMagnitude > 0)
             body.linearVelocity = body.linearVelocity.normalized * 15f;
+        incoming = body.linearVelocity;
     }
 
     public void SetBoost( BoostType boostType )
@@ -263,6 +292,15 @@ public class ball : MonoBehaviour
         growUp();
     }
 
+    Pot destinationPot;
+    int settledPoints;
+    internal void DropTo(Pot pot,int points)
+    {
+        destinationPot=pot;
+        settledPoints=points;
+        StartFall();
+    }
+
     public void StartFall()
     {
         if (falling || Destroyed) return;
@@ -278,10 +316,21 @@ public class ball : MonoBehaviour
         }
         setTarget = false;
         transform.SetParent( null );
+        if (destinationPot || ChallengeRun.Survival)
+        {
+            // A just-attached rigidbody may already be queued for destruction.
+            // Detached pieces are visual only and cannot wedge between live cells.
+            falling=true;
+            GetComponent<CircleCollider2D>().enabled=false;
+            GetComponent<BoxCollider2D>().enabled=false;
+            if (TryGetComponent<Rigidbody2D>(out var body)) body.simulated=false;
+            StartCoroutine(LoosePiece());
+            return;
+        }
         gameObject.layer = 13;
         gameObject.tag = "Ball";
         if( gameObject.GetComponent<Rigidbody2D>() == null ) gameObject.AddComponent<Rigidbody2D>();
-        gameObject.GetComponent<Rigidbody2D>().isKinematic = false;
+        gameObject.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Dynamic;
         gameObject.GetComponent<Rigidbody2D>().gravityScale = 1;
         gameObject.GetComponent<Rigidbody2D>().constraints &= ~RigidbodyConstraints2D.FreezeRotation;
         gameObject.GetComponent<Rigidbody2D>().linearVelocity = gameObject.GetComponent<Rigidbody2D>().linearVelocity + new Vector2( Random.Range( -2, 2 ), 0 );
@@ -290,6 +339,25 @@ public class ball : MonoBehaviour
         gameObject.GetComponent<CircleCollider2D>().radius = 0.3f;
         GetComponent<ball>().falling = true;
 
+    }
+
+    IEnumerator LoosePiece()
+    {
+        var start=transform.position;
+        float duration=destinationPot ? Mathf.Clamp(.3f+(start.y-destinationPot.transform.position.y)*.046f,.36f,.81f) : 1.35f;
+        for (float t=0;t<duration;t+=Time.deltaTime)
+        {
+            if (destinationPot)
+            {
+                float p=t/duration;
+                Vector3 end=destinationPot.transform.position+Vector3.up*.32f;
+                transform.position=new Vector3(Mathf.SmoothStep(start.x,end.x,p),Mathf.Lerp(start.y,end.y,p*p),start.z);
+            }
+            else transform.position=start+Vector3.down*(12f*t*t);
+            yield return null;
+        }
+        if (destinationPot) destinationPot.Catch(settledPoints);
+        Destroy(gameObject);
     }
 
     IEnumerator FlyToTarget()
@@ -303,7 +371,6 @@ public class ball : MonoBehaviour
         curveY.AddKey( 0.2f, transform.position.y - 1 );
         float startTime = Time.time;
         Vector3 startPos = transform.position;
-        float speed = 0.2f;
         float distCovered = 0;
         while( distCovered < 0.6f )
         {
@@ -320,6 +387,10 @@ public class ball : MonoBehaviour
     {
         var board = creatorBall.Instance.Board;
         int cell = board.Nearest(transform.position, hit);
+#if UNITY_EDITOR
+        if (Application.isBatchMode)
+            Debug.Log($"TRACE_CONTACT hit={hit} impact={transform.position:F4} cell={cell}");
+#endif
         if (cell < 0)
         {
             FinishMiss();
@@ -342,7 +413,9 @@ public class ball : MonoBehaviour
             LockLevelRounded.Instance.Rotate(target, transform.position);
         var animations = mainscript.Instance.animTable;
         animations.Clear();
-        PlayHitAnim(transform.position, animations);
+        // Legacy recoil writes the collider transform back over a later feed.
+        // Survival keeps the collision root fixed to its bound cell.
+        if (!ChallengeRun.Survival) PlayHitAnim(transform.position, animations);
     }
 
     void FinishMiss()
@@ -432,6 +505,15 @@ public class ball : MonoBehaviour
     }
     void OnCollisionEnter2D( Collision2D coll )
     {
+        if (launched && setTarget && coll.collider.gameObject.layer == LayerMask.NameToLayer("Border"))
+        {
+            mainscript.Instance.BankShot = true;
+            if (mainscript.Instance.FirstWall==0 && DrawLine.Reflects(coll.collider))
+                mainscript.Instance.FirstWall = transform.position.x < 0 ? -1 : 1;
+#if UNITY_EDITOR
+            if (DrawLine.Reflects(coll.collider)) mainscript.Instance.ReplayWallContacts++;
+#endif
+        }
         OnTriggerEnter2D( coll.collider );
     }
 
@@ -440,6 +522,21 @@ public class ball : MonoBehaviour
         if (!setTarget || !launched) return;
         if (other.TryGetComponent<ball>(out var hit) && hit.Cell >= 0)
         {
+            var board = creatorBall.Instance.Board;
+            if (hit.Cell == exitPortal) return;
+            if (!fireBall && !mainscript.Instance.Specials.Active &&
+                board.Stage.Portals.TryGetValue(hit.Cell, out int exit))
+            {
+                traversed ??= new();
+                if (traversed.Add(hit.Cell))
+                {
+                    exitPortal = exit;
+                    var body = GetComponent<Rigidbody2D>();
+                    body.position = (Vector2)creatorBall.Instance.squares[exit].transform.position + incoming.normalized * 0.65f;
+                    body.linearVelocity = incoming;
+                    return;
+                }
+            }
             if (fireBall)
             {
                 if (!fireHits.Add(hit.Cell)) return;
@@ -449,10 +546,11 @@ public class ball : MonoBehaviour
                 if (--fireBallLimit <= 0) FinishMiss();
                 return;
             }
-            StopBall(hit.Cell);
+            if (ChallengeRun.Mode==ChallengeMode.Endless) board.TreatContact=hit.Cell;
+            ContactBoard(hit.Cell);
         }
         else if (other.gameObject == mainscript.Instance.TopBorder && LevelData.mode == ModeGame.Vertical)
-            StopBall(-1);
+            ContactBoard(-1);
     }
 
     System.Collections.Generic.HashSet<int> fireHits;
@@ -465,7 +563,16 @@ public class ball : MonoBehaviour
         var box = GetComponent<BoxCollider2D>();
         box.offset = Vector2.zero;
         box.size = new Vector2(0.5f, 0.5f);
-        if (fireBall) FinishMiss();
+        if (mainscript.Instance.Specials.Active)
+        {
+            var game = mainscript.Instance;
+            Vector2 local = game.Balls.InverseTransformDirection(incoming);
+            int axis = Mathf.RoundToInt(-Mathf.Atan2(local.y, local.x) * Mathf.Rad2Deg / 60f);
+            game.ImpactAxis = (axis + 6) % 6;
+            game.Impact(this, hit);
+            Destroy(gameObject);
+        }
+        else if (fireBall) FinishMiss();
         else if (GetComponent<SpriteRenderer>().sprite == boosts[0])
         {
             mainscript.Instance.Impact(this, -1);
@@ -603,7 +710,7 @@ public class ball : MonoBehaviour
         if( mesh != null )
             explosion.transform.parent = mesh.transform;
         //   if( !isPaused )
-        CheckNearCloud();
+        if (!ChallengeRun.Survival) CheckNearCloud();
 
         if( LevelData.mode == ModeGame.Vertical && isTarget )
         {
@@ -613,7 +720,9 @@ public class ball : MonoBehaviour
         {
            // Instantiate( Resources.Load( "Prefabs/TargetStar" ), gameObject.transform.position, Quaternion.identity );
         }
-        Destroy( gameObject, 1 );
+        // Do not leave a popped sprite over a newly inserted roof for a second.
+        if (ChallengeRun.Survival) Destroy(gameObject);
+        else Destroy( gameObject, 1 );
 
     }
     void CheckNearCloud()

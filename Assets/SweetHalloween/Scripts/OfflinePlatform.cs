@@ -2,7 +2,7 @@ using System.Threading.Tasks;
 
 namespace GhostBubble
 {
-    public enum ServiceResult { Offline, AccountChanged, Conflict, Failed, Success }
+    public enum ServiceResult { Offline, AccountChanged, Conflict, Failed, Success, TimedOut, NotSignedIn }
 
     // Callers retain their local save on all non-success results. No implicit account selection.
     public interface IPlatformService

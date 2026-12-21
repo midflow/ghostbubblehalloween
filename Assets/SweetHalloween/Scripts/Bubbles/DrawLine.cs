@@ -106,7 +106,7 @@ public class DrawLine : MonoBehaviour
             CancelAim();
             aiming = GamePlay.Instance != null && GamePlay.Instance.GameStatus == GameState.Playing
                 && !Grid.waitForAnim && Camera.main.pixelRect.Contains(Input.mousePosition) && !PointerOverUi()
-                && !creatorBall.Instance.Moving && mainscript.Instance.Session.Aim();
+                && !mainscript.Instance.BoardBusy && mainscript.Instance.Session.Aim();
         }
         if (GamePlay.Instance == null || GamePlay.Instance.GameStatus != GameState.Playing) CancelAim();
 
@@ -137,6 +137,11 @@ public class DrawLine : MonoBehaviour
         GeneratePositionsPoints();
     }
 
+    // Vertical top shares the Border layer, but StopBall attaches there.
+    public static bool Reflects(Collider2D surface) =>
+        surface && surface.gameObject.layer == LayerMask.NameToLayer("Border") &&
+        !(LevelData.mode == ModeGame.Vertical && surface.gameObject == mainscript.Instance.TopBorder);
+
     public static void Predict(GameObject shot, Vector2 direction)
     {
         Vector2 origin = shot.transform.position;
@@ -149,7 +154,7 @@ public class DrawLine : MonoBehaviour
         waypoints[1] = hit.collider != null ? hit.centroid : origin + direction * distance;
         waypoints[2] = waypoints[1];
 
-        if (hit.collider != null && hit.collider.gameObject.layer == LayerMask.NameToLayer("Border"))
+        if (Reflects(hit.collider))
         {
             Vector2 rebound = Vector2.Reflect(direction, hit.normal);
             Vector2 nextOrigin = hit.centroid + rebound * 0.02f;

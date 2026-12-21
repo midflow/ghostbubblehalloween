@@ -1,0 +1,687 @@
+{
+  "pack": "Ghost Bubble Halloween Visual Pack v0.2",
+  "status": "PARTIAL_INTEGRATION_CANDIDATE",
+  "asset_count": 25,
+  "sources": {
+    "gameplay": "user reference, commercial rights unverified",
+    "ui": "generated transparent UI sprite sheet; cropped native pixels, no upscaling",
+    "screen_concept": "approved visual reference, not a texture for runtime"
+  },
+  "assets": [
+    {
+      "file": "sprites/gameplay/bubble_blue_moon.png",
+      "role": "normal_blue",
+      "canvas_px": [
+        416,
+        416
+      ],
+      "visible_bbox_px": [
+        23,
+        24,
+        393,
+        391
+      ],
+      "source_bbox_px": [
+        35,
+        35,
+        405,
+        402
+      ],
+      "sha256": "ae9613c97168d910bcefe0c93d99465259ab5da76c409f53864d79be8e6ce405",
+      "source": "user_reference",
+      "status": "prototype_rights_unverified",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "file": "sprites/gameplay/bubble_green_leaf.png",
+      "role": "normal_green",
+      "canvas_px": [
+        416,
+        416
+      ],
+      "visible_bbox_px": [
+        24,
+        21,
+        391,
+        394
+      ],
+      "source_bbox_px": [
+        439,
+        33,
+        806,
+        406
+      ],
+      "sha256": "034b50ce088e98efa6ecb315d0ecaccd34807841cf15266e76ac346d4d0beb0d",
+      "source": "user_reference",
+      "status": "prototype_rights_unverified",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "file": "sprites/gameplay/bubble_red_heart.png",
+      "role": "normal_red",
+      "canvas_px": [
+        416,
+        416
+      ],
+      "visible_bbox_px": [
+        24,
+        23,
+        392,
+        392
+      ],
+      "source_bbox_px": [
+        840,
+        33,
+        1208,
+        402
+      ],
+      "sha256": "7dbdbafbe79c37172ebda7f591148ea4830aec468dcd86dd51ae4af99122679d",
+      "source": "user_reference",
+      "status": "prototype_rights_unverified",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "file": "sprites/gameplay/bubble_purple_star.png",
+      "role": "normal_purple",
+      "canvas_px": [
+        416,
+        416
+      ],
+      "visible_bbox_px": [
+        23,
+        22,
+        392,
+        393
+      ],
+      "source_bbox_px": [
+        36,
+        435,
+        405,
+        806
+      ],
+      "sha256": "41a7480a603933a4ea89774c829e9e1ba967c02857ac13870cf75e231211b6f8",
+      "source": "user_reference",
+      "status": "prototype_rights_unverified",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "file": "sprites/gameplay/bubble_yellow_sun.png",
+      "role": "normal_yellow",
+      "canvas_px": [
+        416,
+        416
+      ],
+      "visible_bbox_px": [
+        23,
+        23,
+        392,
+        392
+      ],
+      "source_bbox_px": [
+        435,
+        436,
+        804,
+        805
+      ],
+      "sha256": "7ac0806664fd13fb8f4beb3438a10a27c54f41ff96d20d1cbd7ad1a793ea59c5",
+      "source": "user_reference",
+      "status": "prototype_rights_unverified",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "file": "sprites/gameplay/character_boo_happy.png",
+      "role": "character",
+      "canvas_px": [
+        448,
+        448
+      ],
+      "visible_bbox_px": [
+        35,
+        24,
+        412,
+        423
+      ],
+      "source_bbox_px": [
+        837,
+        419,
+        1214,
+        818
+      ],
+      "sha256": "33abc946addd728bba2597f76648bd4626bbf4b80af3799767ea8e28922217d6",
+      "source": "user_reference",
+      "status": "prototype_rights_unverified",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "file": "sprites/gameplay/shooter_pumpkin.png",
+      "role": "shooter",
+      "canvas_px": [
+        448,
+        448
+      ],
+      "visible_bbox_px": [
+        21,
+        46,
+        426,
+        402
+      ],
+      "source_bbox_px": [
+        13,
+        865,
+        418,
+        1221
+      ],
+      "sha256": "a75d7ba8bd64af12da2a990b52d68a64f1fc464aacb286c820a9ac090380dc4d",
+      "source": "user_reference",
+      "status": "prototype_rights_unverified",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "file": "sprites/gameplay/special_pumpkin_bomb.png",
+      "role": "special",
+      "canvas_px": [
+        448,
+        448
+      ],
+      "visible_bbox_px": [
+        46,
+        17,
+        402,
+        431
+      ],
+      "source_bbox_px": [
+        446,
+        810,
+        802,
+        1224
+      ],
+      "sha256": "9c175eb757a057e49376194d9f86b7094588f599da61df1d9d1904a2c4d0de7a",
+      "source": "user_reference",
+      "status": "prototype_rights_unverified",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "file": "sprites/gameplay/special_witch_rocket.png",
+      "role": "special",
+      "canvas_px": [
+        448,
+        448
+      ],
+      "visible_bbox_px": [
+        45,
+        25,
+        403,
+        423
+      ],
+      "source_bbox_px": [
+        864,
+        836,
+        1222,
+        1234
+      ],
+      "sha256": "7df2a87db0bc0f6dea984e0b2f2819f64233c054d0f15b9e0a78f48ccc63be08",
+      "source": "user_reference",
+      "status": "prototype_rights_unverified",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "file": "sprites/ui/button_primary_orange.png",
+      "role": "button_primary_orange",
+      "canvas_px": [
+        354,
+        163
+      ],
+      "visible_bbox_px": [
+        10,
+        10,
+        344,
+        153
+      ],
+      "source_bbox_px": [
+        9,
+        56,
+        363,
+        219
+      ],
+      "source": "generated_ui_sheet",
+      "status": "integration_candidate",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "6a6fc63a86cd6fb97dd6eed068b5ffa93e04e43bc98c1a96ed081a42597fcd2e"
+    },
+    {
+      "file": "sprites/ui/button_secondary_purple.png",
+      "role": "button_secondary_purple",
+      "canvas_px": [
+        349,
+        163
+      ],
+      "visible_bbox_px": [
+        10,
+        10,
+        339,
+        153
+      ],
+      "source_bbox_px": [
+        371,
+        56,
+        720,
+        219
+      ],
+      "source": "generated_ui_sheet",
+      "status": "integration_candidate",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "9721da8c3acc465c398f8091bc57a4ac41411007eb6154c37fbbfc49d88ac4e4"
+    },
+    {
+      "file": "sprites/ui/button_confirm_green.png",
+      "role": "button_confirm_green",
+      "canvas_px": [
+        353,
+        162
+      ],
+      "visible_bbox_px": [
+        10,
+        10,
+        343,
+        152
+      ],
+      "source_bbox_px": [
+        735,
+        56,
+        1088,
+        218
+      ],
+      "source": "generated_ui_sheet",
+      "status": "integration_candidate",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "27caaf292aedb2b2f31b0e674b5b350e5c1fac6de83f3f9577501476bb6a1fbc"
+    },
+    {
+      "file": "sprites/ui/hud_capsule_purple_gold.png",
+      "role": "hud_capsule_purple_gold",
+      "canvas_px": [
+        355,
+        162
+      ],
+      "visible_bbox_px": [
+        10,
+        10,
+        345,
+        152
+      ],
+      "source_bbox_px": [
+        1089,
+        57,
+        1444,
+        219
+      ],
+      "source": "generated_ui_sheet",
+      "status": "integration_candidate",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "9bd929c99a283aab9101fc82556926a9a55ac5fb2c12fdf426e536ee7806fa37"
+    },
+    {
+      "file": "sprites/ui/panel_parchment_pumpkin.png",
+      "role": "panel_parchment_pumpkin",
+      "canvas_px": [
+        354,
+        286
+      ],
+      "visible_bbox_px": [
+        10,
+        10,
+        344,
+        276
+      ],
+      "source_bbox_px": [
+        9,
+        251,
+        363,
+        537
+      ],
+      "source": "generated_ui_sheet",
+      "status": "integration_candidate",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "52346a75cc0928b336a61554539d10e28aff9b9b46836a32a2075d8a43a618d1"
+    },
+    {
+      "file": "sprites/ui/panel_purple_witch.png",
+      "role": "panel_purple_witch",
+      "canvas_px": [
+        353,
+        278
+      ],
+      "visible_bbox_px": [
+        10,
+        10,
+        343,
+        268
+      ],
+      "source_bbox_px": [
+        369,
+        248,
+        722,
+        526
+      ],
+      "source": "generated_ui_sheet",
+      "status": "integration_candidate",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "910bb8568ff84bdf59190b2c9c1bd675f12d03709d183667670a8b4c0f0342bd"
+    },
+    {
+      "file": "sprites/ui/ribbon_purple.png",
+      "role": "ribbon_purple",
+      "canvas_px": [
+        369,
+        160
+      ],
+      "visible_bbox_px": [
+        10,
+        10,
+        359,
+        150
+      ],
+      "source_bbox_px": [
+        722,
+        321,
+        1091,
+        481
+      ],
+      "source": "generated_ui_sheet",
+      "status": "integration_candidate",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "94db48d3f924cad73223f45f237bba69455ad10ff341cefeafaaa57d8590345f"
+    },
+    {
+      "file": "sprites/ui/ribbon_gold_star.png",
+      "role": "ribbon_gold_star",
+      "canvas_px": [
+        366,
+        197
+      ],
+      "visible_bbox_px": [
+        10,
+        10,
+        361,
+        187
+      ],
+      "source_bbox_px": [
+        1082,
+        285,
+        1448,
+        482
+      ],
+      "source": "generated_ui_sheet",
+      "status": "integration_candidate",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "ec9969a488c522f3f679b84d4a7931f23e339820e71034ae7d6db72789e16349"
+    },
+    {
+      "file": "sprites/ui/round_button_purple.png",
+      "role": "round_button_purple",
+      "canvas_px": [
+        258,
+        258
+      ],
+      "visible_bbox_px": [
+        10,
+        10,
+        248,
+        248
+      ],
+      "source_bbox_px": [
+        53,
+        552,
+        311,
+        810
+      ],
+      "source": "generated_ui_sheet",
+      "status": "integration_candidate",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "0371698500623a635996b27655321da542c4df3b58b04f946fe95343ceb7d7aa"
+    },
+    {
+      "file": "sprites/ui/round_button_orange.png",
+      "role": "round_button_orange",
+      "canvas_px": [
+        257,
+        258
+      ],
+      "visible_bbox_px": [
+        10,
+        10,
+        247,
+        248
+      ],
+      "source_bbox_px": [
+        415,
+        552,
+        672,
+        810
+      ],
+      "source": "generated_ui_sheet",
+      "status": "integration_candidate",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "ae30aab401eae0a5ba636801e728f2490f9dc3e98a39dae0f360841a65456119"
+    },
+    {
+      "file": "sprites/ui/level_tile_gold.png",
+      "role": "level_tile_gold",
+      "canvas_px": [
+        249,
+        250
+      ],
+      "visible_bbox_px": [
+        10,
+        10,
+        239,
+        240
+      ],
+      "source_bbox_px": [
+        781,
+        550,
+        1030,
+        800
+      ],
+      "source": "generated_ui_sheet",
+      "status": "integration_candidate",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "f43b06c737815a820c2d3f0fab281dc13200e8628bf8299bf9394637a97b3c96"
+    },
+    {
+      "file": "sprites/ui/level_tile_locked.png",
+      "role": "level_tile_locked",
+      "canvas_px": [
+        254,
+        248
+      ],
+      "visible_bbox_px": [
+        10,
+        10,
+        244,
+        238
+      ],
+      "source_bbox_px": [
+        1140,
+        555,
+        1394,
+        803
+      ],
+      "source": "generated_ui_sheet",
+      "status": "integration_candidate",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "449b0749844051edd97a9e2b07ce829ee31bdf518ce5c2860443992c808c18a7"
+    },
+    {
+      "file": "sprites/ui/star_gold.png",
+      "role": "star_gold",
+      "canvas_px": [
+        262,
+        245
+      ],
+      "visible_bbox_px": [
+        10,
+        10,
+        252,
+        235
+      ],
+      "source_bbox_px": [
+        51,
+        818,
+        313,
+        1063
+      ],
+      "source": "generated_ui_sheet",
+      "status": "integration_candidate",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "04cf3974ec12b903557866edfec59355f5a86ffb5ac12bd5ce0a05a14ee85c70"
+    },
+    {
+      "file": "sprites/ui/star_empty.png",
+      "role": "star_empty",
+      "canvas_px": [
+        264,
+        247
+      ],
+      "visible_bbox_px": [
+        10,
+        10,
+        254,
+        237
+      ],
+      "source_bbox_px": [
+        409,
+        816,
+        673,
+        1063
+      ],
+      "source": "generated_ui_sheet",
+      "status": "integration_candidate",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "85a6660a50d50baade2768f3dafc47f2e9a03ad873fc2b6f7b0c1971ff84518f"
+    },
+    {
+      "file": "sprites/ui/coin_gold.png",
+      "role": "coin_gold",
+      "canvas_px": [
+        259,
+        261
+      ],
+      "visible_bbox_px": [
+        10,
+        10,
+        249,
+        251
+      ],
+      "source_bbox_px": [
+        777,
+        814,
+        1036,
+        1075
+      ],
+      "source": "generated_ui_sheet",
+      "status": "integration_candidate",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "42c817b4e37d737156a4e8dbe302ab35fa8f3d3737511598eeb0112cb972f68f"
+    },
+    {
+      "file": "sprites/ui/gem_pink.png",
+      "role": "gem_pink",
+      "canvas_px": [
+        289,
+        232
+      ],
+      "visible_bbox_px": [
+        10,
+        10,
+        279,
+        222
+      ],
+      "source_bbox_px": [
+        1119,
+        827,
+        1408,
+        1059
+      ],
+      "source": "generated_ui_sheet",
+      "status": "integration_candidate",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "3664a509392e2a4b5816952ffa1dcf89aa41a554cf5db56212ee0f505e39bf88"
+    }
+  ]
+}

@@ -12,7 +12,33 @@ internal static class CoreChecks
 
     public static void Run()
     {
+        var firstGrid=new BoardEngine(71);
+        var secondGrid=new BoardEngine(71);
+        firstGrid.SetShifted(true);
+        Check(firstGrid.Place(0,1) && secondGrid[0]==0 && !secondGrid.Shifted &&
+              firstGrid.Neighbors(0).Contains(12) && !secondGrid.Neighbors(0).Contains(12),"shared topology leaked board state");
+        Check(creatorBall.ScrollLimit(-.2f,-3f)==0f && creatorBall.ScrollLimit(0f,-.5f)==0f,
+            "rail at stop must not drift");
+        Check(creatorBall.ScrollLimit(-.2f,1f)==1f && creatorBall.ScrollLimit(3f,-1f)==1f,
+            "upward and short scrolls");
+        Check(Mathf.Abs(14.9629f-9.28f*creatorBall.ScrollLimit(14.9629f-6.28f,-9.28f)-6.2769f)<.0001f,
+            "41 legacy settled rail");
+        Check(Mathf.Abs(15.5429f-12.18f*creatorBall.ScrollLimit(15.5429f-6.28f,-12.18f)-6.1254f)<.0001f,
+            "32 legacy settled rail");
+        var lanes=new[]{0,0,1,1,2,2,2,3,3,4,4};
+        for(int cell=0;cell<781;cell++)
+            Check(GameSession.CupLane(cell)==lanes[cell%11],"cup lane order");
+        Check(GameSession.DropScore(0,0)==100 && GameSession.DropScore(12,1)==125 &&
+              GameSession.DropScore(9,6)==275 && GameSession.DropScore(2,3)==575 &&
+              GameSession.DropScore(5,6)==2075 && GameSession.DropScore(16,7)==2075 &&
+              GameSession.SpareScore(0)==0 && GameSession.SpareScore(2)==1300,"logical bonuses");
         var group = new List<int>();
+        foreach (var hits in new[] { new[]{31,31,30}, new[]{180,180,169,169,169} })
+        {
+            Check(hits.Aggregate(-1,SpecialEngine.Contact)==hits.Min() &&
+                hits.Reverse().Aggregate(-1,SpecialEngine.Contact)==hits.Min() &&
+                SpecialEngine.Contact(hits.Min(),-1)==hits.Min(), "same-step special contacts");
+        }
         var board = new BoardEngine(70);
         Check(board.Neighbors(0).SequenceEqual(new[] {1, 11}), "corner wrap");
         Check(board.Neighbors(12).OrderBy(x => x).SequenceEqual(new[] {1,2,11,13,23,24}), "odd row");
@@ -74,7 +100,34 @@ internal static class CoreChecks
         Check(first == LevelData.ShotColorIndex(100000), "random streams coupled");
         for (int level = 1; level <= 99; level++)
         {
+            LevelData.LoadDataFromXML(level, 0, 0);
+            var budget = LevelData.LimitAmount;
+            int firstStar = LevelData.star1;
+            Check(LevelData.StarVersion == 0 && (LevelData.star3 == 9000 || LevelData.star3 == 15000), "legacy resume");
+            int[] original = (int[])LevelData.map.Clone();
+            LevelData.LoadDataFromXML(level, LevelData.CurrentStarVersion, 0);
+            Check(original.SequenceEqual(LevelData.map) && LevelData.LayoutVersion == 0, "previous layout");
             LevelData.LoadDataFromXML(level);
+            Check(original.SequenceEqual(LevelData.map),"original default");
+            LevelData.LoadDataFromXML(level,LevelData.CurrentStarVersion,LevelData.CurrentLayoutVersion);
+            bool changed = level is 3 or 4 or 6 or 7 or 8 or 10 or 11 or 14 or 15;
+            Check(original.SequenceEqual(LevelData.map) == !changed, $"layout selection {level}");
+            if (changed)
+            {
+                var draft = GhostBubble.Campaign.CampaignAudit.Load(level);
+                GhostBubble.Campaign.CampaignAudit.ApplyVillage(level, draft);
+                draft.Validate();
+                Check(draft.tiles.SequenceEqual(LevelData.map) && draft.colors == LevelData.colors &&
+                    draft.star3 == LevelData.star3 && draft.star2 == LevelData.star2, "solver layout");
+            }
+            Check(LevelData.LimitAmount == budget && LevelData.star1 == firstStar, $"budget or first star {level}");
+            int rating = 0;
+            foreach (int threshold in new[] { LevelData.star1, LevelData.star2, LevelData.star3 })
+            {
+                Check(LevelData.Rating(threshold-1) == rating && LevelData.Rating(threshold) == rating+1,
+                    $"rating boundary {level}/{threshold}");
+                rating++;
+            }
             board = new BoardEngine(70);
             for (int i = 0; i < board.Count; i++)
             {

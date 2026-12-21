@@ -182,6 +182,7 @@ internal sealed class PortraitViewport : MonoBehaviour
             return;
 
         canvas.scaleFactor = scale;
+        canvas.GetComponent<VillageScreen>()?.Layout(safeArea, screen.size);
         foreach (var (rect, min, max) in anchors)
         {
             rect.anchorMin = ToScreenAnchor(ui, screen.size, min);

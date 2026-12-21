@@ -6,6 +6,23 @@ public class Pot : MonoBehaviour {
     public int score;
     public GameObject splashPrefab;
     public Text label;
+    public TMPro.TextMeshProUGUI Caption { get; set; }
+    public TMPro.TextMeshProUGUI Bonus { get; set; }
+    float until;
+    int sum;
+    internal void Catch(int points)
+    {
+        if (!Bonus) return;
+        bool burst=Time.time<until;
+        sum=burst ? sum+points : points;
+        until=Time.time+.82f;
+        Bonus.text="+"+sum;
+        if (!burst) PlaySplash(transform.position);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        Debug.Log($"GB_CATCH cup={score} points={points} burst={sum}");
+#endif
+    }
+    int previous = int.MinValue;
 	// Use this for initialization
 	void Start () {
 	
@@ -15,7 +32,7 @@ public class Pot : MonoBehaviour {
     {
         if (col.gameObject.TryGetComponent<ball>(out var bubble) && bubble.SplashDestroy())
         {
-            col.gameObject.GetComponent<Rigidbody2D>().isKinematic = true;
+            col.gameObject.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
             col.gameObject.GetComponent<Collider2D>().enabled = false;
             PlaySplash(col.contacts[0].point);
         }
@@ -24,13 +41,13 @@ public class Pot : MonoBehaviour {
     void PlaySplash(Vector2 pos)
     {
         StartCoroutine( SoundsCounter() );
-        if( mainscript.Instance.potSounds < 4 )
+        if( InitScriptName.InitScript.sound && mainscript.Instance.potSounds < 4 )
             SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot( SoundBase.Instance.pops );
 
         GameObject splash = (GameObject)Instantiate( splashPrefab, transform.position + Vector3.up * 0.9f + Vector3.left * 0.35f, Quaternion.identity );
         Destroy( splash, 2f );
 
-        mainscript.Instance.PopupScore( score * mainscript.doubleScore, transform.position + Vector3.up );
+        // Lane credit was settled before the falling animation.
     }
 
     IEnumerator SoundsCounter()
@@ -43,6 +60,19 @@ public class Pot : MonoBehaviour {
 	
 	// Update is called once per frame
 	void Update () {
-        label.text = "" + score * mainscript.doubleScore;
+        if (Bonus && sum>0)
+        {
+            float left=Mathf.Clamp01((until-Time.time)/.82f);
+            bool reduced=PlayerPrefs.GetInt("ReducedMotion",0)!=0;
+            Bonus.alpha=Mathf.Min(1,left*4);
+            Bonus.rectTransform.anchoredPosition=Vector2.up*(reduced ? 90 : 78+24*(1-left));
+            Bonus.rectTransform.localScale=Vector3.one*(reduced ? 1 : 1+.28f*Mathf.Sin(Mathf.PI*left));
+            if (left<=0) { Bonus.text=""; sum=0; }
+        }
+        int value = score * mainscript.doubleScore;
+        if (value == previous) return;
+        previous = value;
+        if (Caption) Caption.text = value.ToString();
+        else label.text = value.ToString();
 	}
 }

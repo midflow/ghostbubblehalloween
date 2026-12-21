@@ -1,0 +1,13 @@
+session,run,dev,api,resolution,board,n,below250,min_mib,median_mib,peak_mib,graphics_mib,code_mib,native_heap_mib,private_other_mib,texture_mib
+phone,dev,True,OpenGLES3,720x1601,EAE494F0,6,0,307.41,308.51,308.91,74.45,60.36,44.42,91.5,13.95
+phone,rel,False,OpenGLES3,720x1601,EAE494F0,6,6,245.86,246.03,246.22,73.99,53.57,38.68,64.75,13.95
+phone,rel-repeat,False,OpenGLES3,720x1601,EAE494F0,6,1,249.66,250.26,252.55,73.23,58.73,38.79,64.65,13.95
+phone,dev-repeat,True,OpenGLES3,720x1601,EAE494F0,6,0,313.57,314.02,314.15,74.81,79.83,42.68,80.36,13.95
+phone,alt,False,Vulkan,720x1601,EAE494F0,6,0,292.53,293.23,293.37,106.81,73.24,31.6,65.3,13.96
+display,native,False,Vulkan,1220x2712,EAE494F0,6,0,296.31,302.6,303.9,128.03,55.52,30.45,73.97,14.71
+display,dev-native,True,OpenGLES3,1220x2712,EAE494F0,6,0,331.93,332.6,332.84,102.67,61.95,42.38,89.98,14.7
+display,visual-native,True,OpenGLES3,1220x2712,EAE494F0,6,0,350.56,359.95,359.99,118.38,69.93,41.11,97.84,24.59
+display,visual,True,OpenGLES3,720x1601,EAE494F0,6,0,325.32,325.5,325.78,85.96,65.71,40.79,101.38,24.53
+display,visual-repeat,True,OpenGLES3,720x1601,EAE494F0,6,0,324.23,324.31,326.01,84.93,63.89,40.9,101.23,24.53
+full,gles,False,OpenGLES3,1220x2712,EAE494F0,6,0,285.49,286.09,286.49,105.67,57.9,40.81,67.01,14.7
+full,gles-repeat,False,OpenGLES3,1220x2712,EAE494F0,6,0,285.63,287.07,287.1,105.32,59.1,40.96,67.14,14.7

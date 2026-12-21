@@ -28,26 +28,106 @@ public class creatorBall : MonoBehaviour
     public List<GameObject> squares = new List<GameObject>();
     int[] map;
     private int openingShotIndex;
+    public int OpeningIndex => openingShotIndex;
+    readonly Queue<BallColor> restoredShots = new();
     public BoardView Board { get; private set; }
     public bool Moving { get; private set; }
+    internal void ShowFeed(int rowsAdded)
+    {
+        DrawLine.CancelAim();
+        if (PlayerPrefs.GetInt("ReducedMotion",0)==0)
+            StartCoroutine(SlideFeed(rowsAdded));
+    }
 
-    // Use this for initialization
-    void Start()
+    IEnumerator SlideFeed(int count)
+    {
+        // Logical attachment is already final. Keep the camera, aim rail and launcher fixed.
+        Moving=true;
+        var grid=Board;
+        float duration=count==1 ? .36f : .55f;
+        for (float elapsed=0;elapsed<duration;elapsed+=Time.deltaTime)
+        {
+            if (grid!=Board) { Moving=false; yield break; }
+            grid.ShowOffset(.58f*count*(1-Mathf.SmoothStep(0,1,elapsed/duration)),count);
+            yield return null;
+        }
+        grid.ShowOffset(0,count);
+        Physics2D.SyncTransforms();
+        Moving=false;
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+        Debug.Log($"GB_FEED_LANDED rows={count}");
+#endif
+    }
+
+    Vector3 boardOrigin;
+    void Start() => Initialize(false);
+
+    // Only called between shots on the same vertical challenge. Never pool
+    // bubble scripts, physics bodies, or references to the previous model.
+    internal void ClearAttempt(mainscript game)
+    {
+        foreach (var bubble in FindObjectsByType<ball>(FindObjectsInactive.Include,FindObjectsSortMode.None))
+        {
+            if (bubble.gameObject.scene!=game.gameObject.scene) continue;
+            bubble.gameObject.SetActive(false);
+            Destroy(bubble.gameObject);
+        }
+        foreach (var star in openingStars) if (star) Destroy(star.gameObject);
+        openingStars.Clear();
+        restoredShots.Clear();
+        openingShotIndex=0;
+        Board.SetStagger(false);
+        foreach (var cell in squares) cell.GetComponent<Grid>().Busy=null;
+        game.Balls.parent.position=boardOrigin+Vector3.up*game.BoardLayoutOffset;
+    }
+
+    internal void Initialize(bool reuse)
     {
         Instance = this;
         ball = ball_hd;
         bug = bug_hd;
         thePrefab.transform.localScale = new Vector3( 0.67f, 0.58f, 1 );
         Meshes = GameObject.Find( "-Ball" );
-        LevelData.BeginAttempt();
-        LevelData.LoadDataFromXML( mainscript.Instance.currentLevel );
+        var checkpoint = GhostBubble.Progress.Enter(mainscript.Instance.currentLevel);
+        int? seed = checkpoint?.seed;
+        if (ModeTactics.Enabled(ChallengeRun.Mode, ChallengeRun.Wave))
+            seed = ModeTactics.DrawSeed(ChallengeRun.Mode,ChallengeRun.Wave);
+        else if (ChallengeRun.Mode is ChallengeMode.Precision or ChallengeMode.ClearAll) seed=1729;
+        LevelData.BeginAttempt(seed, checkpoint?.cursor ?? 0, checkpoint!=null);
+        LevelData.LoadDataFromXML(mainscript.Instance.currentLevel, checkpoint?.starVersion ?? LevelData.CurrentStarVersion,
+            checkpoint?.layoutVersion ?? 0);
 
-        createMesh();
+        if (!reuse)
+        {
+            var game=mainscript.Instance;
+            boardOrigin=game.Balls.parent.position-Vector3.up*game.BoardLayoutOffset;
+            createMesh();
+        }
         Board = new BoardView(squares);
         //LevelData.LoadDataFromLocal(mainscript.Instance.currentLevel);
-        LoadMap( LevelData.map );
+        var owner=mainscript.Instance;
+        if (!ChallengeRun.Active && LevelData.LayoutVersion==1 && CampaignCup.Bit(owner.currentLevel)!=0)
+            owner.Cup=new CampaignCup(owner.currentLevel,LevelData.mode==ModeGame.Rounded,
+                checkpoint?.cupCount ?? 0, checkpoint?.cupSide ?? 0);
+        if (checkpoint == null) LoadMap(LevelData.map);
+        else Restore(checkpoint);
+        ChallengeRun.InstallPressure(Board);
         if( LevelData.mode == ModeGame.Vertical || LevelData.mode == ModeGame.Animals )
-            MoveLevelUp();
+        {
+            var art = reuse ? null : VillageArt.Load("anchor_rail");
+            // Repeat at native aspect so the center jewel stays below the status bar.
+            for (int group = -1; art && group <= 1; group++)
+            {
+                var rail = new GameObject("Anchor decoration").AddComponent<SpriteRenderer>();
+                rail.sprite = art;
+                rail.transform.position = (squares[0].transform.position + squares[10].transform.position)*.5f + Vector3.up*.39f + Vector3.right*(group*2.4f);
+                rail.transform.localScale = Vector3.one*(2.36f/art.bounds.size.x);
+                rail.transform.SetParent(squares[0].transform,true);
+                rail.sortingOrder = -1;
+            }
+            if (checkpoint == null) MoveLevelUp();
+            else GamePlay.Instance.GameStatus = GameState.Playing;
+        }
         else
         {
             var game = mainscript.Instance;
@@ -63,18 +143,71 @@ public class creatorBall : MonoBehaviour
             foreach (SpriteRenderer tile in game.Balls.GetComponentsInChildren<SpriteRenderer>())
             {
                 Bounds bounds = tile.bounds;
+                // Preserve the original art footprint for framing, independent of transparent padding.
+                if (tile.TryGetComponent<ColorBallScript>(out var color))
+                {
+                    foreach (var original in color.sprites)
+                    {
+                        if (!original || original.name != "ball_" + color.mainColor) continue;
+                        bounds = new Bounds(tile.transform.TransformPoint(original.bounds.center),
+                            Vector3.Scale(tile.transform.lossyScale, original.bounds.size));
+                        break;
+                    }
+                }
                 radius = Mathf.Max(radius, Vector2.Distance(pivot.position, bounds.center)
                     + Mathf.Max(bounds.extents.x, bounds.extents.y));
             }
             pivot.position += Vector3.up * (game.topBorder - 0.26f - radius - pivot.position.y);
+            if (checkpoint != null)
+            {
+                pivot.position = new Vector3(pivot.position.x, checkpoint.pivotY + game.BoardLayoutOffset, pivot.position.z);
+                pivot.rotation = Quaternion.Euler(0f, 0f, checkpoint.rotation);
+            }
             Physics2D.SyncTransforms();
             pivot.gameObject.AddComponent<LockLevelRounded>();
-            GamePlay.Instance.GameStatus = GameState.PreTutorial;
+            GamePlay.Instance.GameStatus = checkpoint == null ? GameState.PreTutorial : GameState.Playing;
         }
         mainscript.Instance.GetColorsInGame();
-        ShowBugs();
+        if (!reuse) ShowBugs();
     }
 
+
+    void Restore(GhostBubble.Checkpoint saved)
+    {
+        var game = mainscript.Instance;
+        if (ChallengeRun.Survival && saved.pressure.shifted) Board.SetStagger(true);
+        Board.Stage.Covers.Clear();
+        foreach (int cell in Board.Stage.Portals.Keys.ToArray())
+            if (CoverRules.Kind(saved.cells[cell]) != CoverKind.Portal)
+                Board.Stage.Portals.Remove(cell);
+        Board.Stage.Restore(saved.stage);
+        for (int cell = 0; cell < saved.cells.Length; cell++)
+        {
+            int tile = saved.cells[cell];
+            if (tile == 0) continue;
+            bool stone = tile == BoardEngine.Stone;
+            var color = stone ? BallColor.yellow : (BallColor)(tile % 10);
+            var bubble = createBall(squares[cell].transform.position, color, false, cell / columns).GetComponent<ball>();
+            bubble.isTarget = cell < columns && (saved.targetMask & (1 << cell)) != 0;
+            if (stone || CoverRules.Kind(tile) == CoverKind.Wax) bubble.AddObstacle(color, stone);
+            Board.RestoreTile(cell, bubble, tile);
+        }
+        if (LevelData.mode == ModeGame.Vertical)
+        {
+            Transform pivot = game.Balls.parent;
+            pivot.position = new Vector3(pivot.position.x, saved.pivotY + game.BoardLayoutOffset, pivot.position.z);
+            Physics2D.SyncTransforms();
+        }
+        game.TargetCounter1 = saved.targets;
+        game.Session.RestoreSequence(saved.sequence);
+        game.RestoreCombo(saved.combo);
+        game.Specials.Restore(saved.effects);
+        mainscript.Score = saved.score;
+        LevelData.LimitAmount = saved.shots;
+        openingShotIndex = saved.opening;
+        restoredShots.Enqueue((BallColor)saved.primary);
+        restoredShots.Enqueue((BallColor)saved.reserve);
+    }
 
     public void LoadMap( int[] pMap )
     {
@@ -119,6 +252,27 @@ public class creatorBall : MonoBehaviour
     private void MoveLevelUp()
     {
         StartCoroutine( MoveUpDownCor() );
+    }
+
+    // Preserve the settled positions of the original 30 Hz curve. Its first
+    // speed increment preceded the t=0 sample. Rendering only interpolates
+    // up to the precomputed endpoint, never deciding which step stops play.
+    const float ScrollHz = 30f;
+    static float ScrollFraction(float seconds) =>
+        Mathf.Clamp01(seconds / (.5f + (seconds + 1f / ScrollHz) / 1.5f));
+
+    public static float ScrollLimit(float railAboveStop, float displacement)
+    {
+        if (displacement >= 0f) return 1f;
+        if (railAboveStop <= 0f) return 0f;
+        if (railAboveStop >= -displacement) return 1f;
+        // The curve reaches 1 at 1.5 seconds plus two reference ticks.
+        for (int tick = 1; tick <= 47; tick++)
+        {
+            float fraction = ScrollFraction(tick / ScrollHz);
+            if (railAboveStop + displacement * fraction <= 0f) return fraction;
+        }
+        return 1f;
     }
 
     IEnumerator MoveUpDownCor( bool inGameCheck = false )
@@ -171,20 +325,16 @@ public class creatorBall : MonoBehaviour
             float startTime = Time.time;
             Vector3 startPos = Meshes.transform.position;
             float startLayoutOffset = game.BoardLayoutOffset;
-            float speed = 0.5f;
-            float distCovered = 0;
-            while( distCovered < 1 )
+            float limit = inGameCheck
+                ? ScrollLimit(game.TopBorder.transform.position.y - (5.5f + startLayoutOffset), targetY)
+                : 1f;
+            float progress = 0f;
+            while (progress < limit)
             {
-           //                     print( table.Count );
-                speed += Time.deltaTime / 1.5f;
-                distCovered = ( Time.time - startTime ) / speed;
+                progress = Mathf.Min(limit, ScrollFraction(Time.time - startTime));
                 Vector3 layoutDelta = Vector3.up * (game.BoardLayoutOffset - startLayoutOffset);
-                Meshes.transform.position = Vector3.Lerp(startPos, targetPos, distCovered) + layoutDelta;
+                Meshes.transform.position = Vector3.Lerp(startPos, targetPos, progress) + layoutDelta;
                 yield return null;
-                if( startPos.y > targetPos.y )
-                {
-                    if( game.TopBorder.transform.position.y <= 5.5f + game.BoardLayoutOffset && inGameCheck ) break;
-                }
             }
         }
 
@@ -245,20 +395,6 @@ public class creatorBall : MonoBehaviour
         }
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
-
-    public void OffGridColliders()
-    {
-        foreach( GameObject item in squares )
-        {
-            item.GetComponent<BoxCollider2D>().enabled = false;
-        }
-    }
-
     public void createRow( int j )
     {
         float offset = 0;
@@ -273,6 +409,8 @@ public class creatorBall : MonoBehaviour
 
     public GameObject createBall( Vector3 vec, BallColor color = BallColor.random, bool newball = false, int row = 1 )
     {
+        if (newball && color == BallColor.random && restoredShots.Count > 0)
+            color = restoredShots.Dequeue();
         if (newball && color == BallColor.random)
         {
             if (GamePlay.Instance.GameStatus == GameState.Playing)
@@ -316,7 +454,7 @@ public class creatorBall : MonoBehaviour
         else
         {
             b.GetComponent<ball>().enabled = false;
-            if( LevelData.mode == ModeGame.Vertical && row == 0 )
+            if( !ChallengeRun.Expanded && LevelData.mode == ModeGame.Vertical && row == 0 )
                 b.GetComponent<ball>().isTarget = true;
             b.GetComponent<BoxCollider2D>().offset = Vector2.zero;
             b.GetComponent<BoxCollider2D>().size = new Vector2( 0.5f, 0.5f );
@@ -411,27 +549,26 @@ public class creatorBall : MonoBehaviour
     {
 
         GameObject Meshes = GameObject.Find( "-Meshes" );
-        float offset = 0;
-
-        for( int j = 0; j < rows + 1; j++ )
+        // Logical slots only need a Transform and Busy. The old prefab's
+        // BoxCollider2D was disabled immediately for all 781 cells.
+        squares.Capacity = (rows+1)*columns;
+        Vector3 size=thePrefab.transform.localScale;
+        for (int row=0;row<=rows;row++)
         {
-            for( int i = 0; i < columns; i++ )
+            float offset=row%2==0 ? 0 : offsetStep;
+            for (int col=0;col<columns;col++)
             {
-                if( j % 2 == 0 ) offset = 0; else offset = offsetStep;
-                GameObject b = Instantiate( thePrefab, transform.position, transform.rotation ) as GameObject;
-                Vector3 v = new Vector3( transform.position.x + i * b.transform.localScale.x + offset, transform.position.y - j * b.transform.localScale.y, transform.position.z );
-                b.transform.parent = Meshes.transform;
-                b.transform.localPosition = v;
-                b.name += squares.Count.ToString();
-                var slot = b.GetComponent<Grid>();
-                slot.offset = offset;
-                slot.enabled = false; // Only launcher and reserve need Grid.Update.
-                squares.Add( b );
-                lastRow = j;
+                var cell=new GameObject("Cell "+squares.Count);
+                cell.transform.SetParent(Meshes.transform,false);
+                cell.transform.localPosition=transform.position+new Vector3(col*size.x+offset,-row*size.y,0);
+                cell.transform.localScale=size;
+                var slot=cell.AddComponent<Grid>();
+                slot.offset=offset;
+                slot.enabled=false;
+                squares.Add(cell);
             }
+            lastRow=row;
         }
-        creatorBall.Instance.OffGridColliders();
-
     }
 
     public GameObject GetSquare( int row, int col )

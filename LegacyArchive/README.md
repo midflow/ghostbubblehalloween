@@ -1,0 +1,1 @@
+The 221 original integration files and metadata from a09df5c are preserved outside the Unity import root, with third-party notices intact. They are for migration review only. Do not ship or enable the legacy store. Restore only as a deliberate rollback with its matching manifest and menu revision.
