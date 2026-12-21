@@ -4,14 +4,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 from ProbePractice import inject,require
 
-def prepare(root):
-    require(root.is_relative_to(Path('Builds').resolve()),'Use Builds')
-    root.mkdir()
-    host=root/'host'
-    for name in ('Assets','Packages','ProjectSettings'):
-        shutil.copytree(name,host/name)
-    assets=host/'Assets/SweetHalloween'
-    folder=assets/'Resources/Levels'
+def write_candidates(folder):
     with open('Tools/Campaign/Candidates.tsv') as stream:
         for row in csv.DictReader(stream,delimiter='\t'):
             stage=ET.parse(folder/'1.txt')
@@ -24,6 +17,16 @@ def prepare(root):
             for item,c in zip(stage.findall('.//tile'),cells):
                 item.set('gid',str({'.':0,'#':20,**dict(zip('abcde',range(11,16)))}.get(c,c)))
             stage.write(folder/(row['id']+'.txt'),encoding='utf-8',xml_declaration=True)
+
+def prepare(root):
+    require(root.is_relative_to(Path('Builds').resolve()),'Use Builds')
+    root.mkdir()
+    host=root/'host'
+    for name in ('Assets','Packages','ProjectSettings'):
+        shutil.copytree(name,host/name)
+    assets=host/'Assets/SweetHalloween'
+    folder=assets/'Resources/Levels'
+    write_candidates(folder)
     driver=assets/'Editor/UnityWinSearch.cs'
     inject(driver,'LevelData.mode!=ModeGame.Vertical','LevelData.mode!=LevelData.ReadMode(id)')
     inject(driver,'(id==48?10:25)','int.Parse(System.Xml.Linq.XDocument.Parse(Resources.Load<TextAsset>("Levels/"+id).text).Descendants("property").Single(p=>(string)p.Attribute("name")=="LMT").Attribute("value").Value)')
