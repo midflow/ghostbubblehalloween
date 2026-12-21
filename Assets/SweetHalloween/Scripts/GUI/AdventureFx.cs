@@ -22,7 +22,28 @@ public sealed class AdventureFx : MonoBehaviour
     Combo[] pairs;
     RectTransform root;
     Camera world;
-    float trailTime;
+    float trailTime, nextCue;
+    // Additional UI and warning cues share a short cooldown with each other.
+    public static void Cue(AudioClip clip)
+    {
+        var sound=SoundBase.Instance;
+        if(!current || !clip || !sound || !InitScriptName.InitScript.sound ||
+            Time.unscaledTime<current.nextCue) return;
+        var source=sound.GetComponent<AudioSource>();
+        if(!source || source.mute || !source.isActiveAndEnabled) return;
+        current.nextCue=Time.unscaledTime+.32f;
+        source.PlayOneShot(clip,.37f);
+    }
+    static string SeasonAccent(string id)
+    {
+        if (id!="season_transition" && id!="victory") return null;
+        return AdventureArt.Current switch
+        {
+            "halloween"=>"vfx_halloween_ghost_wisp",
+            "lunar_new_year"=>id=="victory"?"vfx_lunar_firework_spark":"vfx_lunar_blossom_petal",
+            _=>"vfx_classic_magic_dust"
+        };
+    }
     int cursor;
 
     public static void Mount(RectTransform owner,Camera camera)
@@ -59,7 +80,16 @@ public sealed class AdventureFx : MonoBehaviour
     void OnDestroy(){if(current==this) current=null;}
     public static void Accent(string id,Vector2 position)
     {
-        if(current) current.Emit(id,position,true);
+        if(!current) return;
+        var sound=SoundBase.Instance;
+        if(sound) Cue(id switch
+        {
+            "boss_hit"=>sound.hit, "armor_break"=>sound.spark,
+            "chest_opening" or "coin_collection" or "gem_collection"=>sound.coins,
+            "season_transition"=>sound.scoringStar,
+            _=>null
+        });
+        current.Emit(id,position,true);
     }
     public static void At(string id,Vector3 position)
     {
@@ -98,9 +128,11 @@ public sealed class AdventureFx : MonoBehaviour
         var sprite=AdventureArt.Get(e.texture);
         if(!sprite) return;
         int n=reduced||id=="shooting_trail"?1:Mathf.Min(e.max_particles,id=="bubble_pop"?3:6);
+        var accent=n>1 ? AdventureArt.Get(SeasonAccent(id)) : null;
         for(int i=0;i<n;i++)
         {
-            var f=pool[cursor++%pool.Length];
+            var f=pool[cursor];
+            cursor=(cursor+1)%pool.Length;
             float angle=i*2.4f;
             f.anchor=where;
             f.drift=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(i==0?0:ui?125:58);
@@ -109,7 +141,7 @@ public sealed class AdventureFx : MonoBehaviour
             f.size=id=="shooting_trail"?28:i==0?(ui?148:id=="bubble_pop"?73:128):46;
             f.ui=ui;
             f.still=reduced;
-            f.image.sprite=sprite;
+            f.image.sprite=i>0 && accent ? accent : sprite;
             f.image.transform.SetAsLastSibling();
             f.image.enabled=true;
             Draw(f);

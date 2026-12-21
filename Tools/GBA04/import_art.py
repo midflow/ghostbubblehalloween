@@ -5,6 +5,7 @@ import yaml
 from PIL import Image
 sys.path.insert(0,'Tools')
 from CampaignJourney import write_candidates
+from group_art import plan
 
 SHA='ca3b6d1328916c346f744d6e71238c43135c038b6d2ab809ed6aff7b26e5790e'
 def digest(path):
@@ -62,6 +63,7 @@ def stage(pkg,host):
         (target/'catalog.txt').write_text('\n'.join(table))
         for f in ('metadata/CAMPAIGN_MAP','VFX_SPEC'):
             shutil.copy(pkg/(f+'.json'),target/(Path(f).name+'.json'))
+        plan(pkg,host)
         write_candidates(root/'Levels')
         assert all((root/'Levels'/f'{k}.txt').is_file() for k in range(1,151))
         ids=[line for p in (host/'Assets').rglob('*.meta') for line in p.read_bytes().splitlines() if line.startswith(b'guid: ')]

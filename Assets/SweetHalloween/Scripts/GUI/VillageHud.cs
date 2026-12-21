@@ -62,7 +62,17 @@ public sealed partial class VillageScreen
         shooter.sprite = VillageArt.Load("shooter_pumpkin");
         shooter.sortingLayerID = 1133925485;
         shooter.sortingOrder = -1;
-        shooter.transform.position = game.boxCatapult.transform.position + Vector3.down*.59f;
+        // ART03 current_ball_center is in top-left pixels on an untrimmed 448px canvas.
+        var center = AdventureArt.Current switch
+        {
+            "classic" => new Vector2(223,91),
+            "halloween" => new Vector2(222,94),
+            _ => new Vector2(225,74)
+        };
+        var offset = AdventureArt.Available
+            ? new Vector3(224-center.x,center.y-224,0)*(1.83f/448)
+            : Vector3.down*.59f;
+        shooter.transform.position = game.boxCatapult.transform.position + offset;
         shooter.transform.localScale = Vector3.one * (1.83f / shooter.sprite.bounds.size.x);
         shooter.transform.SetParent(game.boxCatapult.transform,true);
         var boo = new GameObject("Boo").AddComponent<SpriteRenderer>();
@@ -88,9 +98,9 @@ public sealed partial class VillageScreen
         if (boss)
         {
             lastArmor=lastLife=-1;
-            life=BossMeter(top,28,"button_primary_orange");
-            armorFill=BossMeter(top,-28,"button_secondary_purple");
-            armorText=Label(top,"",-193,-28,27,345,new Color(.53f,.95f,1));
+            life=BossMeter(top,33,"button_primary_orange");
+            armorFill=BossMeter(top,-33,"button_secondary_purple");
+            armorText=Label(top,"",-193,-33,30,345,Color.white);
         }
         bool flame=ChallengeRun.Tactics?.Mode==ChallengeMode.Rescue;
         if (flame) FlameMeter(top);
@@ -107,7 +117,7 @@ public sealed partial class VillageScreen
             _ => L("Endless","Vô tận")
         } :
             classic ? L("Stars","Thu sao") : L("Rescue","Cứu Boo");
-        goalTitle = boss ? Label(top,goal,-275,28,28,158) : Label(top,goal,-242,2,28,136,Gold);
+        goalTitle = boss ? Label(top,goal,-275,33,30,158) : Label(top,goal,-242,2,28,136,Gold);
         if (flame) goalTitle.gameObject.SetActive(false);
         var goals = game.creatorBall.Board.Stage.Goals;
         if (!ChallengeRun.Active && goals.Count > 1)
@@ -124,7 +134,7 @@ public sealed partial class VillageScreen
         score = Label(top,"",boss?90:flame?74:-72,flame?-26:0,flame?26:34,155);
         if (flame) Picture(top,"character_boo_happy",39,25,48);
         else if (!boss) Face("Capsule",top,89,0,155,82);
-        objective = boss ? Label(top,"",-112,28,30,160) : Label(top,"",flame?108:89,flame?25:1,29,flame?90:118,Mint);
+        objective = boss ? Label(top,"",-112,33,32,160) : Label(top,"",flame?108:89,flame?25:1,29,flame?90:118,Mint);
         if (ChallengeRun.Mode==ChallengeMode.Endless) objective.rectTransform.sizeDelta=new Vector2(129,54);
         ActionButton(top,L("Pause","Tạm dừng"),337,0,102,PauseGame,false,102,"Round","pause");
         if(AdventureArt.Available) IconAction(top,"icon_info",224,0,96,()=>Brief(false));
@@ -208,7 +218,7 @@ public sealed partial class VillageScreen
             }
         }
         if(lastFlame>=0 && (low || left>lastFlame))
-            AdventureFx.Accent(left==0?"flame_out":low?"flame_low":"season_transition",new Vector2(-185,root.sizeDelta.y*.4f));
+            AdventureFx.Accent(left==0?"flame_out":low?"flame_low":"chain_reaction",new Vector2(-185,root.sizeDelta.y*.4f));
         lastFlame=left;
 #if DEVELOPMENT_BUILD
         Debug.Log($"GB_FLAME stage={ChallengeRun.Wave} left={left} max={rule.MaxFuse}");
@@ -223,7 +233,7 @@ public sealed partial class VillageScreen
         if(AdventureArt.Available) Style(track,kind+"track");
         var fill=Picture(track.transform,AdventureArt.Available?kind+"fill":sprite,0,0,1);
         fill.preserveAspect=false;
-        fill.rectTransform.sizeDelta=new Vector2(MeterWidth,44);
+        fill.rectTransform.sizeDelta=new Vector2(MeterWidth,51);
         fill.type=Image.Type.Filled;
         fill.fillMethod=Image.FillMethod.Horizontal;
         fill.fillOrigin=(int)Image.OriginHorizontal.Left;
@@ -324,6 +334,8 @@ public sealed partial class VillageScreen
             shownSeconds=ChallengeRun.Pressure.Seconds;
             score.text=$"{shownSeconds/60:00}:{shownSeconds%60:00}";
             score.color=shownSeconds<=10 ? new Color(1,.39f,.19f) : Gold;
+            if (shownSeconds is >0 and <=5 && Time.timeScale>0 && SoundBase.Instance)
+                AdventureFx.Cue(SoundBase.Instance.click);
             if (shownSeconds<=5 && !Reduced) StartCoroutine(PopIn(score.rectTransform,0));
         }
         if (armorFill && lastArmor!=game.creatorBall.Board.ArmorLayers)

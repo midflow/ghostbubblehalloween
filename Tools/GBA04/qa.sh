@@ -29,7 +29,7 @@ stage)
  ;;
 check)
  python3 Tools/GBA04/prepare.py
- "${editor[@]}" -executeMethod IntegrationChecks.Run -campaignSeed 1729 -logFile "$out/tests.log"
+ "${editor[@]}" -executeMethod AdventureAtlas.Check -campaignSeed 1729 -logFile "$out/tests.log"
  grep 'PLAY_HOST_CHECKS passed' "$out/tests.log"
  ;;
 build)

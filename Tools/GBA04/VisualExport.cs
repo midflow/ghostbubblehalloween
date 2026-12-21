@@ -10,6 +10,7 @@ public static class VisualExport
     {
         if (Environment.GetEnvironmentVariable("GB_COMMERCE_QA")!="1" ||
             !Application.dataPath.EndsWith("/Builds/G04/sdk/Assets")) throw new InvalidOperationException("QA host only");
+        AdventureAtlas.ApplySettings();
         var catalog=Resources.Load<TextAsset>("Adventure/catalog").text.Split('\n');
         if(catalog.Length!=311) throw new InvalidDataException("Incomplete runtime catalog");
         foreach (var entry in catalog)

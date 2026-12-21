@@ -161,9 +161,25 @@ public static class SpecialDisplay
     public static void Cast(List<GameObject> cells, int impact, IReadOnlyCollection<int> hits,
                             int axis, SpecialKind first, SpecialKind second, SpriteRenderer source=null)
     {
-        if (PlayerPrefs.GetInt("ReducedMotion", 0) != 0) return;
         var origin = cells[impact].transform.position;
-        if (AdventureFx.Cast(origin,first,second)) return;
+        bool reduced=PlayerPrefs.GetInt("ReducedMotion",0)!=0;
+        if (AdventureFx.Cast(origin,first,second))
+        {
+            // Highlight only cells returned by the resolver. Leave room in the pool
+            // for the lead, accent, combo and subsequent real pop notifications.
+            if (!reduced)
+            {
+                int remaining=6;
+                foreach (int cell in hits)
+                {
+                    if (cell==impact || cell<0 || cell>=cells.Count || !cells[cell]) continue;
+                    AdventureFx.At("bubble_pop",cells[cell].transform.position);
+                    if (--remaining==0) break;
+                }
+            }
+            return;
+        }
+        if (reduced) return;
         if (!source) source = cells[impact].GetComponent<Grid>().Busy?.GetComponent<SpriteRenderer>();
         if (!source) return;
         var material = source.sharedMaterial;

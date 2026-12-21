@@ -397,6 +397,11 @@ internal static class CampaignSmokeCheck
                     }
                     var village = canvas.transform.Find("Village/Page");
                     Require(village != null && village.gameObject.activeInHierarchy, $"Missing Village UI {scene}");
+                    if(scene=="menu" && AdventureArt.Available)
+                    {
+                        var gems=village.Find("Wallet/GemBalance").GetComponent<TMPro.TextMeshProUGUI>();
+                        Require(gems.text==PlayerPrefs.GetInt("Gems",5).ToString(),"Stale gem balance on cold menu");
+                    }
                     var actions = village.GetComponentsInChildren<UnityEngine.UI.Button>();
                     Require(actions.Length >= 3, $"Missing actions in {scene}");
                     foreach (var action in actions)

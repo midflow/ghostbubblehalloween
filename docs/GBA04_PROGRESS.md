@@ -1,1 +1,3 @@
 Baseline and ART03 checksum audit passed. QA only.
+
+Draft PR #3 tracks the QA branch above ART-01. Runtime feb6016 passed pinned import, Android export, offline host checks and seven Unity wins. The prior shared gameplay revision passed parity for 153 inputs and cadence sweeps for 32/41. Android touch testing reproduced an incorrect zero gem label on cold startup, overlapping mode/help text and tight VI settings labels. Follow-up changes use the existing saved counter, reserve label space and normalize texture settings in the disposable host. See GBA04_NEXT_ACTION.md for restore and remaining gates.

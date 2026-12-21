@@ -58,8 +58,8 @@ public static class AdventureArt
         };
         string key=(theme??Current)+":"+slot;
         if(loaded.TryGetValue(key,out var sprite)) return sprite;
-        if(!paths.TryGetValue(key,out string path) && !paths.TryGetValue("shared:"+slot,out path)
-            && !paths.TryGetValue("classic:"+slot,out path)) return null;
+        if(!paths.TryGetValue(key,out string path) && !paths.TryGetValue("classic:"+slot,out path)
+            && !paths.TryGetValue("shared:"+slot,out path)) return null;
         loaded[key]=sprite=Resources.Load<Sprite>(path);
         if(!sprite) Debug.LogWarning("Missing Adventure slot "+key);
         return sprite;
@@ -89,7 +89,9 @@ public sealed partial class VillageScreen
         Label(wallet,Progress.Current.coins.ToString("N0"),-206,0,32,146,Gold);
         Face("Capsule",wallet,0,0,189,79);
         Picture(wallet,"gem_pink",-53,0,57);
-        Label(wallet,InitScriptName.InitScript.Gems.ToString(),22,0,30,104);
+        // The menu can load before the legacy map InitScript.Awake.
+        // Read the persisted counter without granting or overwriting currency.
+        Label(wallet,PlayerPrefs.GetInt("Gems",5).ToString(),22,0,30,104).name="GemBalance";
         IconAction(wallet,"icon_settings",306,0,94,Settings);
         bool resume=Progress.CanResume;
         Band(ActionButton(page,resume?L("Resume","Chơi tiếp"):L("Play","Chơi"),0,0,555,

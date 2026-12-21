@@ -1,4 +1,5 @@
 """Contract checks on staged inputs. Runtime acceptance is separate."""
+if not __debug__: raise RuntimeError("Assertions required")
 from pathlib import Path
 import json, itertools, csv
 root=Path('Builds/G04/sdk/Assets/SweetHalloween/Resources')
@@ -28,3 +29,20 @@ assert sorted(tuple(sorted(row['pair'])) for row in vfx['combos'])==list(itertoo
 for c in vfx['combos']:
     assert c['lead'] in c['pair'] and (not c['accent'] or c['accent'] in c['pair'])
 print('PASS 311 bindings, 99 XML unchanged, 150 coordinates, 22 FX assets, 21 pairs')
+
+import xml.etree.ElementTree as ET
+import re
+layouts=set()
+for n in range(1,151):
+    tree=ET.parse(root/f'Levels/{n}.txt')
+    values={x.get('name'):x.get('value') for x in tree.findall('./properties/property')}
+    board=tuple(int(x.get('gid','0')) for x in tree.findall('./layer/data/tile'))
+    assert len(board)==770 and board not in layouts,n
+    layouts.add(board)
+    assert set(board)<=set(range(8))|set(range(11,16))|{20},n
+    assert int(values['LMT'])>0 and 2<=int(values['COLORS'])<=5,n
+    assert int(values['GM'])==board.count(7) and set(board)&set(range(1,7)),n
+    if 'OPENING_SHOTS' in values:
+        seq=values['OPENING_SHOTS']
+        assert re.fullmatch('[1-5](,[1-5])+',seq) and set(map(int,seq.split(',')))<=set(board),n
+print('PASS 150 unique layouts with valid tiles, budget, objectives and authored opening colors')

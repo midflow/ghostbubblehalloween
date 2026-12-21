@@ -10,3 +10,5 @@ text=level.read_text()
 assert text.count('const int CampaignLength = 99;')==1
 level.write_text(text.replace('const int CampaignLength = 99;', 'const int CampaignLength = 150;'))
 shutil.copy('Tools/GBA04/VisualExport.cs',host/'Editor')
+
+shutil.copy("Tools/GBA04/AdventureAtlas.cs",host/"Editor")

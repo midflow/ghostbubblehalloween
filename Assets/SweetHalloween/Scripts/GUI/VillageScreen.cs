@@ -376,10 +376,13 @@ public sealed partial class VillageScreen : MonoBehaviour
             Picture(tile.transform,icons[i],survival ? -166 : -96,0,survival ? 88 : 61);
             var name=Caption(tile.transform);
             name.text=title;
-            name.rectTransform.sizeDelta=new Vector2(survival ? 320 : 189,42);
-            name.rectTransform.anchoredPosition=new Vector2(26,18);
+            bool info=AdventureArt.Available && !survival;
+            float titleX=info ? 10 : 26;
+            float titleWidth=survival ? 274 : info ? 147 : 189;
+            name.rectTransform.sizeDelta=new Vector2(titleWidth,42);
+            name.rectTransform.anchoredPosition=new Vector2(titleX,18);
             name.fontSize=name.fontSizeMax=survival ? 35 : 27;
-            Label(tile.transform,detail,26,-17,23,survival ? 324 : 182,Gold);
+            Label(tile.transform,detail,titleX,-17,23,titleWidth,Gold);
         }
         ActionButton(dialog,L("Back","Quay lại"),0,-376,334,Build,false,98,glyph:"arrow_left");
     }
@@ -602,7 +605,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         Dim(dialog);
         if(AdventureArt.Available)
         {
-            string slot=title==L("Settings","Cài đặt") ? "panel_settings" : title==L("Collection","Bộ sưu tập") ? "panel_collection" :
+            string slot=title==L("Settings","Cài đặt") ? "panel_settings" : title==L("Ghost album","Bộ sưu tập ma") ? "panel_collection" :
                 title==L("Shop","Cửa hàng") ? "panel_shop" : "panel_large";
             var panel=Picture(dialog,slot,0,0,780);
             panel.rectTransform.sizeDelta=new Vector2(774,1100);
@@ -849,8 +852,8 @@ public sealed partial class VillageScreen : MonoBehaviour
                 }
                 var title = Caption(row.transform);
                 title.alignment = TextAlignmentOptions.MidlineLeft;
-                title.rectTransform.sizeDelta = new Vector2(295,65);
-                title.rectTransform.anchoredPosition = new Vector2(AdventureArt.Available?-24:-57,3);
+                title.rectTransform.sizeDelta = new Vector2(AdventureArt.Available ? 252 : 295,65);
+                title.rectTransform.anchoredPosition = new Vector2(AdventureArt.Available?-42:-57,3);
                 Label(row.transform,suffix.Trim(),153,3,34,105,on ? Mint : Cream);
             }
         }
@@ -1155,7 +1158,7 @@ public sealed partial class VillageScreen : MonoBehaviour
     {
         Modal(Companions[id]);
         backAction = Collection;
-        Picture(dialog,VillageArt.Special(Profile.Spell(id)),0,205,176);
+        Picture(dialog,id==0 && AdventureArt.Available ? "boo_happy" : VillageArt.Special(Profile.Spell(id)),0,205,176);
         Label(dialog,Ability(id),0,48,30,610);
         bool owned = Progress.Owns(id);
         bool enough = Progress.Current.tokens >= Progress.UnlockTokens && Progress.Current.coins >= Progress.UnlockCoins;
