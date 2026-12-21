@@ -12,3 +12,9 @@ level.write_text(text.replace('const int CampaignLength = 99;', 'const int Campa
 shutil.copy('Tools/GBA04/VisualExport.cs',host/'Editor')
 
 shutil.copy("Tools/GBA04/AdventureAtlas.cs",host/"Editor")
+
+import xml.etree.ElementTree as ET
+root=host/'SweetHalloween/Resources'
+modes=''.join(ET.parse(root/f'Levels/{i}.txt').find("./properties/property[@name='GM']").get('value') for i in range(1,151))
+assert len(modes)==150 and set(modes)=={'0','1'}
+(root/'Adventure/modes.txt').write_text(modes)

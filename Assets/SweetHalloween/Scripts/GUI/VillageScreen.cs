@@ -348,6 +348,12 @@ public sealed partial class VillageScreen : MonoBehaviour
         }
         else Label(dialog,L("Choose a challenge","Chọn thử thách"),0,301,31,540,Gold);
 
+        bool grid=AdventureArt.Available && LevelData.CampaignLength==150;
+        if(grid)
+        {
+            CampaignChoice(false,0);
+            CampaignChoice(true,1);
+        }
         var waveSave=Progress.Current.waveSession;
         bool resumeWave=Progress.ValidWave(waveSave);
         for (int i=0;i<names.Length;i++)
@@ -361,30 +367,37 @@ public sealed partial class VillageScreen : MonoBehaviour
             string detail=infinite ? L("Best wave ","Kỷ lục ")+best : L("Level ","Màn ")+count;
             if (mode==ChallengeMode.Endless && resumeWave)
                 detail=L("Resume • ","Tiếp tục • ")+waveSave.stageId;
-            var tile=ActionButton(dialog,i<4 ? title+" • "+count : title,survival ? 0 : i%2==0 ? -157 : 157,
-                survival ? -208 : 176-126*(i/2),survival ? 560 : 304,()=>{
-                    if (mode==ChallengeMode.Endless && resumeWave) WaveChoice(waveSave);
-                    else if (infinite) RequestMode(mode,1,Modes);
-                    else ChooseStage(mode,title,ChallengeRun.Unlocked(mode));
-                },survival,120);
-            if(AdventureArt.Available)
+            void PlayMode()
             {
-                tile.transition=Selectable.Transition.ColorTint;
-                Style(tile.image,survival?"ui_card_selected":"ui_card_normal");
-                IconAction(tile.transform,"icon_info",survival?211:119,0,62,()=>ModeHelp(mode,title));
+                if (mode==ChallengeMode.Endless && resumeWave) WaveChoice(waveSave);
+                else if (infinite) RequestMode(mode,1,Modes);
+                else ChooseStage(mode,title,ChallengeRun.Unlocked(mode));
             }
+            if(grid)
+            {
+                string goal=mode switch {
+                    ChallengeMode.Rescue=>L("Free ghosts","Cứu ma bị nhốt"),
+                    ChallengeMode.Precision=>L("Bank shots","Dội tường"),
+                    ChallengeMode.Boss=>L("Break armor","Phá giáp"),
+                    ChallengeMode.Endless=>L("Beat waves","Vượt từng đợt"),
+                    ChallengeMode.TimeAttack=>L("Beat the clock","Đua với giờ"),
+                    ChallengeMode.ClearAll=>L("Empty board","Xóa hết bóng"),
+                    _=>L("Hold the line","Giữ vạch đỏ")
+                };
+                ModeCard(i+2,title,goal,icons[i],detail,PlayMode,()=>ModeHelp(mode,title));
+                continue;
+            }
+            var tile=ActionButton(dialog,i<4 ? title+" • "+count : title,survival ? 0 : i%2==0 ? -157 : 157,
+                survival ? -208 : 176-126*(i/2),survival ? 560 : 304,PlayMode,survival,120);
             Picture(tile.transform,icons[i],survival ? -166 : -96,0,survival ? 88 : 61);
             var name=Caption(tile.transform);
             name.text=title;
-            bool info=AdventureArt.Available && !survival;
-            float titleX=info ? 10 : 26;
-            float titleWidth=survival ? 274 : info ? 147 : 189;
-            name.rectTransform.sizeDelta=new Vector2(titleWidth,42);
-            name.rectTransform.anchoredPosition=new Vector2(titleX,18);
+            name.rectTransform.sizeDelta=new Vector2(survival ? 320 : 189,42);
+            name.rectTransform.anchoredPosition=new Vector2(26,18);
             name.fontSize=name.fontSizeMax=survival ? 35 : 27;
-            Label(tile.transform,detail,titleX,-17,23,titleWidth,Gold);
+            Label(tile.transform,detail,26,-17,23,survival ? 324 : 182,Gold);
         }
-        ActionButton(dialog,L("Back","Quay lại"),0,-376,334,Build,false,98,glyph:"arrow_left");
+        ActionButton(dialog,L("Back","Quay lại"),0,grid?-433:-376,334,Build,false,grid?85:98,glyph:"arrow_left");
     }
 
     void WaveChoice(Checkpoint saved)

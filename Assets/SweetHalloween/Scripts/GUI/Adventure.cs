@@ -84,14 +84,16 @@ public sealed partial class VillageScreen
         var mascot=Band(Picture(page,"boo_happy",0,0,295).rectTransform,.471f);
         if(!Reduced) { StartCoroutine(FloatBoo(mascot)); StartCoroutine(PopIn(hero,0)); }
         var wallet=Band(Node(page,"Wallet",0,0,760,80),.059f);
-        Face("Capsule",wallet,-235,0,253,79);
+        Face("Capsule",wallet,-235,0,268,79);
         Picture(wallet,"coin_gold",-316,0,60);
-        Label(wallet,Progress.Current.coins.ToString("N0"),-206,0,32,146,Gold);
-        Face("Capsule",wallet,0,0,189,79);
-        Picture(wallet,"gem_pink",-53,0,57);
+        Label(wallet,Progress.Current.coins.ToString("N0"),-232,0,32,105,Gold);
+        IconAction(wallet,"icon_add",-145,0,72,()=>OpenShop(true));
+        Face("Capsule",wallet,42,0,250,79);
+        Picture(wallet,"gem_pink",-28,0,57);
         // The menu can load before the legacy map InitScript.Awake.
         // Read the persisted counter without granting or overwriting currency.
-        Label(wallet,PlayerPrefs.GetInt("Gems",5).ToString(),22,0,30,104).name="GemBalance";
+        Label(wallet,PlayerPrefs.GetInt("Gems",5).ToString(),44,0,30,85).name="GemBalance";
+        IconAction(wallet,"icon_add",130,0,72,GemHelp);
         IconAction(wallet,"icon_settings",306,0,94,Settings);
         bool resume=Progress.CanResume;
         Band(ActionButton(page,resume?L("Resume","Chơi tiếp"):L("Play","Chơi"),0,0,555,
@@ -146,6 +148,72 @@ public sealed partial class VillageScreen
         Label(dialog,goal,0,32,36,660);
         Label(dialog,fail,0,-68,30,650,Gold);
         ActionButton(dialog,L("Back","Quay lại"),0,-334,412,Modes);
+    }
+
+    void GemHelp()
+    {
+        Modal(L("Gems","Ngọc"));
+        backAction=Build;
+        Picture(dialog,"gem_pink",0,189,164);
+        Label(dialog,L("Balance • ","Số dư • ")+PlayerPrefs.GetInt("Gems",5),0,36,36,510,Gold);
+        Label(dialog,L("Use gems for extra shots when offered. Gems are not sold in this shop.",
+            "Dùng ngọc để thêm lượt khi có đề nghị. Cửa hàng không bán ngọc."),0,-83,28,512,Cream,148).textWrappingMode=TMPro.TextWrappingModes.Normal;
+        ActionButton(dialog,L("Back","Quay lại"),0,-333,410,Build);
+    }
+
+    static int requestedLevel;
+    void CampaignChoice(bool orbit,int cell)
+    {
+        string id=orbit?"icon_orbit":"icon_play";
+        string title=orbit?"Ghost Orbit":L("Classic","Cổ điển");
+        string goal=orbit?L("Free the center","Giải phóng tâm"):L("Collect stars","Thu sao");
+        var source=Resources.Load<TextAsset>("Adventure/modes");
+        if(!source) return;
+        int first=0,last=0;
+        for(int i=0;i<source.text.Length;i++)
+        {
+            if(source.text[i]!=(orbit?'1':'0')) continue;
+            int n=i+1;
+            if(first==0) first=n;
+            if(n==1 || PlayerPrefsMapProgressManager.IsCompleted(n) || PlayerPrefsMapProgressManager.IsCompleted(n-1)) last=n;
+        }
+        if(first==0) return;
+        void Open()
+        {
+            requestedLevel=last==0?first:last;
+            Go("map");
+        }
+        void Help()
+        {
+            Modal(title);
+            backAction=Modes;
+            Picture(dialog,id,0,215,152);
+            Label(dialog,goal,0,62,36,542,Gold);
+            Label(dialog,orbit?L("Rotate the board with angled hits. Reach the center before shots run out.",
+                "Bắn lệch tâm để xoay bàn. Mở đường vào tâm trước khi hết lượt."):
+                L("Drop clusters to earn stars before your last shot.","Làm rơi cụm bóng để nhận sao trước khi hết lượt."),
+                0,-53,29,552,Cream,142).textWrappingMode=TMPro.TextWrappingModes.Normal;
+            ActionButton(dialog,L("Map","Bản đồ"),0,-211,416,Open,true);
+            ActionButton(dialog,L("Back","Quay lại"),0,-335,416,Modes);
+        }
+        ModeCard(cell,title,goal,id,(last==0?L("Locked • ","Khóa • "):L("Level ","Màn "))+(last==0?first:last),Open,Help,last==0);
+    }
+
+    void ModeCard(int cell,string title,string goal,string icon,string progress,Action play,Action info,bool locked=false)
+    {
+        float x=(cell%3-1)*210, y=142-cell/3*215;
+        var card=ActionButton(dialog,title,x,y,209,play,false,213);
+        card.transition=Selectable.Transition.ColorTint;
+        Style(card.image,cell==8?"ui_card_selected":"ui_card_normal");
+        var caption=Caption(card.transform);
+        caption.rectTransform.sizeDelta=new Vector2(181,37);
+        caption.rectTransform.anchoredPosition=new Vector2(0,2);
+        caption.fontSizeMax=28;
+        Picture(card.transform,icon,-12,55,78);
+        IconAction(card.transform,"icon_info",65,56,64,info);
+        Label(card.transform,goal,0,-32,21,179,Cream);
+        Label(card.transform,progress,0,-64,22,173,locked?Gold:Mint);
+        if(locked) Picture(card.transform,"icon_lock",-70,56,44);
     }
 
     void ThemePicker()
@@ -233,6 +301,13 @@ public sealed partial class VillageScreen
         scroll.viewport=viewport;
         scroll.horizontal=false;
         scroll.movementType=ScrollRect.MovementType.Clamped;
+        if(requestedLevel>0 && requestedLevel<=LevelData.CampaignLength)
+        {
+            int jump=(requestedLevel-1)/15;
+            lastJourney=(9-jump)*2400+world.scenes[jump].levels[(requestedLevel-1)%15].y-height/2;
+            if(lastJourney<0) lastJourney=0;
+        }
+        requestedLevel=0;
         int module=(frontier-1)/15;
         float focus=(9-module)*2400+world.scenes[module].levels[(frontier-1)%15].y;
         route.anchoredPosition=new Vector2(0,Mathf.Clamp(lastJourney<0?focus-height/2:lastJourney,0,24000-height));
