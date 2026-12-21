@@ -18,7 +18,7 @@ def validate(archive):
         check('02_VISUAL_REVIEW/OWNER_REVIEW.html' in hashes,'review')
 def targets():
     check(base.resolve()==base and not (root/'Builds').is_symlink() and not base.is_symlink(),base)
-    for stage in ('iteration1','iteration2'):
+    for stage in ('iteration1','iteration2','iteration3'):
         for item in ('upload','game.apks'):
             path=base/stage/item
             check(not path.parent.is_symlink() and not path.is_symlink(),path)
