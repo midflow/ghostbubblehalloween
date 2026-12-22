@@ -273,3 +273,4 @@ Confirmed a second full replay pair, four Android campaign captures and four pra
 
 - Add the separate guest player, gated playtest navigation, locked map feedback, frontier Boo, new stars and more visible Rescue warnings.
 - Verify actual Village layouts with three seeds and preserve the original campaign budgets.
+- Keep locked QA stage previews out of mode records while retaining the real local Continue quote and assisted-run rules.

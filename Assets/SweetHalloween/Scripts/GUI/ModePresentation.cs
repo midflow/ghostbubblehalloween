@@ -257,6 +257,9 @@ public sealed partial class VillageScreen
         string record=ChallengeRun.Survival ? L("Best  ","Kỷ lục  ")+Progress.Current.survivalScore : endless ? L("Best  ","Kỷ lục  ")+Progress.Current.endlessScore :
             L("Best medals  ","Kỷ lục huy chương  ")+Progress.Current.modeStars[Profile.Slot(mode,wave)]+"/3";
         if (ChallengeRun.Award>0) record+="   +"+ChallengeRun.Award+L(" coins"," xu");
+#if GB_QA05
+        if(ChallengeRun.PreviewStage) record=L("QA preview • No rewards","Chơi thử QA • Không cấp thưởng");
+#endif
         Label(dialog,ChallengeRun.RecordFailed ? L("Record not saved","Chưa lưu kỷ lục") : record,0,-106,28,578,Gold);
         void Retry() => StartMode(mode,endless ? 1 : wave);
         if (next) ActionButton(dialog,L("Next","Tiếp theo")+"  "+(wave+1),0,-217,507,()=>StartMode(mode,wave+1),true);

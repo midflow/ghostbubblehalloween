@@ -196,6 +196,11 @@ public static class ChallengeRun
         if (mode == LoadSceneMode.Single && scene.name != "game") End();
     }
 
+#if GB_QA05
+    // A locked shortcut is playable, but cannot grant medals, coins or open the next stage.
+    public static bool PreviewStage => Active && Mode is not (ChallengeMode.Endless or ChallengeMode.Survival)
+        && StageId>Unlocked(Mode);
+#endif
     public static bool RecordFailed { get; private set; }
     public static int PreviousCleared { get; private set; }
     public static int PreviousTarget { get; private set; }
@@ -240,7 +245,11 @@ public static class ChallengeRun
         if (Finished) return;
         if (Mode==ChallengeMode.Endless) waveAssisted=Assisted;
         Rating = Assisted ? (won && Mode!=ChallengeMode.Endless ? 1 : 0) : rules.Medal(mainscript.Instance.Session.Sequence,won);
-        if (!Application.isBatchMode)
+        if (!Application.isBatchMode
+#if GB_QA05
+            && !PreviewStage
+#endif
+            )
         {
             int coins = GhostBubble.Progress.Current.coins;
             RecordFailed = !GhostBubble.Progress.RecordMode(rules,TotalScore,Rating);
