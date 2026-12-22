@@ -1,5 +1,9 @@
 # Production 11 · private build handoff
 
+## GBA-06D1 · PARTIAL
+
+Use the private Guest and approved 06C layers for D2. Verify covers, foreground depth, cutouts and interruptions, then run 20 minutes and 50 restarts on Xiaomi. Keep Production 11 intact. [Evidence](artwork/GBA06D1/REGRESSION.md)
+
 Follow [owner actions](OWNER_ACTIONS.md). Use the monetized Android bundle, version code 11. Replace the version 10 draft bundle and use matching symbols. Keep internal code 8 isolated. Code 9 was a local free variant and must not be uploaded instead.
 
 ## Build inputs

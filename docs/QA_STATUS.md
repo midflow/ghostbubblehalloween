@@ -1,5 +1,9 @@
 # QA status
 
+## GBA-06D1 · PARTIAL
+
+Unity verified 258 fixed-cadence shots, six variable runs and seven saved wins. AVD covered 50 Home switches and seven cup captures. Xiaomi endurance NOT_RUN. [Evidence](artwork/GBA06D1/REGRESSION.md)
+
 [Relaunch checks](relaunch/REPORT.md) supersede historical identity and artwork status. Clean Unity SDK integration, 53 Python tests, campaign, challenges, emulator offline launch, board continuity and 16 KB smoke passed. No live sandbox or physical performance claim.
 
 ## Historical baseline

@@ -1,5 +1,9 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
+## GBA-06D1 · PARTIAL
+
+Guest bf161a05 keeps Original as default. Four opt-in visual previews and cup placement are available for review. Artwork and physical-device acceptance remain open. Production 11 unchanged. [Evidence](artwork/GBA06D1/REGRESSION.md)
+
 ## GBA-06A · Original
 
 Guest QA 12 built. Original and three existing themes matched on a controlled four-shot emulator trace. Unity passed 6 singles and 21 pairs. Xiaomi and final visual acceptance remain open. See [regression](artwork/GBA06A/REGRESSION.md).

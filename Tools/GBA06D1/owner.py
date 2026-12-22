@@ -17,8 +17,11 @@ def build(root,commit):
         return f'<figure><a href="02_VISUAL_REVIEW/{file}"><img alt="{caption}" src="02_VISUAL_REVIEW/{file}"></a><figcaption>{caption}<br>{w} × {h} · Android AVD · {"f1c1e21d" if prior else commit}</figcaption></figure>'
     def gallery(items):return '<div class="grid">'+''.join(items)+'</div>'
     group('Original · trước và sau',gallery([shot('before.png','Original · màn 7 · đối chứng 06A',True),shot('roriginal_7_1729.png','Original · màn 7 · 06D1')]))
-    group('Chuyển theme',gallery([shot('fresh.png','Original · Home · Guest mới'),shot('switched.png','Halloween · Home · lần 50'),shot('cold.png','Halloween · Home · sau khởi động lại')]))
+    group('Khắc phục chồng lấn',gallery([shot('overlap.png','Classic · fixture màn 7 · trước sửa').replace(commit,'636b8eb8'),shot('cupclassic_720x1600.png','Classic · fixture màn 7 · đã sửa')]))
+    group('Chuyển theme',gallery([shot('guide_rescue.png','Halloween · Home · chọn QA Preview'),shot('fresh.png','Original · Home · Guest mới'),shot('switched.png','Halloween · Home · lần 50'),shot('cold.png','Halloween · Home · sau khởi động lại')]))
     group('Bộ bóng và HUD',gallery([shot('r'+id+'_7_1729.png',names[id]+' · màn 7 · '+('runtime' if id=='original' else 'QA Preview')) for id in names]))
+    modes=[shot(name+'.png','Halloween · '+label+' · vào màn') for name,label in [('rescue','Rescue 4'),('boss','Boss 3'),('survival','Survival')] if (assets/(name+'.png')).exists()]
+    if modes:group('HUD theo chế độ',gallery(modes))
     sprites='<p>Chọn nền và cỡ để kiểm tra alpha. Tất cả ảnh bên dưới là sprite 06B tách rời, chưa duyệt cho phát hành.</p>'
     sprites+=''.join(f'<button onclick="document.body.style.setProperty(\'--bg\',\'{v}\')">{k}</button>' for k,v in [('Đen','#000'),('Trắng','#fff'),('Caro','repeating-conic-gradient(#ccc 0% 25%,#fff 0% 50%) 0 / 16px 16px')])
     sprites+=''.join(f'<button onclick="document.body.style.setProperty(\'--size\',\'{n}px\')">{n} px</button>' for n in (32,48,96,180))

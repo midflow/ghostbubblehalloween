@@ -1,5 +1,9 @@
 # Changelog
 
+## GBA-06D1 · PARTIAL
+
+Added seasonal gameplay binding, layered drop presentation, launcher clearance checks, importer staging and isolated QA review tools. [Evidence](docs/artwork/GBA06D1/REGRESSION.md)
+
 ## GBA-06A · Original
 
 Restore Original as the default when no valid preference exists. Preserve the three seasonal IDs and add color assist, dynamic chapter bounds, optional art slots and measured scoring anchors. No release or gameplay changes.
