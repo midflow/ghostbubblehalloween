@@ -21,14 +21,51 @@ public static class VillageArt
 
     public static Sprite Load(string id)
     {
-        var replacement=AdventureArt.Get(id);
-        if(replacement) return replacement;
-        if (!cache.TryGetValue(id, out var sprite) || sprite == null)
+        if(string.IsNullOrEmpty(id)) return null;
+        if(cache.TryGetValue(id,out var resident) && resident) return resident;
+        if(id.StartsWith("bubble_") && AdventureArt.Assist)
+        {
+            var assist=AdventureArt.Optional("assist."+ColorName(id)) ?? AdventureArt.Optional("assist_"+id,"shared");
+            if(assist) return cache[id]=assist;
+        }
+        var replacement=AdventureArt.Optional(Semantic(id)) ?? AdventureArt.Get(id);
+        if(replacement) return cache[id]=replacement;
+        return cache[id]=Legacy(id);
+    }
+
+    static string ColorName(string id) => id switch {
+        "bubble_blue_moon"=>"blue","bubble_green_leaf"=>"green","bubble_red_heart"=>"red",
+        "bubble_purple_star"=>"purple","bubble_yellow_sun"=>"yellow",_=>id
+    };
+    public static string Semantic(string id) => id switch {
+        "anchor_rail"=>"rail","character_boo_happy"=>"mascot","shooter_pumpkin"=>"shooter",
+        "score_cup_pumpkin"=>"cup.front","button_primary_orange"=>"button.primary",
+        "button_secondary_purple"=>"button.secondary","panel_purple_witch"=>"panel",
+        _ when id.StartsWith("bubble_")=>"normal."+ColorName(id),
+        _ when id.StartsWith("special_")=>"special."+id.Substring(8),
+        _=>id
+    };
+
+    internal static bool Validate(string id)
+    {
+        if(id==AdventureArt.Original)
+            return Legacy("menu_pumpkin_village") && Legacy("gameplay_pumpkin_village") &&
+                Legacy("logo_ghost_bubble") && Legacy("shooter_pumpkin") && Legacy("score_cup_pumpkin");
+        return AdventureArt.Optional("bg_menu",id) && AdventureArt.Optional("bg_gameplay",id)
+            && AdventureArt.Optional("thumbnail",id) && AdventureArt.Optional("shooter",id)
+            && AdventureArt.Optional("boo_happy",id) && AdventureArt.Get("logo_wordmark",id)
+            && (Screen.width<Screen.height || AdventureArt.Optional("bg_wide",id));
+    }
+
+    internal static Sprite Legacy(string id)
+    {
+        string key="legacy:"+id;
+        if (!cache.TryGetValue(key, out var sprite) || sprite == null)
         {
             bool candidate = id.StartsWith("special_") || id is "menu_pumpkin_village" or
                 "gameplay_pumpkin_village" or "logo_ghost_bubble" or "score_cup_pumpkin" or
                 "anchor_rail" or "bonus_creature_blue" or "level_tile_available_purple" or "level_tile_locked_purple";
-            cache[id] = sprite = Resources.Load<Sprite>((candidate ? "GlossyV04/" : "GlossyV02/") + id);
+            cache[key] = sprite = Resources.Load<Sprite>((candidate ? "GlossyV04/" : "GlossyV02/") + id);
         }
         return sprite;
     }

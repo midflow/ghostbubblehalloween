@@ -143,7 +143,9 @@ public sealed class AdventureFx : MonoBehaviour
     {
         if(id==null || !events.TryGetValue(id,out var e)) return;
         bool reduced=PlayerPrefs.GetInt("ReducedMotion")==1;
-        var sprite=AdventureArt.Get(e.texture);
+        string semantic=id switch { "bubble_pop"=>"pop","victory"=>"victory","defeat"=>"defeat",
+            "season_transition"=>"ambient",_=>"vfx."+id };
+        var sprite=AdventureArt.Optional(semantic) ?? AdventureArt.Get(e.texture);
         if(!sprite) return;
         int n=reduced||id=="shooting_trail"?1:Mathf.Min(e.max_particles,id=="bubble_pop"?3:6);
         bool cast=id=="combo_explosion" || id.StartsWith("special_",StringComparison.Ordinal);

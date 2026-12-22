@@ -94,7 +94,7 @@ public static class SpecialDisplay
             string slot=CoverRules.Kind(tile) switch {
                 CoverKind.Frozen=>"obstacle_ice_full",CoverKind.Shield=>"obstacle_armor",
                 CoverKind.Lock=>"obstacle_locked_overlay",CoverKind.Web=>"obstacle_chain_overlay",_=>null};
-            var skin=AdventureArt.Get(slot);
+            var skin=AdventureArt.Optional("obstacle."+CoverRules.Kind(tile).ToString().ToLowerInvariant()) ?? AdventureArt.Get(slot);
             if (skin)
             {
                 var cover = overlay ? overlay.GetComponent<SpriteRenderer>() : new GameObject("Skin").AddComponent<SpriteRenderer>();

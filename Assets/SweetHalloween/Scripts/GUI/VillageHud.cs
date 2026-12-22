@@ -33,7 +33,9 @@ public sealed partial class VillageScreen
             var old = swap.GetComponentInChildren<UnityEngine.UI.Text>(true);
             if (old) old.enabled = false;
             Face("Capsule",swap,146,0,151,69).raycastTarget = true;
-            if (!Glyph(swap,"swap",146,47))
+            var swapSkin=AdventureArt.Optional("swap");
+            if(swapSkin) Picture(swap,"character_boo_happy",146,1,47).sprite=swapSkin;
+            else if (!Glyph(swap,"swap",146,47))
                 Label(swap,L("Swap","Đổi"),146,2,24,103);
         }
         game.scorePots=cam.GetComponentsInChildren<Pot>();
@@ -42,7 +44,14 @@ public sealed partial class VillageScreen
         {
             if (!pot.label) continue;
             pot.label.enabled = false;
-            Picture(pot.label.transform,"score_cup_pumpkin",0,26,153);
+            foreach(string layer in new[]{"cup.back","cup.inner","cup.front","cup.base","cup.plate","cup.glow"})
+            {
+                var art=AdventureArt.Optional(layer);
+                if(!art && layer!="cup.front") continue;
+                var image=Picture(pot.label.transform,"score_cup_pumpkin",0,26,153);
+                image.name=layer;
+                if(art) { image.sprite=art; image.enabled=true; }
+            }
             pot.Caption = Label(pot.label.transform,"",0,0,43,140,Gold);
             pot.Bonus = Label(pot.label.transform,"",0,93,56,230,Gold);
             pot.Bonus.raycastTarget=false;
@@ -58,6 +67,22 @@ public sealed partial class VillageScreen
         night.sortingLayerID = back.sortingLayerID;
         night.sortingOrder = back.sortingOrder;
         night.sprite = VillageArt.Load("gameplay_pumpkin_village");
+        // Optional world layers follow layout anchors and never own colliders.
+        void Layer(string slot,Transform parent,float width,int order)
+        {
+            var art=AdventureArt.Optional(slot);
+            if(!art) return;
+            var layer=new GameObject(slot).AddComponent<SpriteRenderer>();
+            layer.sprite=art;
+            layer.transform.SetParent(parent,false);
+            layer.transform.localScale=Vector3.one*(width/art.bounds.size.x);
+            layer.sortingLayerID=1133925485;
+            layer.sortingOrder=order;
+        }
+        Layer("next",game.boxSecond.transform,1,-2);
+        if(game.scorePots.Length==5) Layer("ground",game.scorePots[2].transform,cam.orthographicSize*2*cam.aspect,-6);
+        if(game.scorePots.Length==5) Layer("ground.contact_shadow",game.scorePots[2].transform,cam.orthographicSize*2*cam.aspect,-5);
+        Layer("walls",night.transform,night.sprite.bounds.size.x,-4);
         var shooter = new GameObject("Pumpkin launcher").AddComponent<SpriteRenderer>();
         shooter.sprite = VillageArt.Load("shooter_pumpkin");
         shooter.sortingLayerID = 1133925485;
@@ -93,6 +118,8 @@ public sealed partial class VillageScreen
         page.anchorMax = Vector2.one;
         var top = Node(page,"Status",0,-69,800,114);
         top.anchorMin = top.anchorMax = new Vector2(.5f,1);
+        var header=AdventureArt.Optional("hud");
+        if(header) Picture(top,"character_boo_happy",0,0,800).sprite=header;
         bool classic = LevelData.mode != ModeGame.Rounded;
         bool boss=ChallengeRun.Mode==ChallengeMode.Boss;
         if (boss)
@@ -313,6 +340,7 @@ public sealed partial class VillageScreen
         if (ChallengeRun.Mode==ChallengeMode.Boss)
         {
             king=Picture(pouch,"special_pumpkin_bomb",324,20,72);
+            king.sprite=AdventureArt.Optional("boss") ?? king.sprite;
         }
         if (ChallengeRun.Survival)
         {
@@ -866,7 +894,7 @@ public sealed partial class VillageScreen
             {
                 var kind = game.Specials[i];
                 slots[i].interactable = kind != SpecialKind.None;
-                slots[i].image.sprite = VillageArt.Load(game.Specials.Selected(i) ? "button_primary_orange" : "button_secondary_purple");
+                slots[i].image.sprite = AdventureArt.Optional("booster") ?? VillageArt.Load(game.Specials.Selected(i) ? "button_primary_orange" : "button_secondary_purple");
                 quantities[i].text = kind == SpecialKind.None ? "" : "1";
                 icons[i].enabled = kind != SpecialKind.None;
                 if (icons[i].enabled) icons[i].sprite = VillageArt.Load(VillageArt.Special(kind));

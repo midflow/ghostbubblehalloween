@@ -10,41 +10,76 @@ public static class AdventureArt
     const string Key="Adventure.Theme";
     static readonly Dictionary<string,string> paths=new();
     static readonly Dictionary<string,Sprite> loaded=new();
-    public static readonly string[] Themes={"classic","halloween","lunar_new_year"};
-    public static string Current {get;private set;}
-    static bool initialized;
-    public static bool Available
+    public const string Original="original";
+    public static readonly string[] Themes={"classic","halloween","lunar_new_year",Original};
+    static readonly HashSet<string> warned=new();
+    static string current;
+    public static string Current {get { Ensure(); return current; }}
+    public static bool Available => Current!=Original;
+    public static bool Assist {get;private set;}
+    public static string ResolvePreference(string value) =>
+        Array.IndexOf(Themes,value)>=0 ? value : Original;
+
+    // No writes on boot. GBA-05 only persisted an explicit selection.
+    static void Ensure()
     {
-        get
+        if(current!=null) return;
+        current=Original;
+        Assist=PlayerPrefs.GetInt("Adventure.ColorAssist",0)==1;
+        ReadCatalog("Adventure/catalog");
+        ReadCatalog("Adventure/season_slots");
+        var saved=ResolvePreference(PlayerPrefs.GetString(Key,""));
+        if(saved!=Original && VillageArt.Validate(saved))
+            current=saved;
+    }
+
+    static void ReadCatalog(string resource)
+    {
+        var file=Resources.Load<TextAsset>(resource);
+        if(!file) return;
+        foreach(string row in file.text.Split('\n'))
         {
-            if(initialized) return paths.Count>0;
-            initialized=true;
-            var catalog=Resources.Load<TextAsset>("Adventure/catalog");
-            if(!catalog) return false;
-            foreach(string row in catalog.text.Split('\n'))
-            {
-                var parts=row.Trim().Split('=');
-                if(parts.Length==2) paths.Add(parts[0],parts[1]);
-            }
-            Current=PlayerPrefs.GetString(Key,Themes[0]);
-            if(Array.IndexOf(Themes,Current)<0) Current=Themes[0];
-            return true;
+            var parts=row.Trim().Split('=');
+            if(parts.Length==2 && parts[0].Length>0 && parts[1].Length>0)
+                paths[parts[0]]=parts[1];
         }
     }
 
-    public static void Select(string theme)
+    public static void ToggleAssist()
     {
-        if(!Available || Array.IndexOf(Themes,theme)<0 || Current==theme) return;
-        Current=theme;
+        Ensure();
+        Assist=!Assist;
+        VillageArt.ReleaseSceneArt();
+        PlayerPrefs.SetInt("Adventure.ColorAssist",Assist?1:0);
+        PlayerPrefs.Save();
+    }
+
+    internal static void Select(string theme)
+    {
+        if(Array.IndexOf(Themes,theme)<0 || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name!="menu") return;
+        current=theme;
         PlayerPrefs.SetString(Key,theme);
         PlayerPrefs.Save();
         VillageArt.ReleaseSceneArt();
     }
     public static void Clear() => loaded.Clear();
 
+    public static Sprite Optional(string slot,string theme=null)
+    {
+        Ensure();
+        string key=(theme??current)+":"+slot;
+        if(loaded.TryGetValue(key,out var sprite) && sprite) return sprite;
+        if(!paths.TryGetValue(key,out var path)) return null;
+        sprite=Resources.Load<Sprite>(path);
+        if(!sprite && warned.Add(key)) Debug.LogWarning("Missing theme slot "+key);
+        return loaded[key]=sprite;
+    }
+
     public static Sprite Get(string id,string theme=null)
     {
-        if(!Available || string.IsNullOrEmpty(id)) return null;
+        if(string.IsNullOrEmpty(id)) return null;
+        theme??=Current;
+        if(theme==Original) return null;
         string slot=id switch {
             "menu_pumpkin_village" => Screen.width>=Screen.height ? "bg_wide":"bg_menu",
             "gameplay_pumpkin_village" => Screen.width>=Screen.height ? "bg_wide":"bg_gameplay",
@@ -56,13 +91,9 @@ public static class AdventureArt
             "panel_purple_witch"=>"panel_standard","panel_parchment_pumpkin"=>"panel_victory",
             "score_cup_pumpkin"=>"icon_trophy", _=>id
         };
-        string key=(theme??Current)+":"+slot;
-        if(loaded.TryGetValue(key,out var sprite)) return sprite;
-        if(!paths.TryGetValue(key,out string path) && !paths.TryGetValue("classic:"+slot,out path)
-            && !paths.TryGetValue("shared:"+slot,out path)) return null;
-        loaded[key]=sprite=Resources.Load<Sprite>(path);
-        if(!sprite) Debug.LogWarning("Missing Adventure slot "+key);
-        return sprite;
+        var value=Optional(slot,theme) ?? Optional(slot,"classic") ?? Optional(slot,"shared");
+        if(!value && warned.Add(theme+":"+slot)) Debug.LogWarning("No themed replacement for "+slot);
+        return value;
     }
 }
 
@@ -223,7 +254,7 @@ public sealed partial class VillageScreen
     {
         Modal(L("Themes","Chủ đề"));
         backAction=ThemePicker;
-        Picture(dialog,failed?"icon_retry":"icon_settings",0,205,154);
+        Picture(dialog,AdventureArt.Available ? (failed?"icon_retry":"icon_settings") : "character_boo_happy",0,205,154);
         Label(dialog,failed?L("Theme unavailable","Chủ đề chưa sẵn sàng"):L("Loading theme…","Đang tải chủ đề…"),0,35,34,558);
         if(failed) ActionButton(dialog,L("Choose again","Chọn lại"),0,-172,471,ThemePicker);
     }
@@ -234,48 +265,50 @@ public sealed partial class VillageScreen
         var pending=dialog;
         yield return null;
         if(!pending || pending!=dialog || loading) yield break;
-        string slot=Screen.width>=Screen.height?"bg_wide":"bg_menu";
-#if GB_QA05
-        if(id=="missing-qa")
-        {
-            yield return new WaitForSecondsRealtime(2);
-            if(!pending || pending!=dialog || loading) yield break;
-        }
-#endif
-        if(Array.IndexOf(AdventureArt.Themes,id)<0 || !AdventureArt.Get(slot,id) || !AdventureArt.Get("thumbnail",id))
+        if(scene!="menu" || Array.IndexOf(AdventureArt.Themes,id)<0 || !VillageArt.Validate(id))
         {
             ThemeStatus(true);
             yield break;
         }
+        if(frame) Destroy(frame);
+        frame=null;
         AdventureArt.Select(id);
-        background.sprite=AdventureArt.Get("bg_menu");
-        if(Screen.width>=Screen.height) background.sprite=AdventureArt.Get("bg_wide");
+        background.sprite=VillageArt.Load("menu_pumpkin_village");
         Layout(Screen.safeArea,new Vector2(Screen.width,Screen.height));
         Build();
-        AdventureFx.Accent("season_transition",Vector2.zero);
-        Resources.UnloadUnusedAssets();
+        if(AdventureArt.Available) AdventureFx.Accent("season_transition",Vector2.zero);
+        else AdventureFx.ResetPool();
+        yield return Resources.UnloadUnusedAssets();
+#if GB_QA05
+        if(this) Debug.Log($"GB06_APPLY {AdventureArt.Current} materials={Resources.FindObjectsOfTypeAll<Material>().Length} textures={Resources.FindObjectsOfTypeAll<Texture2D>().Length} buttons={GetComponentsInChildren<UnityEngine.UI.Button>().Length}");
+#endif
     }
 
     void ThemePicker()
     {
+        if(scene!="menu") return;
         Modal(L("Themes","Chủ đề"));
-        string[] names={L("Classic Adventure","Phiêu lưu Cổ điển"),L("Halloween Festival","Lễ hội Halloween"),L("Lunar New Year","Tết Nguyên Đán")};
-        for(int n=0;n<3;n++)
+        backAction=Build;
+        string[] names={L("Classic Adventure","Phiêu lưu Cổ điển"),L("Halloween Festival","Lễ hội Halloween"),L("Lunar New Year","Tết Nguyên Đán"),"Original — Pumpkin Village"};
+        for(int n=0;n<AdventureArt.Themes.Length;n++)
         {
             var id=AdventureArt.Themes[n];
             bool selected=id==AdventureArt.Current;
-            var b=ActionButton(dialog,names[n],0,243-n*230,660,()=>{
-                StartCoroutine(ApplyTheme(id));
-            },false,202);
-            Style(b.image,selected?"ui_card_selected":"ui_card_normal");
-            var preview=Picture(b.transform,"thumbnail",-199,0,199);
-            preview.sprite=AdventureArt.Get("thumbnail",id);
+            var b=ActionButton(dialog,names[n],0,275-n*167,644,()=>StartCoroutine(ApplyTheme(id)),false,154);
+            if(AdventureArt.Available) Style(b.image,selected?"ui_card_selected":"ui_card_normal");
+            var preview=Picture(b.transform,"character_boo_happy",-191,0,139);
+            preview.sprite=id==AdventureArt.Original ? VillageArt.Legacy("menu_pumpkin_village") : AdventureArt.Optional("thumbnail",id);
+            preview.enabled=preview.sprite!=null;
             var text=Caption(b.transform);
-            text.rectTransform.anchoredPosition=new Vector2(105,20);
-            text.rectTransform.sizeDelta=new Vector2(368,60);
-            Label(b.transform,selected?L("Selected","Đang dùng"):L("Apply","Áp dụng"),110,-34,26,280,selected?Gold:Mint);
+            text.rectTransform.anchoredPosition=new Vector2(78,20);
+            text.rectTransform.sizeDelta=new Vector2(382,60);
+            Label(b.transform,selected?L("Selected","Đang dùng"):L("Apply","Áp dụng"),78,-30,24,280,selected?Gold:Mint);
         }
-        ActionButton(dialog,L("Back","Quay lại"),0,-421,355,Build);
+        ActionButton(dialog,L("Color assist","Ký hiệu màu")+(AdventureArt.Assist?L(" • On"," • Bật"):L(" • Off"," • Tắt")),0,-355,480,()=>{
+            AdventureArt.ToggleAssist();
+            ThemePicker();
+        },h:85);
+        ActionButton(dialog,L("Back","Quay lại"),0,-456,340,Build,h:85);
     }
 
     [Serializable] class Journey {public Module[] scenes;}

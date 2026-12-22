@@ -94,7 +94,7 @@ public sealed partial class VillageScreen : MonoBehaviour
             Hide(child.gameObject);
         }
         root = Node(transform, "Village", 0, 0, 800, 1280);
-        if(AdventureArt.Available) AdventureFx.Mount(root,cam);
+        if(scene=="menu" || AdventureArt.Available) AdventureFx.Mount(root,cam);
         if (scene == "game")
         {
             game = mainscript.Instance;
@@ -185,7 +185,8 @@ public sealed partial class VillageScreen : MonoBehaviour
     }
 
     // Only the narrow uniform middle of buttons and capsules may extend horizontally.
-    static Image Face(string type,Transform parent,float x,float y,float w,float h)
+    Sprite originalCapsule;
+    Image Face(string type,Transform parent,float x,float y,float w,float h)
     {
         var image = Control(type,parent,x,y,w,h).GetComponent<Image>();
         if(AdventureArt.Available)
@@ -206,6 +207,15 @@ public sealed partial class VillageScreen : MonoBehaviour
             return image;
         }
         var sprite = image.sprite;
+        // ART03 shares the texture but imports its border as zero. Restore the
+        // Production 11 slice for this view only, without changing shared metadata.
+        if(type=="Capsule" && sprite && sprite.border==Vector4.zero)
+        {
+            if(!originalCapsule)
+                originalCapsule=Sprite.Create(sprite.texture,sprite.rect,new Vector2(.5f,.5f),
+                    sprite.pixelsPerUnit,0,SpriteMeshType.FullRect,new Vector4(90,0,90,0));
+            image.sprite=sprite=originalCapsule;
+        }
         if (sprite.border.x > 0 && w / h > sprite.rect.width / sprite.rect.height)
         {
             image.preserveAspect = false;
@@ -315,6 +325,10 @@ public sealed partial class VillageScreen : MonoBehaviour
 
         hero = Band(Picture(page,"logo_ghost_bubble",0,0,742).rectTransform,.306f);
         ScaleArt();
+        Band(ActionButton(page,L("Themes","Chủ đề"),-218,0,264,ThemePicker,h:90).image.rectTransform,.068f);
+#if GB_QA05
+        Band(ActionButton(page,"QA",0,0,114,QaGuide,h:83).image.rectTransform,.068f);
+#endif
         var shop=ActionButton(page,L("Shop","Cửa hàng"),228,0,250,()=>OpenShop(true),h:90);
         Band((RectTransform)shop.transform,.068f);
         Picture(shop.transform,"coin_gold",-88,0,51);
@@ -522,6 +536,37 @@ public sealed partial class VillageScreen : MonoBehaviour
         SceneManager.LoadSceneAsync(next);
     }
 
+#if UNITY_EDITOR
+    public bool ValidateChapterGrid()
+    {
+        int savedChapter=chapter;
+        try
+        {
+            chapter=0;
+            Build();
+            for(int first=1;first<=LevelData.CampaignLength;first+=15)
+            {
+                int count=Mathf.Min(15,LevelData.CampaignLength-first+1);
+                if(tiles.Count!=count) return false;
+                for(int i=0;i<count;i++)
+                {
+                    int id=first+i;
+                    bool unlocked=id==1 || PlayerPrefsMapProgressManager.IsCompleted(id) ||
+                        PlayerPrefsMapProgressManager.IsCompleted(id-1);
+                    var tile=tiles[i].GetComponent<UiButton>();
+                    if(!tile || tile.name!=id.ToString() || tile.interactable!=unlocked ||
+                        !Resources.Load<TextAsset>("Levels/"+id)) return false;
+                }
+                var next=page.Find("Progress/Next chapter").GetComponent<UiButton>();
+                if(next.interactable!=(first+count<=LevelData.CampaignLength)) return false;
+                if(next.interactable) next.onClick.Invoke();
+            }
+            return true;
+        }
+        finally { chapter=savedChapter; Build(); }
+    }
+#endif
+
     void Map()
     {
         var profile = Progress.Current;
@@ -537,7 +582,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         Picture(progress,"star_gold",14,0,50);
         Label(progress,earned+" / "+(3*total),140,0,32,195);
         ActionButton(progress,"Previous chapter",-328,0,102,()=>{chapter--; Build();},false,102,"Round","arrow_left",chapter>0);
-        ActionButton(progress,"Next chapter",328,0,102,()=>{chapter++; Build();},false,102,"Round","arrow_right",chapter<6);
+        ActionButton(progress,"Next chapter",328,0,102,()=>{chapter++; Build();},false,102,"Round","arrow_right",first+total<=LevelData.CampaignLength);
         for (int i=0;i<total;i++)
         {
             int n = first+i;
@@ -609,6 +654,7 @@ public sealed partial class VillageScreen : MonoBehaviour
     void OnDestroy()
     {
         DisconnectServices();
+        if(originalCapsule) Destroy(originalCapsule);
         if (frame) Destroy(frame);
         // Retry, checkpoint resume and direct loads can bypass Go().
         // Drop lookup references only. Other live views retain their own sprites.

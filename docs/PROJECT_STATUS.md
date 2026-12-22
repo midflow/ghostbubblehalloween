@@ -1,5 +1,9 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
+## GBA-06A · Original
+
+Guest QA 12 built. Original and three existing themes matched on a controlled four-shot emulator trace. Unity passed 6 singles and 21 pairs. Xiaomi and final visual acceptance remain open. See [regression](artwork/GBA06A/REGRESSION.md).
+
 ## GBA_ART_01 · Artwork handoff
 
 [Design handoff](artwork/ART_DIRECTION_REQUIREMENTS.md) reconciles 260 Unity images with 194 textures on the R11 build list. 619 private archive payload hashes verified. GhostBubble_Design_Handoff_GBA_ART_01.zip SHA-256 `81fcd96ab10cfb7bc7e2e58f0b8ee348ce84a498f3674068262a60f476b9a791`. Theme overrides proposed only. No new build or runtime checks.

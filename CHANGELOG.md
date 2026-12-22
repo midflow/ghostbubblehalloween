@@ -1,5 +1,9 @@
 # Changelog
 
+## GBA-06A · Original
+
+Restore Original as the default when no valid preference exists. Preserve the three seasonal IDs and add color assist, dynamic chapter bounds, optional art slots and measured scoring anchors. No release or gameplay changes.
+
 ## GBA_ART_01 · Artwork handoff
 
 Document existing sprite bindings, Android formats, source inventory and proposed seasonal production slots. Keep reference art outside Git.

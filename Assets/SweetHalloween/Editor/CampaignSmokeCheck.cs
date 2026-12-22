@@ -169,12 +169,7 @@ internal static partial class CampaignSmokeCheck
                     return;
                 // The 99 serialized markers remain intact. The QA journey additionally
                 // supplies 150 distinct authored coordinates, including the original IDs.
-                bool journey = AdventureArt.Available && LevelData.CampaignLength==150;
-                if (journey)
-                {
-                    var ui=Object.FindFirstObjectByType<VillageScreen>();
-                    Require(ui && ui.ValidateJourney(), "Incomplete virtual campaign map");
-                }
+                bool journey = LevelData.CampaignLength==150;
                 Require(markers.Select(marker => marker.Number).SequenceEqual(Enumerable.Range(1, journey ? 99 : LevelData.CampaignLength)),
                     $"Map marker IDs are incorrect. Found {markers.Length} markers, highest ID {markers.LastOrDefault()?.Number}.");
                 var mover = Object.FindFirstObjectByType<WaypointsMover>();
@@ -182,6 +177,11 @@ internal static partial class CampaignSmokeCheck
                 Require(lastLegacyWaypoint >= 0 && mover.Path.Waypoints.Skip(lastLegacyWaypoint).Take(45)
                     .SequenceEqual(markers.Skip(54).Select(marker => marker.PathPivot)), "Walking route 55–99 is not contiguous.");
                 CheckPortraitAndMapZoom(map.MapCamera);
+                if (journey)
+                {
+                    var ui=Object.FindFirstObjectByType<VillageScreen>();
+                    Require(ui && (AdventureArt.Available ? ui.ValidateJourney() : ui.ValidateChapterGrid()), "Incomplete virtual campaign map");
+                }
                 Debug.Log("CAMPAIGN_SMOKE map: all 99 markers and the walking route 55–99 are present");
             }
             else
