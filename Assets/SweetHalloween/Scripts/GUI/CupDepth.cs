@@ -6,7 +6,10 @@ using UnityEngine.UI;
 public sealed class CupDepth : MonoBehaviour
 {
     Camera world,ui;
-    RectTransform root;
+    RectTransform root,boosters,swap;
+    SpriteRenderer gun;
+    bool dirty;
+    readonly Vector3[] corners=new Vector3[4];
     SeasonSkin.Profile layout;
     int lane;
     Image plate;
@@ -51,7 +54,24 @@ public sealed class CupDepth : MonoBehaviour
         glow=Layer("Highlight",SeasonSkin.Find("cup.glow") ?? back,40,size,size);
         glow.color=skin.Accent;
         glow.enabled=false;
-        Place();
+    }
+    public void Fit(SpriteRenderer launcher,RectTransform bar,RectTransform swapArea)
+    {
+        gun=launcher;
+        boosters=bar;
+        swap=swapArea;
+        dirty=true;
+    }
+    float Edge(RectTransform area,int index)
+    {
+        area.GetWorldCorners(corners);
+        return RectTransformUtility.WorldToScreenPoint(ui,corners[index]).y;
+    }
+    public static Vector2 Band(float lower,float upper,float requested)
+    {
+        // Reserve the complete front, caption and contact shadow (bounds -16..100).
+        float size=Mathf.Min(requested,Mathf.Max(1,upper-lower)*.92f);
+        return new Vector2((lower+upper)*.5f-size*(42f/120),size);
     }
     void Place()
     {
@@ -59,7 +79,13 @@ public sealed class CupDepth : MonoBehaviour
         var safe=Screen.safeArea;
         float span=Mathf.Min(safe.width,Screen.height*9f/16);
         float x=safe.center.x+(layout.lanes[lane]-.5f)*span;
-        float y=safe.yMin+safe.height*.112f;
+        if(!gun || !boosters) return;
+        float lower=Mathf.Max(safe.yMin,Edge(boosters,2));
+        float upper=world.WorldToScreenPoint(gun.bounds.min).y;
+        if(swap) upper=Mathf.Min(upper,Edge(swap,0));
+        Vector2 band=Band(lower,upper,span*layout.width);
+        float y=band.x;
+        float width=band.y;
         Vector2 Local(float px)
         {
             RectTransformUtility.ScreenPointToLocalPointInRectangle(parent,new Vector2(px,y),ui,out var v);
@@ -67,8 +93,6 @@ public sealed class CupDepth : MonoBehaviour
         }
         var origin=Local(x);
         root.localPosition=origin;
-        // Keep the rim below the muzzle on short devices.
-        float width=Mathf.Min(span*layout.width,safe.height*.091f);
         root.localScale=Vector3.one*((Local(x+width)-origin).magnitude/120);
         Vector3 At(float fraction) => world.ScreenToWorldPoint(new Vector3(x,y+width*(100f/120-fraction),-world.transform.position.z));
         MouthWorld=At(layout.mouth);
@@ -129,8 +153,9 @@ public sealed class CupDepth : MonoBehaviour
     Rect safe;
     void LateUpdate()
     {
-        if(width!=Screen.width || height!=Screen.height || safe!=Screen.safeArea)
+        if(dirty || width!=Screen.width || height!=Screen.height || safe!=Screen.safeArea)
         {
+            dirty=false;
             safe=Screen.safeArea;
             width=Screen.width;
             height=Screen.height;

@@ -18,6 +18,9 @@ public sealed partial class VillageScreen
     float previousShots;
     int previousScore, previousTargets, inventory;
 
+    SpriteRenderer launcherView;
+    RectTransform swapArea;
+
     void InstallStage()
     {
         win = transform.Find("MenuComplete");
@@ -28,6 +31,7 @@ public sealed partial class VillageScreen
         if (character)
             foreach (var renderer in character.GetComponentsInChildren<Renderer>(true)) renderer.forceRenderingOff = true;
         var swap = transform.Find("Swap reserve bubble");
+        swapArea=swap as RectTransform;
         if (swap)
         {
             var old = swap.GetComponentInChildren<UnityEngine.UI.Text>(true);
@@ -50,7 +54,7 @@ public sealed partial class VillageScreen
                 pot.Depth=anchor.gameObject.AddComponent<CupDepth>();
                 pot.Depth.Install(cam,System.Array.IndexOf(game.scorePots,pot),SeasonSkin.Active);
                 pot.Caption=Label(anchor,"",0,0,37,126,Gold);
-                pot.Bonus=Label(anchor,"",0,93,42,157,Gold);
+                pot.Bonus=Label(anchor,"",0,93,32,128,Gold);
                 pot.Bonus.raycastTarget=false;
                 continue;
             }
@@ -94,6 +98,7 @@ public sealed partial class VillageScreen
         if(game.scorePots.Length==5) Layer("ground.contact_shadow",game.scorePots[2].transform,cam.orthographicSize*2*cam.aspect,-5);
         Layer("walls",night.transform,night.sprite.bounds.size.x,-4);
         var shooter = new GameObject("Pumpkin launcher").AddComponent<SpriteRenderer>();
+        launcherView=shooter;
         shooter.sprite = VillageArt.Load("shooter_pumpkin");
         shooter.sortingLayerID = 1133925485;
         shooter.sortingOrder = -1;
@@ -183,6 +188,9 @@ public sealed partial class VillageScreen
         else ActionButton(top,"!",224,0,96,()=>Brief(false),false,96,"Round");
         var bottom = pouch = Node(page,"Pouch",0,78,800,114);
         bottom.anchorMin = bottom.anchorMax = new Vector2(.5f,0);
+        if(game.scorePots!=null)
+            foreach(var pot in game.scorePots)
+                if(pot && pot.Depth) pot.Depth.Fit(launcherView,bottom,swapArea);
         var moves=Face("Capsule",bottom,-257,0,265,103);
         if(AdventureArt.Available) Style(moves,"hud_moves_counter");
         shots = Label(bottom,"",-257,1,30,191,Gold);

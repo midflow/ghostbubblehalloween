@@ -19,6 +19,20 @@ def canonical(name):
 def sha(data):return hashlib.sha256(data).hexdigest()
 def profile(id):
     return dict(id=id,version=1,accent=ACCENTS[WORLDS.index(id)],lanes=[x/720 for x in (92,224,360,496,628)],mouth=.22,depth=.74,width=.166,assets=[])
+def unique(pairs):
+    result={}
+    for k,v in pairs:
+        check(k not in result,'duplicate field '+k)
+        result[k]=v
+    return result
+
+def logic_slot(key):
+    if key.startswith('bubble_'):return 'normal.'+key[7:]
+    if 'special.'+key in SPECIAL:return 'special.'+key
+    return {'obstacle':'obstacle.stone','shooter_base':'shooter','score_cup_front':'cup.front',
+            'score_cup_back':'cup.back','score_cup_plate':'cup.plate','boo_happy':'mascot',
+            'bg_stage_20x9':'stage'}.get(key,key)
+
 def validate(z):
     seen=set()
     check(len(z.infolist())<20000 and sum(f.file_size for f in z.infolist())<2**32,'size')
@@ -35,13 +49,18 @@ def validate(z):
         check(n not in hashes and sha(z.read(n))==h,n)
         hashes[n]=h
     check(set(hashes)=={f.filename for f in z.infolist() if not f.is_dir()}-{'SHA256SUMS.txt'},'inventory')
-    m=json.loads(z.read('THEME_ASSET_MANIFEST.json'))
-    check(m['version']==1,'version')
+    m=json.loads(z.read('THEME_ASSET_MANIFEST.json'),object_pairs_hook=unique,parse_constant=lambda x:check(False,x))
+    check(type(m['version'])==int and m['version']==1,'version')
     files=set()
     groups={}
     for a in m['assets']:
         id=canonical(a['theme'])
-        slot=a['slot']
+        slot=logic_slot(a.get('logic_id',a.get('slot','')))
+        check(a.get('slot',slot)==slot,'conflicting ID')
+        a['slot']=slot
+        if slot not in SIZE:
+            check(slot.startswith(('assist.','obstacle.','cup.','vfx.','button.','ground.')) or slot in
+                  ('hud','panel','rail','boss','booster','next','swap','ground','walls','pop','ambient','victory','defeat'),slot)
         name=a['path']
         check(re.fullmatch('[a-z][a-z0-9_.]*',slot) and '..' not in slot and name not in files and
               name.startswith('runtime/'+a['theme']+'/') and name.endswith('.png') and
@@ -59,13 +78,17 @@ def validate(z):
                 if slot in NORMAL:
                     bbox=im.getchannel('A').point(lambda x:255 if x>=128 else 0).getbbox()
                     check(367<=bbox[2]-bbox[0]<=370,'alpha body '+slot)
+        check(all(type(a[k])==int for k in ('width','height','ppu')),name)
+        if slot.startswith('obstacle.'):check((w,h,a['ppu'])==(512,512,100),slot)
+        if slot.startswith('assist.'):check((w,h,a['ppu'])==(416,416,560),slot)
         check(a['pivot']==[.5,.5] and 0<a['ppu']<=4096 and (w,h,a['ppu'])==SIZE.get(slot,(w,h,a['ppu'])),slot)
         l,b,r,t=a['border']
         check(all(type(v)==int and v>=0 for v in a['border']) and l+r<w and b+t<h and (slot!='cup.plate' or min(l,b,r,t)>0),slot)
     check(groups and {n for n in hashes if n.startswith('runtime/')}==files,'unmapped')
     for id,rows in groups.items():
         check(set(SIZE)<=rows.keys(),id+' incomplete')
-        for a in rows.values():check(set(a.get('requires',[]))<=rows.keys(),a['slot'])
+        for a in rows.values():check({logic_slot(dep) for dep in a.get('requires',[])}<=rows.keys(),a['slot'])
+        check(hashes[rows['cup.front']['path']]!=hashes[rows['cup.back']['path']],'duplicate cup layers')
     return groups
 def write(root,p,row,data,template):
     slot=row['slot']

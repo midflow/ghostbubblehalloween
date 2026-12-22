@@ -1,0 +1,27 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"Season gameplay intake v1",
+  "type":"object",
+  "required":["version","assets"],
+  "properties":{
+    "version":{"const":1},
+    "assets":{"type":"array","minItems":18,"items":{
+      "type":"object","required":["theme","path","status","baked_text","width","height","pivot","border","ppu"],
+      "anyOf":[{"required":["slot"]},{"required":["logic_id"]}],
+      "properties":{
+        "theme":{"enum":["classic","halloween","lunar_new_year","tet_viet","christmas"]},
+        "path":{"type":"string","pattern":"^runtime/[a-z_]+/.+\\.png$"},
+        "slot":{"type":"string","pattern":"^[a-z][a-z0-9_.]*$"},
+        "logic_id":{"type":"string"},
+        "status":{"const":"approved"},
+        "baked_text":{"const":false},
+        "width":{"type":"integer","minimum":1,"maximum":4096},
+        "height":{"type":"integer","minimum":1,"maximum":4096},
+        "pivot":{"const":[0.5,0.5]},
+        "border":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"integer","minimum":0}},
+        "ppu":{"type":"integer","minimum":1,"maximum":4096},
+        "requires":{"type":"array","items":{"type":"string"}}
+      }
+    }}
+  }
+}
