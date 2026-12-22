@@ -16,3 +16,6 @@ GhostBubbleAdventure_GBA05_QA_bcb6bf5a_20261222-0726.zip â€¢ 280,912,450 bytes â
 
 ## Xiaomi checkpoint
 Device PARTIAL. See GBA05_XIAOMI.md. Runtime unchanged. Replacement handoff GhostBubbleAdventure_GBA05_QA_bcb6bf5a_20261222-0747.zip, 311,027,927 bytes, SHA-256 4f6885f2d854926a29f8acee5cbd25e74637048eb2d018944c277a97eb671ddd. Checked 1,085 member hashes, 238 references and 45 views after extraction.
+
+## Xiaomi continuous session
+Guest run 4 passed 20 minutes and 50 retries. 53 checkpoints, no concatenation. See GBA05_XIAOMI.md. Superseding archive GhostBubbleAdventure_GBA05_QA_bcb6bf5a_20261222-0831.zip (336598511 bytes), SHA-256 a7f29100e5b18a8f4ee4652777f1748999834663b8e04789245ef3c2453697fd. Verified 1102 hashes and 242 relative references.

@@ -280,3 +280,6 @@ Recorded 45 UI cases, 30 theme switches, guest mode outcomes, campaign route lim
 
 ## GBA-05 phone QA
 Added a foreground-guarded Rescue workload and checkpoint analysis. No runtime changes.
+
+## GBA-05 device acceptance
+Verified 53 Rescue retries in one 20-minute Xiaomi session. Recorded recurring Retry frame spikes and post-restart PSS. No runtime change.

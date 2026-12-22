@@ -1,0 +1,114 @@
+{
+  "complete": true,
+  "seconds": 1208.81,
+  "cycles": 53,
+  "shots": 391,
+  "longest_event_gap_s": 4.95,
+  "metrics": {
+    "TOTAL PSS": {
+      "first": 280.284,
+      "last": 225.383,
+      "low": 224.562,
+      "median": 233.373,
+      "high": 280.722,
+      "first10": 253.39249999999998,
+      "last10": 225.6265
+    },
+    "Native Heap": {
+      "first": 28.391,
+      "last": 11.102,
+      "low": 11.051,
+      "median": 15.309,
+      "high": 28.609,
+      "first10": 23.7675,
+      "last10": 11.189499999999999
+    },
+    "Graphics": {
+      "first": 88.186,
+      "last": 82.646,
+      "low": 81.985,
+      "median": 82.643,
+      "high": 88.186,
+      "first10": 82.637,
+      "last10": 82.646
+    },
+    "Java Heap": {
+      "first": 4.758,
+      "last": 4.504,
+      "low": 4.492,
+      "median": 5.184,
+      "high": 5.457,
+      "first10": 5.2829999999999995,
+      "last10": 4.504
+    },
+    "Private Other": {
+      "first": 81.984,
+      "last": 50.531,
+      "low": 48.559,
+      "median": 60.613,
+      "high": 87.727,
+      "first10": 85.0785,
+      "last10": 49.13849999999999
+    },
+    "TOTAL RSS": {
+      "first": 433.279,
+      "last": 320.088,
+      "low": 318.928,
+      "median": 344.963,
+      "high": 434.713,
+      "first10": 400.39300000000003,
+      "last10": 319.2375
+    },
+    "TOTAL SWAP PSS": {
+      "first": 0.174,
+      "last": 53.995,
+      "low": 0.116,
+      "median": 39.614,
+      "high": 55.608,
+      "first10": 5.777,
+      "last10": 55.079
+    },
+    "Thermal Status": {
+      "first": 0.0,
+      "last": 0.0,
+      "low": 0.0,
+      "median": 0.0,
+      "high": 0.0,
+      "first10": 0.0,
+      "last10": 0.0
+    },
+    "temperature": {
+      "first": 41.1,
+      "last": 40.7,
+      "low": 40.3,
+      "median": 40.7,
+      "high": 41.3,
+      "first10": 41.2,
+      "last10": 40.650000000000006
+    }
+  },
+  "frames": {
+    "shot": {
+      "intervals": 47350,
+      "seconds": 788.93,
+      "FPS": 60.02,
+      "p50": 16.631,
+      "p95": 24.945,
+      "p99": 24.971,
+      "max_ms": 41.674,
+      "above50": 0,
+      "above100": 0
+    },
+    "retry": {
+      "intervals": 6636,
+      "seconds": 112.762,
+      "FPS": 58.85,
+      "p50": 16.631,
+      "p95": 24.935,
+      "p99": 25.136,
+      "max_ms": 74.878,
+      "above50": 51,
+      "above100": 0
+    }
+  }
+}

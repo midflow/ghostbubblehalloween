@@ -22,3 +22,18 @@ python3 Tools/GBA05/xiaomi.py "$TRANSPORT_ID" Builds/G05/phone/new_run && python
 ```
 
 Raw records use device uptime. Summary uses MiB, °C and ms. Completeness only describes the scripted workload. A valid complete run still needs performance and visual review. Do not alter device security settings.
+
+## Run 4 • continuous endurance PASS • performance PARTIAL
+
+After reconnect, cold activity launch 330 ms. Same installed QA 12. One fresh run on the physical Xiaomi 14T with the original 1220 × 2712 display. Rescue 4 via QA. No carry-over from segment 3. Android uptime 23838.22–25047.03 s, elapsed 1208.81 s. Same foreground activity and PID at all guards. Longest recorded event gap 4.95 s. Reached 50 at 1141.56 s, kept playing until both thresholds were met. Confirmed 53 Flame out dialogs, 53 Retry taps and 54 ready states including the initial board. 391 input swipes (33 × 7 and 20 × 8). No disconnect, process restart or visible hang during this workload. No independent system ANR audit. QA stopped after final capture. ADB still connected, no active controller.
+
+|Present intervals|Samples|Seconds sampled|FPS|P50/P95/P99 ms|Max ms|>50 / >100 ms|
+|---|---:|---:|---:|---|---:|---|
+|Shooting windows|47,350|788.930|60.02|16.631 / 24.945 / 24.971|41.674|0 / 0|
+|Retry windows|6,636|112.762|58.85|16.631 / 24.935 / 25.136|74.878|51 / 0|
+
+One interval above 50 ms on each Retry except cycles 18 and 44. Investigate scene loading and UI reconstruction in a separate trace before attributing the cause. Continuous input scenario includes defeat screens, reloads and observation time. Frame statistics only describe sampled windows.
+
+53 post-Retry PSS samples min/median/max 224.56 / 233.37 / 280.72 MiB. 9 samples above 250 MiB, all below 300 MiB. Strict 250 MiB target FAILED. PSS fell from 280.28 to 225.38 MiB while SwapPss rose from 0.17 to 54.00 MiB. The lower resident footprint does not establish a reduction in allocations or exclude a leak. Battery 40.3–41.3 °C, Android thermal status 0 throughout sampling. No live ad workload. No new mixed-mode or platform acceptance.
+
+Use qa/GBA05_xiaomi_run4.csv and .json. The original GBA05_xiaomi_cycles.csv documents segment 3 only. Raw device uptime, frame windows and screenshots are in 04_QA/Xiaomi/run4 inside the private handoff.

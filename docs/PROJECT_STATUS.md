@@ -304,3 +304,6 @@ Guest bcb6bf5 available for offline review. Physical device and live service gat
 
 ## GBA-05 Xiaomi 14T partial session
 12 verified Retry cycles before ADB loss. See GBA05_XIAOMI.md. Device endurance and RC remain open.
+
+## Xiaomi run 4
+Rescue 4 endurance PASS, performance PARTIAL. 1208.81 s, 53 Retry cycles, 391 swipes. See GBA05_XIAOMI.md. Guest only, RC gates remain open.
