@@ -88,13 +88,16 @@ public sealed partial class VillageScreen
         Picture(wallet,"coin_gold",-316,0,60);
         Label(wallet,Progress.Current.coins.ToString("N0"),-232,0,32,105,Gold);
         IconAction(wallet,"icon_add",-145,0,72,()=>OpenShop(true));
-        Face("Capsule",wallet,42,0,250,79);
+        Face("Capsule",wallet,29,0,238,79);
         Picture(wallet,"gem_pink",-28,0,57);
         // The menu can load before the legacy map InitScript.Awake.
         // Read the persisted counter without granting or overwriting currency.
         Label(wallet,PlayerPrefs.GetInt("Gems",5).ToString(),44,0,30,85).name="GemBalance";
-        IconAction(wallet,"icon_add",130,0,72,GemHelp);
+        IconAction(wallet,"icon_add",105,0,72,GemHelp);
         IconAction(wallet,"icon_settings",306,0,94,Settings);
+#if GB_QA05
+        Band(ActionButton(page,"QA",194,0,101,QaGuide,h:78).image.rectTransform,.059f);
+#endif
         bool resume=Progress.CanResume;
         Band(ActionButton(page,resume?L("Resume","Chơi tiếp"):L("Play","Chơi"),0,0,555,
             resume ? (Action)(()=>Progress.Resume()) : ()=>Go("map"),true,143,glyph:"play").image.rectTransform,.65f);
@@ -232,7 +235,14 @@ public sealed partial class VillageScreen
         yield return null;
         if(!pending || pending!=dialog || loading) yield break;
         string slot=Screen.width>=Screen.height?"bg_wide":"bg_menu";
-        if(!AdventureArt.Get(slot,id) || !AdventureArt.Get("thumbnail",id))
+#if GB_QA05
+        if(id=="missing-qa")
+        {
+            yield return new WaitForSecondsRealtime(2);
+            if(!pending || pending!=dialog || loading) yield break;
+        }
+#endif
+        if(Array.IndexOf(AdventureArt.Themes,id)<0 || !AdventureArt.Get(slot,id) || !AdventureArt.Get("thumbnail",id))
         {
             ThemeStatus(true);
             yield break;
@@ -273,6 +283,24 @@ public sealed partial class VillageScreen
     [Serializable] class Point {public int x,y,level_id;}
     static float lastJourney=-1;
     static int lastFrontier;
+    int revealLevel;
+    void LockedLevel(int id)
+    {
+        Modal(L("Locked","Chưa mở"));
+        Picture(dialog,"icon_lock",0,186,133);
+        Label(dialog,L("Complete level ","Hoàn thành màn ")+(id-1)+L(" to open "," để mở ")+id,0,16,29,560);
+        ActionButton(dialog,L("Back","Quay lại"),0,-228,405,()=>ResetPanel(ref dialog));
+        backAction=()=>ResetPanel(ref dialog);
+    }
+    System.Collections.IEnumerator Beacon(RectTransform target)
+    {
+        while(target && !Reduced)
+        {
+            target.localScale=Vector3.one*(1+.055f*Mathf.Sin(Time.unscaledTime*4));
+            yield return null;
+        }
+        if(target) target.localScale=Vector3.one;
+    }
     readonly Dictionary<int,RectTransform> visibleModules=new();
     RectTransform route;
     float journeyHeight;
@@ -310,6 +338,7 @@ public sealed partial class VillageScreen
         world=JsonUtility.FromJson<Journey>(Resources.Load<TextAsset>("Adventure/CAMPAIGN_MAP").text);
         frontier=1;
         while(frontier<LevelData.CampaignLength && PlayerPrefsMapProgressManager.IsCompleted(frontier)) frontier++;
+        revealLevel=lastFrontier>0 && frontier>lastFrontier ? frontier : 0;
         if(frontier!=lastFrontier) lastJourney=-1;
         lastFrontier=frontier;
         visibleModules.Clear();
@@ -388,13 +417,23 @@ public sealed partial class VillageScreen
                 int n=point.level_id;
                 bool done=PlayerPrefsMapProgressManager.IsCompleted(n);
                 bool available=n<=LevelData.CampaignLength && (done || n==1 || PlayerPrefsMapProgressManager.IsCompleted(n-1));
-                var b=ActionButton(module,n.ToString(),point.x-400,1200-point.y,140,()=>Launch(n),false,130,"Tile");
-                b.interactable=available;
+                var b=ActionButton(module,n.ToString(),point.x-400,1200-point.y,140,()=>{
+                    if(available) Launch(n); else LockedLevel(n);
+                },false,130,"Tile");
                 Style(b.image,"map_node_"+(done?"cleared":!available?"locked":n==frontier?"current":"open"));
                 Caption(b.transform).rectTransform.anchoredPosition=new Vector2(0,6);
                 if(!available) Picture(b.transform,"icon_lock",45,-15,43);
-                for(int j=0;j<Stars(n);j++) Picture(b.transform,"icon_star_gold",(j-1)*32,-40,36);
-                if(n==frontier&&!done) Picture(b.transform,"pin",68,40,92);
+                for(int j=0;j<Stars(n);j++)
+                {
+                    var star=Picture(b.transform,"icon_star_gold",(j-1)*32,-40,36);
+                    if(n==revealLevel-1 && !Reduced) StartCoroutine(PopIn(star.rectTransform,.12f*j));
+                }
+                if(n==frontier&&!done)
+                {
+                    var marker=Picture(b.transform,"boo_happy",point.x>610?-77:77,53,104);
+                    if(!Reduced) StartCoroutine(Beacon(marker.rectTransform));
+                    if(n==revealLevel && !Reduced) StartCoroutine(PopIn(b.image.rectTransform,0));
+                }
             }
         }
         foreach(var pair in visibleModules)

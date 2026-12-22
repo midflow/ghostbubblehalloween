@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-cd "$(git rev-parse --show-toplevel)"
+cd "$(dirname "$0")/../.."
 out="$PWD/Builds/G04"
 sdk=Builds/R03/fresh
 host="$out/sdk"

@@ -8,7 +8,7 @@ public static class VisualExport
 {
     public static void Run()
     {
-        if (Environment.GetEnvironmentVariable("GB_COMMERCE_QA")!="1" ||
+        if ((Environment.GetEnvironmentVariable("GB_COMMERCE_QA")!="1" && Environment.GetEnvironmentVariable("GB_QA05")!="1") ||
             !Application.dataPath.EndsWith("/Builds/G04/sdk/Assets")) throw new InvalidOperationException("QA host only");
         AdventureAtlas.ApplySettings();
         var catalog=Resources.Load<TextAsset>("Adventure/catalog").text.Split('\n');

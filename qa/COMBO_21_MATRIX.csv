@@ -1,0 +1,22 @@
+first,second,level,target,cast,source,scope,physical_review
+Pumpkin,Pumpkin,70,139,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Pumpkin,Rocket,56,104,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Pumpkin,Thunder,70,139,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Pumpkin,Rainbow,56,104,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Pumpkin,Ghost,70,139,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Pumpkin,Inferno,56,104,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Rocket,Rocket,56,104,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Rocket,Thunder,70,139,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Rocket,Rainbow,56,104,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Rocket,Ghost,70,139,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Rocket,Inferno,56,104,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Thunder,Thunder,56,104,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Thunder,Rainbow,70,139,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Thunder,Ghost,56,104,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Thunder,Inferno,70,139,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Rainbow,Rainbow,70,139,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Rainbow,Ghost,56,104,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Rainbow,Inferno,70,139,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Ghost,Ghost,70,139,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Ghost,Inferno,56,104,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN
+Inferno,Inferno,56,104,PASS,UNITY_PLAY_MODE,"supplied slots, impact and pooled FX cleanup",NOT_RUN

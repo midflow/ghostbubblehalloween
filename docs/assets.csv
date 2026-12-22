@@ -469,7 +469,7 @@ Assets/SweetHalloween/Scripts/Bubbles/creatorButterFly.cs,9671635b1ce7cd04f868af
 Assets/SweetHalloween/Scripts/Bubbles/mainscript.cs,d488fa377ab50ae43b45c1f52ebe4072,20688,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Bubbles,repository,unverified
 Assets/SweetHalloween/Scripts/Effects/Gradient.cs,eec9fda1c6efbc74cb0aa5aff52664af,1155,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Effects,repository,unverified
 Assets/SweetHalloween/Scripts/Effects/HotPot.cs,e603137a41a52ee4db21715862ae4b15,205,cs,,MonoImporter,,,,,SweetHalloween/Scripts/Effects,repository,unverified
-Assets/SweetHalloween/Scripts/GUI/Adventure.cs,d044bce577984a4d86b7febfaba9f7da,20498,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
+Assets/SweetHalloween/Scripts/GUI/Adventure.cs,d044bce577984a4d86b7febfaba9f7da,22086,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/AdventureFx.cs,68cb3077fafe4ee0b846170f732dcdeb,7439,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/AdventurePanels.cs,c1e1cab8972a4f148d91d0a71674b70f,8233,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/AnimationManager.cs,bc7085809eecd9e4bb4fd338d824e8f3,17745,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
@@ -491,8 +491,8 @@ Assets/SweetHalloween/Scripts/GUI/Slot.cs,579fe8ba9a9972d41ba64b91d257962a,221,c
 Assets/SweetHalloween/Scripts/GUI/SoundParticle.cs,9a5ec48a395dcf94eb330f716d3a7849,448,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/Tutorial.cs,3b69126a936fd4e42956caa4696a8ade,1363,cs,,MonoImporter,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/GUI/VillageArt.cs,4cb105a0a1e904288bd830ccae2117ad,1902,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
-Assets/SweetHalloween/Scripts/GUI/VillageHud.cs,b19d500d6414944abafbdfdf988288b3,49411,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
-Assets/SweetHalloween/Scripts/GUI/VillageScreen.cs,3b8af72cbcb694b778d7f37b0f862d97,65985,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
+Assets/SweetHalloween/Scripts/GUI/VillageHud.cs,b19d500d6414944abafbdfdf988288b3,50395,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
+Assets/SweetHalloween/Scripts/GUI/VillageScreen.cs,3b8af72cbcb694b778d7f37b0f862d97,66105,cs,,,,,,,SweetHalloween/Scripts/GUI,repository,unverified
 Assets/SweetHalloween/Scripts/InitScript.cs,0c358c77e98a956459c2d5fec25ed717,11058,cs,,MonoImporter,,,,,SweetHalloween/Scripts,repository,unverified
 Assets/SweetHalloween/Scripts/OfflinePlatform.cs,4fc5ef0525e3c4a45b8235778945fbee,1862,cs,,,,,,,SweetHalloween/Scripts,repository,unverified
 Assets/SweetHalloween/Scripts/Progression/LocalPlatform.cs,d8e596f1efa94188baec8fd5ac6fc449,6911,cs,,,,,,,SweetHalloween/Scripts/Progression,repository,unverified
@@ -502,7 +502,7 @@ Assets/SweetHalloween/Scripts/Progression/Progress.cs,316b91f9dd964c11adbae30c88
 Assets/SweetHalloween/Scripts/Progression/StoreLedger.cs,8d816707c3c8455b8c99bcc826de3a1e,5369,cs,,,,,,,SweetHalloween/Scripts/Progression,repository,unverified
 Assets/SweetHalloween/Scripts/Specials/CampaignCup.cs,5adf9099eb004caa83bebfd51402f476,1300,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
 Assets/SweetHalloween/Scripts/Specials/ChallengeRules.cs,1add5c2f6e6b4b6a9f8610497b94514e,7745,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
-Assets/SweetHalloween/Scripts/Specials/ChallengeRun.cs,caa2ec5ad7364444a48120b4be35b48b,12366,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
+Assets/SweetHalloween/Scripts/Specials/ChallengeRun.cs,caa2ec5ad7364444a48120b4be35b48b,12447,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
 Assets/SweetHalloween/Scripts/Specials/GameplayPressure.cs,f60fc5d251a343a28427a8421da3ca31,3962,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
 Assets/SweetHalloween/Scripts/Specials/ModeTactics.cs,a563860600e84040a2da2e034caa80d1,2717,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified
 Assets/SweetHalloween/Scripts/Specials/SpecialDisplay.cs,23670b84cf5dd49b5b2e799da4761394,13000,cs,,,,,,,SweetHalloween/Scripts/Specials,repository,unverified

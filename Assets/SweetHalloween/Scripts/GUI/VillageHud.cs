@@ -186,13 +186,28 @@ public sealed partial class VillageScreen
         lastFlame=-1;
         var track=Face("Capsule",top,-194,0,405,100);
         track.raycastTarget=false;
-        flameFill=Picture(track.transform,"button_primary_orange",0,-17,1);
+        if(AdventureArt.Available) Picture(track.transform,"icon_flame",-142,1,58);
+        flameFill=Picture(track.transform,"button_primary_orange",24,-19,1);
         flameFill.preserveAspect=false;
-        flameFill.rectTransform.sizeDelta=new Vector2(310,29);
+        flameFill.rectTransform.sizeDelta=new Vector2(266,34);
         flameFill.type=Image.Type.Filled;
         flameFill.fillMethod=Image.FillMethod.Horizontal;
         flameFill.fillOrigin=(int)Image.OriginHorizontal.Left;
-        flameCount=Label(track.transform,"",0,15,29,330);
+        flameCount=Label(track.transform,"",24,18,31,268);
+    }
+
+    System.Collections.IEnumerator FlamePulse(RectTransform item,int value,float size)
+    {
+        float began=Time.unscaledTime;
+        yield return null;
+        while(item && lastFlame==value && !Reduced)
+        {
+            float t=(Time.unscaledTime-began)/.54f;
+            if(t>=1) break;
+            item.localScale=Vector3.one*(1+size*Mathf.Sin(Mathf.PI*t));
+            yield return null;
+        }
+        if(item) item.localScale=Vector3.one;
     }
 
     void RefreshFlame(ModeTactics rule)
@@ -205,18 +220,23 @@ public sealed partial class VillageScreen
         flameFill.color=low ? new Color(1,.32f,.23f) : Color.white;
         flameCount.text=L("Flame ","Lửa ")+left+"/"+rule.MaxFuse+L(" turns"," lượt");
         flameCount.color=low ? new Color(1,.55f,.34f) : Gold;
+        bool warn=!low && left*2<=rule.MaxFuse;
+        if(lastFlame<0 && left>2) Alert(L("Rescue a ghost to refill","Cứu ma để hồi lửa"));
         if (lastFlame>=0 && left>0 && !ChallengeRun.Finished)
         {
             if (left>lastFlame) Alert(L("Flame refilled!","Lửa đã hồi đầy!"));
+            else if(warn) Alert(L("Rescue within ","Cứu ma trong ")+left+L(" turns"," lượt"));
             else if (low)
             {
                 Alert(left==1 ? L("Rescue now or lose!","Cứu ma ngay kẻo thua!") :
                     L("2 turns to rescue!","Còn 2 lượt cứu ma!"),true);
 #if UNITY_ANDROID && !UNITY_EDITOR
-                if (PlayerPrefs.GetInt("Haptic",1)!=0) Handheld.Vibrate();
+                if (lastFlame>2 && PlayerPrefs.GetInt("Haptic",1)!=0) Handheld.Vibrate();
 #endif
             }
         }
+        if(!Reduced && left>0 && (low || warn || lastFlame>=0 && left>lastFlame))
+            StartCoroutine(FlamePulse(flameCount.rectTransform,left,low?.14f:.07f));
         if(lastFlame>=0 && (low || left>lastFlame))
             AdventureFx.Accent(left==0?"flame_out":low?"flame_low":"chain_reaction",new Vector2(-185,root.sizeDelta.y*.4f));
         lastFlame=left;

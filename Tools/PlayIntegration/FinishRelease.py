@@ -14,7 +14,11 @@ def prepare(root,variant):
     launcher=root/'launcher/build.gradle'
     boot=root/'unityLibrary/src/main/assets/bin/Data/boot.config'
     text=launcher.read_text()
-    if 'applicationId "com.midflow.ghostbubble"' not in text or 'versionName "2.0.0"' not in text:
+    side=os.environ.get("GB_QA05")=="1"
+    package="com.midflow.ghostbubble.qa" if side else "com.midflow.ghostbubble"
+    if side and (variant!="probe" or "versionCode 12" not in text):
+        raise ValueError("Expected guest-only QA 12")
+    if f'applicationId "{package}"' not in text or 'versionName "2.0.0"' not in text:
         raise ValueError('wrong package or version')
     start='        release {\n            minifyEnabled true\n'
     signature='            signingConfig signingConfigs.debug'

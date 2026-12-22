@@ -110,8 +110,11 @@ public sealed partial class VillageScreen : MonoBehaviour
             background.raycastTarget = true;
         }
         Layout(Screen.safeArea, new Vector2(Screen.width,Screen.height));
-        chapter = Mathf.Clamp((PlayerPrefs.GetInt("OpenLevel",1)-1)/15,0,6);
+        chapter = Mathf.Clamp((PlayerPrefs.GetInt("OpenLevel",1)-1)/15,0,(LevelData.CampaignLength-1)/15);
         Build();
+#if GB_QA05
+        if(scene=="map" && qaTarget>0) StartCoroutine(StartQaLevel());
+#endif
     }
 
     static void Hide(GameObject target)

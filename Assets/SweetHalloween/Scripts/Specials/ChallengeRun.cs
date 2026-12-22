@@ -215,7 +215,10 @@ public static class ChallengeRun
 #if UNITY_EDITOR
         bool probe = Application.isBatchMode;
 #else
-        const bool probe = false;
+        bool probe = false;
+#endif
+#if GB_QA05
+        probe=Application.identifier=="com.midflow.ghostbubble.qa";
 #endif
         if (!probe && !resumingWave && stage>Unlocked(mode)) throw new InvalidOperationException("Locked stage");
         var next = new ChallengeRules(mode, stage);

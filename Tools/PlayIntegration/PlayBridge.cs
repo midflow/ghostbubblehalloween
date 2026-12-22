@@ -401,17 +401,7 @@ public sealed partial class VillageScreen
         if (status) status.text=L("Play prices unavailable","Google Play chưa có giá");
     }
 
-#if (GB_INTERNAL_PLAY && GB_TEST_CHECKOUT) || UNITY_EDITOR
-#if UNITY_EDITOR
-    void OrderPreview(string state)
-    {
-        Modal("Google Play QA");
-        var status=Label(dialog,"",0,226,25,536);
-        PaintOrderStatus(status,state);
-        Label(dialog,"UI fixture • No transaction",0,-42,26,532,Gold);
-        ActionButton(dialog,L("Back","Quay lại"),0,-271,410,Shop);
-    }
-#endif
+#if GB_QA05 || (GB_INTERNAL_PLAY && GB_TEST_CHECKOUT) || UNITY_EDITOR
     void PaintOrderStatus(TMP_Text status,string state)
     {
         status.color=state switch
@@ -439,6 +429,18 @@ public sealed partial class VillageScreen
             };
     }
 
+#endif
+#if (GB_INTERNAL_PLAY && GB_TEST_CHECKOUT) || UNITY_EDITOR
+#if UNITY_EDITOR
+    void OrderPreview(string state)
+    {
+        Modal("Google Play QA");
+        var status=Label(dialog,"",0,226,25,536);
+        PaintOrderStatus(status,state);
+        Label(dialog,"UI fixture • No transaction",0,-42,26,532,Gold);
+        ActionButton(dialog,L("Back","Quay lại"),0,-271,410,Shop);
+    }
+#endif
     void TestStore()
     {
         Modal("Google Play QA");
