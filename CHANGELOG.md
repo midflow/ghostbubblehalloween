@@ -286,3 +286,6 @@ Verified 53 Rescue retries in one 20-minute Xiaomi session. Recorded recurring R
 
 ## Rescue retry
 Reuse the settled Rescue grid after defeat. Retain full initialization for other result transitions. Add a Xiaomi reset marker and frame comparison.
+
+## Retry regression result
+Verified 0/54 slow Retry windows after 51/53 on the same Xiaomi workload. Added three offline evidence checks.

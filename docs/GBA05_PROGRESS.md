@@ -19,3 +19,6 @@ Device PARTIAL. See GBA05_XIAOMI.md. Runtime unchanged. Replacement handoff Ghos
 
 ## Xiaomi continuous session
 Guest run 4 passed 20 minutes and 50 retries. 53 checkpoints, no concatenation. See GBA05_XIAOMI.md. Superseding archive GhostBubbleAdventure_GBA05_QA_bcb6bf5a_20261222-0831.zip (336598511 bytes), SHA-256 a7f29100e5b18a8f4ee4652777f1748999834663b8e04789245ef3c2453697fd. Verified 1102 hashes and 242 relative references.
+
+## Rescue fix handoff
+Runtime 49bcee9a. GhostBubbleAdventure_GBA05_QA_49bcee9a_20261222-0916.zip, 350876846 bytes, SHA-256 7681e318f3920e5f47bfd8414ae20f08f58a3fe551bccc7f6c61d94dc99e064c. Verified 1129 digests and 246 links. APK SHA-256 bf24388ca776383fa2fcd13bf1827517d08a7c82b2bf6723977859ef2639bbd9. See GBA05_XIAOMI.md for interruptions and completed session. Unity casts and 52 offline platform tests passed.

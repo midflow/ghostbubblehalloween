@@ -8,3 +8,5 @@ The dry run matched apply. The older 2cb39e6e ZIP was already absent at dry run 
 Xiaomi evidence refresh. Verified replacement 0747 and prior 0726 archive, checked coverage and unchanged payloads, dry-run then removed only the superseded 0726 archive. Observed free space change 280,903,680 bytes, 208 to 209 GiB displayed. Retained 0747 and previous G04, no changes to release artifacts.
 
 After run 4, dry run and apply reverified both archives and coverage. Removed only superseded 0747 ZIP (311027927 bytes). Observed free-space delta 322629632 bytes, 208 to 209 GiB displayed. Retained 0831 and G04 with rollback and all release artifacts.
+
+Retry 49bcee9a. Verified current and baseline run 4 archives and duplicate APK. Dry run then applied only Retry1/probe. Removed 2381220091 logical bytes, net gain 1751310336 bytes. Disk 206 to 208 GiB. Retain two G05 sets, stable G04 rollback and protected release materials.

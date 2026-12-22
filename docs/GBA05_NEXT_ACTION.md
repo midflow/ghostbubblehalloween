@@ -1,8 +1,8 @@
 # Next checkpoint
 
-Runtime bcb6bf5. Continue PR #3. Preserve the distinction between archived baseline, intermediate QA and final guest. No account access is needed for offline play.
+Runtime 49bcee9a. Continue PR #3. Preserve the distinction between archived baseline, intermediate QA and final guest. No account access is needed for offline play.
 
-1. Investigate the 51 slow Retry windows with a targeted trace. Preserve run 4 as the completed Rescue endurance baseline. Mixed modes, audio, haptics and ad memory remain separate checks.
+1. Preserve run 4 and run 7. Verify other mode transitions independently. Track isolated shot spike at cycle 31 before attributing a cause. Mixed modes, audio, haptics and ad memory remain separate checks.
 2. P0 — verify an actual signed upgrade from 11 separately through the approved test track after checking the highest used code. Inspect save, local rewards, consent and account separation. Do not install this QA APK over Play. Exercise sandbox catalog, pending, cancel, restart reconciliation and duplicate callbacks using authorized tester identities. Do not issue real purchases.
 3. P1 — finish natural route, balance and mode reviews. Reproduce 65/67/68 before any adjustment. Inspect the top of tall boards such as 150 behind the HUD before promoting any candidate. Keep the stage record guard and do not transfer preview rewards.
 4. P1 — close remaining old screenshot references and assess per-spell VFX, sound and haptics. Retain 99 release levels until acceptance. See the QA matrix for missing gates.

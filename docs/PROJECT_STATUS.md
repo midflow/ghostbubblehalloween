@@ -310,3 +310,6 @@ Rescue 4 endurance PASS, performance PARTIAL. 1208.81 s, 53 Retry cycles, 391 sw
 
 ## GBA-05 Rescue Retry
 Defeat Retry on a settled vertical Rescue board now restarts the attempt with the existing grid. Other result paths keep scene initialization. QA guest build and 27 controlled Unity casts passed, along with 52 offline platform checks. First 12-cycle attempt interrupted when the Editor closed ADB. Never run Unity while a physical workload owns ADB. Run the device comparison against run 4 separately.
+
+## Xiaomi run 7
+Rescue 4 defeat Retry PASS on Guest 49bcee9a. 54 retries, 1200.79 s, 391 shots, zero sampled Retry frames above 50 ms. One slow shooting frame. Strict 250 MiB still failed. Platform tests offline only. No Production change.

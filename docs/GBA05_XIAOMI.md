@@ -37,3 +37,22 @@ One interval above 50 ms on each Retry except cycles 18 and 44. Investigate scen
 53 post-Retry PSS samples min/median/max 224.56 / 233.37 / 280.72 MiB. 9 samples above 250 MiB, all below 300 MiB. Strict 250 MiB target FAILED. PSS fell from 280.28 to 225.38 MiB while SwapPss rose from 0.17 to 54.00 MiB. The lower resident footprint does not establish a reduction in allocations or exclude a leak. Battery 40.3–41.3 °C, Android thermal status 0 throughout sampling. No live ad workload. No new mixed-mode or platform acceptance.
 
 Use qa/GBA05_xiaomi_run4.csv and .json. The original GBA05_xiaomi_cycles.csv documents segment 3 only. Raw device uptime, frame windows and screenshots are in 04_QA/Xiaomi/run4 inside the private handoff.
+
+## Run 7 • Rescue 4 defeat Retry PASS • Guest 49bcee9a
+Repeated Android 14T workload at native 1220 × 2712, GLES3, version 12. Same hardware and sampling method as run 4. Added a QA-only log marker read after each Retry frame window. The result callback previously reloaded game via StartMode and Go. Settled Rescue losses now follow the in-place restart already used by Pause. The session, challenge rules, board occupancy, launcher, FX pool and HUD are rebuilt without discarding the scene. Keep scene initialization for wins, mode changes, other modes, moving boards and active boosts.
+
+|Metric|Run 4 baseline|Run 7 changed|
+|---|---:|---:|
+|Seconds / retries / inputs|1208.81 / 53 / 391|1200.79 / 54 / 391|
+|Retry cycles containing >50 ms|51|0|
+|Retry intervals / sampled seconds|6636 / 112.762|6752 / 112.361|
+|Retry FPS|58.85|60.09|
+|Retry P50/P95/P99 ms|16.631 / 24.935 / 25.136|16.626 / 24.931 / 24.972|
+|Retry maximum ms|74.878|33.202|
+|Shooting FPS / maximum ms|60.02 / 41.674|60.06 / 58.162|
+|Shooting intervals above 50 ms|0|1 (cycle 31 shot 5)|
+|Post-Retry PSS min / median / peak MiB|224.56 / 233.37 / 280.72|220.66 / 225.86 / 273.65|
+
+Each of 54 resets retained grid 7270 and returned sequence and score to zero, 15 shots, unassisted, full Flame (41 × 7, 13 × 8). Longest event gap 4.85 s. No recorded process exit or disconnect during run 7. QA stopped after the end screenshot. Battery 39.8–40.4 °C, thermal status 0. All post-Retry samples below 300 MiB, eight above 250 MiB, SwapPss rose 0.15 to 65.75 MiB. Do not infer allocation savings from declining PSS. No release SDK, mixed-mode, profile or system-wide ANR signoff.
+
+Interrupted evidence kept separately. Run 5 stopped when closing Unity killed ADB (12 verified cycles). Run 6 lost frame data and the game was no longer foreground on inspection (25 cycles). Neither contributed to run 7. Run Unity gates before the phone session. In the reproduction command above add --capture-resets for this APK. Run python3 Tools/GBA05/retry_compare.py BASELINE_DIR NEW_DIR with run4 and run7 extracted from 04_QA/Xiaomi. Comparison rejects missing checkpoints, duplicate windows, changed grid IDs, invalid attempt state and Retry intervals over 50 ms. The finding is scoped to sampled Rescue 4 loss retries.

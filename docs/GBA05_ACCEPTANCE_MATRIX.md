@@ -15,7 +15,7 @@
 |PGS, Billing and ads|EXTERNAL_DEPENDENCY|Guest build intentionally unbound, sample ad identifiers only|
 |Android guest APK|PASS|QA ID, debug signature, GLES3, ARM64, target 36, 16 KB ZIP and ELF alignment|
 |30/60/120 and jitter|PASS|Levels 41 and 32 only, scripted Editor cadence. No device FPS inference|
-|Xiaomi continuous Rescue 4 endurance|PASS|1208.81 s, 53 Retry cycles, 391 inputs on a single connection|
-|Xiaomi performance|PARTIAL|60.02 FPS shooting, 51 Retry frames over 50 ms. PSS peak 280.72 MiB. Strict 250 MiB failed.|
+|Xiaomi continuous Rescue 4 endurance|PASS|1200.79 s, 54 Retry cycles, 391 inputs, same grid, 0 Retry windows above 50 ms|
+|Xiaomi performance|PARTIAL|60.06 FPS shooting, one frame over 50 ms. PSS peak 273.65 MiB. Strict 250 MiB failed.|
 |Production authorization|NOT_APPLICABLE|Not granted. No candidate promoted|
 |Reproduction|PARTIAL|Clean archive restore, imported inputs and compiled baseline, incremental guest builds from that host|
