@@ -4,6 +4,8 @@
 
 Guest QA 12 built. Original and three existing themes matched on a controlled four-shot emulator trace. Unity passed 6 singles and 21 pairs. Xiaomi and final visual acceptance remain open. See [regression](artwork/GBA06A/REGRESSION.md).
 
+Private GBA06A_QA_f1c1e21d.zip · 251,472,063 bytes · SHA-256 099e04d3242bc1adecda1ceb29e99c2cd0eb0b8d344b77465767a6993db75b60. Clean extraction verified all 1,049 payload hashes, offline page paths, one APK and extracted cast receipts. After dry run and APK comparison removed only the a1, a2 and reference retry Gradle probe exports. Observed free space increased from 214,471,286,784 to 219,670,863,872 bytes (+5,199,577,088). Kept both GBA05 sets, release and rollback material, inputs, worktrees, APKs and shared caches.
+
 ## GBA_ART_01 · Artwork handoff
 
 [Design handoff](artwork/ART_DIRECTION_REQUIREMENTS.md) reconciles 260 Unity images with 194 textures on the R11 build list. 619 private archive payload hashes verified. GhostBubble_Design_Handoff_GBA_ART_01.zip SHA-256 `81fcd96ab10cfb7bc7e2e58f0b8ee348ce84a498f3674068262a60f476b9a791`. Theme overrides proposed only. No new build or runtime checks.
