@@ -15,6 +15,6 @@
 |PGS, Billing and ads|EXTERNAL_DEPENDENCY|Guest build intentionally unbound, sample ad identifiers only|
 |Android guest APK|PASS|QA ID, debug signature, GLES3, ARM64, target 36, 16 KB ZIP and ELF alignment|
 |30/60/120 and jitter|PASS|Levels 41 and 32 only, scripted Editor cadence. No device FPS inference|
-|Xiaomi, thermals, 20 min, physical FPS and memory|NOT_RUN|No authorized physical Android endpoint|
+|Xiaomi, thermals, 20 min, physical FPS and memory|PARTIAL|12 complete retries. Lost USB during retry 13. PSS above 250 MiB. See GBA05_XIAOMI.md.|
 |Production authorization|NOT_APPLICABLE|Not granted. No candidate promoted|
 |Reproduction|PARTIAL|Clean archive restore, imported inputs and compiled baseline, incremental guest builds from that host|

@@ -301,3 +301,6 @@ GBA-05 is in QA on the existing PR. Campaign source and three-seed model results
 
 ## GBA-05 QA 12 review
 Guest bcb6bf5 available for offline review. Physical device and live service gates outstanding. See GBA05_PROGRESS.md and GBA05_NEXT_ACTION.md. Production 11 unchanged.
+
+## GBA-05 Xiaomi 14T partial session
+12 verified Retry cycles before ADB loss. See GBA05_XIAOMI.md. Device endurance and RC remain open.

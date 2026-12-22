@@ -13,3 +13,6 @@ Offline API 35 AVD evidence. Thirty theme switches matched Home references inclu
 
 ## Handoff
 GhostBubbleAdventure_GBA05_QA_bcb6bf5a_20261222-0726.zip • 280,912,450 bytes • SHA-256 af2b53ca2b70f179acc03de3b19a3cc04606053075c3f0908f35f0fd9b6c957d. Extracted 1,066 entries, checked 1,065 digests and 229 gallery references. Of 45 views, 36 current touch captures, eight current renderer fixtures and one intermediate reference. Both temporary AVDs stopped. No Xiaomi access or release actions.
+
+## Xiaomi checkpoint
+Device PARTIAL. See GBA05_XIAOMI.md. Runtime unchanged. Replacement handoff GhostBubbleAdventure_GBA05_QA_bcb6bf5a_20261222-0747.zip, 311,027,927 bytes, SHA-256 4f6885f2d854926a29f8acee5cbd25e74637048eb2d018944c277a97eb671ddd. Checked 1,085 member hashes, 238 references and 45 views after extraction.

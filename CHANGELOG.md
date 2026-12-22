@@ -277,3 +277,6 @@ Confirmed a second full replay pair, four Android campaign captures and four pra
 
 ## GBA-05 QA evidence
 Recorded 45 UI cases, 30 theme switches, guest mode outcomes, campaign route limits and verified storage rotation. No release promotion.
+
+## GBA-05 phone QA
+Added a foreground-guarded Rescue workload and checkpoint analysis. No runtime changes.
