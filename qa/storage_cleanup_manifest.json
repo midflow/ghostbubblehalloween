@@ -1,0 +1,23 @@
+{
+  "removed": [
+    {
+      "path": "Builds/G05/input/05_ARTWORK/GhostBubbleAdventure_GBA_ART_03_Unified_v1.0.zip",
+      "sha256": "ca3b6d1328916c346f744d6e71238c43135c038b6d2ab809ed6aff7b26e5790e",
+      "bytes": 102355290
+    },
+    {
+      "path": "Builds/G05/first/probe",
+      "sha256": "dbde99d92a9cda3e8e7e4778e0e4bcc3062ca5c85d9f0501d750448e6c89eb00",
+      "bytes": 2757911387
+    },
+    {
+      "path": "Builds/G05/second/probe",
+      "sha256": "e082abf8c31eaa4a776a936fb761bdbb8416bb13ed72737c38f8539dfc8767da",
+      "bytes": 2380818912
+    }
+  ],
+  "before": 219937124352,
+  "after": 224159870976,
+  "net": 4222746624,
+  "logical": 5241085589
+}

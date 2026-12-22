@@ -298,3 +298,6 @@ GBA-04 handoff is PARTIAL_IMPLEMENTATION. QA player source 2cb39e6e. See GBA04_P
 GBA-04 follow-up on PR #3 supersedes the 2cb39e6e handoff. Runtime b1ad2b5d is COMPLETE_WITH_BLOCKERS for QA. See GBA04_PROGRESS.md for the 45-view breakdown, Android replay and ticket persistence, archive and storage audit. Eight views are fixture-only. No Production 11 change.
 
 GBA-05 is in QA on the existing PR. Campaign source and three-seed model results are in GBA05_CAMPAIGN_REPORT.md. The new guest build uses a distinct QA package, isolated data and shortcuts excluded from production. No release or signing change.
+
+## GBA-05 QA 12 review
+Guest bcb6bf5 available for offline review. Physical device and live service gates outstanding. See GBA05_PROGRESS.md and GBA05_NEXT_ACTION.md. Production 11 unchanged.

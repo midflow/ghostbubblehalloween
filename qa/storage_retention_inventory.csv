@@ -1,0 +1,8 @@
+group,policy,reason
+GBA05 guest 12,retain,current verified handoff
+GBA04 b1ad2b5d,retain,previous complete verified handoff
+GBA04 2cb39e6e,rotate after verification,keep stable rollback APK
+GBA05 intermediate probe exports,remove after verification,duplicate generated Gradle exports
+Production 11 and all previous releases,protect,release packages keys symbols mappings and records
+GBA ART03,protect,original archive and restore data
+SDK and shared caches,protect,toolchains and shared data
