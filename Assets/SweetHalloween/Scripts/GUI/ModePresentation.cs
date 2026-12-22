@@ -261,7 +261,21 @@ public sealed partial class VillageScreen
         if(ChallengeRun.PreviewStage) record=L("QA preview • No rewards","Chơi thử QA • Không cấp thưởng");
 #endif
         Label(dialog,ChallengeRun.RecordFailed ? L("Record not saved","Chưa lưu kỷ lục") : record,0,-106,28,578,Gold);
-        void Retry() => StartMode(mode,endless ? 1 : wave);
+        void Retry()
+        {
+            if (loading) return;
+            // Reuse only a settled Rescue board. New stages, victories and
+            // other rulesets retain their normal scene initialization.
+            if (mode==ChallengeMode.Rescue && !won && ChallengeRun.Finished &&
+                ChallengeRun.Mode==mode && ChallengeRun.StageId==wave &&
+                GamePlay.Instance.GameStatus==GameState.WaitForPopup &&
+                game.Session.Phase is ShotPhase.Ready or ShotPhase.Lose && CanReuseGrid())
+            {
+                StartCoroutine(RestartBoard());
+                return;
+            }
+            StartMode(mode,endless ? 1 : wave);
+        }
         if (next) ActionButton(dialog,L("Next","Tiếp theo")+"  "+(wave+1),0,-217,507,()=>StartMode(mode,wave+1),true);
         else ActionButton(dialog,L("Retry","Chơi lại"),0,-217,507,Retry,true,glyph:"retry");
         bool aid=ChallengeRun.CanContinue;

@@ -283,3 +283,6 @@ Added a foreground-guarded Rescue workload and checkpoint analysis. No runtime c
 
 ## GBA-05 device acceptance
 Verified 53 Rescue retries in one 20-minute Xiaomi session. Recorded recurring Retry frame spikes and post-restart PSS. No runtime change.
+
+## Rescue retry
+Reuse the settled Rescue grid after defeat. Retain full initialization for other result transitions. Add a Xiaomi reset marker and frame comparison.

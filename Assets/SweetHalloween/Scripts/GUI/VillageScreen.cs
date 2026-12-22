@@ -1101,9 +1101,7 @@ public sealed partial class VillageScreen : MonoBehaviour
                 ActionButton(dialog,L("Restart","Chơi lại"),0,-48,446,()=>{
                     settings.gameObject.SetActive(false);
                     if (ChallengeRun.Mode==ChallengeMode.Endless) { StartMode(ChallengeMode.Endless); return; }
-                    if (LevelData.mode==ModeGame.Vertical && game.Session.Phase==ShotPhase.Ready &&
-                        !game.creatorBall.Moving && !Grid.waitForAnim && !mainscript.StopControl &&
-                        !InitScript.Instance.BoostActivated && !ChallengeRun.Finished)
+                    if (game.Session.Phase==ShotPhase.Ready && !ChallengeRun.Finished && CanReuseGrid())
                         StartCoroutine(RestartBoard());
                     else StartMode(ChallengeRun.Mode,ChallengeRun.StageId);
                 });
@@ -1113,10 +1111,14 @@ public sealed partial class VillageScreen : MonoBehaviour
     }
 
     System.Action backAction;
+    bool CanReuseGrid() => LevelData.mode==ModeGame.Vertical && !game.BoardBusy &&
+        !Grid.waitForAnim && !mainscript.StopControl && !InitScript.Instance.BoostActivated;
+
     System.Collections.IEnumerator RestartBoard()
     {
         loading=true;
         backAction=null;
+        Time.timeScale=1;
         GamePlay.Instance.GameStatus=GameState.BlockedGame;
         ChallengeRun.Begin(ChallengeRun.Mode,ChallengeRun.StageId);
         AdventureFx.ResetPool();
@@ -1130,8 +1132,13 @@ public sealed partial class VillageScreen : MonoBehaviour
         previousProgress=shownTurn=tacticalTurn=lastTurn=lastTier=lastFlame=shownSeconds=-1;
         celebrateAfter=0;
         peakArmor=1;
+        initialCoins=Progress.Current.coins;
+        initialGems=InitScript.Gems;
         Build();
         loading=false;
+#if GB_QA05
+        Debug.Log($"GB_QA_RETRY grid={game.creatorBall.GetInstanceID()} mode={ChallengeRun.Mode} stage={ChallengeRun.StageId} sequence={game.Session.Sequence} score={mainscript.Score} shots={LevelData.LimitAmount} flame={ChallengeRun.Tactics?.Fuse} assisted={ChallengeRun.Assisted}");
+#endif
 #if (DEVELOPMENT_BUILD || GB_RELEASE_PROBE)
         Debug.Log("GB_RESTART reused grid");
 #if UNITY_ANDROID && !UNITY_EDITOR

@@ -307,3 +307,6 @@ Guest bcb6bf5 available for offline review. Physical device and live service gat
 
 ## Xiaomi run 4
 Rescue 4 endurance PASS, performance PARTIAL. 1208.81 s, 53 Retry cycles, 391 swipes. See GBA05_XIAOMI.md. Guest only, RC gates remain open.
+
+## GBA-05 Rescue Retry
+Defeat Retry on a settled vertical Rescue board now restarts the attempt with the existing grid. Other result paths keep scene initialization. QA guest build and 27 controlled Unity casts passed, along with 52 offline platform checks. First 12-cycle attempt interrupted when the Editor closed ADB. Never run Unity while a physical workload owns ADB. Run the device comparison against run 4 separately.

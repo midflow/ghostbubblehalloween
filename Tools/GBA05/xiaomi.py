@@ -13,7 +13,7 @@ def require(ok, msg):
         raise RuntimeError(msg)
 
 
-def run(transport, out):
+def run(transport, out, capture_resets=False):
     out.mkdir(parents=True, exist_ok=False)
     adb = ['adb', '-t', str(transport)]
 
@@ -71,6 +71,7 @@ def run(transport, out):
         refs[kind]=Image.open(io.BytesIO(ref)).convert('RGB').crop(box)
     start=float(shell(guard+stamp))
     record('start',at=start,pid=int(pid))
+    last_reset=""
     i=0
     check('ready',1)
     while True:
@@ -92,6 +93,15 @@ def run(transport, out):
         lines=shell(guard+latency).splitlines()
         record('retry',cycle=i,at=retry,frames=[int(x.split()[1]) for x in lines[1:] if len(x.split())==3 and 0<int(x.split()[1])<2**62])
         check('ready',i+1)
+        if capture_resets:
+            # Read only our QA marker, never persist unfiltered logcat.
+            line=shell(guard+'logcat -d -v epoch --pid='+pid+
+                         " -s Unity | grep 'GB_QA_RETRY ' | tail -1")
+            marker = line[line.find('GB_QA_RETRY '):] if line and line!=last_reset else ''
+            last_reset=line
+            if re.fullmatch(r'GB_QA_RETRY grid=-?\d+ mode=Rescue stage=\d+ sequence=\d+ score=\d+ shots=\d+ flame=\d+ assisted=(True|False)',marker):
+                with (out/'resets.txt').open('a') as log:
+                    print(marker,file=log)
         mem=shell(guard+'dumpsys meminfo '+APP+" | grep -E 'Heap:|Graphics:|Private Other:|TOTAL PSS:'; dumpsys thermalservice | grep 'Thermal Status:'; dumpsys battery | grep 'temperature:'")
         now=float(shell(guard+stamp))
         record('checkpoint',cycle=i,at=now,metrics=mem)
@@ -106,5 +116,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('transport',type=int)
     parser.add_argument('out',type=Path)
+    parser.add_argument('--capture-resets', action='store_true')
     args=parser.parse_args()
-    run(args.transport,args.out)
+    run(args.transport,args.out,args.capture_resets)
