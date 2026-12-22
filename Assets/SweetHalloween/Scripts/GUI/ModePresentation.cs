@@ -228,7 +228,7 @@ public sealed partial class VillageScreen
             "line" => L("Line crossed","Chạm vạch đỏ"),
             _ => L("Out of shots","Hết lượt bắn")
         };
-        Modal(title);
+        Modal(title,won?"popup_victory":"popup_defeat");
         PrepareResultBreak();
         if (won)
         {

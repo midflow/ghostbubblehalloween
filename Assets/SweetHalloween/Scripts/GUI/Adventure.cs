@@ -11,7 +11,10 @@ public static class AdventureArt
     static readonly Dictionary<string,string> paths=new();
     static readonly Dictionary<string,Sprite> loaded=new();
     public const string Original="original";
-    public static readonly string[] Themes={"classic","halloween","lunar_new_year",Original};
+    static string[] themes;
+    public static string[] Themes => themes ??= SeasonSkin.Installed("christmas")
+        ? new[]{"classic","halloween","lunar_new_year","christmas",Original}
+        : new[]{"classic","halloween","lunar_new_year",Original};
     static readonly HashSet<string> warned=new();
     static string current;
     public static string Current {get { Ensure(); return current; }}
@@ -74,7 +77,15 @@ public static class AdventureArt
     {
         Ensure();
         if(theme==null && SeasonSkin.Find(slot) is Sprite skin) return skin;
-        string key=(theme??current)+":"+slot;
+        var target=theme??current;
+        if(target=="christmas")
+        {
+            if(slot=="thumbnail") return SeasonSkin.Thumbnail(target);
+            if(slot is "bg_menu" or "bg_gameplay" or "bg_wide") return Resources.Load<Sprite>("Seasons/christmas/stage");
+            if(slot is "shooter" or "boo_happy") return Resources.Load<Sprite>("Seasons/christmas/"+(slot=="shooter"?"shooter":"mascot"));
+            target="classic"; // 06C supplies gameplay, not a Christmas campaign map.
+        }
+        string key=target+":"+slot;
         if(loaded.TryGetValue(key,out var sprite) && sprite) return sprite;
         if(!paths.TryGetValue(key,out var path)) return null;
         sprite=Resources.Load<Sprite>(path);
@@ -323,15 +334,16 @@ public sealed partial class VillageScreen
         if(scene!="menu") return;
         Modal(L("Themes","Chủ đề"));
         backAction=Build;
-        string[] names={L("Classic Adventure","Phiêu lưu Cổ điển"),L("Halloween Festival","Lễ hội Halloween"),L("Lunar New Year","Tết Nguyên Đán"),"Original — Pumpkin Village"};
+        bool five=AdventureArt.Themes.Length==5;
+        string[] names={L("Classic Adventure","Phiêu lưu Cổ điển"),L("Halloween Festival","Lễ hội Halloween"),L("Lunar New Year","Tết Nguyên Đán"),L("Christmas","Giáng sinh"),"Original — Pumpkin Village"};
         for(int n=0;n<AdventureArt.Themes.Length;n++)
         {
             var id=AdventureArt.Themes[n];
             bool selected=id==AdventureArt.Current;
-            var b=ActionButton(dialog,names[n],0,275-n*167,644,()=>StartCoroutine(ApplyTheme(id)),false,154);
+            var b=ActionButton(dialog,names[id==AdventureArt.Original ? 4:n],0,five?300-n*143:275-n*167,644,()=>StartCoroutine(ApplyTheme(id)),false,five?132:154);
             if(AdventureArt.Available) Style(b.image,selected?"ui_card_selected":"ui_card_normal");
-            var preview=Picture(b.transform,"character_boo_happy",-191,0,139);
-            preview.sprite=id==AdventureArt.Original ? VillageArt.Legacy("menu_pumpkin_village") : AdventureArt.Optional("thumbnail",id);
+            var preview=Picture(b.transform,"character_boo_happy",-191,0,five?122:139);
+            preview.sprite=id==AdventureArt.Original ? VillageArt.Legacy("menu_pumpkin_village") : SeasonSkin.Thumbnail(id) ?? AdventureArt.Optional("thumbnail",id);
             preview.enabled=preview.sprite!=null;
             var text=Caption(b.transform);
             text.rectTransform.anchoredPosition=new Vector2(78,20);

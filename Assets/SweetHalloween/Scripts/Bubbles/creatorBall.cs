@@ -115,13 +115,17 @@ public class creatorBall : MonoBehaviour
         if( LevelData.mode == ModeGame.Vertical || LevelData.mode == ModeGame.Animals )
         {
             var art = reuse ? null : VillageArt.Load("anchor_rail");
-            // Repeat at native aspect so the center jewel stays below the status bar.
-            for (int group = -1; art && group <= 1; group++)
+            // 06C supplies one continuous rail. Preserve the legacy triptych otherwise.
+            bool singleRail=SeasonSkin.Find("rail")!=null;
+            if(singleRail && !reuse)
+                foreach(var marker in owner.TopBorder.GetComponentsInChildren<SpriteRenderer>())
+                    marker.enabled=false;
+            for (int group = singleRail ? 0:-1; art && group <= (singleRail ? 0:1); group++)
             {
                 var rail = new GameObject("Anchor decoration").AddComponent<SpriteRenderer>();
                 rail.sprite = art;
                 rail.transform.position = (squares[0].transform.position + squares[10].transform.position)*.5f + Vector3.up*.39f + Vector3.right*(group*2.4f);
-                rail.transform.localScale = Vector3.one*(2.36f/art.bounds.size.x);
+                rail.transform.localScale = Vector3.one*((singleRail?7.08f:2.36f)/art.bounds.size.x);
                 rail.transform.SetParent(squares[0].transform,true);
                 rail.sortingOrder = -1;
             }

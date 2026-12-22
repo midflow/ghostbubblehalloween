@@ -144,6 +144,14 @@ public sealed partial class VillageScreen : MonoBehaviour
             var size = night.sprite.bounds.size;
             float cover = 2 * cam.orthographicSize * Mathf.Max(cam.aspect/size.x,1/size.y);
             night.transform.localScale = Vector3.one * cover;
+            if(seasonGround)
+            {
+                var ground=seasonGround.sprite.bounds.size;
+                float span=2*cam.orthographicSize;
+                float width=Mathf.Max(span*cam.aspect,span*.32f*ground.x/ground.y);
+                seasonGround.transform.localScale=Vector3.one*(width/ground.x);
+                seasonGround.transform.position=new Vector3(cam.transform.position.x,cam.transform.position.y-span*.5f,night.transform.position.z);
+            }
         }
     }
 
@@ -661,13 +669,19 @@ public sealed partial class VillageScreen : MonoBehaviour
         VillageArt.ReleaseSceneArt();
     }
 
-    void Modal(string title)
+    void Modal(string title,string skin=null)
     {
         HideBanner();
         backAction = null;
         ResetPanel(ref dialog);
         dialog = Node(root,"Dialog",0,0,720,1100);
         Dim(dialog);
+        if(skin!=null && SeasonSkin.Find(skin))
+        {
+            SkinFace(Node(dialog,"Season frame",0,0,788,1120).gameObject.AddComponent<Image>(),skin);
+            Label(dialog,title,0,434,40,560,Gold);
+            return;
+        }
         if(AdventureArt.Available)
         {
             string slot=title==L("Settings","Cài đặt") ? "panel_settings" : title==L("Ghost album","Bộ sưu tập ma") ? "panel_collection" :
@@ -1085,7 +1099,7 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     void PauseMenu()
     {
-        Modal(L("Paused","Tạm dừng"));
+        Modal(L("Paused","Tạm dừng"),"popup_pause");
         backAction = ResumeGame;
         if (ChallengeRun.Survival)
         {

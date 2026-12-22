@@ -2,7 +2,14 @@ from pathlib import Path
 from art import fixtures
 import sys
 host=Path('Builds/G04/sdk/Assets')
-fixtures(Path(sys.argv[1]),host/'SweetHalloween/Resources')
+if sys.argv[1].endswith('.zip'):
+    sys.path.insert(0,str(Path('Tools/GBA06D2').resolve()))
+    from gemini import stage
+    stage(Path(sys.argv[1]),host/'SweetHalloween/Resources')
+    export=host/'Editor/VisualExport.cs'
+    export.write_text(export.read_text().replace('AdventureAtlas.ApplySettings();','AdventureAtlas.ApplySettings(); SeasonChecks.Run();'))
+else:
+    fixtures(Path(sys.argv[1]),host/'SweetHalloween/Resources')
 p=host/'CupProbe.cs'
 t=Path('Tools/GBA06/CupProbe.cs').read_text().replace('Fixture=intent.', '''var theme=intent.Call<string>("getStringExtra","preview");
             _=AdventureArt.Current;
@@ -29,7 +36,7 @@ q=q.replace('    void QaGuide()', '''    System.Collections.IEnumerator InspectS
     {
         for(int n=0;n<50;n++)
         {
-            yield return ApplyTheme(AdventureArt.Themes[n%4]);
+            yield return ApplyTheme(AdventureArt.Themes[n%AdventureArt.Themes.Length]);
             yield return new WaitForSecondsRealtime(.24f);
             Debug.Log("D1_CYCLE "+n+" "+AdventureArt.Current+" "+Resources.FindObjectsOfTypeAll<Material>().Length+" "+Resources.FindObjectsOfTypeAll<Texture2D>().Length+" "+GetComponentsInChildren<UnityEngine.UI.Button>().Length);
         }

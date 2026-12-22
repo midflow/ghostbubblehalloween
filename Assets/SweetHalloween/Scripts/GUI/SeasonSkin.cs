@@ -16,7 +16,7 @@ public static class SeasonSkin
         public int version;
         public string id,accent;
         public float[] lanes;
-        public float mouth,depth,width;
+        public float mouth,depth,width,mouthX,radiusX,radiusY;
         public Binding[] assets;
     }
     public static string Canonical(string id) => id=="tet_viet" ? "lunar_new_year" : id;
@@ -31,6 +31,8 @@ public static class SeasonSkin
         public readonly Dictionary<string,Sprite> Images=new();
         public bool Preview;
     }
+    public static bool Installed(string id) => Array.IndexOf(Worlds,id)>=0 && Resources.Load<TextAsset>("Seasons/"+id+"/skin");
+    public static Sprite Thumbnail(string id) => Installed(id) ? Resources.Load<Sprite>("Seasons/"+id+"/thumbnail") : null;
     public static Set Active {get;private set;}
     public static Sprite Find(string slot) => Active!=null && slot!=null && Active.Images.TryGetValue(slot,out var image) ? image : null;
 
@@ -56,7 +58,7 @@ public static class SeasonSkin
         if(Array.IndexOf(Worlds,id)<0) return false;
         string root="Seasons/";
 #if GB_QA05
-        if(preview) root="D1Preview/";
+        if(preview && !Installed(id)) root="D1Preview/";
 #else
         if(preview) return false;
 #endif
@@ -80,6 +82,9 @@ public static class SeasonSkin
             }
             foreach(var slot in Required) if(!set.Images.ContainsKey(slot)) return false;
             if(!preview && (!set.Images.ContainsKey("stage") || !set.Images.ContainsKey("cup.plate"))) return false;
+            if(p.radiusX>0 && (p.radiusX>.4f || p.radiusY<=0 || p.radiusY>=p.mouth ||
+                p.mouthX-p.radiusX<=0 || p.mouthX+p.radiusX>=1 || p.mouth+p.radiusY>=p.depth ||
+                set.Images.Count!=49 || !set.Images.ContainsKey("ground") || !set.Images.ContainsKey("rail"))) return false;
             if(set.Images["cup.front"].rect.size!=set.Images["cup.back"].rect.size) return false;
             result=set;
             return true;

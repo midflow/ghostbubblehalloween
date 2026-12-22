@@ -48,13 +48,13 @@ cups(){
  adb shell wm size "$2"
  start --es preview "$1" --ei qaStage 7 --ez cupFixture true
  board "$key" "$1" 1729
- if [[ "$1_$2" == christmas_720x1280 ]];then
+ if [[ "$1_$2" == christmas_720x1280 || ( "${GBA_D2_VIDEO:-}" == 1 && "$2" == 720x1280 && "$1" != original ) ]];then
     adb shell screenrecord --time-limit 12 --bit-rate 5000000 /sdcard/d1cups.mp4 &
     local recorder=$!
  fi
  capture "$key"
  sleep 10
- if [[ -n "${recorder:-}" ]];then wait "$recorder";adb pull /sdcard/d1cups.mp4 ./d1cups.mp4;fi
+ if [[ -n "${recorder:-}" ]];then wait "$recorder";adb pull /sdcard/d1cups.mp4 "${GBA_D2_VIDEO:+$1}d1cups.mp4";fi
  trace "$key"
  test "$(grep -c '^GB06_CATCH ' "traces/$key.log")" = 22
  grep '^GB06_FIXTURE speed=1' "traces/$key.log"

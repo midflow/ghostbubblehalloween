@@ -7,7 +7,7 @@ import json,sys,re,statistics
 def check(cond,msg):
     if not cond:raise ValueError(msg)
 
-def inspect(p):
+def inspect(p,rims=None):
     frame=json.loads(p.read_text())
     w,h=frame['width'],frame['height']
     check(Image.open(p.with_suffix('.png')).size==(w,h),p)
@@ -30,7 +30,14 @@ def inspect(p):
             check(y>=top-.1 and y+b<=bottom+.1,'vertical overlap '+str(p))
             if n:check(x>sum(cups[n-1]['visual'][::2]),'lane overlap '+str(p))
             check(cup['id']==n and cup['sprite']=='cup_front',p)
-            check(abs(cup['mouth']['x']-x-a/2)<1 and abs(cup['catchPoint']['x']-x-a/2)<1,p)
+            cx=x+a/2
+            if rims:
+                mx,my,rx,ry,end=rims[frame['theme']]
+                cx=x+a*mx/512
+                cy=y+b*my/512
+                check(abs(cup['mouth']['y']-cy)<1 and abs(cup['catchPoint']['y']-y-b*end/512)<1,p)
+                svg.append(f'<ellipse cx="{cx}" cy="{cy}" rx="{rx*a/512}" ry="{ry*b/512}" fill="none" stroke="lime"/>')
+            check(abs(cup['mouth']['x']-cx)<1 and abs(cup['catchPoint']['x']-cx)<1,p)
             check(y<cup['mouth']['y']<cup['catchPoint']['y']<y+b,p)
             for k,color in [('mouth','lime'),('catchPoint','red')]:
                 v=cup[k]
@@ -41,13 +48,13 @@ def inspect(p):
     p.with_suffix('.svg').write_text('\n'.join(svg))
     return frame
 
-def main(root):
+def main(root,rims=None):
     screens=root/'screens'
     logs=root/'traces'
     worlds=['original','classic','halloween','lunar_new_year','christmas']
     panels=[]
     for p in sorted(screens.glob('cup*.json')):
-        f=inspect(p)
+        f=inspect(p,rims)
         events=(logs/(p.stem+'.log')).read_text().splitlines()
         check(not any('Exception' in s or 'stale' in s for s in events),p)
         catches=[s for s in events if s.startswith('GB06_CATCH')]
@@ -72,8 +79,9 @@ def main(root):
     cycle=(logs/'cycle.log').read_text().splitlines()
     steps=[x.split() for x in cycle if x.startswith('D1_CYCLE ')]
     check(len(steps)==50 and 'D1_CYCLE_DONE' in cycle and len([x for x in cycle if x.startswith('GB06_APPLY')])==50,'cycle')
+    period=5 if rims else 4
     for i,row in enumerate(steps):
-        check(row[2]==worlds[(i+1)%4] and row[3]==steps[0][3] and row[5]==steps[i%4][5],row)
+        check(row[2]==(worlds[(i+1)%5] if rims else worlds[(i+1)%4]) and row[3]==steps[0][3] and row[5]==steps[i%period][5],row)
     pss=[int(n)/1024 for n in re.findall(r'TOTAL PSS:\s+(\d+)',(logs/'mem.txt').read_text())]
     print('Home 50 switches, PSS samples %d, median %.2f MiB peak %.2f MiB delta %.2f MiB'%(len(pss),statistics.median(pss),max(pss),pss[-1]-pss[0]))
 if __name__=='__main__':main(Path(sys.argv[1]))

@@ -1,5 +1,9 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
+## GBA-06D2 · Guest integration
+
+Four approved Gemini gameplay sets, conditional Christmas selection, color symbols and per-sprite cup occlusion. Unity verified four sets of 49 bindings. See [build instructions](artwork/GBA06D2/README.md). Production 11 unchanged.
+
 ## GBA-06D1 · PARTIAL
 
 Guest bf161a05 keeps Original as default. Four opt-in visual previews and cup placement are available for review. Artwork and physical-device acceptance remain open. Production 11 unchanged. [Evidence](artwork/GBA06D1/REGRESSION.md)

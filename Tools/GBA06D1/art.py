@@ -99,7 +99,7 @@ def write(root,p,row,data,template):
     meta['guid']=sha(identity.encode())[:32]
     tex=meta['TextureImporter']
     tex.update(spriteMode=1,spritePixelsToUnits=row['ppu'],alignment=9,spriteMeshType=0,spriteExtrude=1,
-               spritePivot={'x':.5,'y':.5},spriteBorder=dict(zip('xyzw',row.get('border',[0]*4))),alphaIsTransparency=1,isReadable=0,nPOTScale=0)
+               spritePivot=dict(zip('xy',row.get('pivot',[.5,.5]))),spriteBorder=dict(zip('xyzw',row.get('border',[0]*4))),alphaIsTransparency=1,isReadable=0,nPOTScale=0)
     tex['mipmaps'].update(enableMipMap=0,sRGBTexture=1)
     tex['textureSettings'].update(filterMode=1,wrapU=1,wrapV=1)
     tex['spriteSheet']['spriteID']=sha((identity+'sprite').encode())[:32]

@@ -1,5 +1,9 @@
 # Changelog
 
+## GBA-06D2 · Guest integration
+
+Four approved Gemini gameplay sets, conditional Christmas selection, color symbols and per-sprite cup occlusion. Unity verified four sets of 49 bindings. See [build instructions](docs/artwork/GBA06D2/README.md). Production 11 unchanged.
+
 ## GBA-06D1 · PARTIAL
 
 Added seasonal gameplay binding, layered drop presentation, launcher clearance checks, importer staging and isolated QA review tools. [Evidence](docs/artwork/GBA06D1/REGRESSION.md)
