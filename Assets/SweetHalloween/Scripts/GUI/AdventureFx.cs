@@ -11,6 +11,7 @@ public sealed class AdventureFx : MonoBehaviour
     [Serializable] class Combo { public string[] pair; public string lead,accent; }
     class Flash
     {
+        public Color tint;
         public Image image;
         public Vector2 anchor,drift;
         public float age,duration,size;
@@ -156,6 +157,8 @@ public sealed class AdventureFx : MonoBehaviour
             if(cast) castCursor=(castCursor+1)%CastCapacity;
             else cursor=(cursor+1)%(pool.Length-CastCapacity);
             float angle=i*2.4f;
+            f.tint=SeasonSkin.Active!=null && (cast || id=="bubble_pop") ?
+                Color.Lerp(Color.white,SeasonSkin.Active.Accent,.35f) : Color.white;
             f.anchor=where;
             f.drift=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(i==0?0:ui?125:58);
             f.age=0;
@@ -174,7 +177,7 @@ public sealed class AdventureFx : MonoBehaviour
         float t=Mathf.Clamp01(f.age/f.duration);
         f.image.rectTransform.anchoredPosition=f.anchor+(f.still?Vector2.zero:f.drift*(1-Mathf.Pow(1-t,3)));
         f.image.rectTransform.sizeDelta=Vector2.one*f.size*(f.still?.6f:.55f+t);
-        f.image.color=new Color(1,1,1,(1-t)*(f.still?.45f:.7f));
+        f.image.color=new Color(f.tint.r,f.tint.g,f.tint.b,(1-t)*(f.still?.45f:.7f));
     }
     void Update()
     {

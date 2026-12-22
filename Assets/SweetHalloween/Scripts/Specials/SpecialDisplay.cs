@@ -89,7 +89,7 @@ public static class SpecialDisplay
         var prisoner = label.transform.Find("Prisoner");
         if (overlay) overlay.gameObject.SetActive(false);
         if (prisoner) prisoner.gameObject.SetActive(false);
-        if(AdventureArt.Available)
+        if(AdventureArt.Available || SeasonSkin.Active!=null)
         {
             string slot=CoverRules.Kind(tile) switch {
                 CoverKind.Frozen=>"obstacle_ice_full",CoverKind.Shield=>"obstacle_armor",

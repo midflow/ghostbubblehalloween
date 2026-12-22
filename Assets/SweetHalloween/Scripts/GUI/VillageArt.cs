@@ -28,7 +28,7 @@ public static class VillageArt
             var assist=AdventureArt.Optional("assist."+ColorName(id)) ?? AdventureArt.Optional("assist_"+id,"shared");
             if(assist) return cache[id]=assist;
         }
-        var replacement=AdventureArt.Optional(Semantic(id)) ?? AdventureArt.Get(id);
+        var replacement=SeasonSkin.Find(Semantic(id)) ?? AdventureArt.Optional(Semantic(id)) ?? AdventureArt.Get(id);
         if(replacement) return cache[id]=replacement;
         return cache[id]=Legacy(id);
     }
@@ -38,7 +38,7 @@ public static class VillageArt
         "bubble_purple_star"=>"purple","bubble_yellow_sun"=>"yellow",_=>id
     };
     public static string Semantic(string id) => id switch {
-        "anchor_rail"=>"rail","character_boo_happy"=>"mascot","shooter_pumpkin"=>"shooter",
+        "gameplay_pumpkin_village"=>"stage","anchor_rail"=>"rail","character_boo_happy"=>"mascot","shooter_pumpkin"=>"shooter",
         "score_cup_pumpkin"=>"cup.front","button_primary_orange"=>"button.primary",
         "button_secondary_purple"=>"button.secondary","panel_purple_witch"=>"panel",
         _ when id.StartsWith("bubble_")=>"normal."+ColorName(id),

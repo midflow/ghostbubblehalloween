@@ -8,6 +8,16 @@ public class Pot : MonoBehaviour {
     public Text label;
     public TMPro.TextMeshProUGUI Caption { get; set; }
     public TMPro.TextMeshProUGUI Bonus { get; set; }
+    public CupDepth Depth {get;set;}
+    internal int Generation {get;private set;}
+    internal void CancelFeedback()
+    {
+        Generation++;
+        sum=0;
+        until=0;
+        if(Bonus) Bonus.text="";
+        if(Depth) Depth.ResetDrops();
+    }
     float until;
     int sum;
     internal void Catch(int points)
@@ -17,7 +27,8 @@ public class Pot : MonoBehaviour {
         sum=burst ? sum+points : points;
         until=Time.time+.82f;
         Bonus.text="+"+sum;
-        if (!burst) PlaySplash(transform.position);
+        if(Depth) Depth.Pulse();
+        if (!burst) PlaySplash(Depth ? Depth.MouthWorld : transform.position);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         Debug.Log($"GB_CATCH cup={score} points={points} burst={sum}");
 #endif
@@ -44,7 +55,7 @@ public class Pot : MonoBehaviour {
         if( InitScriptName.InitScript.sound && mainscript.Instance.potSounds < 4 )
             SoundBase.Instance.GetComponent<AudioSource>().PlayOneShot( SoundBase.Instance.pops );
 
-        GameObject splash = (GameObject)Instantiate( splashPrefab, transform.position + Vector3.up * 0.9f + Vector3.left * 0.35f, Quaternion.identity );
+        GameObject splash = (GameObject)Instantiate( splashPrefab, (Depth ? pos : transform.position) + Vector3.up * 0.9f + Vector3.left * 0.35f, Quaternion.identity );
         Destroy( splash, 2f );
 
         // Lane credit was settled before the falling animation.

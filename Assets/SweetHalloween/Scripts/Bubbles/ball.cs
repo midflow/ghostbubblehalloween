@@ -345,18 +345,34 @@ public class ball : MonoBehaviour
     {
         var start=transform.position;
         float duration=destinationPot ? Mathf.Clamp(.3f+(start.y-destinationPot.transform.position.y)*.046f,.36f,.81f) : 1.35f;
+        var depth=destinationPot ? destinationPot.Depth : null;
+        int generation=destinationPot ? destinationPot.Generation : 0;
+        var source=depth ? GetComponent<SpriteRenderer>() : null;
+        UnityEngine.UI.Image ghost=null;
         for (float t=0;t<duration;t+=Time.deltaTime)
         {
             if (destinationPot)
             {
                 float p=t/duration;
                 Vector3 end=destinationPot.transform.position+Vector3.up*.32f;
-                transform.position=new Vector3(Mathf.SmoothStep(start.x,end.x,p),Mathf.Lerp(start.y,end.y,p*p),start.z);
+                if(generation!=destinationPot.Generation) { Destroy(gameObject); yield break; }
+                var path=new Vector3(Mathf.SmoothStep(start.x,end.x,p),Mathf.Lerp(start.y,end.y,p*p),start.z);
+                if(depth)
+                {
+                    path=depth.Path(path,p);
+                    if(!ghost && p>=.66f) ghost=depth.Rent(source);
+                    if(ghost) depth.Project(ghost,path);
+                }
+                transform.position=path;
             }
             else transform.position=start+Vector3.down*(12f*t*t);
             yield return null;
         }
-        if (destinationPot) destinationPot.Catch(settledPoints);
+        if(destinationPot && generation==destinationPot.Generation)
+        {
+            if(ghost && depth) depth.Return(ghost);
+            destinationPot.Catch(settledPoints);
+        }
         Destroy(gameObject);
     }
 

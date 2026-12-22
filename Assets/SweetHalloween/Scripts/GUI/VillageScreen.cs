@@ -1168,6 +1168,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         GamePlay.Instance.GameStatus=GameState.BlockedGame;
         ChallengeRun.Begin(ChallengeRun.Mode,ChallengeRun.StageId);
         AdventureFx.ResetPool();
+        foreach(var pot in game.scorePots) pot.CancelFeedback();
         game.ResetAttempt();
         ResetPanel(ref page);
         // Finish delayed Destroy calls before spawning the next board.
@@ -1223,6 +1224,7 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     void OnApplicationPause(bool paused)
     {
+        if(paused) switching=false;
         if (!paused && canvas) ApplyAudio();
         if (paused && game && ChallengeRun.Active && !dialog && GamePlay.Instance && GamePlay.Instance.GameStatus==GameState.Playing)
             PauseGame();

@@ -44,6 +44,16 @@ public sealed partial class VillageScreen
         {
             if (!pot.label) continue;
             pot.label.enabled = false;
+            if(SeasonSkin.Active!=null && game.scorePots.Length==5)
+            {
+                var anchor=Node(pot.label.transform,"Depth",0,0,1,1);
+                pot.Depth=anchor.gameObject.AddComponent<CupDepth>();
+                pot.Depth.Install(cam,System.Array.IndexOf(game.scorePots,pot),SeasonSkin.Active);
+                pot.Caption=Label(anchor,"",0,0,37,126,Gold);
+                pot.Bonus=Label(anchor,"",0,93,42,157,Gold);
+                pot.Bonus.raycastTarget=false;
+                continue;
+            }
             foreach(string layer in new[]{"cup.back","cup.inner","cup.front","cup.base","cup.plate","cup.glow"})
             {
                 var art=AdventureArt.Optional(layer);
@@ -94,11 +104,12 @@ public sealed partial class VillageScreen
             "halloween" => new Vector2(222,94),
             _ => new Vector2(225,74)
         };
-        var offset = AdventureArt.Available
+        if(SeasonSkin.Active?.Preview==true) center=new Vector2(224,90);
+        var offset = SeasonSkin.Active!=null || AdventureArt.Available
             ? new Vector3(224-center.x,center.y-224,0)*(1.83f/448)
             : Vector3.down*.59f;
         shooter.transform.position = game.boxCatapult.transform.position + offset;
-        shooter.transform.localScale = Vector3.one * (1.83f / shooter.sprite.bounds.size.x);
+        shooter.transform.localScale = Vector3.one * (1.83f / Mathf.Max(shooter.sprite.bounds.size.x,shooter.sprite.bounds.size.y));
         shooter.transform.SetParent(game.boxCatapult.transform,true);
         var boo = new GameObject("Boo").AddComponent<SpriteRenderer>();
         boo.sprite = VillageArt.Load("character_boo_happy");
@@ -118,6 +129,10 @@ public sealed partial class VillageScreen
         page.anchorMax = Vector2.one;
         var top = Node(page,"Status",0,-69,800,114);
         top.anchorMin = top.anchorMax = new Vector2(.5f,1);
+#if GB_QA05
+        if(SeasonSkin.Active?.Preview==true)
+            Label(top,"QA PREVIEW • "+SeasonSkin.Active.Data.id,0,69,19,520,Gold).raycastTarget=false;
+#endif
         var header=AdventureArt.Optional("hud");
         if(header) Picture(top,"character_boo_happy",0,0,800).sprite=header;
         bool classic = LevelData.mode != ModeGame.Rounded;

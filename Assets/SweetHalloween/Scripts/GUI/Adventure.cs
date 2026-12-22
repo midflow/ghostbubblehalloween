@@ -18,7 +18,7 @@ public static class AdventureArt
     public static bool Available => Current!=Original;
     public static bool Assist {get;private set;}
     public static string ResolvePreference(string value) =>
-        Array.IndexOf(Themes,value)>=0 ? value : Original;
+        Array.IndexOf(Themes,SeasonSkin.Canonical(value))>=0 ? SeasonSkin.Canonical(value) : Original;
 
     // No writes on boot. GBA-05 only persisted an explicit selection.
     static void Ensure()
@@ -29,8 +29,11 @@ public static class AdventureArt
         ReadCatalog("Adventure/catalog");
         ReadCatalog("Adventure/season_slots");
         var saved=ResolvePreference(PlayerPrefs.GetString(Key,""));
-        if(saved!=Original && VillageArt.Validate(saved))
+        if(saved!=Original && VillageArt.Validate(saved) && SeasonSkin.Prepare(saved,false,out var set))
+        {
             current=saved;
+            SeasonSkin.Bind(set);
+        }
     }
 
     static void ReadCatalog(string resource)
@@ -54,19 +57,23 @@ public static class AdventureArt
         PlayerPrefs.Save();
     }
 
-    internal static void Select(string theme)
+    internal static void Select(string theme,SeasonSkin.Set set)
     {
         if(Array.IndexOf(Themes,theme)<0 || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name!="menu") return;
         current=theme;
-        PlayerPrefs.SetString(Key,theme);
+        SeasonSkin.Bind(set);
+    }
+    internal static void Persist()
+    {
+        PlayerPrefs.SetString(Key,current);
         PlayerPrefs.Save();
-        VillageArt.ReleaseSceneArt();
     }
     public static void Clear() => loaded.Clear();
 
     public static Sprite Optional(string slot,string theme=null)
     {
         Ensure();
+        if(theme==null && SeasonSkin.Find(slot) is Sprite skin) return skin;
         string key=(theme??current)+":"+slot;
         if(loaded.TryGetValue(key,out var sprite) && sprite) return sprite;
         if(!paths.TryGetValue(key,out var path)) return null;
@@ -259,23 +266,50 @@ public sealed partial class VillageScreen
         if(failed) ActionButton(dialog,L("Choose again","Chọn lại"),0,-172,471,ThemePicker);
     }
 
+    bool switching;
     System.Collections.IEnumerator ApplyTheme(string id)
     {
+        if(switching || loading || scene!="menu") yield break;
+        if(id==AdventureArt.Current && SeasonSkin.Active?.Preview!=true) { Build(); yield break; }
+        switching=true;
         ThemeStatus(false);
         var pending=dialog;
         yield return null;
-        if(!pending || pending!=dialog || loading) yield break;
-        if(scene!="menu" || Array.IndexOf(AdventureArt.Themes,id)<0 || !VillageArt.Validate(id))
+        if(!switching || !pending || pending!=dialog || loading)
+        {
+            switching=false;
+            if(!loading && pending && pending==dialog) ThemePicker();
+            yield break;
+        }
+        switching=false;
+        if(scene!="menu" || Array.IndexOf(AdventureArt.Themes,id)<0 || !VillageArt.Validate(id) || !SeasonSkin.Prepare(id,false,out var candidate))
         {
             ThemeStatus(true);
             yield break;
         }
         if(frame) Destroy(frame);
         frame=null;
-        AdventureArt.Select(id);
-        background.sprite=VillageArt.Load("menu_pumpkin_village");
-        Layout(Screen.safeArea,new Vector2(Screen.width,Screen.height));
-        Build();
+        var old=AdventureArt.Current;
+        var previous=SeasonSkin.Active;
+        try
+        {
+            AdventureFx.ResetPool();
+            AdventureArt.Select(id,candidate);
+            background.sprite=VillageArt.Load("menu_pumpkin_village");
+            Layout(Screen.safeArea,new Vector2(Screen.width,Screen.height));
+            Build();
+            AdventureArt.Persist();
+        }
+        catch(Exception error)
+        {
+            Debug.LogWarning("Theme rollback "+error.GetType().Name);
+            AdventureArt.Select(old,previous);
+            background.sprite=VillageArt.Load("menu_pumpkin_village");
+            Layout(Screen.safeArea,new Vector2(Screen.width,Screen.height));
+            Build();
+            ThemeStatus(true);
+            yield break;
+        }
         if(AdventureArt.Available) AdventureFx.Accent("season_transition",Vector2.zero);
         else AdventureFx.ResetPool();
         yield return Resources.UnloadUnusedAssets();
