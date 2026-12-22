@@ -272,6 +272,7 @@ public sealed partial class VillageScreen
     int lastArmor=-1, peakArmor=1, dry=-1, lastRows;
 
     Image flameFill;
+    RawImage seasonalFlame;
     TextMeshProUGUI flameCount;
     int lastFlame=-1;
     void FlameMeter(RectTransform top)
@@ -279,9 +280,19 @@ public sealed partial class VillageScreen
         lastFlame=-1;
         var track=Face("Capsule",top,-194,0,405,100);
         track.raycastTarget=false;
-        if(AdventureArt.Available) Picture(track.transform,"icon_flame",-142,1,58);
+        if(SeasonSkin.Find("flame_normal"))
+        {
+            // The supplied badge also shows a static example gauge. Only draw
+            // the icon portion alongside the live counter and actual fuse.
+            SkinFace(track,"hud_objective_pill");
+            seasonalFlame=Node(track.transform,"Flame state",-149,0,58,64).gameObject.AddComponent<RawImage>();
+            seasonalFlame.uvRect=new Rect(16f/256,20f/96,56f/256,58f/96);
+            seasonalFlame.raycastTarget=false;
+        }
+        else if(AdventureArt.Available) Picture(track.transform,"icon_flame",-142,1,58);
         flameFill=Picture(track.transform,"button_primary_orange",24,-19,1);
         flameFill.preserveAspect=false;
+        if(seasonalFlame) flameFill.useSpriteMesh=false;
         flameFill.rectTransform.sizeDelta=new Vector2(266,34);
         flameFill.type=Image.Type.Filled;
         flameFill.fillMethod=Image.FillMethod.Horizontal;
@@ -310,9 +321,9 @@ public sealed partial class VillageScreen
         bool low=left<=2;
         flameFill.fillAmount=Mathf.Clamp01((float)left/rule.MaxFuse);
         if(AdventureArt.Available) flameFill.sprite=AdventureArt.Get("hud_flame_meter_fill_"+(low?"critical":left*2<=rule.MaxFuse?"warning":"safe"));
-        if(SeasonSkin.Find("flame_normal"))
+        if(seasonalFlame)
         {
-            SkinFace(flameFill.transform.parent.GetComponent<Image>(),left==0?"flame_empty":low?"flame_warning":"flame_normal");
+            seasonalFlame.texture=SeasonSkin.Find(left==0?"flame_empty":low?"flame_warning":"flame_normal").texture;
             if(seasonBoo) seasonBoo.sprite=SeasonSkin.Find(low?"boo_worried":"mascot");
         }
         flameFill.color=low ? new Color(1,.32f,.23f) : Color.white;
@@ -422,6 +433,11 @@ public sealed partial class VillageScreen
         {
             king=Picture(pouch,"special_pumpkin_bomb",324,20,72);
             king.sprite=AdventureArt.Optional("boss") ?? king.sprite;
+            if(SeasonSkin.Active!=null && ChallengeRun.Tactics!=null)
+            {
+                king.rectTransform.anchoredPosition=new Vector2(329,33);
+                king.rectTransform.sizeDelta=Vector2.one*48;
+            }
         }
         if (ChallengeRun.Survival)
         {
@@ -800,7 +816,8 @@ public sealed partial class VillageScreen
         {
             // Dedicated position in the unused booster slot. No overlay on the trajectory.
             tacticalLabel=rule.Mode==ChallengeMode.Boss ?
-                Label(pouch,"",293,96,23,205,Gold,61) : Label(pouch,"",326,0,25,118,Gold,98);
+                (SeasonSkin.Active!=null ? Label(pouch,"",329,-22,22,123,Gold,59) :
+                    Label(pouch,"",293,96,23,205,Gold,61)) : Label(pouch,"",326,0,25,118,Gold,98);
             tacticalLabel.textWrappingMode=TextWrappingModes.Normal;
             tacticalLabel.raycastTarget=false;
         }

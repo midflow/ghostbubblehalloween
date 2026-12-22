@@ -679,7 +679,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         if(skin!=null && SeasonSkin.Find(skin))
         {
             SkinFace(Node(dialog,"Season frame",0,0,788,1120).gameObject.AddComponent<Image>(),skin);
-            Label(dialog,title,0,434,40,560,Gold);
+            Label(dialog,title,0,497,37,504,Gold);
             return;
         }
         if(AdventureArt.Available)

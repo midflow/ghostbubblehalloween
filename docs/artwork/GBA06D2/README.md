@@ -19,3 +19,11 @@ Original stays the default and has no seasonal profile. Christmas appears when i
 |Christmas|256,180|182,105|389|
 
 Coordinates are measured in the untrimmed 512×512 back sprite, origin at top left. The front images begin below the visible rim. CupLip reproduces the front arc using UVs of the original back texture. Keep that sprite full rect and unpacked. CupDepth fits the board clearance and moves the visual copy toward the aperture before vertical descent. Lane assignment, world pots, collisions and scoring remain owned by gameplay. The five captions use live scores. Reduced motion suppresses the extra pulse.
+
+## On-device checks
+
+On the same emulator after device.sh use `bash /absolute/path/to/Tools/GBA06D2/menus.sh` from the evidence folder. This taps the actual picker, enables assist, selects Christmas, starts fresh processes, enters four modes and exercises Pause/Resume. Inspect the PNGs. The snippets alone do not prove interactivity or visual correctness.
+
+For each world, decode the 720×1280 video on macOS with `swift Tools/GBA06D2/frames.swift VIDEO FRAMES/WORLD` into an existing empty folder. Run `python3 -B Tools/GBA06D2/aperture.py FRAMES SCREENSHOTS`. The 0.1 s samples use the first continuous crossing in the slow pass, before score feedback. The offset is a video estimate at one scanline per cup. It is not a measurement of hitboxes or all drop paths.
+
+Keep the Flame textures unpacked. Their left region contains the status icon. The right side has a baked sample fill, so only the icon UVs are displayed beside the live Flame meter.
