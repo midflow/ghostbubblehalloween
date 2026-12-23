@@ -1,5 +1,9 @@
 # QA status
 
+## GBA-06D2 · Guest AVD
+
+[Android Guest a8fe9aaa](artwork/GBA06D2/REGRESSION.md) · 220 fixture catches, five matching stage 7 replays and 50 Home theme switches. Physical device acceptance pending.
+
 ## GBA-06D1 · PARTIAL
 
 Unity verified 258 fixed-cadence shots, six variable runs and seven saved wins. AVD covered 50 Home switches and seven cup captures. Xiaomi endurance NOT_RUN. [Evidence](artwork/GBA06D1/REGRESSION.md)
