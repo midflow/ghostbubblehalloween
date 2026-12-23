@@ -1,5 +1,9 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
+## GBA-07C · Original UI extraction · PARTIAL
+
+Tools/GBA07C records prefab imports and runtime layout. Two isolated Guest Editor runs exited 0. 30 frames across 10 profiles, 47 archived captures, 87 private PNG sources. Verified offline archive integrity and Chrome DOM (87 cards). Splash, Quality, popup reconstruction and bilingual slice comparison remain open. No shipping changes.
+
 ## GBA-07B · Guest
 
 [Samsung previews, AVD casts and replay](artwork/GBA07B/RESULTS.md) · Six spell icons verified. No production changes.

@@ -100,6 +100,33 @@ for name in ['720x1280','1080x2400','960x1280']:
  m=json.loads(P('Builds/G07/final/'+name+'.json').read_text());assert m['theme']=='original'
  layouts['07A_'+name+'_B'].update(m)
 data('CUP_ANCHORS',{k:v['cups'] for k,v in layouts.items() if 'cups' in v})
+base=out.parent
+put('Data/Unity.txt',(base/'Unity.txt').read_bytes())
+live='<h2>Unity Guest · Original</h2><a href="Data/Unity.txt">Prefab và sprite import</a><p>Chọn số để tra nguồn. Số là dòng TSV, tính cả tiêu đề. Khung trước clipping, tọa độ tính từ trái dưới. Enabled không chứng minh pixel hiện ra.</p><section>'
+sources={a['source']:a['id'] for a in assets}
+for f in sorted((base/'frames').glob('*.tsv'))+sorted((base/'extra').glob('*-1080x2400.tsv'))+sorted((base/'extra').glob('*-960x1280.tsv')):
+ scene,ratio=f.stem.split('-')
+ width,height=map(int,ratio.split('x'))
+ shot=put('Evidence/Editor/'+f.stem+'.png',f.with_suffix('.png').read_bytes())
+ trace=put('Data/Editor/'+f.name,f.read_bytes())
+ coverage.append(dict(state=f.stem,status='EDITOR',evidence=shot,reason='New Guest Original seed 1729 · '+trace))
+ live+=f'<figure>{f.stem} · <a href="{trace}">TSV</a> · <a href="{shot}">PNG sạch</a><svg width="100%" viewBox="0 0 {width} {height}"><image href="{shot}" width="{width}" height="{height}"/>'
+ seen=set()
+ for n,row in enumerate(csv.DictReader(f.open(),delimiter='\t'),2):
+  srcpath=(row['overrideOrEffective'] or row['source']).split('/Resources/')[-1]
+  aid=sources.get(srcpath)
+  if not aid:continue
+  active=row['enabledInHierarchy']=='True'
+  bind.append(dict(slot=row['path'],asset=aid,scene=scene,state='enabled' if active else 'inactive',locale='en',ratio=ratio,layer=row['layer'],rect=row['cornersBottomLeftPx'],tint=row['color'],override=row['overrideOrEffective'],mask=row['maskCount'],source=trace,method='Unity row '+str(n),evidence=shot,renderer=row))
+  if active and aid not in seen:
+   pts=[list(map(float,v.split(','))) for v in re.findall(r'[(]([^)]*)[)]',row['cornersBottomLeftPx'])]
+   x,y=[(pts[0][i]+pts[len(pts)//2][i])/2 for i in (0,1)]
+   if 0<x<width and 0<y<height:
+    seen.add(aid)
+    live+=f'<a href="#{aid}"><text x="{x}" y="{height-y}" font-size="{width*.04}" fill="white" stroke="black" stroke-width="{width*.008}" paint-order="stroke" text-anchor="middle"><title>{aid}</title>{n}</text></a>'
+ live+='</svg></figure>'
+live+='</section>'
+assert len([r for r in coverage if r['status']=='EDITOR'])==30
 data('ASSETS',assets);csvout('Data/ASSETS',assets);data('BINDINGS',bind);data('LAYOUTS',layouts);data('PALETTE',pal)
 data('TYPOGRAPHY',dict(font='BeVietnamPro-ExtraBold',TMP='runtime CreateFontAsset',outline=[.16,.025,.24,1],width=.18,underlay=[.11,.015,.19,.9],offsetY=-.65,dilate=.22,fallback=None,atlas=None))
 csvout('Data/COVERAGE',coverage);csvout('CHRISTMAS_WORKLIST',work)
@@ -137,6 +164,7 @@ for a in assets:
 page+='</main><h2 id="screens">Ảnh gốc tái sử dụng</h2><section>'
 for k,path in shots.items():
  page+='<figure>'+img(path)+k+'<details><summary>Ngữ cảnh file</summary>'+''.join(f'<a href="#{v["asset"]}">{v["slot"]}</a> ' for v in bind if v['scene']==k)+'</details></figure>'
+page+=live
 page+='''</section><h2>Phạm vi</h2>DEVICE · máy thật. EMULATOR · máy ảo. STATIC_ONLY · chỉ tra cứu source. MISSING · thiếu bằng chứng. Xem CSV để biết chi tiết.<script>
 const el=id=>document.getElementById(id);
 function apply(){document.querySelectorAll("article").forEach(a=>a.hidden=!!((el("src").value&&el("src").value!=a.dataset.group)||(el("act").value&&el("act").value!=a.dataset.action)||!a.textContent.toLowerCase().includes(el("query").value.toLowerCase())))}
@@ -149,5 +177,5 @@ save('REPORT_VI.md','''PARTIAL · Unity 6000.3.28f1 · HEAD nguồn 5260a3db5717
 
 Đối chiếu tĩnh GUID nhị phân của 7 prefab và GlossySetup. Phần highlight, đường viền và bóng mặt nút gộp trong ảnh. Giá trị nhấn RGB .82/.75/.92 và disabled .78/.74/.82 theo khởi tạo prefab, chưa đo màu cuối. TMP Center auto-size min 15, outline và underlay xem TYPOGRAPHY. Âm click .5. CanvasScaler bị tắt, scale=min(safeWidth/824,safeHeight/1304), gốc UI giữa safe, y hướng lên. Pixel ảnh gốc trái trên, UV trái dưới, border trái dưới phải trên. Camera orthographic cover. PALETTE là mẫu RGB theo tổng kênh tại 5/50/95% pixel alpha >180, không phải màu shader. Hũ theo cột 0–1,2–3,4–6,7–8,9–10. Không có miệng collider riêng.
 
-Chưa có dump từng đối tượng sau layout, atlas, tint và chuyển động cuối, render đối chứng 9-slice EN/VI, ảnh Home đầy đủ ba tỷ lệ hoặc xác nhận mọi alias. Null là chưa đo. Không dùng bộ này làm chứng nhận hoàn tất. Không kiểm thử trình duyệt tương tác. PNG nguồn không đại diện byte texture nén. Không có artwork Noel.''')
-save('REPRODUCE.md','Run python3 -B Tools/GBA07C/extract.py with Pillow and PyYAML in the repository root with a fresh output directory. Requires private G05 clean Guest host, G06 ref PNGs, G07 final and Samsung evidence, G07B Samsung and avd evidence and original private 06C, 07A and Special Review archives in Downloads. Do not copy GUIDs into Unity. Reference only.')
+Bổ sung 30 ảnh Editor và TSV sau layout ở 10 kích thước cho menu/map/game. TSV gồm cả thành phần ẩn. BINDINGS chỉ nối đường dẫn nguồn khớp chính xác. Chưa xác nhận che khuất, chuyển động cuối, mọi alias, popup sau layout và render đối chứng 9-slice EN/VI. Null là chưa đo. Không dùng bộ này làm chứng nhận hoàn tất. Không kiểm thử trình duyệt tương tác. PNG nguồn không đại diện byte texture nén. Không có artwork Noel.''')
+save('REPRODUCE.md','See Tools/GBA07C/README.md for Unity capture. Run python3 -B Tools/GBA07C/extract.py with Pillow and PyYAML in the repository root with a fresh output directory. Requires private G05 clean Guest host, G06 ref PNGs, G07 final and Samsung evidence, G07B Samsung and avd evidence and original private 06C, 07A and Special Review archives in Downloads. Do not copy GUIDs into Unity. Reference only.')
