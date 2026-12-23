@@ -2,7 +2,7 @@
 
 ## GBA-06D2 · Guest integration
 
-[Android Guest a8fe9aaa](docs/artwork/GBA06D2/REGRESSION.md) · 220 fixture catches, five matching stage 7 replays and 50 Home theme switches. Physical device acceptance pending.
+[Android Guest a8fe9aaa](docs/artwork/GBA06D2/REGRESSION.md) · 220 fixture catches, five matching stage 7 replays and 50 Home theme switches. Samsung SM-G998B completed 50 Rescue Retry cycles. Five themes recorded. Sub-2-pixel cup alignment remains unverified.
 
 Four approved Gemini gameplay sets, conditional Christmas selection, color symbols and per-sprite cup occlusion. Unity verified four sets of 49 bindings. See [build instructions](docs/artwork/GBA06D2/README.md). Production 11 unchanged.
 

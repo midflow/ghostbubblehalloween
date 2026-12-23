@@ -10,3 +10,11 @@ Baseline 3303a06. Private Android APK com.midflow.ghostbubble.qa version 12, 71,
 - Physical Xiaomi soak, 50 Retry loops, exhaustive mode and locale coverage, live store services and RC qualification NOT_RUN.
 
 Android UI smoke on Christmas with Color Assist enabled included cold launch persistence, Rescue 4 pause/resume, Boss 3, Time Attack 1 and Survival entry. Final screenshots show Flame, the pause panel and the Boss counter clear of the cup mouths. Mode entry alone does not establish completion.
+
+## Samsung SM-G998B · Android 15 · Guest a8fe9aaa
+
+Installed APK SHA-256 matches the above. Active display 1080×2400, physical 1440×3200. No resolution override applied by QA.
+
+- Stage 7 and Rescue 4 each gave 22 catches per theme across five themes, 220 total, zero fixture score change. First video pipe was unsupported. Stage 7 consumed the five Guest lives. Used Rescue QA preview for five device recordings without clearing data.
+- Slow video shows the four seasonal sets sinking behind the rim. A diagnostic adapted from the emulator scanned the first continuous five-cup change at 10 Hz against frame zero. Maximum apparent horizontal differences in pixels were Classic 2.12, Halloween 5, Lunar 3.5 and Christmas 3.5. **Under 2 px not verified**. Occlusion, compression and transient effects affect the estimate. Original showed legacy feedback without a comparable five-mouth sample. No collider or visual changes.
+- Original Rescue 4 QA preview. Initial harness stopped safely on the 8-Flame variant. Recalibrated the remaining-one-Flame reference and restarted measurement from zero. 50 consecutive defeat → Retry cycles, 1299.39 s, 369 shots, 50 resets to score 0, sequence 0, 15 shots, 30 × Flame 7 and 20 × Flame 8. PSS after retries 246.40–253.96 MiB. SurfaceFlinger sampled 45,862 shot and 6,255 Retry intervals. Shot / Retry FPS 60.06 / 60.05, p99 16.85 / 16.89 ms, maximum 33.33 / 33.39 ms. No sampled interval above 50 ms. Not continuous frame coverage or a Pause → Restart test. No soak on the four other themes.

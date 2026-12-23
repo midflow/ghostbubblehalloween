@@ -2,7 +2,7 @@
 
 ## GBA-06D2 · Guest AVD
 
-[Android Guest a8fe9aaa](artwork/GBA06D2/REGRESSION.md) · 220 fixture catches, five matching stage 7 replays and 50 Home theme switches. Physical device acceptance pending.
+[Android Guest a8fe9aaa](artwork/GBA06D2/REGRESSION.md) · 220 fixture catches, five matching stage 7 replays and 50 Home theme switches. Samsung SM-G998B completed 50 Rescue Retry cycles. Five themes recorded. Sub-2-pixel cup alignment remains unverified.
 
 ## GBA-06D1 · PARTIAL
 
