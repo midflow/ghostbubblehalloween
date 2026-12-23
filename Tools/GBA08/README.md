@@ -48,3 +48,32 @@ python3 -B Tools/GBA08/verify_evidence.py "$D"
 On 5586 switch EN to VI before first Map, restart and enter level 7 five times, force stopping between visits. Switch back to EN, confirm that level entry is denied and then run lives.py "$D/saves" wait before the 900 s deadline. Only after that run lives.py "$D/saves" upgrade. The latter injects a schema 2 guest snapshot with counters, progress and no remaining lives on a fresh AVD. It checks the schema and serializer against 813f8cd. It is not a test of a Play-signed in-place update.
 
 The pair probe supplies inventory only on a seeded emulator. The shot, target change, decrement, pulse and cleanup run through the player. Cup fixtures are visual-only. The independent normal shot sequence is required for scoring parity. Inspect the screenshots for truncation, safe areas and correct modals. Neither an asset count nor the structural gate demonstrates difficulty or completion of every level.
+
+## Play Internal 13
+
+Use a fresh output and the **read-only R11 host**, including its original PlayGamesSettings asset and configured Android application metadata. Use the same private ART tree as for the previous local candidate. No production ad units, keys, private config file or release shop are staged. The same AdMob app ID allows UMP to query the existing app. The client requests only Google's three demo units. This is a distinct Play build for testing and must never be promoted to production.
+
+```bash
+D="$PWD/Builds/Internal13-repro"
+bash Tools/GBA08/internal.sh "$SDK" "$D" "$ART"
+U="$D/upload"
+B="$U/GhostBubble-Upload-Signed.aab"
+bash Tools/Signing/sign-upload.sh "$U" --keychain
+python3 -B Tools/GBA08/check_internal.py "$SDK" "$B"
+project=$(strings "$SDK/Assets/Resources/PlayGamesSettings.asset" | grep -E '^[1-9][0-9]{5,18}$')
+bash Tools/PlayIntegration/verify-internal.sh "$B" "$project" 13 > "$D/compiled-private.log"
+python3 -B Tools/PlayIntegration/NativeSymbols.py "$B" "$D/native-debug-symbols.zip"
+python3 -B -m unittest discover -s Tools/PlayIntegration -p 'Test*.py'
+python3 -B -m unittest discover -s Tools/GBA08 -p 'test*.py'
+```
+
+Keep the compiled manifest output private. Preserve mapping.txt from launcher/build/outputs/mapping/release. Run IntegrationChecks.Run in the same disposable SDK host after export by installing Tools/PlayIntegration/IntegrationChecks.cs in its Assets/Editor. This does not contact a store. See [device acceptance](../../docs/GBA08_INTERNAL_13.md). Do not substitute the side-by-side APK for either endpoint.
+
+```bash
+# Execute the two commands at separate milestones. Keep the same physical device and Android user.
+python3 -B Tools/GBA08/samsung_upgrade.py before "$D/device"
+# After an authorized Google Play update only
+python3 -B Tools/GBA08/samsung_upgrade.py after "$D/device"
+```
+
+The reader requires adb, Android build-tools 36.0.0 and ANDROID_HOME. It reads the package manager and verifies the installed base APK in a temporary directory. No screen control, test commands, device writes, reset or uninstall. It refuses a different signing certificate, installer, first-install timestamp, version pair or a non-advancing update time. Compare game state separately.

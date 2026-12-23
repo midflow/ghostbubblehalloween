@@ -1,5 +1,9 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
+## GBA-08 · Internal 13
+
+[Internal 13](GBA08_INTERNAL_13.md) signed and audited locally. The Samsung has only QA 12. Obtain a Play 11 baseline before distributing 13. No upload or checkout. Store acceptance is blocked.
+
 ## GBA-08 · local RC 12 · COMPLETE_WITH_BLOCKERS
 
 [Build and acceptance record](GBA08_RELEASE_READINESS.md) · [reproduction](../Tools/GBA08/README.md). APK 38496102, AAB dde26bb3. Signed locally, matching symbols and mapping archived. Production 11 and the Play tracks were not changed. The first AAB retained a test double. Only the rebuilt, inspected AAB is in the handoff.

@@ -1,5 +1,9 @@
 # Changelog
 
+## GBA-08 · Internal 13
+
+Added the signed Internal 13 build path with isolated per-profile test wallets, Google sample inventory and UMP app binding. Excluded the in-memory platform from Internal players. Added bundle audits and a read-only Samsung update reader. Local gates passed. Play delivery and device service checks remain open.
+
 ## GBA-08 · signed local candidate 12
 
 Moved seasonal resource resolution, the five scoring cups and early settings initialization from disposable Guest staging to the shared player. Kept zero-life saves intact, restricted selection to two approved skins and added manifest-pinned artwork and 150-level imports. QA exports retain separate identity and test ads. No Play upload. Added emitted-player checks that reject QA telemetry, synthetic inventory hooks, a mock platform or sample advertising IDs in the commercial AAB.
