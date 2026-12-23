@@ -1,5 +1,9 @@
 # Changelog
 
+## GBA-07B · Guest
+
+07A B accepted. Original now defaults to the approved normal art and six private spell sprites in the four-argument Guest workflow. Production unchanged.
+
 ## GBA-07A · Guest only
 
 [Samsung and AVD results](docs/artwork/GBA07A/REGRESSION.md) · A/B traces match. Nine one-unit edge differences in the strict circular check. Owner review pending.
