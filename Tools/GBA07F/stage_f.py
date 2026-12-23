@@ -139,4 +139,40 @@ def install(pack):
         }
 #endif''')
 
+    # SaveSettings can be the very first write, before the map owns any counters.
+    progress=gui.parent/'Progression/Progress.cs'
+    patch(progress,'if (profile.revision > 0) RestoreMissingKeys();','''if (profile.revision == 0)
+                {
+                    profile.lives = PlayerPrefs.GetInt("Lifes", 5);
+                    profile.gems = PlayerPrefs.GetInt("Gems", 5);
+                    long.TryParse(PlayerPrefs.GetString("NextLifeUtc"), out profile.lifeDeadline);
+                    for (int i = 0; i < BoostKeys.Length; ++i)
+                        profile.boosts[i] = Math.Max(0, PlayerPrefs.GetInt(BoostKeys[i]));
+                }
+                else
+                {
+                    // Old settings-only Guest snapshot before the first map. Never
+                    // reinterpret a persisted empty wallet or an active recovery timer.
+                    if (!PlayerPrefs.HasKey("Lauched") && !PlayerPrefs.HasKey("Lifes") &&
+                        !PlayerPrefs.HasKey("Gems") && !PlayerPrefs.HasKey("NextLifeUtc") &&
+                        PlayerPrefs.HasKey("Language") && profile.lives == 0 &&
+                        profile.gems == 0 && profile.lifeDeadline == 0 && profile.bestScore == 0 &&
+                        profile.session == null && !Array.Exists(profile.cleared, won => won))
+                    {
+                        profile.lives = 5;
+                        profile.gems = 5;
+                    }
+                    RestoreMissingKeys();
+                }''')
+    probe=host/'CupProbe.cs'
+    patch(probe,'OriginalSpells.Configure(intent);','''OriginalSpells.Configure(intent);
+            if(intent.Call<bool>("getBooleanExtra","artReplay",false) &&
+                intent.Call<int>("getIntExtra","qaStage",0)==7 &&
+                SystemInfo.deviceModel.ToLowerInvariant().Contains("sdk"))
+                PairProbe.Pair=intent.Call<int>("getIntExtra","qaPair",0);''')
+    patch(probe,'OriginalSpells.Probe(g);','''if(PairProbe.Pair!=0) { yield return PairProbe.Check(g); yield break; }
+        OriginalSpells.Probe(g);''')
+    with probe.open('a') as stream:
+        stream.write('\n'+Path(__file__).with_name('PairProbe.cs').read_text().replace('using System.Collections;','').replace('using UnityEngine;',''))
+
 if __name__=='__main__':install(Path(sys.argv[1]))
