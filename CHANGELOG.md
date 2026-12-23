@@ -2,7 +2,7 @@
 
 ## GBA-08 · candidate work
 
-Moved seasonal resource resolution, the five scoring cups and early settings initialization from disposable Guest staging to the shared player. Kept zero-life saves intact, restricted selection to two approved skins and added manifest-pinned artwork and 150-level imports. QA exports retain separate identity and test ads. No Play upload.
+Moved seasonal resource resolution, the five scoring cups and early settings initialization from disposable Guest staging to the shared player. Kept zero-life saves intact, restricted selection to two approved skins and added manifest-pinned artwork and 150-level imports. QA exports retain separate identity and test ads. No Play upload. Added emitted-player checks that reject QA telemetry, synthetic inventory hooks, a mock platform or sample advertising IDs in the commercial AAB.
 
 ## GBA-07F · Guest follow-up · runtime cebc69bd
 

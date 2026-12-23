@@ -39,3 +39,4 @@ if grep -E 'com.google.android.gms.games.APP_ID|com.google.android.gms.games.pro
 grep 'ca-app-pub-3940256099942544~3347511713' "$d/manifest.txt"
 cp "$apk" "$d/GhostBubbleQA.apk"
 shasum -a 256 "$d/GhostBubbleQA.apk"
+python3 -B Tools/GBA08/audit_player.py "$d/GhostBubbleQA.apk"

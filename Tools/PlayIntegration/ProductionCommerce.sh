@@ -36,3 +36,4 @@ grep -F 'com.android.billingclient:billing:' "$GB_EXPORT/graph.txt"
 grep -F 'com.google.android.gms:play-services-ads:' "$GB_EXPORT/graph.txt"
 grep -F 'com.google.android.ump:user-messaging-platform:' "$GB_EXPORT/graph.txt"
 if grep -F ' FAILED' "$GB_EXPORT/graph.txt"; then exit 1; fi
+python3 -B Tools/GBA08/audit_player.py "$GB_EXPORT/launcher/build/outputs/bundle/release/launcher-release.aab"

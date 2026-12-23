@@ -4,6 +4,8 @@
 
 Production 11 is unchanged. The RC host now restores Original with five approved faces and six spells, plus Christmas with 29 sprite overrides. Private files stay out of Git. The isolated build validates 150 level hashes in order and 45 imported sprites. Initial Editor accessibility error fixed. IntegrationChecks, Android-target Play smoke, six single casts and all 21 pair fixtures passed. QA release APK SHA-256 `e8a5d222f8a282f076fa3e6d92da2bb723a194ee8e3d7634bbb8b142a303c9f2`. Android fresh settings produced 5/5, five debits and a language switch retained 0/5. A first local upload candidate retained a test double in metadata. Do not distribute. Pending exclusion audit, device evidence and final handoff.
 
+The next commercial build excludes MemoryPlatform. A negative payload audit rejected the first AAB. Retained QA runtime 38496102. Android API 35 (16 KiB) verified 21/21 swiped combinations, four matching impacts on both themes, 22 visual cup drops per theme and board/UI anchors in 12 configurations. Tested +10 s with 30 locally earned coins, local-only flag and one-time Continue. Platform services remain unapproved until store evidence is available.
+
 ## GBA-07F · Guest follow-up · runtime cebc69bd
 
 Owner accepted the artwork. Guest-only first-save initialization and pre-map migration passed on Android 35 (16 KiB emulator). Original flag-off and Christmas start with 5 lives and 5 gems after a first language switch. An upgrade over the previous pre-map save retained VI. Five stage entries depleted lives and switching back to EN preserved zero. No retrospective credit for already persisted zeros with ambiguous provenance.
