@@ -1,5 +1,7 @@
 # Ghost Bubble Adventure · Quyền riêng tư và bộ nhớ quảng cáo
 
+> Bản ghi lịch sử. Quyết định mới về đỉnh RAM và điều kiện nghiệm thu nằm trong [báo cáo phục hồi](GBA08_AD_RECOVERY.md).
+
 24/12/2026 · **Chưa đạt RC**
 
 Owner xác nhận game đang chờ phát hành và chưa có giao dịch thật. Đã dừng đối soát đơn sandbox cũ và bỏ khỏi điều kiện RC. Không đọc lại giao dịch, sửa ví thử hoặc bỏ cơ chế giữ khoản chưa xác nhận. Thay đổi này không miễn kiểm tra an toàn đối với giao dịch mới.

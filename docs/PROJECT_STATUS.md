@@ -2,11 +2,11 @@
 
 ## GBA-08 · Ad recovery · 24 Dec 2026
 
-Owner retired the ad peak ceiling. The 300 MiB gameplay budget remains. ARM64 Guest QA rebuilt and installed with matching SHA on a dedicated Android 35 emulator. Banner reload after trim and two preview videos with 60 s post-close samples succeeded. 93 focused host tests passed. Physical recovery and required UMP forms remain open. Production 11 and Internal 14 unchanged.
+Owner retired the ad peak ceiling. The 300 MiB gameplay budget remains. ARM64 Guest QA rebuilt and installed with matching SHA on a dedicated Android 35 emulator. [Recovery evidence](GBA08_AD_RECOVERY.md) covers banner reload after trim and backgrounding, two previews plus ten consecutive videos with 60 s post-close samples and a playable shot. Warm tail PSS rose 2.46 MiB. No observed crash or ANR. 93 focused host tests passed. Physical recovery and required UMP forms remain open. Production 11 and Internal 14 unchanged.
 
 ## GBA-08 · Android ad memory and privacy · 24 Dec 2026
 
-[Previous assessment](GBA08_AD_CONTROL.md) · Owner closed historical sandbox reconciliation without adjusting balances. No live orders reported. RC still blocked by ad PSS and unverified required UMP messages. Samsung reproduced peaks above 350 MiB without Unity. Guest QA peaked at 585.65 MiB. No Play or AdMob changes.
+[Previous assessment](GBA08_AD_CONTROL.md) · Owner closed historical sandbox reconciliation without adjusting balances. No live orders reported. At this checkpoint the now-retired ad peak ceiling and required UMP messages blocked RC. Samsung reproduced peaks above 350 MiB without Unity. Guest QA peaked at 585.65 MiB. No Play or AdMob changes.
 
 ## GBA-08 · Commerce follow-up · 24 Dec 2026
 
