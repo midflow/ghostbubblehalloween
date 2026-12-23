@@ -1,5 +1,9 @@
 # Changelog
 
+## GBA-07A · Guest only
+
+Opt-in Original five-face comparison, isolated importer and A/B probe. Updated the Editor smoke call for Modal’s optional skin argument. Production 11 unchanged.
+
 ## GBA-06D2 · Guest integration
 
 [Android Guest a8fe9aaa](docs/artwork/GBA06D2/REGRESSION.md) · 220 fixture catches, five matching stage 7 replays and 50 Home theme switches. Samsung SM-G998B completed 50 Rescue Retry cycles. Five themes recorded. Sub-2-pixel cup alignment remains unverified.

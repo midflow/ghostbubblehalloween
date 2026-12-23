@@ -20,7 +20,7 @@ internal static partial class CampaignSmokeCheck
         var screen = Object.FindFirstObjectByType<VillageScreen>();
         if (!screen) return; // Source-only presentation has no dynamic panel.
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-        typeof(VillageScreen).GetMethod("Modal", flags).Invoke(screen, new object[]{"Panel lifecycle"});
+        typeof(VillageScreen).GetMethod("Modal", flags).Invoke(screen, new object[]{"Panel lifecycle", null});
         outgoingPanel = (Sprite)typeof(VillageScreen).GetField("frame", flags).GetValue(screen);
         Require(outgoingPanel, "Missing runtime panel sprite");
     }
