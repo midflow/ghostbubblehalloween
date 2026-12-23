@@ -2,6 +2,8 @@
 
 ## GBA-07B · Guest
 
+[Samsung previews, AVD casts and replay](artwork/GBA07B/RESULTS.md) · Six spell icons verified. No production changes.
+
 07A B accepted. Original now defaults to the approved normal art and six private spell sprites in the four-argument Guest workflow. Production unchanged.
 
 ## GBA-07A · Guest only

@@ -1,5 +1,9 @@
 # QA status
 
+## GBA-07B · Guest
+
+[Samsung previews, AVD casts and replay](artwork/GBA07B/RESULTS.md) · Six spell icons verified. No production changes.
+
 ## GBA-07A · Guest only
 
 [Samsung and AVD results](artwork/GBA07A/REGRESSION.md) · A/B traces match. Nine one-unit edge differences in the strict circular check. Owner review pending.
