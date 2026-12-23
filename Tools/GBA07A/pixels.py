@@ -23,12 +23,17 @@ def inspect(root, key):
             centers.append((pt['x'],pt['y']+step*(row-row%2)))
     centers.extend((data[k]['x'],data[k]['y']) for k in ('current','next'))
     radius=data['pixelsPerWorldUnit']*186/560+2
+    footprint=diff.copy()
+    sprite=ImageDraw.Draw(footprint)
+    half=data['pixelsPerWorldUnit']*208/560
     draw=ImageDraw.Draw(diff)
     for x,y in centers:
         assert diff.crop((x-7,y-7,x+7,y+7)).getbbox(),(key,x,y)
+        sprite.rectangle((x-half,y-half,x+half,y+half),fill=0)
         draw.ellipse((x-radius,y-radius,x+radius,y+radius),fill=0)
     count=sum(pixel!=(0,0,0) for pixel in diff.getdata())
     print(key, 'changed centers',len(centers),'outside pixels',count,'bounds',diff.getbbox(),'channel ranges',diff.getextrema())
+    print(key,'outside full sprite quads',footprint.getbbox())
     return count
 
 if __name__=='__main__':

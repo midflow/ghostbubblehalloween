@@ -2,6 +2,8 @@
 
 ## GBA-07A · Guest only
 
+[Samsung and AVD results](docs/artwork/GBA07A/REGRESSION.md) · A/B traces match. Nine one-unit edge differences in the strict circular check. Owner review pending.
+
 Opt-in Original five-face comparison, isolated importer and A/B probe. Updated the Editor smoke call for Modal’s optional skin argument. Production 11 unchanged.
 
 ## GBA-06D2 · Guest integration
