@@ -126,21 +126,35 @@ public final class GuestAds {
                     options();
                     Activity current=owner.get();
                     if (!usable(current)) { blocked(); return; }
-                    if (!interactive || !privacyRequired) {
-                        if (interactive) review="none";
-                        else event("privacy refreshed");
-                        sdk="idle";
-                        return;
-                    }
+                    if (!interactive) { event("privacy refreshed"); sdk="idle"; return; }
                     if (!current.hasWindowFocus()) { blocked(); return; }
-                    privacy(current);
+                    if (consent.getConsentStatus()==ConsentInformation.ConsentStatus.REQUIRED) {
+                        initializing=true;
+                        try {
+                            UserMessagingPlatform.loadAndShowConsentFormIfRequired(current,error->{
+                                if (epoch!=consentEpoch) return;
+                                initializing=false;
+                                options();
+                                if (error!=null || consent.getConsentStatus()==ConsentInformation.ConsentStatus.REQUIRED) {
+                                    blocked(); return;
+                                }
+                                updated=true;
+                                sdk=permitted() ? (initialized ? "ready" : "permitted") : "blocked";
+                                review="closed";
+                            });
+                        } catch (RuntimeException e) { blocked(); }
+                    } else if (privacyRequired) privacy(current);
+                    else if (consent.getPrivacyOptionsRequirementStatus()==ConsentInformation.PrivacyOptionsRequirementStatus.NOT_REQUIRED) {
+                        review="none";
+                        sdk="idle";
+                    } else blocked();
                 },error->{ if (epoch==consentEpoch) blocked(); });
             } catch (RuntimeException e) { blocked(); }
         });
     }
     public static void privacy(Activity a) {
         a.runOnUiThread(()->{
-            if (!privacyRequired || !usable(a) || loading || showing || initializing) return;
+            if (!privacyRequired || !usable(a) || loading || showing || initializing || "privacy".equals(sdk)) return;
             discard();
             updated=false;
             sdk="privacy";

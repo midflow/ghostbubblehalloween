@@ -127,7 +127,7 @@ public sealed partial class VillageScreen
                 if (state=="closed" || state=="none")
                 {
                     note.text=state=="closed" ? L("Privacy form closed","Đã đóng tùy chọn") :
-                        L("No form available for this device","Thiết bị này chưa có biểu mẫu");
+                        L("No privacy form required now","Hiện chưa cần biểu mẫu");
                     yield break;
                 }
                 break;
@@ -304,8 +304,7 @@ public sealed partial class VillageScreen
         }
         var owner=Progress.Current;
         string id=Guid.NewGuid().ToString("N");
-        try { AdCall("video",id); }
-        catch (Exception) { status.text=L("Video unavailable","Video chưa sẵn sàng"); return; }
+
         request=id;
         watching=true;
 #if GB_PRODUCTION_COMMERCE
@@ -313,7 +312,19 @@ public sealed partial class VillageScreen
 #else
         status.text=L("Loading test video…","Đang tải video mẫu…");
 #endif
-        StartCoroutine(AwaitVideo(id,owner,status,refresh,preview,amount,day));
+        StartCoroutine(LoadVideo(id,owner,status,refresh,preview,amount,day));
+    }
+
+    System.Collections.IEnumerator LoadVideo(string id,Profile profile,TMP_Text status,Action refresh,bool preview,int amount,int day)
+    {
+        // Release unreachable scene resources before the decoder and WebView allocate.
+        // Never retarget a request if the modal or profile changed during the sweep.
+        yield return Resources.UnloadUnusedAssets();
+        if (request!=id) yield break;
+        if (!status || !ReferenceEquals(profile,Progress.Current)) { CancelRequest(); yield break; }
+        try { AdCall("video",id); }
+        catch (Exception) { CancelRequest(); status.text=L("Video unavailable","Video chưa sẵn sàng"); }
+        if (request==id) yield return AwaitVideo(id,profile,status,refresh,preview,amount,day);
     }
     void CancelRequest()
     {
@@ -424,6 +435,8 @@ public sealed partial class VillageScreen
                 "cancelled" => L("Cancelled • No grant","Đã hủy • Không cấp quà"),
                 "already confirmed" => L("Already credited","Đã cấp trước đó"),
                 "review" => L("Order needs review • Do not repurchase","Cần kiểm tra đơn • Đừng mua lại"),
+                "order unavailable" => L("No grant • Check Play history","Chưa cấp • Xem lịch sử Play"),
+                "missing order" => L("Funds held • Check Play order history","Tạm giữ xu/vé • Xem lịch sử Play"),
                 "retry reconciliation" or "confirmation failed" => L("Check orders again • Do not repurchase","Tra lại đơn • Đừng mua lại"),
                 _ => L("Play unavailable • Check again","Play chưa sẵn sàng • Tra lại")
             };
@@ -477,7 +490,7 @@ public sealed partial class VillageScreen
                 }
                 TestStore();
             },h:76,enabled:catalog.CanExchange(cost));
-            if (!catalog.HasPrices && !catalog.Busy && !fetching && catalog.Status=="offline")
+            if (!catalog.HasPrices && !catalog.Busy && !fetching && catalog.ColdStart)
             {
                 FetchPrices(status,TestStore);
             }

@@ -86,7 +86,7 @@ internal static class ReleaseExport
                 AssetDatabase.CreateAsset(settings,asset);
                 AssetDatabase.SaveAssets();
             }
-            PlayerSettings.Android.bundleVersionCode=rc ? 13 : live ? 12 : production ? 9 : commerce ? 8 : preview ? 4 : sandbox ? 3 : 2;
+            PlayerSettings.Android.bundleVersionCode=rc ? 14 : live ? 12 : production ? 9 : commerce ? 8 : preview ? 4 : sandbox ? 3 : 2;
         }
         bool sideBySide=Environment.GetEnvironmentVariable("GB_QA05")=="1";
         if(sideBySide)

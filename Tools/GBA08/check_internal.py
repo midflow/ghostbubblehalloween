@@ -60,10 +60,10 @@ def check(sdk, bundle):
     check_ump(xml, app_id(sdk))
     with ZipFile(bundle) as z:
         data = z.read('base/assets/bin/Data/Managed/Metadata/global-metadata.dat')
-        CheckInternal.validate(xml, project.decode(), data, 13)
+        CheckInternal.validate(xml, project.decode(), data, 14)
         check_payload(data)
         check_inventory(b'\0'.join(z.read(n) for n in z.namelist() if n.endswith('.dex')))
-    print('Internal 13 verified: PGS identity, isolated wallet, 4 SKUs, UMP identity, 3 demo units, no production shop or probes')
+    print('Internal 14 verified: PGS identity, isolated wallet, 4 SKUs, UMP identity, 3 demo units, no production shop or probes')
 
 
 if __name__ == '__main__':

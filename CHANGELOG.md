@@ -1,5 +1,9 @@
 # Changelog
 
+## GBA-08 · Internal 14
+
+Gate fulfillment on refreshed inventory, recover after cold start and delayed confirmation, route required UMP forms and release unused Unity assets before rewarded video.
+
 ## GBA-08 · Samsung Play delivery
 
 Delivered Internal 11 and 13 in order. Recorded in-place Samsung upgrade, Play Games, sandbox and privacy evidence. Recorded sandbox grant persistence, unresolved confirmation and three demo ad formats. No production rollout.

@@ -15,6 +15,40 @@ namespace GhostBubble
         Func<Order,string,string,bool> verified;
         PlayWallet wallet;
         bool catalogLoaded;
+        // Presentation may say "retry" while the underlying connection is still cold.
+        public bool ColdStart => phase=="offline" && !catalogLoaded;
+        public static string AfterFetch(bool missing,int outstanding,bool pendingReturned) =>
+            missing && outstanding==0 && !pendingReturned ? "missing order" : "catalog";
+        // Purchase notifications may sit behind Play UI long after a test refund.
+        // Never fulfill one directly. Only the fresh store inventory can enter Pending.
+        readonly HashSet<string> notifications=new();
+        void RefreshNotifiedOrder(PendingOrder order)
+        {
+            string key=order?.Info?.TransactionID;
+            if (wallet?.Active!=true || verified==null || string.IsNullOrWhiteSpace(key))
+            { Status="review"; return; }
+            if (confirming.ContainsKey(key)) return;
+            notifications.Add(key);
+            if (phase=="recovering" && Now-started<60) return;
+            try { Status="recovering"; store.FetchPurchases(); }
+            catch (Exception) { Status="reconciliation failed"; }
+        }
+        public static bool VisitOwned(Orders orders, Action<PendingOrder> process)
+        {
+            foreach (var order in orders.PendingOrders) process(order);
+            return orders.PendingOrders.Count!=0;
+        }
+        int recoveryEpoch;
+
+        async void RetryPendingOnce(int epoch)
+        {
+            await Task.Delay(3000);
+            if (epoch!=recoveryEpoch || wallet?.Active!=true || !wallet.NeedsConfirmation ||
+                confirming.Count!=0 || phase!="confirmation failed") return;
+            try { Status="recovering"; store.FetchPurchases(); }
+            catch (Exception) { Status="reconciliation failed"; }
+        }
+        bool retried;
         string phase="offline";
         double started;
         bool reviewRequired, deferred;
@@ -28,6 +62,7 @@ namespace GhostBubble
             }
             if (review) return "review";
             if (waiting) return "deferred";
+            if (state is "missing order" or "reconciliation failed" or "confirmation failed") return state;
             if (outstanding>0 || unconfirmed) return "retry reconciliation";
             return state;
         }
@@ -78,6 +113,7 @@ namespace GhostBubble
                 foreach (var order in orders.ConfirmedOrders)
                 {
                     var key=order?.Info?.TransactionID;
+                    notifications.Remove(key);
                     var items=order?.CartOrdered?.Items();
                     if (items==null || items.Count!=1) { review=true; continue; }
                     var sku=items[0]?.Product?.definition?.id;
@@ -86,25 +122,49 @@ namespace GhostBubble
                         confirming.Remove(key);
                     else review=true;
                 }
-                foreach (var order in orders.PendingOrders) Pending(order);
+                bool returned=VisitOwned(orders,order=>{
+                    notifications.Remove(order?.Info?.TransactionID);
+                    Pending(order);
+                });
+                if (notifications.Count>0 && phase=="catalog" && !wallet.NeedsConfirmation)
+                    Status="order unavailable";
+                notifications.Clear();
+                if (Status=="retry reconciliation" && phase=="catalog")
+                    Status=AfterFetch(wallet.NeedsConfirmation,confirming.Count,returned);
+                UnityEngine.Debug.Log("GB_STORE fetch="+Status);
                 reviewRequired|=review;
                 deferred|=orders.DeferredOrders.Count>0;
             };
-            store.OnPurchasePending+=Pending;
+            store.OnPurchasePending+=RefreshNotifiedOrder;
             store.OnPurchaseDeferred+=_=>Status="deferred";
             store.OnPurchaseFailed+=order=>Status=order.FailureReason is PurchaseFailureReason.UserCancelled
                 or PurchaseFailureReason.OrderCancelled ? "cancelled" : "failed";
             store.OnPurchaseConfirmed+=order=>{
                 string key=order?.Info?.TransactionID;
-                if (string.IsNullOrEmpty(key) || !confirming.TryGetValue(key,out var sku)) return;
+                if (string.IsNullOrEmpty(key) || wallet==null) return;
+                // A timeout/disconnect can precede a successful SDK callback. Require
+                // the original durable grant and full identity verification even then.
+                if (!confirming.TryGetValue(key,out var sku))
+                {
+                    var late=order?.CartOrdered?.Items();
+                    if (order is not ConfirmedOrder || late?.Count!=1 || !wallet.NeedsConfirmation) return;
+                    sku=late[0]?.Product?.definition?.id;
+                }
                 confirming.Remove(key);
                 if (!wallet.Active) { Status="account changed"; return; }
-                if (order is not ConfirmedOrder) { Status="confirmation failed"; return; }
+                if (order is not ConfirmedOrder)
+                {
+                    Status="confirmation failed";
+                    UnityEngine.Debug.LogWarning("GB_STORE confirm failed "+(order as FailedOrder)?.FailureReason);
+                    if (!retried) { retried=true; RetryPendingOnce(recoveryEpoch); }
+                    return;
+                }
                 var items=order?.CartOrdered?.Items();
                 Status=items?.Count==1 && items[0]?.Product?.definition?.id==sku &&
                     wallet.ReconcileConfirmed(key,sku,items[0].Quantity,
                         ()=>verified!=null && verified(order,key,sku))==PaymentState.Confirmed ?
                     "confirmed" : "review";
+                UnityEngine.Debug.Log("GB_STORE confirmation="+Status);
             };
         }
         public async Task Connect()
@@ -118,6 +178,7 @@ namespace GhostBubble
                 }
                 // Forget only volatile callbacks. The durable grant blocks new checkout
                 // until Play replays a pending order or supplies a confirmed order.
+                recoveryEpoch++; retried=false;
                 confirming.Clear();
                 catalogLoaded=false; Status="connecting";
                 await store.Connect();
@@ -222,9 +283,16 @@ namespace GhostBubble
                 }
                 Status="confirming";
                 confirming.Add(key,sku);
+                UnityEngine.Debug.Log("GB_STORE grant saved, requesting confirmation");
                 store.ConfirmPurchase(order);
             }
-            catch (Exception) { confirming.Remove(key); Status="retry reconciliation"; }
+            catch (Exception e)
+            {
+                confirming.Remove(key);
+                Status="confirmation failed";
+                UnityEngine.Debug.LogWarning("GB_STORE processing failed "+e.GetType().Name);
+                if (!retried && wallet.NeedsConfirmation) { retried=true; RetryPendingOnce(recoveryEpoch); }
+            }
         }
     }
 }

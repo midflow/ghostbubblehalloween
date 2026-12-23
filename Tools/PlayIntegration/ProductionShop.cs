@@ -76,6 +76,8 @@ public sealed partial class VillageScreen
         "connecting" or "recovering"=>L("Checking Google Play…","Đang đồng bộ Google Play…"),
         "opening" or "confirming" or "pending verification"=>L("Processing order…","Đang xử lý đơn…"),
         "deferred"=>L("Payment pending • No items yet","Chờ thanh toán • Chưa cấp vật phẩm"),
+        "order unavailable"=>L("No grant • Check Play history","Chưa cấp • Xem lịch sử Play"),
+        "missing order"=>L("Funds held • Check Play order history","Tạm giữ xu/vé • Xem lịch sử Play"),
         "review" or "retry reconciliation" or "confirmation failed"=>L("Order needs review • Refresh first","Cần đối soát • Hãy tải lại"),
         "cancelled"=>L("Purchase cancelled","Đã hủy mua"),
         "failed"=>L("Payment failed","Thanh toán thất bại"),

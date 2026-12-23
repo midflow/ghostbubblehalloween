@@ -48,6 +48,13 @@ class InternalTests(unittest.TestCase):
                         firstInstallTime='2026-12-01', lastUpdateTime='2026-12-01', signer='same')
         update = dict(baseline, version=13, lastUpdateTime='2026-12-02')
         compare(baseline, update)
+        new = dict(update, version=14, lastUpdateTime='2026-12-03')
+        compare(update, new, (13, 14))
+        for candidate in [dict(new, signer='other'), dict(new, firstInstallTime='reinstall'), dict(new, version=15)]:
+            with self.assertRaises(ValueError):
+                compare(update, candidate, (13, 14))
+        with self.assertRaises(ValueError):
+            compare(update, new)
         for key in update:
             with self.assertRaises(ValueError):
                 compare(baseline, dict(update, **{key: '0'}))

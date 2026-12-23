@@ -142,9 +142,21 @@ public static class IntegrationChecks
               PlayCatalog.DisplayState("confirmed",true,false,0,false,1)=="review" &&
               PlayCatalog.DisplayState("confirmed",false,true,0,false,1)=="deferred" &&
               PlayCatalog.DisplayState("catalog",false,false,0,true,1)=="retry reconciliation","reconciliation precedence");
+        Check(PlayCatalog.AfterFetch(true,0,false)=="missing order" &&
+              PlayCatalog.AfterFetch(false,0,false)=="catalog" &&
+              PlayCatalog.AfterFetch(true,1,false)!="missing order" &&
+              PlayCatalog.AfterFetch(true,0,true)!="missing order" &&
+              PlayCatalog.DisplayState("missing order",false,false,0,true,1)=="missing order" &&
+              PlayCatalog.DisplayState("reconciliation failed",false,false,0,true,1)=="reconciliation failed",
+              "distinguish absent, in-flight and offline orders");
+        var empty=new UnityEngine.Purchasing.Orders(Array.Empty<UnityEngine.Purchasing.ConfirmedOrder>(),
+            Array.Empty<UnityEngine.Purchasing.PendingOrder>(), Array.Empty<UnityEngine.Purchasing.DeferredOrder>());
         var shop=new ProfileStore(dir,"shop");
         var cash=shop.Load(()=>new Profile {owner="shop"});
         var isolated=new PlayWallet(cash,shop,()=>cash);
+        Check(!PlayCatalog.VisitOwned(empty,_=>isolated.Write("late",StoreLedger.Coins,PaymentState.Verified)) &&
+              cash.coins==0 && cash.revision==0 && !isolated.NeedsConfirmation,"late notification after refund");
+        Debug.Log("GB_LATE_ORDER empty Play inventory did not grant");
         Check(isolated.Write("pack",StoreLedger.Coins,PaymentState.Verified)==PaymentState.Granted &&
               isolated.ReconcileConfirmed("pack",StoreLedger.Coins,1,()=>true)==PaymentState.Confirmed,"purchase before exchange");
         var quote=cash.revision;
@@ -167,6 +179,9 @@ public static class IntegrationChecks
         Check(!sink.Active && !ReferenceEquals(bound,active),"same account new session");
         sink=new PlayWallet(active,disk,()=>active);
         Check(sink.Write("test",sku,PaymentState.Verified)==PaymentState.Granted && active.coins==100,"resume grant");
+        Check(sink.ReconcileConfirmed("unrelated",sku,1,()=>true)==PaymentState.Failed &&
+              sink.ReconcileConfirmed("test",sku,1,()=>false)==PaymentState.Failed &&
+              sink.NeedsConfirmation && active.coins==100,"unmatched grant remains locked");
         Check(sink.ReconcileConfirmed("test",sku,1,()=>true)==PaymentState.Confirmed,"confirm");
         var packs=new PlayWallet(active,disk,()=>active);
         Check(packs.Write("bulk",StoreLedger.CoinsLarge,PaymentState.Verified)==PaymentState.Granted &&

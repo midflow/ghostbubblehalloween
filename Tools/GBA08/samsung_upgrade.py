@@ -70,8 +70,8 @@ def snapshot(expected):
                 firstInstallTime=first, lastUpdateTime=last, signer=digest)
 
 
-def compare(before, after):
-    if (before['version'], after['version']) != (11, 13) or any(
+def compare(before, after, pair=(11, 13)):
+    if pair not in ((11, 13), (13, 14)) or (before['version'], after['version']) != pair or any(
             before[k] != after[k] for k in ('package', 'model', 'installer', 'firstInstallTime', 'signer')):
         raise ValueError('Wrong versions, reinstall, signing mismatch or installer changed')
     if after['lastUpdateTime'] <= before['lastUpdateTime']:
@@ -82,11 +82,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('phase', choices=['before', 'after'])
     parser.add_argument('directory', type=Path)
+    parser.add_argument('--target', type=int, choices=(13, 14), default=13)
     args = parser.parse_args()
+    pair = (11, 13) if args.target == 13 else (13, 14)
     args.directory.mkdir(parents=True, exist_ok=True)
-    evidence = snapshot(11 if args.phase == 'before' else 13)
+    evidence = snapshot(pair[0] if args.phase == 'before' else pair[1])
     if args.phase == 'after':
-        compare(json.loads((args.directory/'before.json').read_text()), evidence)
+        compare(json.loads((args.directory/'before.json').read_text()), evidence, pair)
     with (args.directory/(args.phase+'.json')).open('x') as out:
         json.dump(evidence, out, indent=2)
     print('Recorded Play version', evidence['version'], '• Check save data and services separately.')
