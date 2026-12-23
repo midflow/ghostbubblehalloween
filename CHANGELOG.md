@@ -1,5 +1,9 @@
 # Changelog
 
+## GBA-08 · Samsung Play delivery
+
+Delivered Internal 11 and 13 in order. Recorded in-place Samsung upgrade, Play Games, sandbox and privacy evidence. No production rollout.
+
 ## GBA-08 · Internal 13
 
 Added the signed Internal 13 build path with isolated per-profile test wallets, Google sample inventory and UMP app binding. Excluded the in-memory platform from Internal players. Added bundle audits and a read-only Samsung update reader. Local gates passed. Play delivery and device service checks remain open.

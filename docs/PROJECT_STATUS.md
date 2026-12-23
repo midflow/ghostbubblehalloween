@@ -2,7 +2,7 @@
 
 ## GBA-08 · Internal 13
 
-[Internal 13](GBA08_INTERNAL_13.md) signed and audited locally. The Samsung has only QA 12. Obtain a Play 11 baseline before distributing 13. No upload or checkout. Store acceptance is blocked.
+[Internal 11 → 13](GBA08_INTERNAL_13.md) distributed to existing License testers via Play. Samsung verified upgrade, settings, campaign currency, PGS login and four prices. Test checkout canceled with zero grant, then Play confirmed one no-charge test. Pending wallet readback, restart and sample ads. UMP reported no form. Production unchanged.
 
 ## GBA-08 · local RC 12 · COMPLETE_WITH_BLOCKERS
 
