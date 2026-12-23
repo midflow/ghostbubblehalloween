@@ -1,5 +1,9 @@
 # Changelog
 
+## GBA-08 · Commerce follow-up · 24 Dec 2026
+
+Guard paid Continue against unresolved orders, isolate sandbox code in commerce Editor checks, fail closed on unsettled UMP and drop scene art references before video. Add read-only review and regional emulator tooling. No track changes.
+
 ## GBA-08 · Internal 14
 
 Gate fulfillment on refreshed inventory, recover after cold start and delayed confirmation, route required UMP forms and release unused Unity assets before rewarded video. Released only to Internal testers. Samsung upgrade and held funds verified. Video PSS exceeds budget.

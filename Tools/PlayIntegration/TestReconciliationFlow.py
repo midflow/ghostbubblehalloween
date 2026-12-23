@@ -3,6 +3,11 @@ import unittest
 from pathlib import Path
 
 class StoreFlow(unittest.TestCase):
+    def test_paid_continue_uses_held_balance_guard(self):
+        catalog = Path(__file__).with_name('ProductionCatalog.cs').read_text()
+        self.assertEqual(catalog.count('Progress.StoreBalance='), 1)
+        self.assertIn('Progress.StoreBalance=()=>wallet.Spendable;', catalog)
+
     def test_late_notifications_do_not_fulfill(self):
         source = Path(__file__).with_name('PlayCatalog.cs').read_text()
         self.assertIn('store.ProcessPendingOrdersOnPurchasesFetched(false)', source)
@@ -26,11 +31,17 @@ class StoreFlow(unittest.TestCase):
         self.assertLess(review.index('PrivacyOptionsRequirementStatus.NOT_REQUIRED'),review.index('review="none"'))
         self.assertIn('if (epoch!=consentEpoch) return;',review)
         self.assertNotIn('consent.reset(',source)
+        blocked = source.split('private static void blocked()',1)[1].split('}',1)[0]
+        self.assertIn('updated=false;',blocked)
+        self.assertEqual(source.count('updated=error==null && settled();'),2)
+        self.assertIn('if (error!=null || !settled())',review)
+        self.assertNotIn('ConsentDebugSettings',source)
 
     def test_cancel_before_decoder_allocation(self):
         source = Path(__file__).with_name('PlayBridge.cs').read_text()
         video = source.split('IEnumerator LoadVideo(',1)[1].split('void CancelRequest',1)[0]
         release = video.index('yield return Resources.UnloadUnusedAssets()')
+        self.assertLess(video.index('VillageArt.ReleaseSceneArt();'), release)
         request = video.index('AdCall("video",id)')
         for guard in ('request!=id','!status','!ReferenceEquals(profile,Progress.Current)'):
             self.assertTrue(release < video.index(guard) < request)

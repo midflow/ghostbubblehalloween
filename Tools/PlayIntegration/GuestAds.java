@@ -96,6 +96,11 @@ public final class GuestAds {
         }
     }
     private static boolean permitted() { return updated && consent!=null && consent.canRequestAds(); }
+    private static boolean settled() {
+        int state=consent.getConsentStatus();
+        return state==ConsentInformation.ConsentStatus.OBTAINED ||
+            state==ConsentInformation.ConsentStatus.NOT_REQUIRED;
+    }
     private static void options() {
         privacyRequired=consent.getPrivacyOptionsRequirementStatus()==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
     }
@@ -135,7 +140,7 @@ public final class GuestAds {
                                 if (epoch!=consentEpoch) return;
                                 initializing=false;
                                 options();
-                                if (error!=null || consent.getConsentStatus()==ConsentInformation.ConsentStatus.REQUIRED) {
+                                if (error!=null || !settled()) {
                                     blocked(); return;
                                 }
                                 updated=true;
@@ -143,7 +148,8 @@ public final class GuestAds {
                                 review="closed";
                             });
                         } catch (RuntimeException e) { blocked(); }
-                    } else if (privacyRequired) privacy(current);
+                    } else if (!settled()) blocked();
+                    else if (privacyRequired) privacy(current);
                     else if (consent.getPrivacyOptionsRequirementStatus()==ConsentInformation.PrivacyOptionsRequirementStatus.NOT_REQUIRED) {
                         review="none";
                         sdk="idle";
@@ -162,14 +168,15 @@ public final class GuestAds {
             try { UserMessagingPlatform.showPrivacyOptionsForm(a,error->{
                 if (epoch!=consentEpoch) return;
                 options();
-                updated=error==null;
+                updated=error==null && settled();
                 sdk=permitted() ? (initialized ? "ready" : "permitted") : "blocked";
-                review=error==null ? "closed" : "error";
+                review=updated ? "closed" : "error";
                 event("privacy "+sdk);
             }); } catch (RuntimeException e) { blocked(); }
         });
     }
     private static void blocked() {
+        updated=false;
         initializing=false;
         sdk="blocked";
         if ("waiting".equals(review)) review="error";
@@ -225,15 +232,17 @@ public final class GuestAds {
                     Activity current=owner.get();
                     if (!usable(current)) { blocked(); return; }
                     options();
-                    UserMessagingPlatform.loadAndShowConsentFormIfRequired(current,error->{
-                        if (epoch!=consentEpoch) return;
-                        updated=error==null;
-                        initializing=false;
-                        options();
-                        if (!permitted()) { blocked(); return; }
-                        sdk=initialized ? "ready" : "permitted";
-                        event("consent "+sdk);
-                    });
+                    try {
+                        UserMessagingPlatform.loadAndShowConsentFormIfRequired(current,error->{
+                            if (epoch!=consentEpoch) return;
+                            updated=error==null && settled();
+                            initializing=false;
+                            options();
+                            if (!permitted()) { blocked(); return; }
+                            sdk=initialized ? "ready" : "permitted";
+                            event("consent "+sdk);
+                        });
+                    } catch (RuntimeException e) { blocked(); }
                 },error->{ if (epoch==consentEpoch) { options(); blocked(); } });
             } catch (RuntimeException e) { blocked(); }
         });

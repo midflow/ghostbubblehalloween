@@ -201,18 +201,9 @@ namespace GhostBubble
             return product==null ? null : DisplayPrice(product.StoreName,product.availableToPurchase,product.metadata?.localizedPriceString);
         }
 #if (GB_INTERNAL_PLAY && GB_TEST_CHECKOUT) || UNITY_EDITOR
-        Profile testProfile;
-        string player;
-        public bool BoundTest => player!=null && wallet?.Active==true;
-        public long QuoteRevision => BoundTest ? testProfile.revision : -1;
-        public bool RefundReview => BoundTest && testProfile.reviewRefund;
         public static bool ExchangeAllowed(string state) => state is
             "offline" or "catalog" or "confirmed" or "already confirmed" or "cancelled" or "failed" or
             "catalog unavailable" or "disconnected";
-        public bool CanExchange(int cost) => BoundTest && ExchangeAllowed(Status) && !testProfile.reviewRefund &&
-            !wallet.NeedsConfirmation && cost>0 && testProfile.coins>=cost && testProfile.tickets<int.MaxValue;
-        public bool Exchange(int cost,long revision) => CanExchange(cost) && cost==Progress.ContinueCost &&
-            wallet.ExchangeTicket(cost,revision);
         public static string FormatBalance(int coins,int tickets,bool vietnamese)
         {
             if (vietnamese) return $"{coins} xu • {tickets} vé";
@@ -220,13 +211,25 @@ namespace GhostBubble
             string item=tickets==1 ? "ticket" : "tickets";
             return $"{coins} {currency} • {tickets} {item}";
         }
-        public string Balance(bool vietnamese) => BoundTest
-            ? FormatBalance(testProfile.coins,testProfile.tickets,vietnamese)
-            : vietnamese ? "Đăng nhập Play Games" : "Sign in to Play Games";
         public static bool Matches(string expected,string returned,string token,string key,string sku) =>
             !string.IsNullOrWhiteSpace(expected) && expected==returned &&
             !string.IsNullOrWhiteSpace(token) && token==key && StoreLedger.Known(sku);
-
+        public static bool ValidQuote(string shown,string current) =>
+            !string.IsNullOrWhiteSpace(shown) && shown==current;
+#endif
+#if !GB_PRODUCTION_COMMERCE && ((GB_INTERNAL_PLAY && GB_TEST_CHECKOUT) || UNITY_EDITOR)
+        Profile testProfile;
+        string player;
+        public bool BoundTest => player!=null && wallet?.Active==true;
+        public long QuoteRevision => BoundTest ? testProfile.revision : -1;
+        public bool RefundReview => BoundTest && testProfile.reviewRefund;
+        public bool CanExchange(int cost) => BoundTest && ExchangeAllowed(Status) && !testProfile.reviewRefund &&
+            !wallet.NeedsConfirmation && cost>0 && testProfile.coins>=cost && testProfile.tickets<int.MaxValue;
+        public bool Exchange(int cost,long revision) => CanExchange(cost) && cost==Progress.ContinueCost &&
+            wallet.ExchangeTicket(cost,revision);
+        public string Balance(bool vietnamese) => BoundTest
+            ? FormatBalance(testProfile.coins,testProfile.tickets,vietnamese)
+            : vietnamese ? "Đăng nhập Play Games" : "Sign in to Play Games";
         // SDK correlation for a test balance only. Not proof of payment or tester status.
         public void BindTest(string account)
         {
@@ -246,8 +249,6 @@ namespace GhostBubble
             catalogLoaded=false;
         }
         public bool Busy => Status is "opening" or "confirming" or "recovering" or "connecting";
-        public static bool ValidQuote(string shown,string current) =>
-            !string.IsNullOrWhiteSpace(shown) && shown==current;
         public bool CanOpen(string sku) => BoundTest && !Busy && !testProfile.reviewRefund && !wallet.NeedsConfirmation && confirming.Count==0 &&
             Status is ("catalog" or "cancelled" or "failed" or "confirmed" or "already confirmed") && Price(sku)!=null;
         public bool OpenTest(string sku,string quoted)

@@ -129,7 +129,8 @@ public sealed partial class VillageScreen
                 convert.interactable=!binding && catalog?.CanConvert==true;
                 balance.text=paid==null ? L("Sign in to Play Games","Đăng nhập Play Games") :
                     paid.coins+L(" coins • "," xu • ")+paid.tickets+L(" tickets"," vé");
-                note.text=binding ? OrderText("connecting") : paid==null ?
+                note.text=paid?.reviewRefund==true ? L("Refund review • Wallet paused","Kiểm tra hoàn tiền • Tạm khóa ví") :
+                    binding ? OrderText("connecting") : paid==null ?
                     L("Refresh to sign in • Restart to switch","Tải lại để đăng nhập • Mở lại để đổi hồ sơ") : OrderText(catalog.Status);
                 for (int i=0;i<4;i++)
                 {

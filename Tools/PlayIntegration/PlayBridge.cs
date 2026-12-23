@@ -319,6 +319,7 @@ public sealed partial class VillageScreen
     {
         // Release unreachable scene resources before the decoder and WebView allocate.
         // Never retarget a request if the modal or profile changed during the sweep.
+        VillageArt.ReleaseSceneArt();
         yield return Resources.UnloadUnusedAssets();
         if (request!=id) yield break;
         if (!status || !ReferenceEquals(profile,Progress.Current)) { CancelRequest(); yield break; }
@@ -340,6 +341,7 @@ public sealed partial class VillageScreen
         for (int i=0;i<450;i++)
         {
             yield return new WaitForSecondsRealtime(.2f);
+            if (request!=id) yield break;
             try { state=AdRead("outcome"); } catch (Exception) { break; }
             if (state.StartsWith(id+":",StringComparison.Ordinal)) break;
         }
@@ -443,7 +445,7 @@ public sealed partial class VillageScreen
     }
 
 #endif
-#if (GB_INTERNAL_PLAY && GB_TEST_CHECKOUT) || UNITY_EDITOR
+#if !GB_PRODUCTION_COMMERCE && ((GB_INTERNAL_PLAY && GB_TEST_CHECKOUT) || UNITY_EDITOR)
 #if UNITY_EDITOR
     void OrderPreview(string state)
     {

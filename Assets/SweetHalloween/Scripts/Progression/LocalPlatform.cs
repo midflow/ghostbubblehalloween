@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace GhostBubble
 {
-#if !GB_PRODUCTION_COMMERCE && !GB_INTERNAL_PLAY
+#if UNITY_EDITOR || (!GB_PRODUCTION_COMMERCE && !GB_INTERNAL_PLAY)
     // Test double for the SDK boundary. Never authenticates real players.
     public sealed class MemoryPlatform : IPlatformService
     {
