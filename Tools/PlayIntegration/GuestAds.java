@@ -1,6 +1,7 @@
 package com.midflow.qa;
 
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.Application;
 import android.os.Bundle;
 import android.os.Handler;
@@ -32,6 +33,17 @@ public final class GuestAds {
     private static volatile String pending="", result="", bannerState="off", fullscreen="idle", sdk="idle";
     private static void event(String name) { android.util.Log.i("GB_SAMPLE",name); }
     private static boolean usable(Activity a) { return a!=null && !a.isFinishing() && !a.isDestroyed(); }
+    // This is OS memory pressure, not an estimate of process PSS. Never interrupt a shown ad.
+    private static boolean underPressure(Activity a) {
+        if (!usable(a)) return false;
+        try {
+            ActivityManager manager=a.getSystemService(ActivityManager.class);
+            if (manager==null) return false;
+            ActivityManager.MemoryInfo info=new ActivityManager.MemoryInfo();
+            manager.getMemoryInfo(info);
+            return info.lowMemory;
+        } catch (RuntimeException unsupported) { return false; }
+    }
     public static String privacyState() { return privacyRequired ? "required" : "hidden"; }
     public static String sdkState() { return sdk; }
     public static String bannerState() { return bannerState; }
@@ -95,7 +107,7 @@ public final class GuestAds {
             owner=new WeakReference<>(a);
         }
     }
-    private static boolean permitted() { return updated && consent!=null && consent.canRequestAds(); }
+    private static boolean permitted() { return updated && consent!=null && settled() && consent.canRequestAds(); }
     private static boolean settled() {
         int state=consent.getConsentStatus();
         return state==ConsentInformation.ConsentStatus.OBTAINED ||
@@ -151,8 +163,11 @@ public final class GuestAds {
                     } else if (!settled()) blocked();
                     else if (privacyRequired) privacy(current);
                     else if (consent.getPrivacyOptionsRequirementStatus()==ConsentInformation.PrivacyOptionsRequirementStatus.NOT_REQUIRED) {
+                        // A successful review with no form must not strand the shop in "idle".
+                        // Only restore eligibility. Opening Settings never requests inventory.
+                        updated=true;
+                        sdk=permitted() ? (initialized ? "ready" : "permitted") : "blocked";
                         review="none";
-                        sdk="idle";
                     } else blocked();
                 },error->{ if (epoch==consentEpoch) blocked(); });
             } catch (RuntimeException e) { blocked(); }
@@ -255,7 +270,7 @@ public final class GuestAds {
         a.runOnUiThread(()->{
             if (owner.get()!=a) return;
             discard();
-            if (!show || defer(a,Demand.BANNER,"") || !available(a)) return;
+            if (!show || underPressure(a) || defer(a,Demand.BANNER,"") || !available(a)) return;
             try {
                 bannerState="loading";
                 final int ticket=generation;
@@ -279,6 +294,7 @@ public final class GuestAds {
     }
     public static void prepare(Activity a) {
         a.runOnUiThread(()->{
+            if (underPressure(a)) { discard(); return; }
             if (defer(a,Demand.BREAK,"")) { fullscreen="loading"; return; }
             if (!available(a) || !"idle".equals(fullscreen)) return;
             discard();
@@ -294,7 +310,7 @@ public final class GuestAds {
                 @Override public void onAdLoaded(InterstitialAd ad) {
                     loading=false;
                     if (ticket!=generation) return;
-                    if (!usable(owner.get()) || !permitted()) { discard(); return; }
+                    if (!usable(owner.get()) || !permitted() || underPressure(owner.get())) { discard(); return; }
                     interstitial=ad;
                     fullscreen="ready";
                     loadedAt=SystemClock.elapsedRealtime();
@@ -313,7 +329,7 @@ public final class GuestAds {
             if (owner.get()!=a) return;
             InterstitialAd ad=interstitial;
             discard();
-            if (ad==null || !available(a) || SystemClock.elapsedRealtime()-loadedAt>3300000) return;
+            if (ad==null || !available(a) || underPressure(a) || SystemClock.elapsedRealtime()-loadedAt>3300000) return;
             showing=true;
             ad.setFullScreenContentCallback(new FullScreenContentCallback() {
                 @Override public void onAdShowedFullScreenContent() { event("interstitial shown"); }
@@ -332,6 +348,12 @@ public final class GuestAds {
     }
     public static void video(Activity a,String id) {
         a.runOnUiThread(()->{
+            if (underPressure(a)) {
+                discard();
+                result=id+":memory";
+                event("video memory");
+                return;
+            }
             if (defer(a,Demand.VIDEO,id)) return;
             if (!available(a)) { result=id+":failed"; return; }
             discard();
@@ -351,6 +373,7 @@ public final class GuestAds {
                     if (!pending.equals(id)) return;
                     Activity current=owner.get();
                     if (!usable(current) || !current.hasWindowFocus() || !permitted()) { finish(id,"cancelled"); return; }
+                    if (underPressure(current)) { finish(id,"memory"); return; }
                     event("video loaded");
                     showing=true;
                     ad.setFullScreenContentCallback(new FullScreenContentCallback(){

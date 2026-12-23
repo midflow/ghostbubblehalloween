@@ -1,5 +1,9 @@
 # Changelog
 
+## GBA-08 · Android ad memory and privacy · 24 Dec 2026
+
+Keep eligible ad requests available after a no-form privacy review, defer new ads under Android memory pressure and add a standalone QA video control. Retire the historical sandbox follow-up. No release changes.
+
 ## GBA-08 · Commerce follow-up · 24 Dec 2026
 
 Guard paid Continue against unresolved orders, isolate sandbox code in commerce Editor checks, fail closed on unsettled UMP and drop scene art references before video. Add read-only review and regional emulator tooling. No track changes.

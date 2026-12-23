@@ -4,6 +4,8 @@
 
 Không đổi Production 11, bản 14 trên Play, package phát hành, signing, giá, lựa chọn riêng tư hay dữ liệu thanh toán. Không mua thêm, không chạy quảng cáo thật, không khởi tạo dịch vụ trả phí. Thay đổi dưới đây ở nhánh phát triển. Không tạo phiên bản Play 15.
 
+> Cập nhật sau báo cáo. Theo quyết định của Owner, dừng đối soát hồi tố đơn thử và bỏ việc này khỏi điều kiện RC. Nội dung bên dưới là kết quả lịch sử. Xem [trạng thái mới](GBA08_AD_CONTROL.md).
+
 ## 1. Đối soát IAP
 
 **Đã khắc phục trên nhánh**. Khi tiền kiếm được không đủ, Continue có thể hỏi ví mua qua Progress.StoreBalance. Trước đây đường này trả về cả ví đang chờ Play xác nhận, dù nút đổi vé đã khóa. PlayWallet.Spendable chỉ cho dùng ví đang hoạt động, đã xác nhận, không có khoản đang dành cho Continue và không chờ kiểm tra hoàn tiền. Shop giải thích khi ví bị khóa để kiểm tra hoàn tiền. Không gộp tiền kiếm được với tiền mua.

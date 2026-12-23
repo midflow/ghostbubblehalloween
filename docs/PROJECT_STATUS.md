@@ -1,5 +1,9 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
+## GBA-08 · Android ad memory and privacy · 24 Dec 2026
+
+[Current assessment](GBA08_AD_CONTROL.md) · Owner closed historical sandbox reconciliation without adjusting balances. No live orders reported. RC still blocked by ad PSS and unverified required UMP messages. Samsung reproduced peaks above 350 MiB without Unity. Guest QA peaked at 585.65 MiB. No Play or AdMob changes.
+
 ## GBA-08 · Commerce follow-up · 24 Dec 2026
 
 [Commerce follow-up](GBA08_COMMERCE_FOLLOWUP.md) · RC blocked. Samsung still holds the disputed sandbox grant. Publisher access is unavailable. Both AdMob messages remain drafts. Preview video peaked at 590.11 MiB on separate QA. Internal 14 and Production 11 unchanged.

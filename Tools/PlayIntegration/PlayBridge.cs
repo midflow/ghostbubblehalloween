@@ -355,6 +355,11 @@ public sealed partial class VillageScreen
             yield break;
         }
         if (!status) yield break;
+        if (state==id+":memory")
+        {
+            status.text=L("Low memory • Try later","Thiếu bộ nhớ • Thử lại sau");
+            yield break;
+        }
 #if !GB_PRODUCTION_COMMERCE
         if (preview)
         {
