@@ -1,5 +1,11 @@
 # Changelog
 
+## GBA-07F · Christmas Guest · partial acceptance
+
+Runtime dcf805be. Isolated 07E import, 29 PNG sources verified, Original with 07A/B retained. No release asset or settings changes. ProgramChecks, seven PlayMode boards and 27 Editor casts passed. Android AVD: four identical shots on level 7 seed 1729, 22 measured UI crossings over five cups, 30 theme transitions, EN/VI Home, game and pause in four profiles. Samsung SM-G998B QA at existing 1080×2400: 50 Rescue 4 restarts in 1202.5 s, 58,185 sampled presentation intervals, 60.05 FPS, P95 16.80 ms, zero sampled intervals above 50 ms. Median/peak PSS 258.34/261.35 MiB across 100 samples. See Tools/GBA07F/evidence.py.
+
+Open: initial language change before first map can show zero lives on both skins, including flag-off Original. Investigate save initialization separately. Android 21-combo coverage, final rewards, full visual states and owner art approval remain open. QA only.
+
 ## GBA-07C · Original UI extraction · PARTIAL
 
 Tools/GBA07C records prefab imports and runtime layout. Two isolated Guest Editor runs exited 0. 30 frames across 10 profiles, 47 archived captures, 87 private PNG sources. Verified offline archive integrity and Chrome DOM (87 cards). Splash, Quality, popup reconstruction and bilingual slice comparison remain open. No shipping changes.
