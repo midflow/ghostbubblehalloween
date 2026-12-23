@@ -2,7 +2,7 @@
 
 ## GBA-08 · Internal 14
 
-[Internal 14](GBA08_INTERNAL_14.md) supersedes the 13 checkout assessment. Play refunded the test before the device saved the grant. Fresh inventory now gates delivery. Existing disputed QA funds remain locked. Offline checks passed. Device and track evidence pending.
+[Internal 14](GBA08_INTERNAL_14.md) supersedes the 13 checkout assessment. Play refunded the test before the device saved the grant. Fresh inventory now gates delivery. Existing disputed QA funds remain locked. Offline checks passed. Internal 14 shipped to existing testers. Samsung upgraded via Play and automatically held the unmatched QA grant. UMP required-form branch and new checkout remain untested. Video PSS failed at 444.87 MiB. Production 11 unchanged.
 
 ## GBA-08 · Internal 13
 

@@ -2,7 +2,7 @@
 
 ## GBA-08 · Internal 14
 
-Gate fulfillment on refreshed inventory, recover after cold start and delayed confirmation, route required UMP forms and release unused Unity assets before rewarded video.
+Gate fulfillment on refreshed inventory, recover after cold start and delayed confirmation, route required UMP forms and release unused Unity assets before rewarded video. Released only to Internal testers. Samsung upgrade and held funds verified. Video PSS exceeds budget.
 
 ## GBA-08 · Samsung Play delivery
 
