@@ -113,6 +113,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         chapter = Mathf.Clamp((PlayerPrefs.GetInt("OpenLevel",1)-1)/15,0,(LevelData.CampaignLength-1)/15);
         Build();
 #if GB_QA05
+        if(scene=="menu" && CupProbe.Stage>0) StartCoroutine(InspectStage());
         if(scene=="map" && qaTarget>0) StartCoroutine(StartQaLevel());
 #endif
     }
@@ -172,6 +173,14 @@ public sealed partial class VillageScreen : MonoBehaviour
         return rt;
     }
 
+    Image SpellPicture(Transform parent,string id,float x,float y,float size)
+    {
+        var image = Picture(parent,id,x,y,size);
+        image.sprite = ThemeArt.Spell(id);
+        image.enabled = image.sprite != null;
+        return image;
+    }
+
     Image Picture(Transform parent,string id,float x,float y,float size)
     {
         var img = Node(parent,id,x,y,size,size).gameObject.AddComponent<Image>();
@@ -193,7 +202,7 @@ public sealed partial class VillageScreen : MonoBehaviour
     }
 
     // Only the narrow uniform middle of buttons and capsules may extend horizontally.
-    Sprite originalCapsule;
+    Sprite originalCapsule, winterSwap, winterChip;
     Image Face(string type,Transform parent,float x,float y,float w,float h)
     {
         var image = Control(type,parent,x,y,w,h).GetComponent<Image>();
@@ -213,6 +222,25 @@ public sealed partial class VillageScreen : MonoBehaviour
                     disabledSprite=AdventureArt.Get(prefix+"disabled") };
             }
             return image;
+        }
+        if(ThemeArt.Winter)
+        {
+            string slot=type switch {
+                "Secondary"=>"button_blue",
+                "Round"=>"round_red", "Ribbon"=>"ribbon_red", "Parchment"=>"panel_cream", _=>null
+            };
+            if(slot!=null) image.sprite=ThemeArt.Get(slot);
+            if(type=="Capsule")
+            {
+                bool swap=parent.name=="Swap reserve bubble";
+                ref Sprite chip=ref (swap ? ref winterSwap : ref winterChip);
+                if(!chip)
+                {
+                    var art=ThemeArt.Get(swap?"capsule_red":"capsule_blue");
+                    chip=Sprite.Create(art.texture,art.rect,Vector2.one*.5f,art.pixelsPerUnit,0,SpriteMeshType.FullRect,new Vector4(90,0,90,0));
+                }
+                image.sprite=chip;
+            }
         }
         var sprite = image.sprite;
         // ART03 shares the texture but imports its border as zero. Restore the
@@ -260,6 +288,9 @@ public sealed partial class VillageScreen : MonoBehaviour
         bool primary=false,float h=104,string skin=null,string glyph=null,bool enabled=true)
     {
         var face = Face(skin ?? (primary ? "Primary" : "Secondary"),parent,x,y,width,h);
+        if(ThemeArt.Winter && parent==page &&
+            (caption==L("Themes","Chủ đề") || caption==L("Shop","Cửa hàng")))
+            face.sprite=ThemeArt.Get("button_red");
         var b = face.GetComponent<UiButton>();
         face.name = caption;
         b.onClick.AddListener(() => {
@@ -662,7 +693,7 @@ public sealed partial class VillageScreen : MonoBehaviour
     void OnDestroy()
     {
         DisconnectServices();
-        if(originalCapsule) Destroy(originalCapsule);
+        if(winterSwap) Destroy(winterSwap); if(winterChip) Destroy(winterChip); if(originalCapsule) Destroy(originalCapsule);
         if (frame) Destroy(frame);
         // Retry, checkpoint resume and direct loads can bypass Go().
         // Drop lookup references only. Other live views retain their own sprites.
@@ -703,11 +734,11 @@ public sealed partial class VillageScreen : MonoBehaviour
         {
             if (!frame)
                 frame = Sprite.Create(art.texture,art.rect,new Vector2(.5f,.5f),100f,0,
-                    SpriteMeshType.FullRect,new Vector4(52,50,50,112));
+                    SpriteMeshType.FullRect,ThemeArt.Winter?new Vector4(0,56,0,122):new Vector4(52,50,50,112));
             var body = Node(dialog,"Witch frame",0,0,788,1160).gameObject.AddComponent<Image>();
             body.sprite = frame;
             body.type = Image.Type.Sliced;
-            body.pixelsPerUnitMultiplier = .52f;
+            body.pixelsPerUnitMultiplier = ThemeArt.Winter?353f/788:.52f;
             body.raycastTarget = true;
         }
         Face("Ribbon",dialog,0,423,646,280);
@@ -737,7 +768,7 @@ public sealed partial class VillageScreen : MonoBehaviour
             bool unlocked = (p.albumMask & (1<<i)) != 0;
             string state = i == Progress.Companion ? L("Active","Đã chọn") : unlocked ? L("Owned","Đã có") : L("Locked","Khóa");
             var entry = ActionButton(dialog,names[i]+" • "+state,i%2==0?-154:154,164-i/2*117,296,()=>Detail(index),i == Progress.Companion);
-            Picture(entry.transform,i==0 ? "character_boo_happy" : VillageArt.Special(Profile.Spell(i)),-101,0,54);
+            SpellPicture(entry.transform,i==0 ? "character_boo_happy" : VillageArt.Special(Profile.Spell(i)),-101,0,54);
             var caption = Caption(entry.transform);
             caption.rectTransform.anchoredPosition = new Vector2(25,3);
             caption.rectTransform.sizeDelta = new Vector2(183,68);
@@ -874,7 +905,7 @@ public sealed partial class VillageScreen : MonoBehaviour
     {
         Modal(L("Tickets","Vé trợ giúp"));
         backAction=Shop;
-        for(int i=0;i<6;i++) Picture(dialog,VillageArt.Special((SpecialKind)(i+1)),(i-2.5f)*87,204,80);
+        for(int i=0;i<6;i++) SpellPicture(dialog,VillageArt.Special((SpecialKind)(i+1)),(i-2.5f)*87,204,80);
         Label(dialog,L("Pause in Rescue, Precision, Boss or Wave Run. Pick a spell with an empty slot.","Tạm dừng khi giải cứu, bắn chính xác, đấu trùm hoặc chơi theo đợt. Chọn phép khi có ô trống."),0,48,27,525,Cream,166).textWrappingMode=TextWrappingModes.Normal;
         Label(dialog,L("Or choose Continue after a loss when offered. One aid per run. No ranking.","Hoặc chọn Tiếp tục sau khi thua nếu có. Mỗi ván một trợ giúp. Không xếp hạng."),0,-150,27,520,Gold,166).textWrappingMode=TextWrappingModes.Normal;
         ActionButton(dialog,L("Back","Quay lại"),0,-362,407,Shop);
@@ -1079,7 +1110,7 @@ public sealed partial class VillageScreen : MonoBehaviour
             var button=ActionButton(dialog,name,i%2==0?-151:151,112-126*(i/2),294,()=>{
                 Modal(name);
                 backAction=SpellOffer;
-                Picture(dialog,VillageArt.Special(spell),0,178,178);
+                SpellPicture(dialog,VillageArt.Special(spell),0,178,178);
                 Label(dialog,L("Equip for ","Trang bị với ")+cost+"?",0,27,31,500);
                 var result=Label(dialog,"",0,-40,24,500,Gold);
                 ActionButton(dialog,L("Equip","Trang bị"),0,-139,431,()=>{
@@ -1088,7 +1119,7 @@ public sealed partial class VillageScreen : MonoBehaviour
                 },true);
                 ActionButton(dialog,L("Cancel","Hủy"),0,-300,360,SpellOffer);
             },h:113,enabled:ticket || wallet.coins>=Progress.ContinueCost);
-            Picture(button.transform,VillageArt.Special(spell),-88,0,65);
+            SpellPicture(button.transform,VillageArt.Special(spell),-88,0,65);
             var caption=Caption(button.transform);
             caption.rectTransform.anchoredPosition=new Vector2(31,0);
             caption.rectTransform.sizeDelta=new Vector2(165,50);
@@ -1251,7 +1282,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         if(AdventureArt.Available) { AlbumDetail(id); return; }
         Modal(Companions[id]);
         backAction = Collection;
-        Picture(dialog,id==0 && AdventureArt.Available ? "boo_happy" : VillageArt.Special(Profile.Spell(id)),0,205,176);
+        SpellPicture(dialog,id==0 && AdventureArt.Available ? "boo_happy" : VillageArt.Special(Profile.Spell(id)),0,205,176);
         Label(dialog,Ability(id),0,48,30,610);
         bool owned = Progress.Owns(id);
         bool enough = Progress.Current.tokens >= Progress.UnlockTokens && Progress.Current.coins >= Progress.UnlockCoins;

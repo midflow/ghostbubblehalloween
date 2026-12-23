@@ -22,6 +22,9 @@ public class Pot : MonoBehaviour {
     int sum;
     internal void Catch(int points)
     {
+#if GB_QA05
+        if(CupProbe.Seeded) Debug.Log($"GB06_CATCH {System.Array.IndexOf(mainscript.Instance.scorePots,this)} {points}");
+#endif
         if (!Bonus) return;
         bool burst=Time.time<until;
         sum=burst ? sum+points : points;

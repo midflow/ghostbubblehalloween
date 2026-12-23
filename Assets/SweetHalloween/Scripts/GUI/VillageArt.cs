@@ -23,6 +23,7 @@ public static class VillageArt
     {
         if(string.IsNullOrEmpty(id)) return null;
         if(cache.TryGetValue(id,out var resident) && resident) return resident;
+        if(ThemeArt.Resolve(id) is Sprite replacementArt) return cache[id]=replacementArt;
         if(id.StartsWith("bubble_") && AdventureArt.Assist)
         {
             var assist=AdventureArt.Optional("assist."+ColorName(id)) ?? AdventureArt.Optional("assist_"+id,"shared");
@@ -33,7 +34,7 @@ public static class VillageArt
         return cache[id]=Legacy(id);
     }
 
-    static string ColorName(string id) => id switch {
+    internal static string ColorName(string id) => id switch {
         "bubble_blue_moon"=>"blue","bubble_green_leaf"=>"green","bubble_red_heart"=>"red",
         "bubble_purple_star"=>"purple","bubble_yellow_sun"=>"yellow",_=>id
     };
@@ -46,8 +47,9 @@ public static class VillageArt
         _=>id
     };
 
-    internal static bool Validate(string id)
+    public static bool Validate(string id)
     {
+        if(id=="christmas") return ThemeArt.Valid();
         if(id==AdventureArt.Original)
             return Legacy("menu_pumpkin_village") && Legacy("gameplay_pumpkin_village") &&
                 Legacy("logo_ghost_bubble") && Legacy("shooter_pumpkin") && Legacy("score_cup_pumpkin");

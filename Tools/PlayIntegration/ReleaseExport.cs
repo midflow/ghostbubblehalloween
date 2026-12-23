@@ -79,13 +79,13 @@ internal static class ReleaseExport
                 AssetDatabase.CreateAsset(settings,asset);
                 AssetDatabase.SaveAssets();
             }
-            PlayerSettings.Android.bundleVersionCode=live ? 11 : production ? 9 : commerce ? 8 : preview ? 4 : sandbox ? 3 : 2;
+            PlayerSettings.Android.bundleVersionCode=live ? 12 : production ? 9 : commerce ? 8 : preview ? 4 : sandbox ? 3 : 2;
         }
         bool sideBySide=Environment.GetEnvironmentVariable("GB_QA05")=="1";
         if(sideBySide)
         {
             if(!probe || internalPlay || live || production || commerce || preview || sandbox ||
-                !Application.dataPath.EndsWith("/Builds/G04/sdk/Assets") ||
+                (!Application.dataPath.EndsWith("/Builds/G04/sdk/Assets") && !File.Exists("Assets/Editor/ReleaseArt.cs")) ||
                 !File.Exists("Assets/QaGuide.cs") || File.Exists("Assets/Resources/PlayGamesSettings.asset"))
                 throw new BuildFailedException("Side-by-side QA requires a clean unbound guest host");
             PlayerSettings.SetApplicationIdentifier(android,"com.midflow.ghostbubble.qa");

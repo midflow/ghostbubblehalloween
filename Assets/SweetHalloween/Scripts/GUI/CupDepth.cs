@@ -93,8 +93,35 @@ public sealed class CupDepth : MonoBehaviour
         float size=Mathf.Min(requested,Mathf.Max(1,upper-lower)*.92f);
         return new Vector2((lower+upper)*.5f-size*(42f/120),size);
     }
+    bool winter;
+    public void InstallWinter(Camera cam,int index)
+    {
+        winter=true; lane=index;
+        world=cam;
+        root=(RectTransform)transform;
+        var canvas=GetComponentInParent<Canvas>().rootCanvas;
+        ui=canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera??world;
+        layout=new SeasonSkin.Profile {mouth=112f/512,depth=.57f,radiusX=140f/512};
+        foreach(string key in new[]{"cup_contact","cup","cup_front"})
+            Layer(key=="cup_front"?"cup.front":key,ThemeArt.Get(key),26,153,153);
+        glow=Layer("Highlight",ThemeArt.Get("cup_front"),26,153,153);
+        glow.enabled=false;
+        Place();
+    }
     void Place()
     {
+        if(winter)
+        {
+            Vector3 ProjectPoint(float v)
+            {
+                var pixel=RectTransformUtility.WorldToScreenPoint(ui,root.TransformPoint(new Vector3(153*2f/512,26+153*(.5f-v),0)));
+                return world.ScreenToWorldPoint(new Vector3(pixel.x,pixel.y,-world.transform.position.z));
+            }
+            MouthWorld=ProjectPoint(layout.mouth);
+            CatchWorld=ProjectPoint(layout.depth);
+            return;
+        }
+
         var parent=(RectTransform)root.parent;
         var safe=Screen.safeArea;
         float span=Mathf.Min(safe.width,Screen.height*9f/16);
@@ -168,9 +195,9 @@ public sealed class CupDepth : MonoBehaviour
         var pos=Local(p);
         ghost.rectTransform.anchoredPosition=pos;
         if(layout.radiusX<=0) return;
-        float maxDiameter=layout.radiusX*2*120*.9f;
+        float maxDiameter=layout.radiusX*2*(winter?153:120)*.9f;
         float fit=Mathf.Min(1,maxDiameter/ghost.rectTransform.sizeDelta.x);
-        float sink=Mathf.InverseLerp(100-120*layout.mouth,100-120*layout.depth,pos.y);
+        float sink=winter?Mathf.InverseLerp(102.5f-153*layout.mouth,102.5f-153*layout.depth,pos.y):Mathf.InverseLerp(100-120*layout.mouth,100-120*layout.depth,pos.y);
         ghost.rectTransform.localScale=Vector3.one*(fit*Mathf.Lerp(1,.32f,sink));
     }
     public void Return(Image item)

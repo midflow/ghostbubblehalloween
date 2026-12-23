@@ -13,6 +13,7 @@ public class ball : MonoBehaviour
     {
         gameObject.tag = "empty";
         IsStone = stone;
+        ThemeArt.Protect(GetComponent<SpriteRenderer>());
         var sprite = GetComponent<SpriteRenderer>();
         sprite.color = stone ? new Color(0.53f, 0.59f, 0.69f) : new Color(0.87f, 0.69f, 0.54f);
         if (stone)

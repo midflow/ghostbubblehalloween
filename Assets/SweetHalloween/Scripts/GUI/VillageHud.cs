@@ -67,6 +67,16 @@ public sealed partial class VillageScreen
         {
             if (!pot.label) continue;
             pot.label.enabled = false;
+            if(ThemeArt.Winter && game.scorePots.Length==5)
+            {
+                var mount=Node(pot.label.transform,"Depth",0,0,1,1);
+                pot.Depth=mount.gameObject.AddComponent<CupDepth>();
+                pot.Depth.InstallWinter(cam,System.Array.IndexOf(game.scorePots,pot));
+                pot.Caption=Label(mount,"",0,0,43,140,Gold);
+                pot.Bonus=Label(mount,"",0,93,56,230,Gold);
+                pot.Bonus.raycastTarget=false;
+                continue;
+            }
             if(SeasonSkin.Active!=null && game.scorePots.Length==5)
             {
                 var anchor=Node(pot.label.transform,"Depth",0,0,1,1);
@@ -136,12 +146,14 @@ public sealed partial class VillageScreen
             _ => new Vector2(225,74)
         };
         if(SeasonSkin.Active!=null) center=new Vector2(224,90);
-        var offset = SeasonSkin.Active!=null || AdventureArt.Available
+        if(ThemeArt.Winter) center=new Vector2(225,105);
+        var offset = ThemeArt.Winter || SeasonSkin.Active!=null || AdventureArt.Available
             ? new Vector3(224-center.x,center.y-224,0)*(1.83f/448)
             : Vector3.down*.59f;
         shooter.transform.position = game.boxCatapult.transform.position + offset;
         shooter.transform.localScale = Vector3.one * (1.83f / Mathf.Max(shooter.sprite.bounds.size.x,shooter.sprite.bounds.size.y));
         shooter.transform.SetParent(game.boxCatapult.transform,true);
+        if(ThemeArt.Winter) ThemeArt.Gun(shooter);
         var boo = new GameObject("Boo").AddComponent<SpriteRenderer>();
         seasonBoo=boo;
         boo.sprite = VillageArt.Load("character_boo_happy");
@@ -722,7 +734,7 @@ public sealed partial class VillageScreen
             bool space = game.Specials[1] == SpecialKind.None || game.Specials[0] == SpecialKind.None;
             int cost = Progress.MagicCost;
             int energy = Progress.Current.energy;
-            Picture(dialog,VillageArt.Special(Profile.Spell(id)),-248,135,83);
+            SpellPicture(dialog,VillageArt.Special(Profile.Spell(id)),-248,135,83);
             Label(dialog,Companions[id]+" • "+Ability(id),41,135,27,471);
             Label(dialog,L("Energy  ","Năng lượng  ")+energy+L("   Cost  ","   Phí  ")+cost,0,44,29,585,Mint);
             Label(dialog,L("Earn energy on first clears. Choose a companion in the album.","Thắng màn mới để lấy năng lượng. Chọn ma trong bộ sưu tập."),0,-65,25,570,Cream,121).textWrappingMode = TextWrappingModes.Normal;
@@ -1013,7 +1025,7 @@ public sealed partial class VillageScreen
                 }
                 quantities[i].text = kind == SpecialKind.None ? "" : "1";
                 icons[i].enabled = kind != SpecialKind.None;
-                if (icons[i].enabled) icons[i].sprite = VillageArt.Load(VillageArt.Special(kind));
+                if (icons[i].enabled) icons[i].sprite = ThemeArt.Spell(VillageArt.Special(kind));
                 var label = Caption(slots[i].transform);
                 label.text = icons[i].enabled ? "" : kind == SpecialKind.None ? L("Empty","Trống") : kind.ToString();
                 label.fontSizeMax = 26;

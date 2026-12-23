@@ -50,7 +50,10 @@ namespace GhostBubble
                 if (profile.RecoverRelief()) store.SaveCritical(profile);
                 profile.Import(key => PlayerPrefs.GetInt(key));
                 profile.MigrateModes(key=>PlayerPrefs.GetInt(key,1));
-                if (profile.revision > 0) RestoreMissingKeys();
+                // Settings can be saved before the map ever creates the counters.
+                // Never re-interpret a persisted zero, even without a deadline.
+                if (profile.revision == 0) ReadLegacyCounters();
+                else RestoreMissingKeys();
                 available = ValidCheckpoint(profile.session);
                 if (!available) profile.session = null;
                 profile.Challenge(Today, LevelData.CampaignLength);
@@ -71,6 +74,15 @@ namespace GhostBubble
         }
 
         // Preserve the legacy interface while those scenes still own their counters.
+        static void ReadLegacyCounters()
+        {
+            profile.lives = PlayerPrefs.GetInt("Lifes", 5);
+            profile.gems = PlayerPrefs.GetInt("Gems", 5);
+            long.TryParse(PlayerPrefs.GetString("NextLifeUtc"), out profile.lifeDeadline);
+            for (int i = 0; i < BoostKeys.Length; ++i)
+                profile.boosts[i] = Math.Max(0, PlayerPrefs.GetInt(BoostKeys[i]));
+        }
+
         static void RestoreMissingKeys()
         {
             void Missing(string key, int value)
@@ -228,13 +240,7 @@ namespace GhostBubble
             if (store == null) return false;
             try
             {
-                if (!settingsOnly)
-                {
-                    profile.gems = PlayerPrefs.GetInt("Gems", 5);
-                    profile.lives = PlayerPrefs.GetInt("Lifes", 5);
-                    long.TryParse(PlayerPrefs.GetString("NextLifeUtc"), out profile.lifeDeadline);
-                    for (int i = 0; i < 3; i++) profile.boosts[i] = Math.Max(0, PlayerPrefs.GetInt(BoostKeys[i]));
-                }
+                if (!settingsOnly) ReadLegacyCounters();
                 profile.music = PlayerPrefs.GetInt("Music", 1);
                 profile.sound = PlayerPrefs.GetInt("Sound", 1);
                 profile.haptic = PlayerPrefs.GetInt("Haptic", 1);

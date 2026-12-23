@@ -24,7 +24,7 @@ public sealed class GuestBuild : IPostGenerateGradleAndroidProject
         else
         {
             var settings=GooglePlayGames.PlayGamesSettings.LoadInstance();
-            if (!settings || settings.AppId!=project || UnityEditor.PlayerSettings.Android.bundleVersionCode!=(System.Environment.GetEnvironmentVariable("GB_PRODUCTION_COMMERCE")=="1" ? 11 : System.Environment.GetEnvironmentVariable("GB_PRODUCTION_FREE")=="1" ? 9 : System.Environment.GetEnvironmentVariable("GB_COMMERCE_QA")=="1" ? 8 : System.Environment.GetEnvironmentVariable("GB_PLAYER_PREVIEW")=="1" ? 4 : System.Environment.GetEnvironmentVariable("GB_TEST_CHECKOUT")=="1" ? 3 : 2))
+            if (!settings || settings.AppId!=project || UnityEditor.PlayerSettings.Android.bundleVersionCode!=(System.Environment.GetEnvironmentVariable("GB_PRODUCTION_COMMERCE")=="1" ? 12 : System.Environment.GetEnvironmentVariable("GB_PRODUCTION_FREE")=="1" ? 9 : System.Environment.GetEnvironmentVariable("GB_COMMERCE_QA")=="1" ? 8 : System.Environment.GetEnvironmentVariable("GB_PLAYER_PREVIEW")=="1" ? 4 : System.Environment.GetEnvironmentVariable("GB_TEST_CHECKOUT")=="1" ? 3 : 2))
                 throw new UnityEditor.Build.BuildFailedException("Internal Play settings mismatch");
             var metadata=xml.CreateElement("meta-data");
             metadata.SetAttribute("name",android,"com.google.android.gms.games.APP_ID");

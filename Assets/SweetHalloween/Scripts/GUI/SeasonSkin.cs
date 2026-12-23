@@ -54,6 +54,7 @@ public static class SeasonSkin
     public static bool Prepare(string id,bool preview,out Set result)
     {
         result=null;
+        if(id=="christmas") return !preview && ThemeArt.Valid();
         if(id==AdventureArt.Original) return !preview;
         if(Array.IndexOf(Worlds,id)<0) return false;
         string root="Seasons/";

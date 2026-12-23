@@ -40,7 +40,9 @@ public class LevelData
     public static int star1;
     public static int star2;
     public static int star3;
-    public const int CampaignLength = 99;
+    static int campaignLength;
+    public static int CampaignLength => campaignLength != 0 ? campaignLength :
+        (campaignLength = Resources.Load<TextAsset>("Levels/150") ? 150 : 99);
     public const int StoneTile = 20;
     public static IReadOnlyList<BallColor> OpeningShots { get; private set; } = Array.Empty<BallColor>();
     private static System.Random boardRandom;
@@ -59,6 +61,9 @@ public class LevelData
     public static void BeginAttempt(int? restoredSeed, int cursor, bool checkpoint=false)
     {
         AttemptSeed = restoredSeed ?? Environment.TickCount;
+#if GB_QA05
+        if(CupProbe.Seeded && !checkpoint && !ChallengeRun.Active) AttemptSeed=CupProbe.Seed;
+#endif
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         var arguments = Environment.GetCommandLineArgs();
         TestSeed = null;

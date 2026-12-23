@@ -1,5 +1,9 @@
 # Changelog
 
+## GBA-08 · candidate work
+
+Moved seasonal resource resolution, the five scoring cups and early settings initialization from disposable Guest staging to the shared player. Kept zero-life saves intact, restricted selection to two approved skins and added manifest-pinned artwork and 150-level imports. QA exports retain separate identity and test ads. No Play upload.
+
 ## GBA-07F · Guest follow-up · runtime cebc69bd
 
 Owner accepted the artwork. Guest-only first-save initialization and pre-map migration passed on Android 35 (16 KiB emulator). Original flag-off and Christmas start with 5 lives and 5 gems after a first language switch. An upgrade over the previous pre-map save retained VI. Five stage entries depleted lives and switching back to EN preserved zero. No retrospective credit for already persisted zeros with ambiguous provenance.

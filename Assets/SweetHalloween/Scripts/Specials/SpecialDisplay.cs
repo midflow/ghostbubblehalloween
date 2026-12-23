@@ -17,7 +17,7 @@ public static class SpecialDisplay
 
     public static void Rune(ball bubble, BoardRune kind)
     {
-        var sprite = VillageArt.Load(kind switch
+        var sprite = ThemeArt.Spell(kind switch
         {
             BoardRune.Bomb => "special_pumpkin_bomb",
             BoardRune.Line => "special_witch_rocket",
@@ -61,6 +61,7 @@ public static class SpecialDisplay
             return;
         }
         bubble.tag = "empty";
+        ThemeArt.Protect(sprite);
         var label = mark ? mark.GetComponent<TextMesh>() : new GameObject("StageCover").AddComponent<TextMesh>();
         label.gameObject.SetActive(true);
         label.transform.SetParent(bubble.transform, false);
@@ -185,7 +186,7 @@ public static class SpecialDisplay
         var material = source.sharedMaterial;
         if (first == SpecialKind.Rocket || second == SpecialKind.Rocket)
         {
-            var art = VillageArt.Load("special_witch_rocket");
+            var art = ThemeArt.Spell("special_witch_rocket");
             float angle = mainscript.Instance.Balls.eulerAngles.z - axis * 60f;
             if (art) mainscript.Instance.StartCoroutine(Launch(art, origin, angle, source.sortingLayerID));
         }

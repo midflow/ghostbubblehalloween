@@ -58,7 +58,7 @@ public sealed partial class VillageScreen
             bool active=owned && Progress.Companion==index;
             var card=GalleryCard(Companions[i],i%2==0?-179:179,187-247*(i/2),349,236,()=>Detail(index),
                 active?"ui_card_selected":owned?"ui_card_normal":"ui_card_locked");
-            var icon=Picture(card,index==0?Boo:VillageArt.Special(Profile.Spell(index)),0,39,119);
+            var icon=SpellPicture(card,index==0?Boo:VillageArt.Special(Profile.Spell(index)),0,39,119);
             if(!owned)
             {
                 icon.color=new Color(.66f,.66f,.78f,.8f);
@@ -77,7 +77,7 @@ public sealed partial class VillageScreen
     {
         Gallery(Companions[id],Collection);
         var card=GalleryCard("Companion",0,12,682,735);
-        Picture(card,id==0?Boo:VillageArt.Special(Profile.Spell(id)),0,191,238);
+        SpellPicture(card,id==0?Boo:VillageArt.Special(Profile.Spell(id)),0,191,238);
         Label(card,Ability(id),0,12,33,578,Gold,112).textWrappingMode=TextWrappingModes.Normal;
         bool owned=Progress.Owns(id);
         bool active=owned && Progress.Companion==id;

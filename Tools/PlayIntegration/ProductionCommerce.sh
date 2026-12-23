@@ -8,6 +8,8 @@ out="${2:?Fresh absolute output directory under Builds}"
 export GB_PRODUCTION_COMMERCE=1 GB_PRODUCTION_FREE=0 GB_PLAYER_PREVIEW=0 GB_COMMERCE_QA=0 GB_TEST_CHECKOUT=0
 source Tools/PlayIntegration/StageAndroid.sh
 stageAndroidHost
+unset GB_QA05
+python3 -B Tools/GBA08/artwork.py install "${4:?Verified GBA08 art directory}" "$host"
 mkdir -p "$lib/src/main/java/com/midflow/qa" "$host/Assets/Resources"
 cp "$sdk/Assets/Plugins/Android/GooglePlayGamesManifest.androidlib/project.properties" "$lib/"
 cp "$tools/Guest.gradle" "$lib/build.gradle"
@@ -21,7 +23,7 @@ E="$HOME/Applications/Unity/Hub/Editor/6000.3.28f1"
 export JAVA_HOME="$E/PlaybackEngines/AndroidPlayer/OpenJDK" ANDROID_HOME="$HOME/Library/Android/sdk"
 export GB_VARIANT=upload GB_EXPORT="$out/upload"
 "$E/Unity.app/Contents/MacOS/Unity" -batchmode -quit -projectPath "$host" -buildTarget Android \
-    -executeMethod ReleaseExport.Run -logFile "$out/export.log"
+    -executeMethod ReleaseArt.Run -logFile "$out/export.log"
 grep '^GB_RELEASE upload' "$out/export.log"
 if grep -q 'Script attached to.*is missing' "$out/export.log"; then exit 1; fi
 # Align the launcher label without changing the Unity save identity.
