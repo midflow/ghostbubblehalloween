@@ -1,10 +1,10 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
-## GBA-08 · integration in progress
+## GBA-08 · local RC 12 · COMPLETE_WITH_BLOCKERS
 
-Production 11 is unchanged. The RC host now restores Original with five approved faces and six spells, plus Christmas with 29 sprite overrides. Private files stay out of Git. The isolated build validates 150 level hashes in order and 45 imported sprites. Initial Editor accessibility error fixed. IntegrationChecks, Android-target Play smoke, six single casts and all 21 pair fixtures passed. QA release APK SHA-256 `e8a5d222f8a282f076fa3e6d92da2bb723a194ee8e3d7634bbb8b142a303c9f2`. Android fresh settings produced 5/5, five debits and a language switch retained 0/5. A first local upload candidate retained a test double in metadata. Do not distribute. Pending exclusion audit, device evidence and final handoff.
+[Build and acceptance record](GBA08_RELEASE_READINESS.md) · [reproduction](../Tools/GBA08/README.md). APK 38496102, AAB dde26bb3. Signed locally, matching symbols and mapping archived. Production 11 and the Play tracks were not changed. The first AAB retained a test double. Only the rebuilt, inspected AAB is in the handoff.
 
-The next commercial build excludes MemoryPlatform. A negative payload audit rejected the first AAB. Retained QA runtime 38496102. Android API 35 (16 KiB) verified 21/21 swiped combinations, four matching impacts on both themes, 22 visual cup drops per theme and board/UI anchors in 12 configurations. Tested +10 s with 30 locally earned coins, local-only flag and one-time Continue. Platform services remain unapproved until store evidence is available.
+Samsung Christmas Rescue 4 finished 50 consecutive restarts in 1,202.81 s. Peak sampled PSS 248.33 MiB, mean 60.01 fps. Two-theme replay, life recovery, R11 schema fixture and Android 21-pair checks passed within the stated limits. Next gate is an authorized Play-delivered upgrade with test inventory and account verification. Advertising load peak, store checkout and cloud sync on 12 remain unverified.
 
 ## GBA-07F · Guest follow-up · runtime cebc69bd
 

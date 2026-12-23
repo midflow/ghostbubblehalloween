@@ -1,8 +1,10 @@
 # Changelog
 
-## GBA-08 · candidate work
+## GBA-08 · signed local candidate 12
 
 Moved seasonal resource resolution, the five scoring cups and early settings initialization from disposable Guest staging to the shared player. Kept zero-life saves intact, restricted selection to two approved skins and added manifest-pinned artwork and 150-level imports. QA exports retain separate identity and test ads. No Play upload. Added emitted-player checks that reject QA telemetry, synthetic inventory hooks, a mock platform or sample advertising IDs in the commercial AAB.
+
+Validated Android theme parity, 21 swiped combinations, five cup fixtures, timed Continue, natural life recovery and the 50-restart Samsung series. Archived a signed build, mapping, symbols and offline evidence. Store acceptance remains open.
 
 ## GBA-07F · Guest follow-up · runtime cebc69bd
 
