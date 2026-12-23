@@ -1,6 +1,12 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
-## GBA-07F · Christmas Guest · partial acceptance
+## GBA-07F · Guest follow-up · runtime cebc69bd
+
+Owner accepted the artwork. Guest-only first-save initialization and pre-map migration passed on Android 35 (16 KiB emulator). Original flag-off and Christmas start with 5 lives and 5 gems after a first language switch. An upgrade over the previous pre-map save retained VI. Five stage entries depleted lives and switching back to EN preserved zero. No retrospective credit for already persisted zeros with ambiguous provenance.
+
+21/21 unordered pairs including doubles passed via Android swipes on level 7 seed 1729. Three reached Win. A 21,900 point win retained three stars and 30 coins across two subsequent starts. Graphics, Rescue 4 warning, Flame Out and Retry observed. Use Tools/GBA07F/check_pairs.py on the private handoff. No changes to production assets, economy or release settings. No repeat of the previous Samsung soak. Real-device haptics and audio remain unverified on this revision.
+
+## GBA-07F · Christmas Guest · previous checkpoint
 
 Runtime dcf805be. Isolated 07E import, 29 PNG sources verified, Original with 07A/B retained. No release asset or settings changes. ProgramChecks, seven PlayMode boards and 27 Editor casts passed. Android AVD: four identical shots on level 7 seed 1729, 22 measured UI crossings over five cups, 30 theme transitions, EN/VI Home, game and pause in four profiles. Samsung SM-G998B QA at existing 1080×2400: 50 Rescue 4 restarts in 1202.5 s, 58,185 sampled presentation intervals, 60.05 FPS, P95 16.80 ms, zero sampled intervals above 50 ms. Median/peak PSS 258.34/261.35 MiB across 100 samples. See Tools/GBA07F/evidence.py.
 
