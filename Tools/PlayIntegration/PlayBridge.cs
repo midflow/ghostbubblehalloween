@@ -172,9 +172,10 @@ public sealed partial class VillageScreen
         }
     }
 #if !GB_PRODUCTION_COMMERCE
+    int bannerEpoch;
     void ShowSampleBanner()
     {
-        if (!demoEnabled || checking || watching || preparing || bannerVisible) return;
+        if (!demoEnabled || checking || watching || preparing) return;
         if (Application.internetReachability==NetworkReachability.NotReachable)
         {
             adState.text=L("Offline","Ngoại tuyến");
@@ -182,21 +183,25 @@ public sealed partial class VillageScreen
         }
         try
         {
+            // Android can release the native view while this panel remains open.
+            if (bannerVisible && (AdRead("bannerState") is "ready" or "loading" ||
+                AdRead("sdkState")=="starting")) return;
             bannerVisible=true;
             AdCall("shop",true);
-            StartCoroutine(BannerStatus(adState));
+            StartCoroutine(BannerStatus(adState,++bannerEpoch));
         }
         catch (Exception) { HideBanner(); adState.text=L("Unavailable","Chưa sẵn sàng"); }
     }
-    System.Collections.IEnumerator BannerStatus(TMP_Text status)
+    System.Collections.IEnumerator BannerStatus(TMP_Text status,int epoch)
     {
         status.text=L("Loading…","Đang tải…");
         for (int i=0;i<30 && status && bannerVisible;i++)
         {
             yield return new WaitForSecondsRealtime(.5f);
-            if (!status || !bannerVisible) yield break;
-            var state=AdRead("bannerState");
-            if (state=="ready") { status.text=L("Test banner","Banner mẫu"); yield break; }
+            if (!status || !bannerVisible || epoch!=bannerEpoch) yield break;
+            string state;
+            try { state=AdRead("bannerState"); } catch (Exception) { break; }
+            if (state=="ready") { status.text=L("Banner loaded","Đã tải banner"); yield break; }
             if (state=="failed") break;
         }
         if (bannerVisible) HideBanner();

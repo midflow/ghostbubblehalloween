@@ -28,11 +28,12 @@ def summarize(rows, events):
             raise ValueError('Missing phase')
         return max(pool,key=lambda row:int(row['TOTAL PSS']))
     top=peak(begin,end)
+    recovered=next(row for row in rows if int(row['ms'])>=end+30000)
     return dict(unit='MiB', count=len(rows), first=point(rows[0]), max_during=point(top),
                 peak_minus_earned_ms=int(top['ms'])-earned,
                 max_before_earned=point(peak(shown,earned)), max_after_earned=point(peak(earned,end)),
-                recovery30=point(next(row for row in rows if int(row['ms'])>=end+30000)),
-                over_350_count=sum(int(row['TOTAL PSS'])>350*1024 for row in rows))
+                recovery30=point(recovered),
+                post30_minus_first_mib=round((int(recovered['TOTAL PSS'])-int(rows[0]['TOTAL PSS']))/1024,2))
 
 
 if __name__ == '__main__':

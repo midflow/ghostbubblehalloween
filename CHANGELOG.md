@@ -1,5 +1,9 @@
 # Changelog
 
+## GBA-08 · Ad recovery · 24 Dec 2026
+
+Release idle ad resources on Android memory signals. Prevent cancelled and stale loads blocking retries or interfering with newer requests. Allow reloading a released test banner. Track post-dismissal PSS, warm-cycle drift and crash signals instead of applying an ad peak ceiling. Retain the gameplay limit.
+
 ## GBA-08 · Android ad memory and privacy · 24 Dec 2026
 
 Keep eligible ad requests available after a no-form privacy review, defer new ads under Android memory pressure and add a standalone QA video control. Retire the historical sandbox follow-up. No release changes.

@@ -11,9 +11,11 @@ class PrivacyCallbacks(unittest.TestCase):
         src = Path(__file__).with_name('GuestAds.java').read_text()
         # Keep production control flow verbatim. No ad SDK or Android VM is loaded here.
         methods = (src[src.index('    private static boolean underPressure'):src.index('    public static String privacyState')] +
+                   src[src.index('    private static void discard()'):src.index('    private static void bind(Activity')] +
                    src[src.index('    private static boolean permitted()'):src.index('    // UMP permission')] +
                    src[src.index('    public static void start(Activity'):src.index('    private static boolean available(')] +
-                   src[src.index('    public static void video(Activity'):src.index('    private static void loadVideo(')])
+                   src[src.index('    private static void preload('):src.index('    public static void atBreak(')] +
+                   src[src.index('    public static void cancel(Activity'):src.rindex('}')])
         stub = Path(__file__).with_name('PrivacyFixture.java.in').read_text()
         with tempfile.TemporaryDirectory() as temp:
             java = Path(temp)/'PrivacyFixture.java'

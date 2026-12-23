@@ -3,6 +3,8 @@ package com.midflow.qa;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.Application;
+import android.content.ComponentCallbacks2;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -54,13 +56,18 @@ public final class GuestAds {
         AdView view=banner;
         banner=null;
         if (view==null) return;
-        view.setAdListener(null);
-        if (view.getParent() instanceof ViewGroup) ((ViewGroup)view.getParent()).removeView(view);
-        view.destroy();
+        try { view.setAdListener(null); }
+        catch (RuntimeException e) { event("banner listener cleanup failed"); }
+        try {
+            if (view.getParent() instanceof ViewGroup) ((ViewGroup)view.getParent()).removeView(view);
+        } catch (RuntimeException e) { event("banner detach failed"); }
+        try { view.destroy(); }
+        catch (RuntimeException e) { event("banner destroy failed"); return; }
         event("banner released");
     }
     private static void discard() {
         generation++;
+        if ("loading".equals(fullscreen)) loading=false;
         interstitial=null;
         fullscreen="idle";
         remove();
@@ -68,13 +75,29 @@ public final class GuestAds {
     }
     private static void finish(String id,String state) {
         if (id.isEmpty() || !pending.equals(id)) return;
+        loading=false;
         event("video "+state);
         result=id+":"+state;
         pending="";
     }
+    // Called on the application main thread. Do not cancel a displayed ad or
+    // consume its earned callback when the host activity is no longer visible.
+    private static void releaseIdleAds(boolean pressure) {
+        if (showing) return;
+        discard();
+        finish(pending,pressure ? "memory" : "cancelled");
+        event(pressure ? "owner trim" : "owner hidden");
+    }
     private static void bind(Activity a) {
         if (consent==null) {
             consent=UserMessagingPlatform.getConsentInformation(a.getApplicationContext());
+            a.getApplication().registerComponentCallbacks(new ComponentCallbacks2(){
+                @Override public void onConfigurationChanged(Configuration config) {}
+                @Override public void onLowMemory() { releaseIdleAds(true); }
+                @Override public void onTrimMemory(int level) {
+                    if (level>=TRIM_MEMORY_RUNNING_LOW) releaseIdleAds(level!=TRIM_MEMORY_UI_HIDDEN);
+                }
+            });
             a.getApplication().registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks(){
                 public void onActivityDestroyed(Activity activity) {
                     if (owner.get()!=activity) return;
@@ -87,12 +110,14 @@ public final class GuestAds {
                 }
                 public void onActivityPaused(Activity activity) {
                     if (owner.get()!=activity) return;
-                    if (banner!=null) banner.pause();
+                    try { if (banner!=null) banner.pause(); }
+                    catch (RuntimeException e) { discard(); event("banner pause failed"); }
                     event("owner paused");
                 }
                 public void onActivityResumed(Activity activity) {
                     if (owner.get()!=activity) return;
-                    if (banner!=null) banner.resume();
+                    try { if (banner!=null) banner.resume(); }
+                    catch (RuntimeException e) { discard(); event("banner resume failed"); }
                     event("owner resumed");
                 }
                 public void onActivityCreated(Activity a,Bundle b) {}
@@ -308,8 +333,8 @@ public final class GuestAds {
         try {
             InterstitialAd.load(context,TEST+"1033173712",new AdRequest.Builder().build(),new InterstitialAdLoadCallback(){
                 @Override public void onAdLoaded(InterstitialAd ad) {
-                    loading=false;
                     if (ticket!=generation) return;
+                    loading=false;
                     if (!usable(owner.get()) || !permitted() || underPressure(owner.get())) { discard(); return; }
                     interstitial=ad;
                     fullscreen="ready";
@@ -317,8 +342,8 @@ public final class GuestAds {
                     event("interstitial loaded");
                 }
                 @Override public void onAdFailedToLoad(LoadAdError error) {
-                    loading=false;
-                    if (ticket==generation) discard();
+                    if (ticket!=generation) return;
+                    discard();
                     event("interstitial load failed");
                 }
             });
@@ -367,10 +392,10 @@ public final class GuestAds {
         event("video requested");
         try {
             RewardedAd.load(context,TEST+"5224354917",new AdRequest.Builder().build(),new RewardedAdLoadCallback(){
-                @Override public void onAdFailedToLoad(LoadAdError error) { loading=false; finish(id,"failed"); }
+                @Override public void onAdFailedToLoad(LoadAdError error) { finish(id,"failed"); }
                 @Override public void onAdLoaded(RewardedAd ad) {
-                    loading=false;
                     if (!pending.equals(id)) return;
+                    loading=false;
                     Activity current=owner.get();
                     if (!usable(current) || !current.hasWindowFocus() || !permitted()) { finish(id,"cancelled"); return; }
                     if (underPressure(current)) { finish(id,"memory"); return; }
@@ -392,6 +417,6 @@ public final class GuestAds {
                     catch (RuntimeException e) { showing=false; finish(id,"failed"); }
                 }
             });
-        } catch (RuntimeException e) { loading=false; finish(id,"failed"); }
+        } catch (RuntimeException e) { finish(id,"failed"); }
     }
 }

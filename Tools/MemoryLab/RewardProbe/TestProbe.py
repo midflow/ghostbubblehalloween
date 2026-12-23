@@ -13,7 +13,8 @@ class ProbeChecks(unittest.TestCase):
                     ('requested','loaded','shown','earned','dismissed')]))
         rows[10].update({'TOTAL PSS':350*1024+1,'Graphics':234*1024})
         result=summarize(rows,events)
-        self.assertEqual(result['over_350_count'],1)
+        self.assertNotIn('over_350_count',result)
+        self.assertEqual(result['post30_minus_first_mib'],0)
         self.assertEqual(result['max_after_earned']['Graphics'],234)
         self.assertEqual(result['max_before_earned']['Graphics'],1)
         for bad,ev in [(rows[:-1],events),(rows[3:],events),(rows[:7]+rows[10:],events),

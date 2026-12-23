@@ -13,8 +13,10 @@ class Recovery(unittest.TestCase):
         result=review(self.rows,self.events,'video')
         self.assertEqual(result['graphics_at_peak'],7)
         self.assertEqual(result['peak'],600)
-        self.assertEqual(result['ads_limit_mib'],350)
-        self.assertEqual(result['samples_over_limit'],1)
+        self.assertNotIn('ads_limit_mib',result)
+        self.assertNotIn('samples_over_limit',result)
+        self.assertEqual(result['peak_to_tail'],300)
+        self.assertEqual(result['tail_minus_base'],50)
         self.assertEqual(result['post_60'],300)
         self.assertEqual(result['delta_60'],50)
         self.assertEqual(result['video_earned'],600)
@@ -25,8 +27,16 @@ class Recovery(unittest.TestCase):
         rows[20] = (20000, 350*1024+1, 100)
         result = review(rows,self.events,'video')
         self.assertEqual(result['peak'],350)
-        self.assertEqual(result['samples_over_limit'],1)
-        self.assertGreater(result['peak_through_recovery'],350)
+        self.assertEqual(result['peak_through_recovery'],350+1/1024)
+        self.assertEqual(result['tail_median'],300)
+
+    def test_tail_detects_retention_without_a_high_peak(self):
+        held=[(ms,310*1024 if ms>=50000 else 250*1024,gl) for ms,pss,gl in self.rows]
+        result=review(held,self.events,'video')
+        self.assertEqual(result['tail_minus_base'],60)
+        self.assertEqual(result['peak_to_tail'],-60)
+        with self.assertRaises(ValueError):
+            review(held[:-2]+[(67000,-1,0),held[-1]],self.events,'video')
 
     def test_missing_or_duplicate(self):
         for bad in [self.events[:-2]+self.events[-1:],self.events+self.events[-1:],
