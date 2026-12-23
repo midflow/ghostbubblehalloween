@@ -1,0 +1,848 @@
+{
+  "theme": "christmas",
+  "stage": "07E_ART_PILOT_ONLY",
+  "rectOrigin": "top-left",
+  "pivotOrigin": "bottom-left",
+  "assets": [
+    {
+      "id": "bubble_red",
+      "source": "Guest07A.red_pumpkin",
+      "role": "normal",
+      "ppu": 560,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bodyDiameter": 368,
+      "logicalColor": "red",
+      "file": "Runtime/bubble_red.png",
+      "size": [
+        416,
+        416
+      ],
+      "boundsXYXYExclusive": [
+        24,
+        24,
+        392,
+        392
+      ],
+      "sha256": "6aab79b4759bf5aa8514b9bd9420220c9474f9e6c3bdf874cb7e0d3d094f5cf8"
+    },
+    {
+      "id": "bubble_blue",
+      "source": "Guest07A.blue_lantern",
+      "role": "normal",
+      "ppu": 560,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bodyDiameter": 368,
+      "logicalColor": "blue",
+      "file": "Runtime/bubble_blue.png",
+      "size": [
+        416,
+        416
+      ],
+      "boundsXYXYExclusive": [
+        24,
+        24,
+        392,
+        392
+      ],
+      "sha256": "d1ee878d6b57464bbad5ac7529bebea4ee8a782334c0f04c5295c638bdb52cfc"
+    },
+    {
+      "id": "bubble_green",
+      "source": "Guest07A.green_potion",
+      "role": "normal",
+      "ppu": 560,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bodyDiameter": 368,
+      "logicalColor": "green",
+      "file": "Runtime/bubble_green.png",
+      "size": [
+        416,
+        416
+      ],
+      "boundsXYXYExclusive": [
+        24,
+        24,
+        392,
+        392
+      ],
+      "sha256": "2810558524e793f52e6d90e369b20ec1803326ff77e99625e0cbe4ccd939c5a1"
+    },
+    {
+      "id": "bubble_yellow",
+      "source": "Guest07A.yellow_pumpkin",
+      "role": "normal",
+      "ppu": 560,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bodyDiameter": 370,
+      "logicalColor": "yellow",
+      "file": "Runtime/bubble_yellow.png",
+      "size": [
+        416,
+        416
+      ],
+      "boundsXYXYExclusive": [
+        23,
+        23,
+        393,
+        393
+      ],
+      "sha256": "491f97073afaa79b366abf46fdf7cbd31ca1c5cb0fb29df94f3c63d83d19401e"
+    },
+    {
+      "id": "bubble_purple",
+      "source": "Guest07A.purple_bat",
+      "role": "normal",
+      "ppu": 560,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bodyDiameter": 372,
+      "logicalColor": "purple",
+      "file": "Runtime/bubble_purple.png",
+      "size": [
+        416,
+        416
+      ],
+      "boundsXYXYExclusive": [
+        22,
+        22,
+        394,
+        394
+      ],
+      "sha256": "9f173ee60a8f2f466919e3cc74da699a2a5af682472b814030e98d385048d966"
+    },
+    {
+      "id": "special_pumpkin_bomb",
+      "source": "Guest07B.special_pumpkin_bomb",
+      "role": "special",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bodyDiameter": 438,
+      "file": "Runtime/special_pumpkin_bomb.png",
+      "size": [
+        512,
+        512
+      ],
+      "boundsXYXYExclusive": [
+        37,
+        37,
+        475,
+        475
+      ],
+      "sha256": "9542140259cdc249a3db59dd0c4b26ddadcf691a479e944722960d06e83280eb"
+    },
+    {
+      "id": "special_witch_rocket",
+      "source": "Guest07B.special_witch_rocket",
+      "role": "special",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bodyDiameter": 438,
+      "file": "Runtime/special_witch_rocket.png",
+      "size": [
+        512,
+        512
+      ],
+      "boundsXYXYExclusive": [
+        37,
+        37,
+        475,
+        475
+      ],
+      "sha256": "d0aedbe344b65800c033e17c28b35f7c526fb4e67228b2b741f5a13254dea42b"
+    },
+    {
+      "id": "special_thunder_spell",
+      "source": "Guest07B.special_thunder_spell",
+      "role": "special",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bodyDiameter": 438,
+      "file": "Runtime/special_thunder_spell.png",
+      "size": [
+        512,
+        512
+      ],
+      "boundsXYXYExclusive": [
+        37,
+        37,
+        475,
+        475
+      ],
+      "sha256": "2259bddbabb57916487d4b1354018ed3bd7713e882c77245a484dfa79e922bd3"
+    },
+    {
+      "id": "special_rainbow_orb",
+      "source": "Guest07B.special_rainbow_orb",
+      "role": "special",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bodyDiameter": 438,
+      "file": "Runtime/special_rainbow_orb.png",
+      "size": [
+        512,
+        512
+      ],
+      "boundsXYXYExclusive": [
+        37,
+        37,
+        475,
+        475
+      ],
+      "sha256": "d83ec6a32580ae5098cd54a82504f4325b1146f3433f773ff5ad936d79c5a538"
+    },
+    {
+      "id": "special_ghost_orb",
+      "source": "Guest07B.special_ghost_orb",
+      "role": "special",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bodyDiameter": 438,
+      "file": "Runtime/special_ghost_orb.png",
+      "size": [
+        512,
+        512
+      ],
+      "boundsXYXYExclusive": [
+        37,
+        37,
+        475,
+        475
+      ],
+      "sha256": "ed5ad4fce699bfffbb7396d81d972f95590b357bd26c5b1827a066641c5dc253"
+    },
+    {
+      "id": "special_inferno_ball",
+      "source": "Guest07B.special_inferno_ball",
+      "role": "special",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bodyDiameter": 438,
+      "file": "Runtime/special_inferno_ball.png",
+      "size": [
+        512,
+        512
+      ],
+      "boundsXYXYExclusive": [
+        37,
+        37,
+        475,
+        475
+      ],
+      "sha256": "fa9f712f9f43dcb6b0eac47e81e07a9acf7dfb3773d59cb99a69218a53d9c50e"
+    },
+    {
+      "id": "boo",
+      "source": "Original.character_boo_happy",
+      "role": "override",
+      "ppu": 590,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "file": "Runtime/boo.png",
+      "size": [
+        448,
+        448
+      ],
+      "boundsXYXYExclusive": [
+        34,
+        40,
+        414,
+        409
+      ],
+      "sha256": "ba8084543109c389ac19ad769ad03a519350cf9c4957434cddbbfe58f45b79ad"
+    },
+    {
+      "id": "cannon",
+      "source": "Original.shooter_pumpkin",
+      "role": "override",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "file": "Runtime/cannon.png",
+      "size": [
+        448,
+        448
+      ],
+      "boundsXYXYExclusive": [
+        22,
+        52,
+        427,
+        396
+      ],
+      "sha256": "6f11b1b39c037690e227ba235de70d997f2a9cafd1f3e7dc93ca621776a86b93"
+    },
+    {
+      "id": "cup",
+      "source": "Original.score_cup_pumpkin",
+      "role": "override",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "file": "Runtime/cup.png",
+      "size": [
+        512,
+        512
+      ],
+      "boundsXYXYExclusive": [
+        20,
+        60,
+        493,
+        452
+      ],
+      "sha256": "a73b306886f3e121daed7b18b13f34e2f9d172f9253338b80c770c94898eb1c6"
+    },
+    {
+      "id": "logo",
+      "source": "Original.logo_ghost_bubble",
+      "role": "override",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "file": "Runtime/logo.png",
+      "size": [
+        1289,
+        1036
+      ],
+      "boundsXYXYExclusive": [
+        11,
+        16,
+        1278,
+        1021
+      ],
+      "sha256": "09894f70181555edbdb04a209e3e884eef65acc11a494e76e6727bac570dd875"
+    },
+    {
+      "id": "panel_night",
+      "source": "Original.panel_purple_witch",
+      "role": "override",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "file": "Runtime/panel_night.png",
+      "size": [
+        353,
+        278
+      ],
+      "boundsXYXYExclusive": [
+        10,
+        10,
+        343,
+        268
+      ],
+      "sha256": "a8a366e8111dcec782166aff603b6ffe5e23ee28090c4fbddd782f30e89fb8fe"
+    },
+    {
+      "id": "panel_cream",
+      "source": "Original.panel_parchment_pumpkin",
+      "role": "override",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "file": "Runtime/panel_cream.png",
+      "size": [
+        354,
+        286
+      ],
+      "boundsXYXYExclusive": [
+        9,
+        9,
+        345,
+        277
+      ],
+      "sha256": "7664cc29b969093249658ba74463ac105fdb06adc51b881b37318689f17f8a0e"
+    },
+    {
+      "id": "cup_front",
+      "source": "Original.score_cup_pumpkin",
+      "role": "overlay",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "file": "Runtime/cup_front.png",
+      "size": [
+        512,
+        512
+      ],
+      "boundsXYXYExclusive": [
+        20,
+        112,
+        493,
+        452
+      ],
+      "sha256": "41b99e311fd5260d05f9a972b0363f23c62b6c41a0c9a65ad3cb6922fb6eaabe"
+    },
+    {
+      "id": "cannon_front",
+      "source": "Original.shooter_pumpkin",
+      "role": "overlay",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "file": "Runtime/cannon_front.png",
+      "size": [
+        448,
+        448
+      ],
+      "boundsXYXYExclusive": [
+        22,
+        105,
+        427,
+        396
+      ],
+      "sha256": "894c28e67f1423da8c7983c860c588d37a9712e1359d121f084654dabdf1aafa"
+    },
+    {
+      "id": "cup_contact",
+      "source": "Original.score_cup_pumpkin",
+      "role": "underlay",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "file": "Runtime/cup_contact.png",
+      "size": [
+        512,
+        512
+      ],
+      "boundsXYXYExclusive": [
+        0,
+        396,
+        512,
+        512
+      ],
+      "sha256": "d8443a9ddf61bb40be490405aa9c6bef14b5e26344ae426de478159f28fc05c9"
+    },
+    {
+      "id": "bg_menu",
+      "source": "Original.menu_pumpkin_village",
+      "role": "background",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "file": "Runtime/bg_menu.png",
+      "size": [
+        941,
+        1672
+      ],
+      "boundsXYXYExclusive": [
+        0,
+        0,
+        941,
+        1672
+      ],
+      "sha256": "9eb14075de51ab0c6af9ac04973d11de868b6c54fa39f40bbc43ec60c6b94c2e"
+    },
+    {
+      "id": "bg_gameplay",
+      "source": "Original.gameplay_pumpkin_village",
+      "role": "background",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "file": "Runtime/bg_gameplay.png",
+      "size": [
+        841,
+        1870
+      ],
+      "boundsXYXYExclusive": [
+        0,
+        0,
+        841,
+        1870
+      ],
+      "sha256": "a23a4cf93046ee396d225c8998f167d85610840d6963df1edb84d0197d07584f"
+    },
+    {
+      "id": "button_blue",
+      "source": "Original.button_secondary_purple",
+      "role": "palette",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        90,
+        0,
+        90,
+        0
+      ],
+      "file": "Runtime/button_blue.png",
+      "size": [
+        349,
+        163
+      ],
+      "boundsXYXYExclusive": [
+        10,
+        10,
+        339,
+        153
+      ],
+      "sha256": "1ae5e22c36380233961651cef628120af418574200ab85dba5989f911e99b015"
+    },
+    {
+      "id": "button_red",
+      "source": "Original.button_secondary_purple",
+      "role": "palette",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        90,
+        0,
+        90,
+        0
+      ],
+      "file": "Runtime/button_red.png",
+      "size": [
+        349,
+        163
+      ],
+      "boundsXYXYExclusive": [
+        10,
+        10,
+        339,
+        153
+      ],
+      "sha256": "c08804275a3fb1ca15baa5c0c36c058cefc6f6b35a065b9134f7448b72c314e7"
+    },
+    {
+      "id": "round_red",
+      "source": "Original.round_button_purple",
+      "role": "palette",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "file": "Runtime/round_red.png",
+      "size": [
+        258,
+        258
+      ],
+      "boundsXYXYExclusive": [
+        10,
+        10,
+        248,
+        248
+      ],
+      "sha256": "b83cbd1ec58426b2d17a360bfb1e5da58bc47ed12b759e3506e7859b5cbd8304"
+    },
+    {
+      "id": "ribbon_red",
+      "source": "Original.ribbon_purple",
+      "role": "palette",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "file": "Runtime/ribbon_red.png",
+      "size": [
+        369,
+        160
+      ],
+      "boundsXYXYExclusive": [
+        10,
+        10,
+        359,
+        150
+      ],
+      "sha256": "36c144420101be56131ae37ffbdaef7da5b85c89aa1b7a5ab9a498d7176511d4"
+    },
+    {
+      "id": "capsule_blue",
+      "source": "Original.hud_capsule_purple_gold",
+      "role": "palette",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "runtimeBorder": [
+        90,
+        0,
+        90,
+        0
+      ],
+      "file": "Runtime/capsule_blue.png",
+      "size": [
+        355,
+        162
+      ],
+      "boundsXYXYExclusive": [
+        10,
+        10,
+        345,
+        152
+      ],
+      "sha256": "631c54493f5c7b28b6aac3efd92ac75fa3364f36f5cba41cb7b01d4401542920"
+    },
+    {
+      "id": "capsule_red",
+      "source": "Original.hud_capsule_purple_gold",
+      "role": "palette",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "runtimeBorder": [
+        90,
+        0,
+        90,
+        0
+      ],
+      "file": "Runtime/capsule_red.png",
+      "size": [
+        355,
+        162
+      ],
+      "boundsXYXYExclusive": [
+        10,
+        10,
+        345,
+        152
+      ],
+      "sha256": "45429574d8a5bfcb671bd0959449e287237b2bd6eef519c334836d7879acf7e8"
+    },
+    {
+      "id": "rail",
+      "source": "Original.anchor_rail",
+      "role": "palette",
+      "ppu": 100,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "borderLBRT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "file": "Runtime/rail.png",
+      "size": [
+        560,
+        221
+      ],
+      "boundsXYXYExclusive": [
+        12,
+        12,
+        548,
+        209
+      ],
+      "sha256": "284fd818b1f19f007c50e777c12b7f043b7e6cfa4fdd72cada5fae01538a708f"
+    }
+  ]
+}
