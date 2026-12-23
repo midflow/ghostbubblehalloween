@@ -2,7 +2,7 @@
 
 ## GBA-08 · Internal 13
 
-[Internal 11 → 13](GBA08_INTERNAL_13.md) distributed to existing License testers via Play. Samsung verified upgrade, settings, campaign currency, PGS login and four prices. Test checkout canceled with zero grant, then Play confirmed one no-charge test. Pending wallet readback, restart and sample ads. UMP reported no form. Production unchanged.
+[Internal 11 → 13](GBA08_INTERNAL_13.md) distributed to existing License testers via Play. Samsung verified upgrade, settings, campaign currency, PGS login and four prices. Test checkout canceled with zero grant, then Play confirmed one no-charge test. One 100-coin test grant survived restart and price refresh without duplication. Reconciliation remains blocked. All three demo formats displayed. Video PSS reached 479.1 MiB in one sample. UMP reported no form. Production unchanged.
 
 ## GBA-08 · local RC 12 · COMPLETE_WITH_BLOCKERS
 

@@ -2,7 +2,7 @@
 
 ## GBA-08 · Samsung Play delivery
 
-Delivered Internal 11 and 13 in order. Recorded in-place Samsung upgrade, Play Games, sandbox and privacy evidence. No production rollout.
+Delivered Internal 11 and 13 in order. Recorded in-place Samsung upgrade, Play Games, sandbox and privacy evidence. Recorded sandbox grant persistence, unresolved confirmation and three demo ad formats. No production rollout.
 
 ## GBA-08 · Internal 13
 
