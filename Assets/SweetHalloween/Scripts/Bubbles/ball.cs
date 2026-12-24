@@ -527,8 +527,14 @@ public class ball : MonoBehaviour
             mainscript.Instance.BankShot = true;
             if (mainscript.Instance.FirstWall==0 && DrawLine.Reflects(coll.collider))
                 mainscript.Instance.FirstWall = transform.position.x < 0 ? -1 : 1;
+#if UNITY_EDITOR || GB_QA05
+            if (DrawLine.Reflects(coll.collider))
+            {
+                mainscript.Instance.ReplayWallContacts++;
 #if UNITY_EDITOR
-            if (DrawLine.Reflects(coll.collider)) { mainscript.Instance.ReplayWallContacts++; AdventureFx.At("shooting_trail",transform.position); }
+                AdventureFx.At("shooting_trail",transform.position);
+#endif
+            }
 #endif
         }
         OnTriggerEnter2D( coll.collider );

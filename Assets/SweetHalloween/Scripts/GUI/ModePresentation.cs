@@ -216,6 +216,9 @@ public sealed partial class VillageScreen
         int seasonal=ChallengeRun.SeasonStage;
         bool next=won && !ChallengeRun.RecordFailed && (seasonal>0 ?
             seasonal<TetEvent.Count && TetEvent.Accessible : wave<ChallengeRun.Unlocked(mode));
+#if GB_QA05
+        if(seasonal>0 && ChallengeRun.PreviewStage) next=false;
+#endif
         string title=won ? mode switch
         {
             ChallengeMode.Rescue => L("All ghosts safe!","Đã cứu đủ ma!"),

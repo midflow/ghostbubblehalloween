@@ -181,6 +181,9 @@ public static class ChallengeRun
     {
         rules = null;
         SeasonStage=0;
+#if GB_QA05
+        previewRescue=false;
+#endif
         Pressure = null;
         Lanterns=0;
         Tactics = null;
@@ -200,8 +203,10 @@ public static class ChallengeRun
 
 #if GB_QA05
     // A locked shortcut is playable, but cannot grant medals, coins or open the next stage.
-    public static bool PreviewStage => Active && SeasonStage==0 && Mode is not (ChallengeMode.Endless or ChallengeMode.Survival)
-        && StageId>Unlocked(Mode);
+    // Latch on entry. Crossing a festival boundary cannot turn practice into a paid clear.
+    static bool previewRescue;
+    public static bool PreviewStage => Active && (SeasonStage!=0 ? previewRescue :
+        Mode is not (ChallengeMode.Endless or ChallengeMode.Survival) && StageId>Unlocked(Mode));
 #endif
     public static bool RecordFailed { get; private set; }
     public static int PreviousCleared { get; private set; }
@@ -239,11 +244,15 @@ public static class ChallengeRun
     {
         if(TetEvent.Puzzle(index)!=null) return false;
         var row=TetEvent.Stage(index);
+        bool practice=TetEvent.RescuePreview(index);
         if (!(Application.isBatchMode && Application.isEditor) &&
-            (!TetEvent.Accessible || index>TetEvent.Record.Open)) return false;
+            (!TetEvent.Accessible || (index>TetEvent.Record.Open && !practice))) return false;
         var next=new ChallengeRules(Enum.Parse<ChallengeMode>(row[0]),int.Parse(row[1]),row);
         End();
         SeasonStage=index;
+#if GB_QA05
+        previewRescue=practice;
+#endif
         rules=next;
         SceneManager.sceneLoaded+=SceneChanged;
         return true;

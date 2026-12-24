@@ -41,6 +41,14 @@ public static class TetEvent
         }
     }
     public static bool Free => World.Live(Now) || Preview;
+    public static bool RescuePreview(int index)
+    {
+#if GB_QA05
+        return (index==7 || index==13) && Preview && index>Record.Open;
+#else
+        return false;
+#endif
+    }
     public static bool Accessible => Installed && (Preview || World.CanPlay(SeasonWorld.Spring,Now,Library));
     public static int Day => (int)((Now+7*3600)/86400);
     public static ChapterProgress Record => Progress.Current.Tet;

@@ -95,7 +95,7 @@ def verify(folder):
         check(meta['sha256']==sha(data) and meta['source'].strip() and meta['license'].strip(),slot)
         check(meta['bakedText'] is False,slot)
         inspect_png(row,data)
-    print(len(expected),'images matched. Rights and visual quality require review.')
+    print(len(expected),'images matched. File validation only. See the recorded rights decision for the pinned revision.')
 
 if __name__=='__main__':
     if sys.argv[1]=='verify': verify(Path(sys.argv[2]))

@@ -111,7 +111,7 @@ public sealed partial class VillageScreen
         for(int j=0;j<6;j++)
         {
             int stage=district*6+j+1;
-            bool open=stage<=record.Open || SealPreview(stage);
+            bool open=stage<=record.Open || SealPreview(stage) || TetEvent.RescuePreview(stage);
             int best=record.stars[stage-1];
             string caption=(stage%6==0 ? L("Boss ","Trùm ") : TetEvent.Puzzle(stage)!=null ? L("Seal ","Ấn ") : "")+stage;
             if(stage>record.Open && open) caption="QA "+stage;
@@ -178,7 +178,8 @@ public sealed partial class VillageScreen
             OpenSeal(puzzle);
             return;
         }
-        if(!TetEvent.Accessible || stage>TetEvent.Record.Open || !AdventureArt.EnterEvent() || !ChallengeRun.BeginTet(stage))
+        if(!TetEvent.Accessible || (stage>TetEvent.Record.Open && !TetEvent.RescuePreview(stage)) ||
+            !AdventureArt.EnterEvent() || !ChallengeRun.BeginTet(stage))
         {
             if(scene!="menu") { Go("menu"); return; }
             AdventureArt.ReturnHome();
