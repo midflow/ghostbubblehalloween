@@ -1,0 +1,17 @@
+version,stage,policy,games,wins,rate_pct,median_shots,median_left,wins_under_four
+G,7,random,300,5,1.67,11,4,0
+G,7,largest,30,29,96.67,5,10,0
+G,7,planner,30,30,100.0,4.0,11.0,14
+G,13,random,300,26,8.67,9.0,6.0,1
+G,13,largest,30,29,96.67,4,11,9
+G,13,planner,30,30,100.0,4.0,11.0,12
+G2,7,random,300,1,0.33,12,3,0
+G2,7,largest,30,29,96.67,7,8,0
+G2,7,planner,30,29,96.67,6,9,0
+G2,13,random,300,0,0.0,,,0
+G2,13,largest,30,22,73.33,10.0,5.0,0
+G2,13,planner,30,30,100.0,8.0,7.0,0
+G2-720x1280,7,largest,30,25,83.33,8,7,0
+G2-720x1280,7,planner,30,27,90.0,8,7,0
+G2-720x1280,13,largest,30,27,90.0,9,6,0
+G2-720x1280,13,planner,30,30,100.0,7.0,8.0,0

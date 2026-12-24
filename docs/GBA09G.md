@@ -2,7 +2,38 @@
 
 Guest QA only, package `com.midflow.ghostbubble.qa`. Runtime `3790af6b3c296b092ae4031a244206b316edef78`. Baseline data at `632f13958d79aae36e36267b0735ef3a51628c57`, earlier F2 runtime `803ee17f552a294606833a8d7f7bba2bcc99c090`. No release track, signing, catalog, campaign or live service changes.
 
-## Play contract
+## G2 follow-up
+
+Runtime `a01176d39af59a2c86b5137f986bc01ef6948a9f`. Final isolation check after both preview wins and a fresh launch retained 14 coins, 2 stars and stage 2 as the next earned node. ProgramChecks and CampaignSmokeCheck both exited 0. The rejected 13 pilot with missing script references in a relocated Editor host was excluded. The clean final hosts passed without that error.
+
+The earlier G results below are a control. The final Rescue boards keep the same three objectives and 15 shots. Stage 7 separates the two wings from the central group. Stage 13 staggers the inner support at the left of row three to break the early bomb shortcut found in the 720×1280 study. Locked 7 and 13 are reachable from the second and third map pages in the off-season Guest preview. The QA latch prevents result settlement and advancing from a locked preview. Earned clears keep the existing progression path.
+
+[Matched controller results](evidence/GBA09G2_BALANCE.csv) cover 30 seeds on the same baseline viewport, with ten random policies and two goal-directed policies per stage and seed. A further 120 checks used actual 720×1280 layout inputs in Unity. Every stage and seed has a win using at least one of the two stronger policies on each layout. The reference planner alone won 29/30 on 7 and 30/30 on 13, with winning medians of 6 and 8 shots. The earlier counts of 14 and 12 sub-four-shot planner wins fell to zero. No sub-four-shot wins were observed across the 840 final cases. That is a sample, not a minimum proof.
+
+### Regular-board projection
+
+An identical integer angle on the old batch view and 720×1280 can hit different cells. Stage 1 had a launcher-to-rail gap of 9.5371 versus 10.4474 world units. The portrait physics probe reproduced 32 and 36 for the old second and third angles. A per-viewport pixel trace holds the move order and the number of banks constant. It verifies the cell for ordinary shots and the hit for specials. It refuses a ray without 0.25° sampled clearance or a divergent full Unity replay. This is a QA tool. No camera, collider or player aim adjustments are made. A historical input may have no robust equivalent in the new geometry. The two new Rescue examples are independently planned for the target aspect.
+
+Run from the repository root with UNITY_EDITOR set and the private study CSV outside source control. For 16:9, 20:9 or 21:9 use 720 1280, 720 1600 or 540 1260. The emulator adapter requires its full display to be safe. The selected input row must be a win.
+
+```sh
+python3 -B Tools/GBA09/study.py "$STUDY" 3 7 13
+python3 -B Tools/GBA09/portrait_replay.py "$P7" plan 7 1729 11 720 1280
+python3 -B Tools/GBA09/portrait_replay.py "$P13" plan 13 1729 11 720 1280
+python3 -B Tools/GBA09/rescue_balance.py "$G_CSV" "$STUDY" "$P7" "$P13" "$SUMMARY"
+python3 -B Tools/GBA09/portrait_replay.py "$TRACE" "$G_CSV" 1 1729 11 720 1280
+python3 -B Tools/GBA09/replay_avd.py "$TRACE" "$OUT" "$APK"
+python3 -B Tools/GBA09/check_touch.py "$TRACE" "$OUT/anchor.json" "$OUT/android.log"
+python3 -B -m unittest discover -s Tools/GBA09 -p test_touch.py
+```
+
+Use unique absolute output paths below Builds/G09. Use only the dedicated disposable API 35 GBTet emulator at emulator-5586, previously initialized with the Guest APK and Tết skin. The replay utility changes emulator display size, relaunches Guest, enters the first map node in a district and taps earned swaps and spells. Never target a personal phone. Use the corresponding P7 or P13 logs/0-0.csv as the source for a newly planned trace. QA seed overrides apply only to emulator probes. The active app on a player handset remains independent of the probe.
+
+### Final Android evidence
+
+Guest SHA-256 `e28bdf4d82e115b5fdb07605a8df6178442ba93ea25c230f6cd11168087ec8bf`. API 35 GBTet completed 35 verified shots on this APK. Tết 1 at seed 1729 finished three times in 8 shots with the same board fingerprints, wall counts and 4,550 points. At 720×1280, touch angles 15.3651° and −31.4544° hit the intended cells 31 and 25. The 720×1600 and 540×1260 examples separately projected those actions into their own coordinates. Tết 7 at 1729 finished in 5 shots and Tết 13 at 97 in 6, both in locked Guest preview. Each showed the no-reward result. These are focused emulator results, not a new Samsung performance run.
+
+## G baseline · Play contract
 
 Choose Tết from Home. The three districts and festival journal remain accessible without applying the skin globally. A player must explicitly open the rule sheet. The chamber displays remaining links, armor tier, HP, queue, trades and spells. Missing a target updates the turn and resource state normally, including the existing rage rule. It never reveals whether a continuation can still win. Only a removed link triggers a hit reaction. The game persists a shot once before flight and displays the outcome after visual resolution, with zero links taking precedence on the last turn. No solver, trace or move table ships with the APK.
 
@@ -30,7 +61,7 @@ Stages 3 and 8 now use four colors, staggered gaps and 5/6 damaging shots respec
 
 Use Unity 6000.3.28f1 with Android support. Follow the repo setup for TMP and local baseline assets. Keep private inputs outside Assets. Set UNITY_EDITOR to the Editor executable, use a fresh absolute output below Builds/G09 per command, and keep at least 30 GB free.
 
-1. Extract the private delivery. Set BASE to its private/base and AB to private/AB. Run `python3 -B Tools/GBA09/tet_art.py verify "$AB/A"` and repeat for B. [Import inventory](artwork/GBA09/G09G.csv) pins each source. The 5 assist masks in BASE are byte-identical to the original masks. ReleaseArt composites these against the matching new balls on the temporary host. The original controls supply pressed/disabled states and sliced faces where the proposed replacement was flat. Commercial rights remain pending.
+1. Extract the private delivery. Set BASE to its private/base and AB to private/AB. Run `python3 -B Tools/GBA09/tet_art.py verify "$AB/A"` and repeat for B. [Import inventory](artwork/GBA09/G09G.csv) pins each source. The 5 assist masks in BASE are byte-identical to the original masks. ReleaseArt composites these against the matching new balls on the temporary host. The original controls supply pressed/disabled states and sliced faces where the proposed replacement was flat. Owner confirmed commercial use of this pinned inventory. Keep source art private.
 2. Use a previously staged local SDK host as SDK, without putting credentials in the bundle. Run `bash Tools/GBA08/qa.sh "$SDK" "$OUT" "$BASE" "$BASE" "$AB"` then `python3 -B Tools/GBA09/check_import.py "$OUT/sdk" "$OUT/import.csv"`. The fifth argument opts into the 94-slot Guest build. Without it the old four-argument workflow still takes the approved 06C archive. Do not use the Guest output as a Play upload.
 3. Run `bash Tools/GBA09/Seals/run.sh "$PROOF"`. Run `bash Tools/GBA09/qa_upgrade.sh "$UPGRADE" "$F2/contacts.csv" "$PROOF/contacts.csv"` on the external inputs. The upgrade gate stages its Editor test outside the shipping project. It exercises losses, checkpoints, ProfileStore.SaveCritical, actual cast replay, unlocking and duplicate first-clear prevention. Prerequisite stages alone are fixture data. Dailies are independently covered by SeasonChecks.
 4. Run `python3 -B Tools/GBA09/study.py "$AFTER" 2`. For the paired baseline run the same harness from a clean F2 export with the G study tool copied in, then `python3 -B Tools/GBA09/compare_g.py "$BEFORE" "$AFTER" "$F2" "$PROOF" "$RESULTS"`. Workers affect scheduling only. Policies 0–9 choose legal scanned inputs using controller randomness independent of board randomness, 10 favors large groups and 11 uses the existing planner. Expected bot defeats give batch exit 1. The harness still requires the exact exit/outcome agreement, an input trace of matching length, no contact drift and every required trial. Do not use the historical F2-only summary tool on multi-route results.

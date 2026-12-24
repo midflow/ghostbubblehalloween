@@ -2,7 +2,9 @@
 
 ## Seasonal Worlds
 
-GBA-09G v2 · Guest only. 11 paths certified with 3,000 frame checks. [18-stage comparison](evidence/GBA09G_COMPARISON.csv) and [controller results](evidence/GBA09G_POLICIES.csv). No changes to Play. See [Guest evidence and reproduction](GBA09G.md). SM-G998B at the existing 1080×2400 setting completed 50 retries over 20 minutes, 59.69 FPS, sampled peak 245.02 MiB. AVD confirmed saved progress, rewards and 21 pairs. Follow up on bot-angle conversion on regular stage 1, short clears on 7/13, and commercial art clearance. No flush of user saves or Play publication.
+GBA-09G v2 · Guest only. 11 paths certified with 3,000 frame checks. [18-stage comparison](evidence/GBA09G_COMPARISON.csv) and [controller results](evidence/GBA09G_POLICIES.csv). No changes to Play. See [Guest evidence and reproduction](GBA09G.md). SM-G998B at the existing 1080×2400 setting completed 50 retries over 20 minutes, 59.69 FPS, sampled peak 245.02 MiB. AVD confirmed saved progress, rewards and 21 pairs. The G2 update below supersedes the original open items. No flush of user saves or Play publication.
+
+GBA-09G2 · Guest build only. [Checks and reproduction](GBA09G.md) and [balance evidence](evidence/GBA09G2_BALANCE.csv). The projected stage 1 replay matched 24/24 shots on Android 15 AVD at three portrait sizes. Rescue 7 and 13 matched another 11 shots using new portrait plans. All 840 sampled attempts on final Rescue boards needed at least four shots to win. Commercial artwork use confirmed by Owner. No repeat of the previous Samsung soak, no changes to either Play track. Next step is human review of the two Rescue boards.
 
 GBA-09F2 • 803ee17. Android 15 emulator, Guest arm64, all three bosses won and lost with real inputs. [F2 gates](GBA09F2.md). 1,944 timed contacts and 81 disk round trips in Unity. 2,124 bot runs including controls and replay, no claim about player win rates. Review Tết 3 and 8 first for difficulty. The chapter SKU is still a local draft. No real device acceptance or store publish.
 

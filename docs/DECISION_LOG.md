@@ -2,6 +2,10 @@
 
 ## Seasonal Worlds
 
+GBA-09G follow-up · Owner confirms commercial use of the supplied artwork. This decision covers the GBA-09G inventory pinned in `docs/artwork/GBA09/G09G.csv` (SHA-256 `80f926c61efd41ab81030d6c8c4091123bd553c3ecc48761439e2553f1fe6f8b`). The original A+B delivery manifests retain historical metadata. The current decision supersedes their pending label for this revision. Commercial use does not authorize publishing raw artwork in the public repository. Keep the assets in the private handoff.
+
+GBA-09G follow-up · Preserve gameplay geometry and convert controller inputs outside the player. Compare the actual pre-state, bubble, bank count, impact or attachment, resulting board and inventory. Do not retarget a shot while a person plays. Re-plan offline as a separate trace if an action cannot be projected reliably.
+
 GBA-09F2 · Owner requires a single tactical solution for Tết 5, 6, 10, 12, 15, 17 and 18. Use an exhaustive upper bound independent of aiming followed by a constructive Unity witness. Do not treat sampled angles as coverage of continuous input. Preserve the existing no-assistance season rule.
 
 GBA-09 · Owner approved Master Plan v2.0 and GBA-09. Use hybrid delivery, bundled first. Price proposals and dates are not live offers. The earlier seasonal freeze is superseded.

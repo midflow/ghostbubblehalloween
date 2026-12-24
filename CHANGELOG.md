@@ -2,6 +2,8 @@
 
 ## Seasonal Worlds
 
+GBA-09G2 · Convert Unity regular-board traces into viewport-specific QA touches. Validate the impact, bank count, color, spell inventory and board on Android. Rebalance Tết 7/13 without changing shots and enable unranked, unrewarded Guest previews. Preserve production aiming, save format and both Play releases.
+
 GBA-09G v2 · Replace automatic seal feedback with manual rules, preserve F2 checkpoints and add four recovery forks. Import the Tết A+B Guest set privately, compare 7,920 regular runs and certify 11 Unity paths. Add isolated checkpoint, Android evidence and Samsung Retry checks. Verify earned-stage replay after relaunch and record regular bot-to-touch differences.
 
 GBA-09F2 • Add first-try strategy comparisons and six-seed baselines. Capture timer expiration between inputs as a real loss in the isolated control runner. Verify the bilingual draft without contacting Google Play.
