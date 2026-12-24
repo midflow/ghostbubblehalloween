@@ -96,7 +96,7 @@ public sealed partial class VillageScreen
             FestivalLayer(dialog,"world_card",0,195,520,293);
             Label(dialog,FestivalStatus(),0,11,31,580,Gold);
             if(shop!=null)
-                ActionButton(dialog,L("Play • Buy or restore","Play • Mua hoặc khôi phục"),0,-113,551,shop,h:96);
+                ActionButton(dialog,L("Buy or restore","Mua hoặc khôi phục"),0,-113,551,shop,h:96);
             else Label(dialog,L("Progress kept • Permanent access unavailable","Giữ tiến trình • Chưa mở bán vĩnh viễn"),0,-84,26,586);
             ActionButton(dialog,L("Back","Quay lại"),0,-271,385,Build);
             return;
@@ -129,12 +129,12 @@ public sealed partial class VillageScreen
                 if(stage==record.Open) FestivalLayer(b.transform,"map_node",-79,35,36,36);
             }
         }
-        ActionButton(dialog,L("Quests & treasures","Nhiệm vụ và báu vật"),0,-218,542,TetJournal,h:95);
+        ActionButton(dialog,L("Quests & treasures","Nhiệm vụ và báu vật"),0,-218,542,TetJournal,h:104);
         if(AdventureArt.Current!=SeasonWorld.Tet)
-            ActionButton(dialog,L("Apply Tết theme","Dùng chủ đề Tết"),0,-338,542,()=>StartCoroutine(ApplyTheme(SeasonWorld.Tet)),h:95);
+            ActionButton(dialog,L("Apply Tết theme","Dùng chủ đề Tết"),0,-338,542,()=>StartCoroutine(ApplyTheme(SeasonWorld.Tet)),h:104);
         else Label(dialog,L("Tết theme active","Đang dùng chủ đề Tết"),0,-338,28,500,Mint);
-        if(shop!=null) ActionButton(dialog,"Google Play",132,-466,305,shop,h:90);
-        ActionButton(dialog,L("Back","Quay lại"),shop==null?0:-166,-466,shop==null?365:232,CloseDistrict,h:90);
+        if(shop!=null) ActionButton(dialog,"Google Play",132,-466,305,shop,h:96);
+        ActionButton(dialog,L("Back","Quay lại"),shop==null?0:-166,-466,shop==null?365:232,CloseDistrict,h:96);
     }
 
     void TetJournal()

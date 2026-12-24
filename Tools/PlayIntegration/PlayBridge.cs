@@ -399,6 +399,7 @@ public sealed partial class VillageScreen
         }
         else status.text=L("Reward not saved","Chưa lưu được quà");
     }
+#if !GB_PRODUCTION_COMMERCE
     partial void FetchPrices(TMP_Text status,Action refresh) => RequestPrices(status,refresh);
     async void RequestPrices(TMP_Text status,Action refresh)
     {
@@ -423,6 +424,7 @@ public sealed partial class VillageScreen
         finally { fetching=false; }
         if (status) status.text=L("Play prices unavailable","Google Play chưa có giá");
     }
+#endif
 
 #if GB_QA05 || (GB_INTERNAL_PLAY && GB_TEST_CHECKOUT) || UNITY_EDITOR
     void PaintOrderStatus(TMP_Text status,string state)

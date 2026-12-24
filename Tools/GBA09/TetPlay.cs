@@ -248,7 +248,7 @@ public sealed partial class VillageScreen
         Label(dialog,FestivalStatus(),0,174,25,560,Mint);
         var note=Label(dialog,L("Sign in via Restore to see the Play price","Chọn Khôi phục để đăng nhập và xem giá Play"),0,69,26,575,Gold,96);
         note.textWrappingMode=TMPro.TextWrappingModes.Normal;
-        ActionButton(dialog,L("Back","Quay lại"),0,-396,369,TetMap,h:88);
+        ActionButton(dialog,L("Back","Quay lại"),0,-396,420,TetMap,h:104);
         var panel=dialog;
         if(restore)
         {
@@ -274,7 +274,7 @@ public sealed partial class VillageScreen
         }
         if(!this || !panel || panel!=dialog) return;
         var offer=catalog?.TetOffer();
-        ActionButton(dialog,L("Restore • Refresh prices","Khôi phục • Tải lại giá"),0,-251,565,()=>TetShop(true),h:94);
+        ActionButton(dialog,L("Restore • Refresh prices","Khôi phục • Tải lại giá"),0,-251,565,()=>TetShop(true),h:104);
         if(offer.HasValue)
             ActionButton(dialog,L("Buy • ","Mua • ")+offer.Value.Price,0,-92,574,()=>ConfirmTet(offer.Value),true);
         var price=catalog?.TetPrice();
@@ -321,7 +321,7 @@ public sealed partial class VillageScreen
             bool opened=catalog.OpenTet(offer);
             TetShop(false,!opened);
         },true);
-        ActionButton(dialog,L("Cancel","Hủy"),0,-307,406,backAction);
+        ActionButton(dialog,L("Cancel","Hủy"),0,-307,500,backAction);
     }
 }
 #endif

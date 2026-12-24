@@ -359,27 +359,54 @@ public sealed partial class VillageScreen
         if(scene!="menu") return;
         Modal(L("Themes","Chủ đề"));
         backAction=Build;
+        void ThemeRow(string id,string title,string detail,Sprite icon,int position,Action open)
+        {
+            var row=ActionButton(dialog,title,0,244-position*166,606,open,
+                id==AdventureArt.Current,148);
+            var badge=Node(row.transform,"Theme icon",-191,0,112,112).gameObject.AddComponent<Image>();
+            badge.sprite=icon;
+            badge.preserveAspect=true;
+            badge.raycastTarget=false;
+            badge.enabled=icon!=null;
+            var name=Caption(row.transform);
+            name.fontSize=name.fontSizeMax=37;
+            name.rectTransform.anchoredPosition=new Vector2(57,23);
+            name.rectTransform.sizeDelta=new Vector2(357,55);
+            Label(row.transform,detail,57,-24,26,361,Cream);
+        }
+
         for(int n=0;n<AdventureArt.Themes.Length;n++)
         {
             var id=AdventureArt.Themes[n];
-            bool selected=id==AdventureArt.Current;
-            var b=ActionButton(dialog,id==AdventureArt.Original ? "Original — Pumpkin Village" : L("Christmas","Giáng sinh"),0,170-n*202,644,()=>StartCoroutine(ApplyTheme(id)),false,154);
-            if(AdventureArt.Available) Style(b.image,selected?"ui_card_selected":"ui_card_normal");
-            var preview=Picture(b.transform,"character_boo_happy",-191,0,139);
-            preview.sprite=id==AdventureArt.Original ? VillageArt.Legacy("menu_pumpkin_village") : ThemeArt.Get("bg_menu");
-            preview.enabled=preview.sprite!=null;
-            var text=Caption(b.transform);
-            text.rectTransform.anchoredPosition=new Vector2(78,20);
-            text.rectTransform.sizeDelta=new Vector2(382,60);
-            Label(b.transform,selected?L("Selected","Đang dùng"):L("Apply","Áp dụng"),78,-30,24,280,selected?Gold:Mint);
+            bool original=id==AdventureArt.Original;
+            ThemeRow(id,original?"Original":L("Christmas","Giáng sinh"),
+                id==AdventureArt.Current?L("Selected","Đang dùng"):L("Apply","Áp dụng"),
+                original?VillageArt.Legacy("character_boo_happy"):ThemeArt.Get("boo"),
+                n,()=>StartCoroutine(ApplyTheme(id)));
         }
         if(TetEvent.Installed)
-            ActionButton(dialog,AdventureArt.Current==SeasonWorld.Tet ? L("Tết • Selected","Tết • Đang dùng") : L("Tết • Spring festival","Tết • Hội xuân"),0,-213,515,TetHub,h:102);
-        ActionButton(dialog,L("Color assist","Ký hiệu màu")+(AdventureArt.Assist?L(" • On"," • Bật"):L(" • Off"," • Tắt")),0,-355,480,()=>{
-            AdventureArt.ToggleAssist();
-            ThemePicker();
-        },h:85);
-        ActionButton(dialog,L("Back","Quay lại"),0,-456,340,Build,h:85);
+        {
+            Action shop=null;
+            SeasonShop(ref shop);
+            bool locked=!TetEvent.Accessible;
+            string detail=locked ? (shop!=null ? L("Buy or restore","Mua hoặc khôi phục") : L("View event","Xem sự kiện")) :
+                AdventureArt.Current==SeasonWorld.Tet ? L("Selected • Open","Đang dùng • Vào chơi") :
+                TetEvent.Library.Owns(SeasonWorld.Spring) ? L("Owned • Open","Đã mua • Vào chơi") :
+                L("Free this season","Miễn phí trong mùa");
+            ThemeRow(SeasonWorld.Tet,"Tết 2027",detail,FestivalSprite("boo_wave"),
+                AdventureArt.Themes.Length,()=>{ if(locked && shop!=null) shop(); else TetHub(); });
+        }
+        if(ThemeArt.Winter)
+            Label(dialog,L("Christmas bubbles already have symbols","Bóng Giáng sinh đã có sẵn ký hiệu"),0,-264,28,568,Gold);
+        else
+        {
+            ActionButton(dialog,L("Color assist","Ký hiệu màu")+(AdventureArt.Assist?L(" • On"," • Bật"):L(" • Off"," • Tắt")),0,-225,532,()=>{
+                AdventureArt.ToggleAssist();
+                ThemePicker();
+            });
+            Label(dialog,L("Adds a different symbol to each color","Thêm ký hiệu riêng cho từng màu bóng"),0,-308,26,558);
+        }
+        ActionButton(dialog,L("Back","Quay lại"),0,-411,420,Build);
     }
 
     [Serializable] class Journey {public Module[] scenes;}

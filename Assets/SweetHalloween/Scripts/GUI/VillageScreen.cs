@@ -387,17 +387,17 @@ public sealed partial class VillageScreen : MonoBehaviour
         }
         else hero = Band(Picture(page,"logo_ghost_bubble",0,0,742).rectTransform,.306f);
         ScaleArt();
-        Band(ActionButton(page,L("Themes","Chủ đề"),-218,0,264,ThemePicker,h:90).image.rectTransform,.068f);
+        Band(ActionButton(page,L("Themes","Chủ đề"),-208,0,284,ThemePicker).image.rectTransform,.068f);
 #if GB_QA05
         Band(ActionButton(page,"QA",0,0,114,QaGuide,h:83).image.rectTransform,.068f);
 #endif
-        var shop=ActionButton(page,L("Shop","Cửa hàng"),228,0,250,()=>OpenShop(true),h:90);
+        var shop=ActionButton(page,L("Shop","Cửa hàng"),208,0,284,()=>OpenShop(true));
         Band((RectTransform)shop.transform,.068f);
         Picture(shop.transform,"coin_gold",-88,0,51);
         Caption(shop.transform).rectTransform.anchoredPosition=new Vector2(20,3);
-        Caption(shop.transform).rectTransform.sizeDelta=new Vector2(134,65);
+        Caption(shop.transform).rectTransform.sizeDelta=new Vector2(158,65);
         if(TetEvent.Installed)
-            Band(ActionButton(page,L("Tết • Spring festival","Tết • Hội xuân"),0,0,425,TetHub,h:85).image.rectTransform,.527f);
+            Band(ActionButton(page,L("Tết • Spring festival","Tết • Hội xuân"),0,0,476,TetHub,h:104).image.rectTransform,.527f);
         var play = ActionButton(page,L("Play","Chơi"),0,0,520,()=>Go("map"),true,170,glyph:"play");
         Band((RectTransform)play.transform,.648f);
         bool resume = Progress.CanResume;
@@ -835,10 +835,10 @@ public sealed partial class VillageScreen : MonoBehaviour
         PlayOptions(ref login,ref price,ref state);
         var status=Label(dialog,state,0,-132,23,570,Cream,76);
         status.textWrappingMode=TextWrappingModes.Normal;
-        if (login!=null) ActionButton(dialog,"Google Play Games",0,-209,470,()=>login(status),h:77);
+        if (login!=null) ActionButton(dialog,"Google Play Games",0,-223,485,()=>login(status),h:96);
         else Label(dialog,"Ghost Bubble Halloween  •  "+Application.version,0,-207,23,558,Gold);
-        ActionButton(dialog,L("Achievements","Thành tích"),0,-285,485,()=>Badges(0),true,80);
-        ActionButton(dialog,L("Back","Quay lại"),0,-385,390,Collection,h:82);
+        ActionButton(dialog,L("Achievements","Thành tích"),0,-328,485,()=>Badges(0),true,96);
+        ActionButton(dialog,L("Back","Quay lại"),0,-433,420,Collection,h:96);
 #if DEVELOPMENT_BUILD
         Debug.Log("GB_PROFILE_PANEL records="+scores.Length);
 #endif
@@ -860,8 +860,8 @@ public sealed partial class VillageScreen : MonoBehaviour
             Label(dialog,goal,-104,176-65*i,26,276);
             Label(dialog,done ? L("Earned","Đã đạt") : L("Locked","Chưa đạt"),136,176-65*i,25,200,done ? Mint : Cream);
         }
-        ActionButton(dialog,L("Previous","Trước"),-140,-262,250,()=>Badges((group+5)%6),h:89);
-        ActionButton(dialog,L("Next","Sau"),140,-262,250,()=>Badges((group+1)%6),h:89);
+        ActionButton(dialog,L("Previous","Trước"),-140,-262,250,()=>Badges((group+5)%6),h:96);
+        ActionButton(dialog,L("Next","Sau"),140,-262,250,()=>Badges((group+1)%6),h:96);
         ActionButton(dialog,L("Back","Quay lại"),0,-377,400,ProfilePanel);
 #if DEVELOPMENT_BUILD
         Debug.Log("GB_BADGES group="+group);
@@ -973,7 +973,7 @@ public sealed partial class VillageScreen : MonoBehaviour
             string key = keys[i];
             bool on = key == "Sound" ? InitScript.sound : PlayerPrefs.GetInt(key,i<3 ? 1:0)==1;
             string suffix = i==4 ? (Vietnamese ? "VI" : "EN") : on ? L("   On","   Bật") : L("   Off","   Tắt");
-            var row = ActionButton(dialog,names[i],0,267-114*i,550,()=>{
+            var row = ActionButton(dialog,names[i],0,279-112*i-(i==4?43:0),572,()=>{
                 PlayerPrefs.SetInt(key,on ? 0 : 1);
                 PlayerPrefs.Save();
                 ApplyAudio();
@@ -997,10 +997,11 @@ public sealed partial class VillageScreen : MonoBehaviour
                 Label(row.transform,suffix.Trim(),153,3,34,105,on ? Mint : Cream);
             }
         }
-        ActionButton(dialog,L("Done","Xong"),0,-302,509,backAction,true,96);
+        Label(dialog,L("Less motion reduces trails and animations","Giảm chuyển động giúp bớt vệt bóng và hoạt ảnh"),0,-135,25,574);
+        ActionButton(dialog,L("Done","Xong"),0,-327,530,backAction,true);
 #if UNITY_ANDROID
-        ActionButton(dialog,L("Graphics","Đồ họa"),-137,-409,254,GraphicsOptions,false,88);
-        ActionButton(dialog,L("Privacy","Riêng tư"),137,-409,254,()=>PrivacyCenter(0),false,88);
+        ActionButton(dialog,L("Graphics","Đồ họa"),-146,-440,276,GraphicsOptions,false,96);
+        ActionButton(dialog,L("Privacy","Riêng tư"),146,-440,276,()=>PrivacyCenter(0),false,96);
 #endif
     }
 
@@ -1056,13 +1057,13 @@ public sealed partial class VillageScreen : MonoBehaviour
         }
         Label(dialog,title,0,297,32,530,Gold);
         Label(dialog,body,0,111,27,532,Cream,291).textWrappingMode=TextWrappingModes.Normal;
-        ActionButton(dialog,L("Previous","Trước"),-190,-115,184,()=>PrivacyCenter(page-1),h:80,enabled:page>0);
+        ActionButton(dialog,L("Previous","Trước"),-190,-115,206,()=>PrivacyCenter(page-1),h:96,enabled:page>0);
         Label(dialog,(page+1)+" / "+pages,0,-115,25,155);
-        ActionButton(dialog,L("Next","Sau"),190,-115,184,()=>PrivacyCenter(page+1),h:80,enabled:page+1<pages);
+        ActionButton(dialog,L("Next","Sau"),190,-115,206,()=>PrivacyCenter(page+1),h:96,enabled:page+1<pages);
         var note=Label(dialog,"",0,-302,22,544,Gold,62);
         note.textWrappingMode=TextWrappingModes.Normal;
-        if (ads) ActionButton(dialog,L("Ad privacy choices","Tùy chọn quảng cáo"),0,-218,510,()=>options(note),h:84);
-        ActionButton(dialog,L("Back","Quay lại"),0,-393,408,Settings,h:87);
+        if (ads) ActionButton(dialog,L("Ad privacy choices","Tùy chọn quảng cáo"),0,-218,530,()=>options(note),h:96);
+        ActionButton(dialog,L("Back","Quay lại"),0,-393,420,Settings,h:96);
     }
 
     void GraphicsOptions()
