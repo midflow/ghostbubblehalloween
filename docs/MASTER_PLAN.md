@@ -1,4 +1,17 @@
-# Ghost Bubble Halloween 2.0 · Master Plan v1.3
+# Ghost Bubble Adventure · Master Plan v2.0
+
+## GBA-09 → GBA-11 · Seasonal Worlds
+
+Owner approved Tết first, Halloween second, Christmas third. Keep Original permanently available. Offer the seasonal look once and remember the choice. Entering a chapter temporarily uses its own visuals. All chapters of that world open for free during its event every year. Outside the event, a permanent purchase grants the chapter, its look, map, bosses and replay. No automatic rights to future expansions. Offer independent purchases, discounted full sets and discounts on missing chapters. No ownership through gameplay, currency or ads. Keep earned progress.
+
+Each new annual chapter targets 15–20 stages, bosses, daily tasks and collectibles. Start with bundled art and separate ownership from asset availability for later optional downloads. Use existing challenge mechanics. Preserve campaign and ordinary mode saves. No production or spending authority. No release until purchase verification, recovery, content and art gates pass.
+
+- GBA-09A–B covers catalog, dates, safe switching and [Tết design handoff](artwork/GBA09/START_HERE_VI.md).
+- GBA-09C–E covers invitation, map, collection, daily missions, 18 proposed stages in three districts and first-clear rewards.
+- GBA-09F–H covers Play ownership and valid regional offers, final art and focused Android acceptance. The proposed free window runs 23 January through 19 February 2027 Vietnam time. Prices, timing and balance are proposals.
+- GBA-10 includes a new haunted castle campaign independent of Original. GBA-11 expands the existing Christmas art with a gift hunt. Both reuse chapter IDs unique to their year, the catalog and the ownership rules. Measure participation, first district completion, chapter completion and purchases before scaling supply.
+
+## Previous scope · Master Plan v1.3
 
 ## GBA-R07
 

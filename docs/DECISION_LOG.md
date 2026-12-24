@@ -1,5 +1,9 @@
 # Decisions
 
+## Seasonal Worlds
+
+GBA-09 · Owner approved Master Plan v2.0 and GBA-09. Use hybrid delivery, bundled first. Price proposals and dates are not live offers. The earlier seasonal freeze is superseded.
+
 ## GBA-08 · 24 Dec 2026 · Ad recovery
 
 Owner retired the 350 MiB ad peak gate. No substitute ad peak limit. Retain the 300 MiB regular gameplay budget and all crash, ANR and process stability checks. Review recovery across repeated cycles. No production change.

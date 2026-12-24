@@ -1,5 +1,9 @@
 # Changelog
 
+## Seasonal Worlds
+
+GBA-09 · Add bilingual game planning scope, a private Tết reference exporter and art delivery contract.
+
 ## GBA-08 · Ad recovery · 24 Dec 2026
 
 Release idle ad resources on Android memory signals. Prevent cancelled and stale loads blocking retries or interfering with newer requests. Allow reloading a released test banner. Track post-dismissal PSS, warm-cycle drift and crash signals instead of applying an ad peak ceiling. Retain the gameplay limit.

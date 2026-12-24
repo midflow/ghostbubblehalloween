@@ -1,4 +1,8 @@
-# Ghost Bubble Halloween 2.0 · Master Plan v1.3
+# Ghost Bubble Adventure · Master Plan v2.0
+
+## Seasonal Worlds
+
+GBA-09 · Artwork handoff ready for design review. Verified 49 private source bindings, 45 additional proposed slots and 79 private reference PNGs. Final rights and artwork pending. No production change.
 
 ## GBA-08 · Ad recovery · 24 Dec 2026
 
