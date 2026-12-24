@@ -4,6 +4,10 @@
 
 GBA-09 · [Tech Lead handoff](GBA09_TECH_LEAD_VI.md) and [90 paired cases](evidence/GBA09_BALANCE.csv). Verified 519 replay inputs on five additional seeds. 90/90 full, 88/90 swap only, 73/90 fixed ammo. Added a swap hint on Tết 1 and 4. No stage or budget changes. Implemented account-bound non-consumable checkout and recovery only in the opt-in test host. Offline Editor checks passed. Google Play sandbox, final artwork, real device pacing and authoritative refund verification remain open. Production 11 and published tracks unchanged.
 
+**Local Internal 15 only** · Runtime 2b5f10d2ab4d1671597b8484fcdca1e12eb78d9e. Unsigned ARM64 IL2CPP bundle 59,391,019 bytes, SHA-256 c9529aa8b48a181416248dbdb20c7a36f566277cf60ff8a7c5895c1893e90a75. Gradle, bundletool validate, Internal payload and manifest checks passed after synchronizing the dedicated version guard. Offline checks included 65 PlayIntegration tests, 11 GBA08 tests, IntegrationChecks and SeasonStoreChecks. No Play upload, purchase, SKU creation, hardware session or signing. No hosted CI.
+
+Private handoff 58,919,753 bytes, 139 entries, SHA-256 e77d95257bb8afee51a94deb96b1d7010280f1b779279d51b6edaac915e81227. Verified before and after allowlisted cleanup. Removed 5,735,769,576 logical bytes of disposable export copies and isolated intermediates following dry run. Available storage moved from 191,475,834,880 to 195,970,043,904 bytes. Kept AAB, ZIP, mapping, symbols, logs and replay evidence.
+
 ### Previous Guest milestone
 
 GBA-09 · [Tết Guest integration](artwork/GBA09_RUNTIME.md) includes separate progression, a seasonal map, invitation, rewards, ownership and quote guards. Unity Editor, scene smoke and 18/18 win and replay traces passed with seed 1729 (95 inputs). Art is provisional. No checkout, release or production change.
