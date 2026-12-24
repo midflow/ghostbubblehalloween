@@ -11,7 +11,13 @@ def inventory(folder,legacy):
     for r in rows:
         key=r['slot']
         if r['action']=='retain':
-            data=(legacy/(key+'.png')).read_bytes() if legacy.is_dir() else retained[key]
+            if legacy.is_dir():
+                # G08 contains the exact five original masks. No duplicate pack needed.
+                source=legacy/'Assets/SweetHalloween/Resources/Seasons/G07Faces'/(key.replace('.','_')+'.png')
+                check(source.absolute()==source.resolve(),key)
+                data=source.read_bytes()
+            else:
+                data=retained[key]
         else:
             data=(folder/r['batch']/(key+'.png')).read_bytes()
         inspect_png(r,data)

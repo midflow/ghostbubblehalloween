@@ -2,7 +2,7 @@
 
 ## Seasonal Worlds
 
-GBA-09G v2 · Guest only. 11 paths certified with 3,000 frame checks. [18-stage comparison](evidence/GBA09G_COMPARISON.csv) and [controller results](evidence/GBA09G_POLICIES.csv). No changes to Play. Hardware acceptance and commercial artwork clearance are separate.
+GBA-09G v2 · Guest only. 11 paths certified with 3,000 frame checks. [18-stage comparison](evidence/GBA09G_COMPARISON.csv) and [controller results](evidence/GBA09G_POLICIES.csv). No changes to Play. See [Guest evidence and reproduction](GBA09G.md). SM-G998B at the existing 1080×2400 setting completed 50 retries over 20 minutes, 59.69 FPS, sampled peak 245.02 MiB. AVD confirmed saved progress, rewards and 21 pairs. Follow up on bot-angle conversion on regular stage 1, short clears on 7/13, and commercial art clearance. No flush of user saves or Play publication.
 
 GBA-09F2 • 803ee17. Android 15 emulator, Guest arm64, all three bosses won and lost with real inputs. [F2 gates](GBA09F2.md). 1,944 timed contacts and 81 disk round trips in Unity. 2,124 bot runs including controls and replay, no claim about player win rates. Review Tết 3 and 8 first for difficulty. The chapter SKU is still a local draft. No real device acceptance or store publish.
 
