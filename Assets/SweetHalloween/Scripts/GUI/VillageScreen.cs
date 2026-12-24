@@ -268,6 +268,11 @@ public sealed partial class VillageScreen : MonoBehaviour
             image.type = Image.Type.Sliced;
             image.pixelsPerUnitMultiplier = sprite.rect.height/h;
         }
+        if(AdventureArt.Current==SeasonWorld.Tet || parent.name=="Festival")
+            image.color=type switch {
+                "Primary" or "Ribbon"=>new Color(1f,.48f,.41f),
+                "Secondary" or "Round"=>new Color(.54f,1f,.82f),
+                "Capsule"=>new Color(1f,.78f,.73f), _=>image.color };
         return image;
     }
 
@@ -375,7 +380,9 @@ public sealed partial class VillageScreen : MonoBehaviour
 
         if(AdventureArt.Current==SeasonWorld.Tet)
         {
-            hero=Band(Picture(page,"character_boo_happy",0,0,371).rectTransform,.287f);
+            // Ink occupies 617 of 1280 px. Scale uniformly and keep the transparent margins.
+            hero=Band(FestivalLayer(page,"wordmark",0,0,964,386).rectTransform,.256f);
+            Band(FestivalLayer(page,"boo_wave",-277,0,158,158).rectTransform,.414f);
             Band(Label(page,L("Spring of Fortune","Xuân Phú Quý"),0,0,48,531,Gold).rectTransform,.451f);
         }
         else hero = Band(Picture(page,"logo_ghost_bubble",0,0,742).rectTransform,.306f);
@@ -726,7 +733,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         ResetPanel(ref dialog);
         dialog = Node(root,"Dialog",0,0,720,1100);
         Dim(dialog);
-        if(skin!=null && SeasonSkin.Find(skin))
+        if(skin!=null && AdventureArt.Current!=SeasonWorld.Tet && SeasonSkin.Find(skin))
         {
             SkinFace(Node(dialog,"Season frame",0,0,788,1120).gameObject.AddComponent<Image>(),skin);
             Label(dialog,title,0,497,37,504,Gold);

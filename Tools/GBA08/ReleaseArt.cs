@@ -60,14 +60,17 @@ public static class ReleaseArt
                 Environment.GetEnvironmentVariable("GB_INTERNAL_RC")=="1" &&
                 Environment.GetEnvironmentVariable("GB_TEST_CHECKOUT")=="1" &&
                 File.Exists("Assets/TetPlay.cs");
+            bool festival=Environment.GetEnvironmentVariable("GB_G09G_ART")=="1";
+            if(festival && (Environment.GetEnvironmentVariable("GB_QA05")!="1" || isolatedInternal))
+                throw new InvalidDataException("A+B limited to Guest QA");
+            extra=festival?94:49;
             if((Environment.GetEnvironmentVariable("GB_QA05")!="1" && !isolatedInternal) ||
-                Directory.GetFiles(root+tet,"*.png",SearchOption.AllDirectories).Length!=49)
+                Directory.GetFiles(root+tet,"*.png",SearchOption.AllDirectories).Length!=extra)
                 throw new InvalidDataException("Tết is QA only");
             ComposeAssist(tet);
             if(!SeasonSkin.Prepare(tet,false,out var skin) || skin==null || skin.Images.Count!=49)
                 throw new InvalidDataException("Incomplete Tết set");
-            extra=49;
-            Debug.Log("GBA09 Tết 49 slots validated");
+            Debug.Log($"GBA09 Tết {extra} slots validated");
         }
         if(sprites.Length-extra!=45 || LevelData.CampaignLength!=150 ||
            !VillageArt.Validate("original") || !VillageArt.Validate("christmas"))

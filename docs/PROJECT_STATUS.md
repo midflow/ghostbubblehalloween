@@ -2,6 +2,8 @@
 
 ## Seasonal Worlds
 
+GBA-09G v2 · Guest only. 11 paths certified with 3,000 frame checks. [18-stage comparison](evidence/GBA09G_COMPARISON.csv) and [controller results](evidence/GBA09G_POLICIES.csv). No changes to Play. Hardware acceptance and commercial artwork clearance are separate.
+
 GBA-09F2 • 803ee17. Android 15 emulator, Guest arm64, all three bosses won and lost with real inputs. [F2 gates](GBA09F2.md). 1,944 timed contacts and 81 disk round trips in Unity. 2,124 bot runs including controls and replay, no claim about player win rates. Review Tết 3 and 8 first for difficulty. The chapter SKU is still a local draft. No real device acceptance or store publish.
 
 GBA-09F2 · [Seal puzzles](GBA09F2.md). Seven complete unassisted action proofs with 81 Unity hits. 1,067 first-deviation checks. Six seeds on the other 11 stages reproduced 395 original inputs. Guest-only validation. No publication or purchase.

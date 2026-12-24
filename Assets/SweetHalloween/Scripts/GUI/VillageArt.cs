@@ -24,7 +24,7 @@ public static class VillageArt
         if(string.IsNullOrEmpty(id)) return null;
         if(cache.TryGetValue(id,out var resident) && resident) return resident;
         if(id=="menu_pumpkin_village" && AdventureArt.Current==GhostBubble.SeasonWorld.Tet &&
-            SeasonSkin.Find("stage") is Sprite festival) return cache[id]=festival;
+            (Resources.Load<Sprite>("Seasons/"+GhostBubble.SeasonWorld.Tet+"/bg_menu") ?? SeasonSkin.Find("stage")) is Sprite festival) return cache[id]=festival;
         if(ThemeArt.Resolve(id) is Sprite replacementArt) return cache[id]=replacementArt;
         if(id.StartsWith("bubble_") && AdventureArt.Assist)
         {

@@ -2,6 +2,8 @@
 
 ## Seasonal Worlds
 
+GBA-09G v2 · Replace automatic seal feedback with manual rules, preserve F2 checkpoints and add four recovery forks. Import the Tết A+B Guest set privately, compare 7,920 regular runs and certify 11 Unity paths.
+
 GBA-09F2 • Add first-try strategy comparisons and six-seed baselines. Capture timer expiration between inputs as a real loss in the isolated control runner. Verify the bilingual draft without contacting Google Play.
 
 GBA-09F2 · Route four Tết puzzles and three bosses to a deterministic seal chamber. Add profile-scoped resume, visible queues, tiered armor and a Physics2D replay certificate. Preserve all other modes.

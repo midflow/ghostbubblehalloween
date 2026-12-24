@@ -5,7 +5,7 @@ sdk="${1:?existing SDK host}"
 out="${2:?new absolute output under Builds}"
 [[ "$out" == "$PWD"/Builds/* && ! -e "$out" ]]
 [[ "$(df -k . | tail -1 | awk '{print $4}')" -gt 31457280 ]]
-unset GB_INTERNAL_PGS_ID GB_TEST_CHECKOUT GB_PRODUCTION_FREE GB_PRODUCTION_COMMERCE GB_PLAYER_PREVIEW GB_COMMERCE_QA
+unset GB_G09G_ART GB_INTERNAL_TET GB_INTERNAL_RC GB_INTERNAL_PGS_ID GB_TEST_CHECKOUT GB_PRODUCTION_FREE GB_PRODUCTION_COMMERCE GB_PLAYER_PREVIEW GB_COMMERCE_QA
 export GB_QA05=1 GB_EXPORT="$out/probe" GB_VARIANT=probe
 E="$HOME/Applications/Unity/Hub/Editor/6000.3.28f1"
 export JAVA_HOME="$E/PlaybackEngines/AndroidPlayer/OpenJDK" ANDROID_HOME="$HOME/Library/Android/sdk"
@@ -23,7 +23,12 @@ cp "$sdk/Packages/"{manifest.json,packages-lock.json} "$host/Packages/"
 python3 -B Tools/GBA08/artwork.py install "${3:?verified GBA08 art directory}" "$host"
 cp Tools/GBA08/{CupProbe,QaGuide,PairProbe}.cs "$host/Assets/"
 if [[ -n "${4:-}" ]]; then
-    python3 -B Tools/GBA09/tet_art.py qa "$4" "$host"
+    if [[ -n "${5:-}" ]]; then
+        export GB_G09G_ART=1
+        python3 -B Tools/GBA09/festival.py "$5" "$4" "$host"
+    else
+        python3 -B Tools/GBA09/tet_art.py qa "$4" "$host"
+    fi
     export GB_QA_TET=1
 else
     unset GB_QA_TET

@@ -47,7 +47,8 @@ public sealed class ChallengeRules
     public readonly string Cells;
     public readonly int Seconds;
     // A lantern is lit by a damaging turn, never by stalling or a large single cascade.
-    public int LanternTarget => Mode switch
+    readonly int eventStage;
+    public int LanternTarget => eventStage==3 ? 5 : eventStage==8 ? 6 : Mode switch
     {
         ChallengeMode.Endless => Math.Min(6,4+(Wave-1)/8),
         ChallengeMode.Rescue or ChallengeMode.Precision or ChallengeMode.Boss => 3,
@@ -129,6 +130,7 @@ public sealed class ChallengeRules
         Wave = wave;
         var fields = seasonal ?? Boards[(mode==ChallengeMode.Survival ? ChallengeMode.Endless : mode,1+(wave-1)%Count(mode))];
         Level = int.Parse(fields[2]);
+        eventStage=seasonal==null ? 0 : Level;
         Cells = fields[4].Replace("/", "");
         var anchors = fields[3].Split(',');
         if (mode is ChallengeMode.Rescue or ChallengeMode.Boss)

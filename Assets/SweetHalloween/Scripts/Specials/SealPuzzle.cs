@@ -18,7 +18,7 @@ namespace GhostBubble
         public const int PostY=292;
         public int Size(int i) => Chains[i].Length/3;
         public char Link(int i,int left,int field=0) => Chains[i][(Size(i)-left)*3+field];
-        public bool Boss => Difficulty=="UniqueBoss";
+        public bool Boss => Difficulty=="UniqueBoss" || Difficulty=="DualBoss";
 
         public SealPuzzle(string line)
         {
@@ -27,7 +27,7 @@ namespace GhostBubble
             Id=f[0]; Stage=int.Parse(f[1]); Revision=int.Parse(f[2]); Difficulty=f[3];
             Ammo=f[4]; Budget=int.Parse(f[5]); Swaps=int.Parse(f[6]); RageAt=int.Parse(f[7]);
             Chains=f[8].Split('/');
-            if(Id.Length==0 || Stage<1 || Revision<1 || (Difficulty!="UniquePuzzle" && !Boss) ||
+            if(Id.Length==0 || Stage<1 || Revision<1 || (Difficulty!="UniquePuzzle" && Difficulty!="DualPuzzle" && !Boss) ||
                Ammo.Length!=Budget+1 || Ammo.Any(c=>c<'1'||c>'5') || Swaps<0 || Swaps>Budget ||
                Chains.Length!=4 || Budget<1 || Budget>24) throw new FormatException(line);
             for(int i=0;i<4;i++)

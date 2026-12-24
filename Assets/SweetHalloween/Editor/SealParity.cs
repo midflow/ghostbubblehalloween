@@ -41,11 +41,34 @@ static class SealParity
         SessionState.EraseBool(Key);
         Audit();
     }
-    static void Controls(SealPuzzle b,SealAim physics,string[] words,float[] angles,string dir)
+    static void Counterfactual(SealPuzzle b,SealAim physics,string[] a,string[] other,float[] first,float[] second,string dir)
     {
-        using var controls=new StreamWriter(Path.Combine(dir,b.Stage+"-controls.csv"));
+        int fork=Enumerable.Range(0,a.Length).First(k=>a[k]!=other[k]);
+        if(fork==0 || fork>b.Budget-3 || a[fork][0]==other[fork][0] || a[fork+1]==other[fork+1])
+            throw new Exception("No strategic fork");
+        using var log=new StreamWriter(Path.Combine(dir,b.Stage+"-loss.csv"));
+        log.WriteLine("turn,route,angle,hit,swap,cast,before,after,remaining");
+        var s=b.Start();
+        while(!b.End(s))
+        {
+            int i=s.Turn;
+            string word=i==fork?other[i]:a[i];
+            float angle=i==fork?second[i]:first[i];
+            physics.Set(s);
+            int hit=physics.Trace(angle).Hit;
+            bool swap=word[1]=='S' && b.CanSwap(s);
+            int cast=(word[2]-'0') & s.Magic;
+            var next=b.Fire(s,hit,swap,cast);
+            log.WriteLine($"{i+1},{(i==fork?"B":"A")},{angle:F3},{hit+1},{swap},{cast},{s.Key},{next.Key},{next.Count}");
+            s=next;
+        }
+        if(s.Count==0 || s.Turn!=b.Budget) throw new Exception("Unexpected recovery");
+    }
+    static void Controls(SealPuzzle b,SealAim physics,string[] words,float[] angles,string dir,string route)
+    {
+        using var controls=new StreamWriter(Path.Combine(dir,b.Stage+route+"-controls.csv"));
         controls.WriteLine("stage,seed,policy,trial,win,remaining,first_difference,trace");
-        using var timings=new StreamWriter(Path.Combine(dir,b.Stage+"-pacing.csv"));
+        using var timings=new StreamWriter(Path.Combine(dir,b.Stage+route+"-pacing.csv"));
         timings.WriteLine("stage,seed,hz,shots,frames,restoreChecks,end");
         foreach(int seed in new[]{1729,17,97,509,2027,7919})
         {
@@ -159,13 +182,15 @@ static class SealParity
             using(var physics=new SealAim())
             using(var rows=new StreamWriter(Path.Combine(dir,"contacts.csv")))
             {
-                rows.WriteLine("stage,turn,move,color,before,after,angle,width,bank,phase,life");
+                rows.WriteLine("stage,turn,move,color,before,after,angle,width,bank,phase,life,route");
                 foreach(var b in SealPuzzle.Parse(Resources.Load<TextAsset>("TetSeals").text).Values)
                 {
                     var candidates=File.ReadAllLines(Path.Combine(dir,b.Stage+".paths"));
                     int verified=0;
+                    float[] primary=null;
                     foreach(var candidate in candidates)
                     {
+                        string route=verified==0?"A":"B";
                         var words=candidate.Split(' ');
                         var angles=new float[words.Length];
                         var s=b.Start();
@@ -194,21 +219,23 @@ static class SealParity
                             }
                             bool swap=token[1]=='S';
                             var after=b.Fire(s,path.Hit,swap,token[2]-'0');
-                            rows.WriteLine($"{b.Stage},{s.Turn+1},{token},{(swap?b.Ammo[s.Turn+1]:s.Current)},{s.Key},{after.Key},{angle:F3},{(width-1)*.05f:F2},{path.Bank},{b.Phase(s)},{s.Count}");
+                            rows.WriteLine($"{b.Stage},{s.Turn+1},{token},{(swap?b.Ammo[s.Turn+1]:s.Current)},{s.Key},{after.Key},{angle:F3},{(width-1)*.05f:F2},{path.Bank},{b.Phase(s)},{s.Count},{route}");
                             s=after;
                         }
                         if(matched && s.Count==0)
                         {
                             verified++;
-                            if(candidates.Length==1) Controls(b,physics,words,angles,dir);
+                            Controls(b,physics,words,angles,dir,route);
+                            if(route=="A") primary=angles;
+                            else Counterfactual(b,physics,candidates[0].Split(' '),words,primary,angles,dir);
                         }
                     }
                     string category=candidates.Length==0?"UNSOLVABLE":
                         verified!=candidates.Length?"UNITY_PARITY_FAILED":
-                        verified>1?"MULTIPLE_SOLUTIONS":"UNIQUE_PROVEN";
+                        verified==2?"DUAL_PROVEN":verified==1?"UNIQUE_PROVEN":"TOO_MANY";
                     // Status is conditional on a complete SealSearch upper bound. Raw
                     // move files alone cannot certify absence of a second path.
-                    if(category!="UNIQUE_PROVEN") failed++;
+                    if(category!=(b.Difficulty.StartsWith("Dual")?"DUAL_PROVEN":"UNIQUE_PROVEN")) failed++;
                     Debug.Log($"SEAL stage={b.Stage} verified={verified} candidateStatus={category}");
 
                 }
@@ -241,16 +268,16 @@ static class SealParity
         var moves=File.ReadAllLines(Path.Combine(dir,"contacts.csv")).Skip(1).Select(l=>l.Split(',')).ToArray();
         using var physics=new SealAim();
         using var file=new StreamWriter(Path.Combine(dir,"frames.csv"));
-        file.WriteLine("stage,seed,cadence,turn,requested,actual,state");
+        file.WriteLine("stage,seed,cadence,turn,requested,actual,state,route");
         var temp=Directory.CreateDirectory(Path.Combine(dir,"scratch-profile")).FullName;
         int[] pattern={30,120,60,20,120,60};
         foreach(int seed in new[]{1729,17,97,509,2027,7919})
         foreach(int rate in new[]{30,60,120,0})
         {
             UnityEngine.Random.InitState(seed);
-            foreach(var group in moves.GroupBy(r=>int.Parse(r[0])))
+            foreach(var group in moves.GroupBy(r=>r[0]+r[11]))
             {
-                var b=TetEvent.Puzzle(group.Key);
+                var b=TetEvent.Puzzle(int.Parse(group.First()[0]));
                 var session=new SealSession(b);
                 foreach(var row in group)
                 {
@@ -275,7 +302,7 @@ static class SealParity
                     if(cast.Hit!=row[2][0]-'1' || cast.Bank!=bool.Parse(row[8])) throw new Exception("Aim drift");
                     session.Shoot(cast.Hit);
                     if(session.State.Key!=row[5]) throw new Exception("Post-shot drift");
-                    file.WriteLine($"{b.Stage},{seed},{rate},{session.State.Turn},{hz},{Time.deltaTime:R},{session.State.Key}");
+                    file.WriteLine($"{b.Stage},{seed},{rate},{session.State.Turn},{hz},{Time.deltaTime:R},{session.State.Key},{row[11]}");
                 }
             }
         }

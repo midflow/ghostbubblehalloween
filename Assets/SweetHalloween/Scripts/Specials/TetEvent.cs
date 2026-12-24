@@ -12,6 +12,15 @@ public static class TetEvent
         seals ??= SealPuzzle.Parse(Resources.Load<TextAsset>("TetSeals").text);
         return seals.TryGetValue(index,out var puzzle)?puzzle:null;
     }
+    public static SealSession ResumeSeal(SealPuzzle current,string saved)
+    {
+        if(current.Revision>1 && saved!=null && saved.StartsWith(current.Id+":1:",StringComparison.Ordinal))
+        {
+            var previous=SealPuzzle.Parse(Resources.Load<TextAsset>("TetSealsF2").text);
+            return SealSession.Restore(previous[current.Stage],saved);
+        }
+        return SealSession.Restore(current,saved);
+    }
     public static string Difficulty(int index) => Puzzle(index)?.Difficulty ?? (index switch {
         1 or 2 or 7=>"Easy",3 or 8 or 13=>"Normal",_=>"Hard"
     });

@@ -81,17 +81,20 @@ class Design
         if(paths.Count==0) return;
         using(var w=new StreamWriter(Path.Combine(dir,b.Stage+".csv")))
         {
-            w.WriteLine("turn,state,action,alternative,next,recoverable_upper_bound,shots_left,targets_left");
-            State s=b.Start();
-            foreach(string a in paths[0].Split(' '))
+            w.WriteLine("route,turn,state,action,alternative,next,recoverable_upper_bound,shots_left,targets_left");
+            for(int i=0;i<paths.Count;i++)
             {
-                foreach(var x in q.All(s))
+                State s=b.Start();
+                foreach(string a in paths[i].Split(' '))
                 {
-                    if(x.ToString()==a) continue;
-                    var t=q.Next(s,x);
-                    w.WriteLine("{0},{1},{2},{3},{4},{5},{6},{7}",s.Turn+1,s.Key,a,x,t.Key,q.Solve(t).Count>0,b.Budget-t.Turn,t.Count);
+                    foreach(var x in q.All(s))
+                    {
+                        if(x.ToString()==a) continue;
+                        var t=q.Next(s,x);
+                        w.WriteLine(((char)(65+i))+",{0},{1},{2},{3},{4},{5},{6},{7}",s.Turn+1,s.Key,a,x,t.Key,q.Solve(t).Count>0,b.Budget-t.Turn,t.Count);
+                    }
+                    s=q.Next(s,SealSearch.Decode(a));
                 }
-                s=q.Next(s,SealSearch.Decode(a));
             }
         }
     }
@@ -100,7 +103,7 @@ class Design
         var many=new SealPuzzle("branch 1 1 UniquePuzzle 11112 4 0 0 11./11./11./11.");
         var search=new SealSearch(many);
         var paths=search.Solve(many.Start());
-        if(paths.Count!=2 || paths[0]==paths[1]) throw new Exception("Second solution missed");
+        if(paths.Count!=3 || paths[0]==paths[1]) throw new Exception("Third solution missed");
         var none=new SealPuzzle("blocked 2 1 UniquePuzzle 11112 4 0 0 11./11./11./21.");
         if(new SealSearch(none).Solve(none.Start()).Count!=0) throw new Exception("Invalid win");
         var trade=new SealPuzzle("trade 3 1 UniquePuzzle 12345 4 1 0 11./21./31./51.");

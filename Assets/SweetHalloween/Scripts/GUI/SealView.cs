@@ -10,6 +10,7 @@ public sealed partial class VillageScreen
     SealSession seal;
     SealAim sealAim;
     string sealOwner;
+    Image guardian;
     RectTransform field,links,overlay;
     readonly RectTransform[] trail=new RectTransform[28];
     bool dragging,flying,practice;
@@ -34,9 +35,12 @@ public sealed partial class VillageScreen
         }
         district=(puzzle.Stage-1)/6;
         sealOwner=Progress.Current.owner;
-        var saved=SealSession.Restore(puzzle,TetEvent.Record.SavedSeal(puzzle.Stage));
+        var saved=TetEvent.ResumeSeal(puzzle,TetEvent.Record.SavedSeal(puzzle.Stage));
         seal=saved ?? new SealSession(puzzle);
         sealAim=new SealAim();
+#if GB_QA05
+        Debug.Log($"G09_OPEN {puzzle.Stage} rev={seal.Board.Revision} restored={saved!=null} practice={practice}");
+#endif
         HideBanner();
         ResetPanel(ref page);
         ResetPanel(ref dialog);
@@ -52,6 +56,7 @@ public sealed partial class VillageScreen
         field=Node(dialog,"Playfield",0,0,800,1280);
         field.localScale=Vector3.one*Mathf.Min(1,root.rect.height/1280f);
         Face("Capsule",field,0,530,515,107);
+        guardian=puzzle.Boss ? FestivalLayer(field,Guardian+"idle",-188,538,137,137) : null;
         ActionButton(field,"?",-315,530,96,SealHelp,h:96,skin:"Round");
         ActionButton(field,"II",315,530,96,SealPause,h:96,skin:"Round",glyph:"pause");
         var rail=Picture(field,"anchor_rail",0,402,640);
@@ -66,8 +71,6 @@ public sealed partial class VillageScreen
         for(int i=0;i<trail.Length;i++)
             trail[i]=Label(field,"•",0,0,30,25,Mint).rectTransform;
         RefreshSeal();
-        if(saved==null && TetEvent.Record.stars[puzzle.Stage-1]==0) SealHelp();
-        else if(saved!=null) SealPause();
     }
 
     void LeaveSeal()
@@ -129,6 +132,9 @@ public sealed partial class VillageScreen
         var previous=seal;
         seal=new SealSession(seal.Board);
         if(!KeepSeal()) {seal=previous; SaveError();return;}
+#if GB_QA05
+        Debug.Log($"G09_RETRY {seal.Board.Stage} turn={seal.State.Turn}");
+#endif
         ResumeSeal();
         RefreshSeal();
     }
@@ -160,10 +166,12 @@ public sealed partial class VillageScreen
         sealAim.Set(s);
         int phase=b.Phase(s);
         bool rage=b.Enraged(s);
+        if(guardian) guardian.sprite=FestivalSprite(Guardian+(s.Count==0?"defeated":rage || phase>1?"angry":"idle"));
+        int dx=b.Boss?57:0;
         string title=(practice?"QA ":"")+(b.Boss?L("Boss ","Trùm "):L("Seal ","Ấn "))+b.Stage;
-        Label(links,title+"   •   "+(b.Boss?L("HP ","Máu "):L("Left ","Còn "))+s.Count+"/"+b.Total,0,549,33,443,Gold);
+        Label(links,title+"   •   "+(b.Boss?L("HP ","Máu "):L("Left ","Còn "))+s.Count+"/"+b.Total,dx,549,33,b.Boss?334:443,Gold);
         string step=b.Boss ? (phase==1?L("Armor","Giáp"):phase==2 && b.Phases==3?L("Seal","Ấn"):L("Core","Lõi")) : L("Tier","Tầng");
-        Label(links,step+" "+phase+"/"+b.Phases+(rage?L(" • ENRAGED"," • CUỒNG NỘ"):""),0,508,26,453,rage?Gold:Mint);
+        Label(links,step+" "+phase+"/"+b.Phases+(rage?L(" • ENRAGED"," • CUỒNG NỘ"):""),dx,508,26,b.Boss?334:453,rage?Gold:Mint);
         for(int k=0;k<b.Total;k++)
             Label(links,"●",(k-(b.Total-1)*.5f)*25,458,21,30,k<s.Count?(rage?new Color(1,.37f,.24f):Mint):Color.gray);
         for(int i=0;i<4;i++)
@@ -171,7 +179,7 @@ public sealed partial class VillageScreen
         {
             int x=SealPuzzle.X(i),y=Muzzle+SealPuzzle.Y(j);
             bool live=j==s.Left(i) && b.Ready(s,i);
-            var orb=Picture(links,Orbs[b.Link(i,j)-'0'],x,y,64);
+            var orb=Picture(links,Orbs[b.Link(i,j)-'0'],x,y,72);
             if(!live) orb.color=new Color(.72f,.7f,.83f,.84f);
             Label(links,b.Link(i,j,1).ToString(),x-38,y,23,28,live?Gold:Cream);
             char rune=b.Link(i,j,2);
@@ -179,7 +187,7 @@ public sealed partial class VillageScreen
         }
         if(b.End(s)) {SealResult();return;}
         char next=b.Ammo[s.Turn+1];
-        Picture(links,Orbs[(seal.Swap?next:s.Current)-'0'],0,Muzzle,48);
+        Picture(links,Orbs[(seal.Swap?next:s.Current)-'0'],0,Muzzle,50);
         Picture(links,Orbs[(seal.Swap?s.Current:next)-'0'],-155,Muzzle,63);
         ActionButton(links,L("Swap ","Đổi ")+s.Trades,-269,Muzzle,156,()=>ChooseSeal(!seal.Swap,seal.Cast),
                      seal.Swap,h:88,enabled:b.CanSwap(s));
@@ -195,9 +203,6 @@ public sealed partial class VillageScreen
         Label(links,L("Shots ","Lượt ")+(b.Budget-s.Turn)+"   •   "+(seal.Cast==3?"COMBO":seal.Cast==1?"+ B":seal.Cast==2?"+ R":L("Up next","Đạn kế tiếp")),0,-463,30,700,Gold);
         int count=b.Budget-s.Turn-1;
         for(int k=0;k<count;k++) Picture(links,Orbs[b.Ammo[s.Turn+2+k]-'0'],(k-(count-1)*.5f)*45,-525,44);
-        string msg=s.Count>b.Budget-s.Turn?L("Too few shots • Pause to retry","Thiếu lượt • Tạm dừng để chơi lại"):
-            L("Match bright ends • Bank past rocks","Ghép đầu dây sáng • Bật tường né đá");
-        Label(links,msg,0,-600,27,720,Mint);
     }
 
     void SealResult()
@@ -205,9 +210,10 @@ public sealed partial class VillageScreen
         bool win=seal.State.Count==0;
         SealOverlay(win?L("Seals broken!","Đã phá phong ấn!"):L("Out of shots","Hết lượt"));
         backAction=LeaveSeal;
-        Picture(overlay,win?"character_boo_happy":"special_pumpkin_bomb",0,202,183);
+        if(win && !Reduced) FestivalLayer(overlay,"fx_firework",0,205,520,300);
+        FestivalLayer(overlay,win && seal.Board.Boss?Guardian+"defeated":win?"boo_cheer":"boo_sad",0,202,199,199);
         string result=win?(practice?L("Practice clear • no rewards","Hoàn thành tập thử • không thưởng"):L("3 medals earned","Nhận 3 huy chương")):
-            L("Links remaining • ","Mắt xích còn lại • ")+seal.State.Count+L("   Check the reserve and runes.","   Hãy xem bóng dự phòng và dấu phép.");
+            L("Links remaining • ","Mắt xích còn lại • ")+seal.State.Count;
         Label(overlay,result,0,46,32,714,Gold);
         int next=seal.Board.Stage+1;
         if(win && next<=TetEvent.Count && next<=TetEvent.Record.Open)
@@ -247,21 +253,27 @@ public sealed partial class VillageScreen
         foreach(var dot in trail) dot.gameObject.SetActive(false);
         var s=seal.State;
         var b=seal.Board;
-        var ball=Picture(field,Orbs[(seal.Swap?b.Ammo[s.Turn+1]:s.Current)-'0'],0,Muzzle,44);
+        var ball=Picture(field,Orbs[(seal.Swap?b.Ammo[s.Turn+1]:s.Current)-'0'],0,Muzzle,50);
         string effect=seal.Cast==3?"COMBO":seal.Cast==1?"B":seal.Cast==2?"R":"";
         float duration=Reduced?.11f:path.Length/1550f;
         // Commit once before flight. A background kill cannot replay a paid-out hit.
         seal.Shoot(path.Hit);
         bool saved=KeepSeal();
+#if GB_QA05
+        Debug.Log($"G09_SHOT {b.Stage} turn={seal.State.Turn} remaining={seal.State.Count} end={b.End(seal.State)}");
+#endif
         for(float t=0;t<duration;t+=Time.unscaledDeltaTime)
         {
             ball.rectTransform.anchoredPosition=Vector2.up*Muzzle+path.At(t/duration);
             yield return null;
         }
         Destroy(ball.gameObject);
-        if(!Reduced)
+        if(!Reduced && seal.State.Count<s.Count)
         {
-            var pop=Label(links,seal.State.Count==s.Count?L("Miss","Trượt"):effect!=""?effect:"−1",
+            if(guardian) guardian.sprite=FestivalSprite(Guardian+(seal.State.Count==0?"defeated":"hit"));
+            FestivalLayer(links,effect==""?"fx_petal":"fx_spark",path.Stop.x,Muzzle+path.Stop.y,134,134);
+            if(effect!="") FestivalLayer(links,"boo_cast",-266,-174,129,129);
+            var pop=Label(links,effect!=""?effect:"−1",
                 path.Stop.x,Muzzle+path.Stop.y,36,166,Gold);
             for(float t=0;t<.18f;t+=Time.unscaledDeltaTime)
             {

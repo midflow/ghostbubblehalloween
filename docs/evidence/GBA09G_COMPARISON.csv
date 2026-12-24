@@ -1,0 +1,19 @@
+stage,F2_random_wins,F2_random_games,F2_random_median_shots,F2_random_median_left,F2_random_wins_under_four,F2_largest_wins,F2_largest_games,F2_largest_median_shots,F2_largest_median_left,F2_largest_wins_under_four,F2_planner_wins,F2_planner_games,F2_planner_median_shots,F2_planner_median_left,F2_planner_wins_under_four,F2_paths,F2_minimum,G_random_wins,G_random_games,G_random_median_shots,G_random_median_left,G_random_wins_under_four,G_largest_wins,G_largest_games,G_largest_median_shots,G_largest_median_left,G_largest_wins_under_four,G_planner_wins,G_planner_games,G_planner_median_shots,G_planner_median_left,G_planner_wins_under_four,G_paths,G_minimum
+1,1,300,8,2,0,17,30,7,3,0,30,30,6.0,4.0,0,not enumerated,,1,300,8,2,0,17,30,7,3,0,30,30,6.0,4.0,0,not enumerated,
+2,119,300,10,5,1,30,30,3.0,12.0,27,30,30,3.0,12.0,24,not enumerated,,119,300,10,5,1,30,30,3.0,12.0,27,30,30,3.0,12.0,24,not enumerated,
+3,224,300,6.0,6.0,28,30,30,3.0,9.0,26,30,30,3.0,9.0,28,not enumerated,,2,300,9.0,3.0,0,30,30,7.0,5.0,0,30,30,5.0,7.0,0,not enumerated,
+4,4,300,8.5,3.5,0,21,30,7,5,0,30,30,8.0,4.0,0,not enumerated,,4,300,8.5,3.5,0,21,30,7,5,0,30,30,8.0,4.0,0,not enumerated,
+5,,,,,,,,,,,,,,,,1,7,,,,,,,,,,,,,,,,2,7
+6,,,,,,,,,,,,,,,,1,10,,,,,,,,,,,,,,,,2,10
+7,73,300,10,5,0,30,30,5.0,10.0,4,30,30,4.0,11.0,7,not enumerated,,5,300,11,4,0,29,30,5,10,0,30,30,4.0,11.0,14,not enumerated,
+8,172,300,8.0,4.0,3,30,30,3.0,9.0,24,30,30,3.0,9.0,26,not enumerated,,0,300,,,0,27,30,9,3,0,30,30,6.5,5.5,0,not enumerated,
+9,3,300,13,0,0,11,30,8,5,0,30,30,9.0,4.0,0,not enumerated,,3,300,13,0,0,11,30,8,5,0,30,30,9.0,4.0,0,not enumerated,
+10,,,,,,,,,,,,,,,,1,9,,,,,,,,,,,,,,,,1,9
+11,39,300,28,92,0,28,30,9.5,110.5,0,30,30,5.0,115.0,0,not enumerated,,39,300,28,92,0,28,30,9.5,110.5,0,30,30,5.0,115.0,0,not enumerated,
+12,,,,,,,,,,,,,,,,1,13,,,,,,,,,,,,,,,,2,13
+13,14,300,9.5,5.5,0,30,30,4.0,11.0,5,30,30,4.0,11.0,12,not enumerated,,26,300,9.0,6.0,1,29,30,4,11,9,30,30,4.0,11.0,12,not enumerated,
+14,0,300,,,0,25,30,14,106,0,30,30,10.0,110.0,0,not enumerated,,0,300,,,0,25,30,14,106,0,30,30,10.0,110.0,0,not enumerated,
+15,,,,,,,,,,,,,,,,1,12,,,,,,,,,,,,,,,,1,12
+16,0,300,,,0,25,30,13,4,0,29,30,9,8,0,not enumerated,,0,300,,,0,25,30,13,4,0,29,30,9,8,0,not enumerated,
+17,,,,,,,,,,,,,,,,1,14,,,,,,,,,,,,,,,,2,14
+18,,,,,,,,,,,,,,,,1,16,,,,,,,,,,,,,,,,1,16

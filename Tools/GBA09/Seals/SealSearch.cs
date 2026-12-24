@@ -41,7 +41,7 @@ public sealed class SealSearch
             foreach(var tail in Solve(Next(s,move)))
             {
                 paths.Add((move+" "+tail).Trim());
-                if(paths.Count==2) return paths;
+                if(paths.Count==3) return paths;
             }
         }
         return paths;
