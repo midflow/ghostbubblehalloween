@@ -2,7 +2,16 @@
 
 Ứng viên phát hành cục bộ cho com.midflow.ghostbubble. Kiểm tra mã 17 còn trống trong App Bundle Explorer trước khi tải. Bản 16 trên Internal là mốc bằng chứng trên máy thật. Đợt này không thay đổi kênh phát hành trên Google Play.
 
-AAB ký 75.661.980 byte. SHA-256 60152bec2beb08a389c74e8f405712afdd94bb22daeb27f99ba8dd459b464ba9. Đã kiểm tra manifest, đơn vị quảng cáo, chữ ký, mã Tết, thành phần QA, 94 sprite và build ID của ba thư viện native. 76 bài kiểm tra công cụ đạt.
+AAB ký 75.663.053 byte. SHA-256 c86617e81d9f7315b2b60cdbc73bb692da036bef0a7b6e636db7c003f8ff35fe. Đã kiểm tra manifest, đơn vị quảng cáo, chữ ký, mã Tết, thành phần QA, 94 sprite và build ID của ba thư viện native. 76 bài kiểm tra công cụ đạt.
+
+## Rà soát giao diện · 401d2db1
+
+Dùng bản này thay ứng viên affa6749 chưa tải lên. Samsung qua Play vẫn là Internal 16 có cảnh báo thẻ thử. Không xóa cảnh báo an toàn khỏi môi trường đó. Bản thương mại 17 đã kiểm tra các nhãn thử bằng UTF-8 và UTF-16LE trong metadata IL2CPP sau khi ký.
+
+- Ba nút cùng kích thước 606 × 148 đơn vị Canvas, có Boo riêng và trạng thái theo quyền truy cập. Khi bị khóa, Tết dẫn tới trang mua và khôi phục. Bấm vào chủ đề không tự đặt hàng.
+- Original và Tết có tùy chọn thêm ký hiệu phân biệt màu. Giáng sinh dùng ký hiệu có sẵn. Giảm chuyển động bớt vệt bắn và hoạt ảnh, không đổi luật chơi.
+- Đã thao tác trên Android ảo ngoại tuyến với APK universal ký debug do bundletool tạo từ cùng đầu ra Release, xem evidence/android17 trong ZIP. Đã kiểm tra Original, chọn Christmas, xem Tết khóa, Shop, Google Play chưa đăng nhập, đổi EN sang VI và bật hai tùy chọn. Màn hình 720 × 1280 và Shop Christmas 720 × 1600. Chưa xác minh giao diện Tết đã sở hữu, giá trực tuyến hay checkout bằng bản 17.
+- Edit Mode, Play Mode, campaign 99 màn và APK audit đạt. Script tổng dừng ở bước PowerShell với mã 127. Chạy riêng thành công bằng PowerShell tạm đã kiểm tra SHA-256 và chạy tiếp hai bước APK độc lập. Bản QA phụ có ba cảnh báo khi biên dịch, không phân phối.
 
 ## Nội dung
 

@@ -2,6 +2,8 @@
 
 ## Seasonal Worlds
 
+401d2db1 supersedes the unuploaded 17 candidate. Samsung still runs Play Internal 16. Offline Android UI review covered Original, Christmas, locked Tết, settings, Shop and signed-out catalog. Editor, campaign and Android checks passed with the PowerShell step rerun separately.
+
 [Production 17 candidate](GBA09_PRODUCTION_17.md) signed and verified locally with commercial AdMob, Tết purchase binding and no QA player labels. Not uploaded. Play-installed acceptance remains open.
 
 Internal 16 active on Google Play for existing Internal testers. Samsung updated via Play. Displayed Tết price 29,000 VND, one no-charge test-card purchase, year-round access and explicit restore after restart verified. Banner, interstitial and video samples displayed. Clean-install restore, UMP required form and Production AAB acceptance remain open.
