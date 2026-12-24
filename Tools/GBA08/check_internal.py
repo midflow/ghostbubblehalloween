@@ -61,11 +61,12 @@ def check(sdk, bundle):
     with ZipFile(bundle) as z:
         data = z.read('base/assets/bin/Data/Managed/Metadata/global-metadata.dat')
         season=os.environ.get("GB_INTERNAL_TET")=="1"
-        CheckInternal.validate(xml, project.decode(), data, 15 if season else 14)
+        version = int(os.environ.get("GB_INTERNAL_TET_CODE", "15")) if season else 14
+        CheckInternal.validate(xml, project.decode(), data, version)
         check_payload(data)
         check_inventory(b'\0'.join(z.read(n) for n in z.namelist() if n.endswith('.dex')))
     if season:
-        print('Internal 15 verified offline: Tết route, 4 consumables, PGS metadata, UMP, demo units')
+        print(f'Internal {version} verified offline: Tết route, 4 consumables, PGS metadata, UMP, demo units')
         return
     print('Internal 14 verified: PGS identity, isolated wallet, 4 SKUs, UMP identity, 3 demo units, no production shop or probes')
 
