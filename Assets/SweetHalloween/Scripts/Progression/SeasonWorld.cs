@@ -39,7 +39,9 @@ namespace GhostBubble
         readonly Dictionary<string,string[]> products=new();
         HashSet<string> owned=new();
         string account;
-        public bool Ready { get; private set; }
+        Func<bool> active;
+        bool ready;
+        public bool Ready => ready && (active==null || active());
         long generation;
         public readonly struct Offer
         {
@@ -80,26 +82,27 @@ namespace GhostBubble
                 || grants.Distinct().Count()!=grants.Length) throw new ArgumentException("Invalid product");
             products.Add(sku,(string[])grants.Clone());
         }
-        public void Switch(string id)
+        public void Switch(string id,Func<bool> bound=null)
         {
-            if (account==id) return;
+            if (account==id && active==bound) return;
+            active=bound;
             generation++;
             account=id;
-            Ready=false;
+            ready=false;
             owned.Clear();
         }
         public bool Reconcile(string id,IEnumerable<string> validSkus)
         {
-            if (string.IsNullOrWhiteSpace(id) || account!=id || validSkus==null) return false;
+            if (string.IsNullOrWhiteSpace(id) || account!=id || validSkus==null || (active!=null && !active())) return false;
             var next=new HashSet<string>();
             foreach(var sku in validSkus)
                 if (sku!=null && products.TryGetValue(sku,out var grants)) next.UnionWith(grants);
             generation++;
             owned=next;
-            Ready=true;
+            ready=true;
             return true;
         }
-        public bool Owns(string chapter) => owned.Contains(chapter);
+        public bool Owns(string chapter) => Ready && owned.Contains(chapter);
         public bool CanOffer(string sku) => Ready && sku!=null && products.TryGetValue(sku,out var list) && !list.Any(Owns);
         public bool Returning(SeasonWorld season) => season.Chapters.Any(Owns);
     }

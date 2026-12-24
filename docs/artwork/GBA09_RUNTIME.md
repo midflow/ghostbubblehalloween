@@ -23,7 +23,7 @@ The fourth argument stages 49 pinned slots in a private Guest host. The regular 
 
 ## Commerce release boundary
 
-Use one non-consumable per chapter. The proposed first ID is gba_tet_2027. No SKU was created. A bundle has an explicit immutable list of grants. Reject overlapping paid grants. Use Play-eligible regional offers for returning owners on missing chapters. Do not synthesize prices or discounts. Bind the library on authenticated account changes, supply verified complete inventories only, refresh prices and offer handles immediately before checkout and reject a stale quote. The adapter still needs approved product IDs, a trusted account binding, an authoritative full purchase and revocation feed and durable offline receipts before release. Persist entitlements before acknowledgment. No consumable wallet credits from season ownership. An empty verified inventory revokes, a network failure does not. Preserve guest progress on conflict. Local tests cover these decision rules, not a live purchase.
+Use one non-consumable per chapter. The proposed first ID is gba_tet_2027. No SKU was created. A bundle has an explicit immutable list of grants. Reject overlapping paid grants. Use Play-eligible regional offers for returning owners on missing chapters. Do not synthesize prices or discounts. Bind the library on authenticated account changes, supply verified complete inventories only, refresh prices and offer handles immediately before checkout and reject a stale quote. The opt-in Internal adapter keeps a signed, account-scoped receipt. Release still requires approved product IDs, trusted verification, real purchase and revocation tests, and review of offline behavior. Persist entitlements before acknowledgment. No consumable wallet credits from season ownership. An empty verified inventory revokes, a network failure does not. Preserve guest progress on conflict. Local tests cover these decision rules, not a live purchase.
 
 ## Guest evidence · 24 December 2026
 
@@ -32,3 +32,20 @@ Runtime 8b6985682a9c087042448c64218f8d0020984385. Side-by-side Guest 12, 56,832,
 The private delivery contains 134 members including a checksum index. SHA-256 9445d2851446d0ffe33f7c73b2f26976ebe690897e01476080fc935436126804, 99,048,053 bytes. Verified every listed digest and the archive again after cleanup. Open OWNER_REVIEW.html offline. Pass the Design directory only to the design team.
 
 A dry run followed by allowlisted cleanup removed this run's disposable exports, intermediate APK, isolated emulator, temporary validator and isolated build intermediates. 9,167,412,118 logical bytes removed. Free bytes 189,710,929,920 → 197,381,337,088 at cleanup. Retained the final Guest APK, ZIP, raw evidence, private references, original releases and shared caches.
+
+## Seasonal sandbox and balance runs
+
+Read the [Tech Lead handoff](../GBA09_TECH_LEAD_VI.md) for the release boundaries. Use a fresh isolated directory under Builds/G09 with the same environment as above. Never run these commands on the production checkout host itself. SDK is the existing private SDK input. Only its public Play licensing material is staged as verification data. No signing or uploading in this step.
+
+```bash
+RUN="$PWD/Builds/G09/fresh"
+python3 -B Tools/GBA09/balance.py "$RUN" full
+python3 -B Tools/GBA09/balance.py "$RUN" restricted
+python3 -B Tools/GBA09/balance.py "$RUN" swap
+python3 -B Tools/GBA09/analyze.py "$RUN"
+bash Tools/GBA08/internal.sh "$SDK" "$RUN/internal" "$ART08" "$GEMINI"
+```
+
+The fourth argument to internal.sh selects the isolated Tết 15 build. The three-argument route retains the previous host. Guest qa.sh does not stage the checkout adapter. Editor checks use synthetic receipts. Only a Play-installed build with a license tester and a verified test instrument can exercise the actual store path. Test account eligibility is external to the app. This binary is unsigned and has no automatic publication route. Never promote it to Production.
+
+Each strategy uses a dedicated host. Full runs replay actual winning inputs. A recorded control loss returns a nonzero Editor exit and remains visible in evidence. Only complete control runs whose exit code and results agree are tabulated. The comparison report requires every first-attempt full run to win, even if alternate strategies find solutions. Do not reuse old results after changing any input.

@@ -2,6 +2,8 @@
 
 ## Seasonal Worlds
 
+GBA-09 · Add a separate Google Play non-consumable route to the Tết Internal test host. Keep four consumable products independent and require durable, revalidated ownership before acknowledgment. Compare five seeds across three strategies with replay verification. Teach swapping in Tết Clear All stages 1 and 4.
+
 Verified the revised Tết home screen and the first clear across a cold start on Android 15 Guest. Retained the previously selected home theme after leaving a temporary seasonal stage.
 
 Add the Tết event with 18 layouts, independent rewards and an optional Guest-only art preview. Guard calendar boundaries, account changes, duplicate offers, changed prices and divergent reward histories.

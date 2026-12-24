@@ -47,16 +47,22 @@ public sealed partial class VillageScreen
         _=>L("Midnight courtyard","Sân đình giao thừa")
     };
 
+    partial void SeasonShop(ref System.Action open);
+
     void TetMap()
     {
         Modal("Tết 2027");
         backAction=Build;
         var record=TetEvent.Record;
+        System.Action shop=null;
+        SeasonShop(ref shop);
         if(!TetEvent.Accessible)
         {
             FestivalPortrait(195);
             Label(dialog,FestivalStatus(),0,11,31,580,Gold);
-            Label(dialog,L("Progress kept • Permanent access unavailable","Giữ tiến trình • Chưa mở bán vĩnh viễn"),0,-84,26,586);
+            if(shop!=null)
+                ActionButton(dialog,L("Play • Buy or restore","Play • Mua hoặc khôi phục"),0,-113,551,shop,h:96);
+            else Label(dialog,L("Progress kept • Permanent access unavailable","Giữ tiến trình • Chưa mở bán vĩnh viễn"),0,-84,26,586);
             ActionButton(dialog,L("Back","Quay lại"),0,-271,385,Build);
             return;
         }
@@ -79,7 +85,8 @@ public sealed partial class VillageScreen
         if(AdventureArt.Current!=SeasonWorld.Tet)
             ActionButton(dialog,L("Apply Tết theme","Dùng chủ đề Tết"),0,-276,542,()=>StartCoroutine(ApplyTheme(SeasonWorld.Tet)),h:95);
         else Label(dialog,L("Tết theme active","Đang dùng chủ đề Tết"),0,-276,28,500,Mint);
-        ActionButton(dialog,L("Back","Quay lại"),0,-395,365,Build,h:90);
+        if(shop!=null) ActionButton(dialog,"Google Play",132,-395,305,shop,h:90);
+        ActionButton(dialog,L("Back","Quay lại"),shop==null?0:-166,-395,shop==null?365:232,Build,h:90);
     }
 
     void TetJournal()

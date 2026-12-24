@@ -642,6 +642,9 @@ public sealed partial class VillageScreen
     {
         ChallengeMode.TimeAttack => L("Clear every bubble before zero. Pop a gold star for +4s, up to +12s.",
             "Dọn sạch trước khi hết giờ. Phá sao vàng để thêm 4 giây, tối đa 12 giây."),
+        ChallengeMode.ClearAll when ChallengeRun.SeasonStage is 1 or 4 =>
+            L("Clear the board. Tap the arrows by the shooter to swap colors.",
+              "Dọn sạch bàn. Chạm mũi tên cạnh súng để đổi màu bóng."),
         ChallengeMode.ClearAll => L("Clear every bubble. Match beside ! or hit K with its color.",
             "Dọn sạch bàn. Ghép cạnh ! hoặc bắn đúng màu cạnh K.")+
             (ChallengeRun.Descending ? L(" Three misses drop the board."," Trượt 3 lần bàn hạ xuống.") : ""),

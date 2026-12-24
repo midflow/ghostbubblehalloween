@@ -32,3 +32,48 @@ Không dùng Play Games làm bằng chứng thanh toán. Tách dữ liệu thử
 ## Tiêu chí sản phẩm
 
 Theo dõi tỷ lệ vào sự kiện, qua khu đầu và hoàn thành chương, số lần thử trung vị theo màn, tỷ lệ mua sau khi đã chơi, tỷ lệ phục hồi thành công và khiếu nại cấp trùng. Chỉ thu thập sau khi rà soát quyền riêng tư. Chưa có dữ liệu người chơi để dự báo doanh thu. Ưu tiên chơi miễn phí đủ nội dung, không thay đổi độ khó để ép mua.
+
+## Kết quả đợt kỹ thuật · 24/12/2026
+
+**Phạm vi đã chứng minh.** Unity Editor 6000.3.28f1 chạy từng chiến thuật trên host riêng, cùng bộ seed, cùng ngân sách và cùng chiến thuật tìm góc số 2. Mỗi dòng ở [bảng 90 tổ hợp](evidence/GBA09_BALANCE.csv) ghi cả ba kết quả, lượt đã dùng, lượt còn, số lần đổi, phép và combo. 270 lần chơi ban đầu và 90 lần phát lại đường thắng chuẩn trong tiến trình mới. Mô phỏng ở 60 Hz với hệ số thời gian 2. Đối chiếu từng dòng, gồm màu đạn, góc, ô bám, số lần nảy, trạng thái trước và sau cú bắn, lượt và kết quả. Đã giữ kết quả thua và mã thoát của các lần đối chứng.
+
+| Seed | Đủ kỹ năng | Chỉ thêm đổi bóng | Chỉ bóng hiện tại | Phát lại khớp |
+|---|---|---|---|---|
+| 17 | 18/18 | 18/18 | 13/18 | 18/18 |
+| 97 | 18/18 | 18/18 | 14/18 | 18/18 |
+| 509 | 18/18 | 17/18 | 14/18 | 18/18 |
+| 2027 | 18/18 | 17/18 | 16/18 | 18/18 |
+| 7919 | 18/18 | 18/18 | 16/18 | 18/18 |
+| Tổng | 90/90 | 88/90 | 73/90 | 90/90 |
+
+519 cú bắn của nhóm chuẩn, 202 lần đổi bóng, 104 lần dùng phép gồm 53 combo. Không cần mua booster. Không có chuỗi thắng chuẩn dưới 3 cú. Seed 1729 của đợt trước có 18/18 đường thắng riêng. Không cộng nó vào so sánh đối chứng.
+
+| Điểm cần xem | Số đo và hành động |
+|---|---|
+| 1, 4 · Dọn sạch | Mỗi màn chỉ thắng 1/5 khi cố định đạn, đạt 5/5 khi cho đổi. Đã thay lời nhắc mở màn trong EN/VI, chỉ đúng nút mũi tên. Theo dõi người mới có tìm được nút và thực sự dùng hay không. |
+| 3, 8 · Chính xác | Cả 10 lượt chơi đủ kỹ năng đều kết thúc sau 3 cú. Tách vai trò màn 3 hướng dẫn, cân nhắc thay góc tiếp cận ở màn 8 nếu người thật cũng vượt dễ. |
+| 6, 12, 18 · Boss | Trung vị cùng là 3 cú. Khoảng dao động lần lượt 3–6, 3–5, 3–9. Kiểm tra người chơi có thấy cơ chế giáp và phản công trước khi thắng. Không tăng HP theo tỷ lệ thắng solver. |
+| 9, 16 · Dọn sạch | Chỉ hai thất bại khi được đổi bóng nhưng không phép, lần lượt seed 509 và 2027. Màn 16 seed 509 thắng đúng lượt 17 khi có phép. Giữ độ khó để thử nghiệm. |
+| 5, 11, 14, 17 · Đua giờ | Trung vị 7, 6, 9, 11 cú. Thời gian suy nghĩ và thao tác tay trên điện thoại chưa được mô hình hóa. |
+
+Chênh lệch giữa hai nhóm là quan sát của các chiến thuật có lựa chọn khác nhau, không chứng minh bắt buộc dùng phép hay người thật có cùng tỷ lệ thắng. Giữ nguyên 18 layout, RNG và ngân sách. Ưu tiên quan sát người thật ở 1, 4, 8, 16 và 18 sau khi có bản thử.
+
+### Google Play và luồng tiền
+
+- Host thử nghiệm riêng ghép TetPlay vào PlayCatalog và VillageScreen. Tết có một sản phẩm NonConsumable. Bốn sản phẩm tiêu hao giữ luồng cũ. Người chơi chọn Google Play, khôi phục hoặc tải giá, xem giá địa phương và xác nhận trước khi gọi Play. Luồng tự khôi phục chỉ tiếp tục nếu Play Games đã xác thực.
+- Mở bán cần có metadata đúng loại, danh tính còn hiệu lực, kết quả truy vấn đơn, giá chưa đổi và không có trạng thái cần đối soát. Hoãn thanh toán không cấp quyền. Đơn được xác minh cục bộ bằng chữ ký, package, SKU, tài khoản ẩn danh, token và số lượng. Ghi biên nhận vào thư mục thử riêng theo tài khoản, đọc lại trước khi xác nhận với Play. Không chuyển đơn sang ví tiêu hao.
+- Sau cài lại, nạp metadata rồi đọc kho đơn còn hiệu lực. Biên nhận cục bộ chỉ dùng cho đúng tài khoản. Nếu quyền đã lưu nhưng Play không trả đơn, kiểm tra quyền lần hai. Khi Play báo NotEntitled trên cùng phiên xác thực, tạm ngừng quyền, khóa mua lại chờ khôi phục. Unknown hoặc lỗi mạng không phải bằng chứng mất quyền. Không tự xóa sao hoặc xu. Không bảo đảm nhận diện mọi hoàn tiền khi offline.
+- Đã kiểm tra mô phỏng lỗi đĩa, dữ liệu hỏng, đơn lặp, đổi tài khoản, mất quyền, khôi phục và lỗi mạng. Chưa xác minh callback hoặc thẻ thử từ Google Play. Chưa có xác minh phía máy chủ. Chưa mở bán gói nhiều chương, chưa áp ưu đãi thật. Cấu hình thử tách khỏi Production và không chuyển sang ví thật.
+
+### Trước lần phát hành thử tiếp theo
+
+1. Chốt quyền dùng art trong bản thử và thời gian sự kiện. Chỉ dùng bộ tham chiếu riêng để kiểm tra cục bộ khi chưa rõ quyền.
+2. Trong Play Console đúng ứng dụng, xác nhận ID sản phẩm một lần, phương án mua, thị trường, giá từng vùng và tester có quyền. Không bán dưới dạng vật phẩm tiêu hao. Xác minh lại versionCode trống và chỉ ký, tải, phát hành Internal khi có quyền cho bản mới.
+3. Trên bản Play-installed ngoài lịch miễn phí, kiểm tra tài khoản A chưa sở hữu, giá thật, hủy, thẻ thử, chậm xác nhận, gián đoạn trước và sau lưu. B chưa mua phải không có quyền. Quay lại A, cài lại, thử hoàn tiền và truy vấn lỗi. Nếu không có thẻ thử, dừng trước bước thanh toán.
+4. Chỉ quyết định phát hành khi kiểm tra được hành vi sau hoàn tiền, lỗi tài khoản, trạng thái bán và không mua trùng. Đánh giá yêu cầu xác minh tin cậy phía máy chủ riêng với Owner, không mở dịch vụ tính phí trong đợt này.
+
+### Tài liệu đã đối chiếu
+
+- Unity IAP 5.6.2 trong host, đặc biệt GooglePurchaseConverter.cs, GooglePlayCheckEntitlementUseCase.cs, CrossPlatformValidator.cs và StoreController.cs. Google Play trả giao dịch đã mua và đã xác nhận của sản phẩm không tiêu hao dưới dạng ConfirmedOrder. Xử lý riêng DeferredOrder và PendingOrder.
+- Unity IAP [set-up-in-app-purchasing.md](https://docs.unity.com/en-us/iap/set-up-in-app-purchasing.md), [code-catalog.md](https://docs.unity.com/en-us/iap/code-catalog.md), [purchases.md](https://docs.unity.com/en-us/iap/purchases.md), [restore-purchases.md](https://docs.unity.com/en-us/iap/restore-purchases.md), [receipt-validation.md](https://docs.unity.com/en-us/iap/receipt-validation.md).
+- Quy trình công cụ gồm pre-check.md, api-notes.md, build-run-test.md và common-workflows.md. CLI 1.4.0 không có phiên Pipeline trực tiếp. Dùng Unity batch Editor riêng với log và mã thoát cho từng bài.

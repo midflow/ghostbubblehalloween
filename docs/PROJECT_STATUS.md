@@ -2,6 +2,10 @@
 
 ## Seasonal Worlds
 
+GBA-09 · [Tech Lead handoff](GBA09_TECH_LEAD_VI.md) and [90 paired cases](evidence/GBA09_BALANCE.csv). Verified 519 replay inputs on five additional seeds. 90/90 full, 88/90 swap only, 73/90 fixed ammo. Added a swap hint on Tết 1 and 4. No stage or budget changes. Implemented account-bound non-consumable checkout and recovery only in the opt-in test host. Offline Editor checks passed. Google Play sandbox, final artwork, real device pacing and authoritative refund verification remain open. Production 11 and published tracks unchanged.
+
+### Previous Guest milestone
+
 GBA-09 · [Tết Guest integration](artwork/GBA09_RUNTIME.md) includes separate progression, a seasonal map, invitation, rewards, ownership and quote guards. Unity Editor, scene smoke and 18/18 win and replay traces passed with seed 1729 (95 inputs). Art is provisional. No checkout, release or production change.
 
 Guest 8b698568 · Android 15 ARM64 emulator at 720×1280. Verified English and Vietnamese menu, Retry after running out of shots, a double bomb, last-shot victory for 3,050 points, +8 coins, stage 2, first treasure and claimed task after process restart. Entered Tết from Original and returned to Original. Validate-Campaign passed all 99 legacy structures. The separate model audit found 284/297 legacy effective wins and 153/153 candidates. Hardware, multi-seed balance, Play ownership and final art remain open.

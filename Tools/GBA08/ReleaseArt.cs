@@ -56,7 +56,11 @@ public static class ReleaseArt
         if(Environment.GetEnvironmentVariable("GB_QA_TET")=="1")
         {
             const string tet=GhostBubble.SeasonWorld.Tet;
-            if(Environment.GetEnvironmentVariable("GB_QA05")!="1" ||
+            bool isolatedInternal=Environment.GetEnvironmentVariable("GB_INTERNAL_TET")=="1" &&
+                Environment.GetEnvironmentVariable("GB_INTERNAL_RC")=="1" &&
+                Environment.GetEnvironmentVariable("GB_TEST_CHECKOUT")=="1" &&
+                File.Exists("Assets/TetPlay.cs");
+            if((Environment.GetEnvironmentVariable("GB_QA05")!="1" && !isolatedInternal) ||
                 Directory.GetFiles(root+tet,"*.png",SearchOption.AllDirectories).Length!=49)
                 throw new InvalidDataException("Tết is QA only");
             ComposeAssist(tet);

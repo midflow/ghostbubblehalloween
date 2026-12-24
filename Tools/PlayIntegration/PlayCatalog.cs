@@ -78,6 +78,20 @@ namespace GhostBubble
             }
         }
 
+        // Optional, staged only in an isolated seasonal commerce host.
+        partial void AddSeasonProducts(List<ProductDefinition> products);
+        partial void BindSeason(string accountKey);
+        partial void SeasonSnapshot(Orders orders);
+        partial void RouteSeason(Order order,ref bool handled);
+        partial void SeasonConfirmation(Order order,ref bool handled);
+        partial void ResetSeasonFetch();
+        bool Routed(Order order)
+        {
+            bool handled=false;
+            RouteSeason(order,ref handled);
+            return handled;
+        }
+
         public PlayCatalog(Func<Order,string,string,bool> verifier,
             PlayWallet boundWallet)
         {
@@ -110,10 +124,12 @@ namespace GhostBubble
                 deferred=false;
                 Status="catalog";
                 bool review=false;
+                SeasonSnapshot(orders);
                 foreach (var order in orders.ConfirmedOrders)
                 {
                     var key=order?.Info?.TransactionID;
                     notifications.Remove(key);
+                    if (Routed(order)) continue;
                     var items=order?.CartOrdered?.Items();
                     if (items==null || items.Count!=1) { review=true; continue; }
                     var sku=items[0]?.Product?.definition?.id;
@@ -124,7 +140,7 @@ namespace GhostBubble
                 }
                 bool returned=VisitOwned(orders,order=>{
                     notifications.Remove(order?.Info?.TransactionID);
-                    Pending(order);
+                    if (!Routed(order)) Pending(order);
                 });
                 if (notifications.Count>0 && phase=="catalog" && !wallet.NeedsConfirmation)
                     Status="order unavailable";
@@ -140,6 +156,9 @@ namespace GhostBubble
             store.OnPurchaseFailed+=order=>Status=order.FailureReason is PurchaseFailureReason.UserCancelled
                 or PurchaseFailureReason.OrderCancelled ? "cancelled" : "failed";
             store.OnPurchaseConfirmed+=order=>{
+                bool handled=false;
+                SeasonConfirmation(order,ref handled);
+                if(handled) return;
                 string key=order?.Info?.TransactionID;
                 if (string.IsNullOrEmpty(key) || wallet==null) return;
                 // A timeout/disconnect can precede a successful SDK callback. Require
@@ -179,12 +198,15 @@ namespace GhostBubble
                 // Forget only volatile callbacks. The durable grant blocks new checkout
                 // until Play replays a pending order or supplies a confirmed order.
                 recoveryEpoch++; retried=false;
+                ResetSeasonFetch();
                 confirming.Clear();
                 catalogLoaded=false; Status="connecting";
                 await store.Connect();
-                store.FetchProducts(new List<ProductDefinition>{
+                var definitions=new List<ProductDefinition>{
                     new(StoreLedger.Coins,ProductType.Consumable),new(StoreLedger.Ticket,ProductType.Consumable),
-                    new(StoreLedger.CoinsLarge,ProductType.Consumable),new(StoreLedger.Tickets,ProductType.Consumable)});
+                    new(StoreLedger.CoinsLarge,ProductType.Consumable),new(StoreLedger.Tickets,ProductType.Consumable)};
+                AddSeasonProducts(definitions);
+                store.FetchProducts(definitions);
             }
             catch (Exception) { Status="offline"; }
         }
@@ -245,6 +267,7 @@ namespace GhostBubble
             player=account;
             wallet=sink;
             testProfile=profile;
+            BindSeason(id);
             verified=(order,key,sku)=>Matches(id,order.Info.Google?.ObfuscatedAccountId,order.Info.Google?.PurchaseToken,key,sku);
             catalogLoaded=false;
         }
