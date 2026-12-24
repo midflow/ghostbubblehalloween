@@ -2,6 +2,8 @@
 
 ## Seasonal Worlds
 
+GBA-09F2 • Add first-try strategy comparisons and six-seed baselines. Capture timer expiration between inputs as a real loss in the isolated control runner. Verify the bilingual draft without contacting Google Play.
+
 GBA-09F2 · Route four Tết puzzles and three bosses to a deterministic seal chamber. Add profile-scoped resume, visible queues, tiered armor and a Physics2D replay certificate. Preserve all other modes.
 
 GBA-09 · Add a separate Google Play non-consumable route to the Tết Internal test host. Keep four consumable products independent and require durable, revalidated ownership before acknowledgment. Compare five seeds across three strategies with replay verification. Teach swapping in Tết Clear All stages 1 and 4.

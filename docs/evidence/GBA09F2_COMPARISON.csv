@@ -1,0 +1,19 @@
+stage,difficulty,old_mode,old_budget,old_min,old_median,old_max,new_budget,new_median,win_status,witnesses,required_banks,mandatory_swaps,verified_seeds
+1,Easy,ClearAll,10,4,7.5,8,10,7.5,SEARCH_INCONCLUSIVE,>=1 per seed,,,6
+2,Easy,Rescue,15,3,4.0,5,15,4.0,SEARCH_INCONCLUSIVE,>=1 per seed,,,6
+3,Normal,Precision,12,3,3.0,3,12,3.0,SEARCH_INCONCLUSIVE,>=1 per seed,,,6
+4,Hard,ClearAll,12,5,8.0,9,12,8.0,SEARCH_INCONCLUSIVE,>=1 per seed,,,6
+5,UniquePuzzle,TimeAttack,120,5,6.0,7,7,7,UNIQUE_PROVEN,1,5,2,6
+6,UniqueBoss,Boss,15,3,3.0,6,10,10,UNIQUE_PROVEN,1,4,3,6
+7,Easy,Rescue,15,3,4.0,4,15,4.0,SEARCH_INCONCLUSIVE,>=1 per seed,,,6
+8,Normal,Precision,12,3,3.0,3,12,3.0,SEARCH_INCONCLUSIVE,>=1 per seed,,,6
+9,Hard,ClearAll,13,5,7.0,10,13,7.0,SEARCH_INCONCLUSIVE,>=1 per seed,,,6
+10,UniquePuzzle,Rescue,15,3,3.0,5,9,9,UNIQUE_PROVEN,1,3,3,6
+11,Hard,TimeAttack,120,5,6.0,8,120,6.0,SEARCH_INCONCLUSIVE,>=1 per seed,,,6
+12,UniqueBoss,Boss,15,3,3.0,5,13,13,UNIQUE_PROVEN,1,6,4,6
+13,Normal,Rescue,15,3,4.0,5,15,4.0,SEARCH_INCONCLUSIVE,>=1 per seed,,,6
+14,Hard,TimeAttack,120,6,9.0,13,120,9.0,SEARCH_INCONCLUSIVE,>=1 per seed,,,6
+15,UniquePuzzle,Precision,12,3,3.5,8,12,12,UNIQUE_PROVEN,1,6,4,6
+16,Hard,ClearAll,17,6,10.0,17,17,10.0,SEARCH_INCONCLUSIVE,>=1 per seed,,,6
+17,UniquePuzzle,TimeAttack,120,9,11.0,13,14,14,UNIQUE_PROVEN,1,6,4,6
+18,UniqueBoss,Boss,15,3,3.5,9,16,16,UNIQUE_PROVEN,1,6,5,6

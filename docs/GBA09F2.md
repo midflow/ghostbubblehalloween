@@ -45,3 +45,25 @@ Không lấy mẫu góc để loại trừ đường thắng. Nếu mô hình r�
 - UNSOLVABLE khi ngay cả mô hình rộng cũng không có nghiệm.
 - UNITY_PARITY_FAILED khi đường ứng viên không tái hiện hoặc không đạt biên thao tác. Điều này chưa chứng minh vô nghiệm.
 - SEARCH_INCONCLUSIVE nếu chưa chạy hết, lỗi công cụ, chỉ có heuristic hoặc thiếu nhân chứng. Trình kiểm tra trả mã khác 0 khi thiếu bằng chứng. Không áp dụng chứng minh cho 11 màn thường, đồ trợ giúp hay một thay đổi vật lý sau này.
+
+## Tái tạo đối chứng
+
+Đặt biến REF đến thư mục evidence/reference trong gói QA. Các ván lịch sử gồm đầy đủ 18 màn trước khi đổi luật. OLD trỏ tới evidence/before.csv. Chạy trong Bash từ thư mục gốc, dùng thư mục mới cho mỗi thử nghiệm.
+
+```bash
+export OUT="$PWD/Builds/G09/new-study"
+mkdir -p "$OUT"
+bash Tools/GBA09/Seals/run.sh "$OUT/proof"
+python3 -B Tools/GBA09/Seals/regular.py "$OUT/regular" "$REF"
+python3 -B Tools/GBA09/Seals/classic_controls.py "$OUT/control" random largest score noSwap noSpecial immediate wrongOrder
+python3 -B Tools/GBA09/Seals/summary.py "$OUT/report" "$OUT/proof" "$OLD" "$OUT/regular/regular.csv" "$OUT"/control/*/outcomes.csv
+python3 -B Tools/GBA09/check_offer.py
+```
+
+Xem [trước và sau](evidence/GBA09F2_COMPARISON.csv), [các chiến thuật](evidence/GBA09F2_SIMULATION.csv) và [phạm vi duy nhất](evidence/GBA09F2_PROOF.csv). Phần cũ dùng UnityWinSearch lấy mẫu các góc nguyên trong khoảng ±60 độ, không tìm kiếm đầy đủ. Bộ so sánh tối đa hóa kích thước nhóm hoặc điểm trực tiếp cộng điểm rơi ước tính. Đối chứng sai thứ tự ưu tiên nhóm nhỏ và ít mục tiêu. Trong phòng ấn, mỗi mắt có điểm như nhau nên dùng phá hòa ngẫu nhiên, ưu tiên dây dài ở nhóm lớn và đổi đích đầu tiên khi cố tình đi sai. Không tính cùng một chuỗi chuẩn và chuỗi tối thiểu là hai lời giải.
+
+Kết quả thử chiến thuật khác nhau được giữ cả khi thua. Trường hợp hết giờ giữa Swap và bắn phải có trạng thái Lose của game và sự kiện hết giờ, giữ nguyên cú Ready trước đó. Không dùng quy tắc này để cho qua replay thắng. Không diễn giải mốc 120 đạn kỹ thuật thành số giây của Time Attack.
+
+## Tiếp nối thương mại
+
+[Hồ sơ sản phẩm nội bộ EN/VI](GBA09_PLAY_DRAFT.json) khớp ID đang thử, chỉ cấp quyền chơi lại chương 2027 và giao diện. Ngày mở miễn phí không thay đổi. Giá địa phương lấy từ Google Play. Không tự điền giá hoặc thị trường, không kích hoạt sản phẩm. Kiểm tra tệp bằng check_offer.py và kiểm tra nhánh mua bằng SeasonStoreChecks trong host Internal biệt lập. Khi có sản phẩm và bản thử Play hợp lệ, kiểm tra trên hai tài khoản theo [quy trình](GBA09_TECH_LEAD_VI.md). Chưa phát hành hoặc xác nhận sandbox.

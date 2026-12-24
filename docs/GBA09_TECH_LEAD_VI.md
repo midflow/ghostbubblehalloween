@@ -1,5 +1,7 @@
 # GBA-09 · Bàn giao Tech Lead · Xuân Phú Quý
 
+**Cập nhật F2** • [Kết quả mới và cách tái tạo](GBA09F2.md) thay thế số liệu cũ ở bảy màn 5, 6, 10, 12, 15, 17, 18. Ba Boss cần 10, 13 và 16 lượt tối thiểu. Với các màn 3 và 8, chiến thuật ngẫu nhiên thắng 5/6 và 4/6. Cần đo với người chơi trước khi kết luận về độ khó. Màn 11 cần theo dõi thêm vì các chiến thuật tham lam đều qua cả sáu seed.
+
 ## Quyết định và phạm vi
 
 Mốc khôi phục cd736ad, trên nhánh codex/gba-09-seasonal-worlds, PR nháp #4. Production 11 và Internal 14 giữ nguyên. Không tạo SKU thật, đổi khóa ký, phát hành, mua thử bằng tiền thật hoặc mở dịch vụ tính phí. Tết Việt Nam kết hợp fantasy là chương đầu tiên. Halloween và Christmas dùng chung kiến trúc ở GBA-10 và GBA-11. Đọc [Master Plan](MASTER_PLAN.md), [quy cách art](artwork/GBA09/START_HERE_VI.md) và [hướng dẫn build](artwork/GBA09_RUNTIME.md).

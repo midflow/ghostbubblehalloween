@@ -2,6 +2,8 @@
 
 ## Seasonal Worlds
 
+GBA-09F2 • 803ee17. Android 15 emulator, Guest arm64, all three bosses won and lost with real inputs. [F2 gates](GBA09F2.md). 1,944 timed contacts and 81 disk round trips in Unity. 2,124 bot runs including controls and replay, no claim about player win rates. Review Tết 3 and 8 first for difficulty. The chapter SKU is still a local draft. No real device acceptance or store publish.
+
 GBA-09F2 · [Seal puzzles](GBA09F2.md). Seven complete unassisted action proofs with 81 Unity hits. 1,067 first-deviation checks. Six seeds on the other 11 stages reproduced 395 original inputs. Guest-only validation. No publication or purchase.
 
 GBA-09 · [Tech Lead handoff](GBA09_TECH_LEAD_VI.md) and [90 paired cases](evidence/GBA09_BALANCE.csv). Verified 519 replay inputs on five additional seeds. 90/90 full, 88/90 swap only, 73/90 fixed ammo. Added a swap hint on Tết 1 and 4. No stage or budget changes. Implemented account-bound non-consumable checkout and recovery only in the opt-in test host. Offline Editor checks passed. Google Play sandbox, final artwork, real device pacing and authoritative refund verification remain open. Production 11 and published tracks unchanged.
