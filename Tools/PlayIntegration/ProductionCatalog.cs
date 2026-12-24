@@ -49,7 +49,7 @@ namespace GhostBubble
                 var purchase=JsonUtility.FromJson<Binding>(signed.json);
                 return purchase.obfuscatedAccountId==id && purchase.quantity is 0 or 1;
             };
-            Progress.StoreBalance=()=>Paid;
+            Progress.StoreBalance=()=>wallet.Spendable;
             Progress.StoreSave=p=>{
                 if (!ReferenceEquals(Paid,p)) return false;
                 try { disk.SaveCritical(p); return true; } catch (Exception) { return false; }

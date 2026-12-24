@@ -13,7 +13,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest().upper()
 
 
-def summarize(files, exchanged):
+def latest_profiles(files):
     latest = {}
     for name, data in files:
         match = re.fullmatch(r'gb-([0-9A-F]{64})\.(a|b|guard)', name)
@@ -31,6 +31,11 @@ def summarize(files, exchanged):
             raise ValueError('Conflicting wallet copies')
         if not prior or prior['revision']<record['revision']:
             latest[owner]=record
+    return latest
+
+
+def summarize(files, exchanged):
+    latest = latest_profiles(files)
     if len(latest)!=2:
         raise ValueError('Expected exactly two QA profiles')
     result, keys = {}, set()

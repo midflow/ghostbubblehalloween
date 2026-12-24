@@ -46,6 +46,13 @@ internal static class ReleaseExport
         bool preview=Environment.GetEnvironmentVariable("GB_PLAYER_PREVIEW")=="1";
         bool live=Environment.GetEnvironmentVariable("GB_PRODUCTION_COMMERCE")=="1";
         bool production=Environment.GetEnvironmentVariable("GB_PRODUCTION_FREE")=="1";
+        bool rc=Environment.GetEnvironmentVariable("GB_INTERNAL_RC")=="1";
+        if (rc && (live || production || preview || probe || !commerce || !sandbox || !internalPlay ||
+            !File.Exists("Assets/Editor/ReleaseArt.cs") || !File.Exists("Assets/PlayBridge.cs") ||
+            File.Exists("Assets/Resources/PlayGamesSettings.asset") ||
+            new[]{"ProductionShop","ProductionCatalog","PlayLicense","QaGuide","CupProbe","PairProbe"}
+                .Any(name=>File.Exists("Assets/"+name+".cs"))))
+            throw new BuildFailedException("Expected clean Internal host with isolated test commerce");
         if (live && (production || preview || sandbox || commerce || probe || !internalPlay ||
             !File.Exists("Assets/ProductionCatalog.cs") || !File.Exists("Assets/ProductionShop.cs") ||
             !File.Exists("Assets/PlayLicense.cs") || !File.Exists("Assets/PlayBridge.cs") ||
@@ -79,12 +86,23 @@ internal static class ReleaseExport
                 AssetDatabase.CreateAsset(settings,asset);
                 AssetDatabase.SaveAssets();
             }
-            PlayerSettings.Android.bundleVersionCode=live ? 11 : production ? 9 : commerce ? 8 : preview ? 4 : sandbox ? 3 : 2;
+            PlayerSettings.Android.bundleVersionCode=rc ? 14 : live ? 12 : production ? 9 : commerce ? 8 : preview ? 4 : sandbox ? 3 : 2;
+        }
+        bool sideBySide=Environment.GetEnvironmentVariable("GB_QA05")=="1";
+        if(sideBySide)
+        {
+            if(!probe || internalPlay || live || production || commerce || preview || sandbox ||
+                (!Application.dataPath.EndsWith("/Builds/G04/sdk/Assets") && !File.Exists("Assets/Editor/ReleaseArt.cs")) ||
+                !File.Exists("Assets/QaGuide.cs") || File.Exists("Assets/Resources/PlayGamesSettings.asset"))
+                throw new BuildFailedException("Side-by-side QA requires a clean unbound guest host");
+            PlayerSettings.SetApplicationIdentifier(android,"com.midflow.ghostbubble.qa");
+            PlayerSettings.productName="Ghost Bubble QA";
+            PlayerSettings.Android.bundleVersionCode=12;
         }
         var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
             scenes=scenes, target=BuildTarget.Android, locationPathName=path,
             options=BuildOptions.AcceptExternalModificationsToPlayer,
-            extraScriptingDefines=probe ? new[]{"GB_RELEASE_PROBE"} :
+            extraScriptingDefines=sideBySide ? new[]{"GB_QA05"} : probe ? new[]{"GB_RELEASE_PROBE"} :
                 live ? new[]{"GB_PRODUCTION_COMMERCE"} :
                 production ? new[]{"GB_PRODUCTION_FREE"} :
                 preview ? new[]{"GB_INTERNAL_PLAY","GB_PLAYER_PREVIEW"} :

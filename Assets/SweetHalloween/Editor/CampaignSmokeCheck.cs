@@ -11,7 +11,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
-internal static class CampaignSmokeCheck
+internal static partial class CampaignSmokeCheck
 {
     static Sprite outgoingPanel;
 
@@ -20,7 +20,7 @@ internal static class CampaignSmokeCheck
         var screen = Object.FindFirstObjectByType<VillageScreen>();
         if (!screen) return; // Source-only presentation has no dynamic panel.
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-        typeof(VillageScreen).GetMethod("Modal", flags).Invoke(screen, new object[]{"Panel lifecycle"});
+        typeof(VillageScreen).GetMethod("Modal", flags).Invoke(screen, new object[]{"Panel lifecycle", null});
         outgoingPanel = (Sprite)typeof(VillageScreen).GetField("frame", flags).GetValue(screen);
         Require(outgoingPanel, "Missing runtime panel sprite");
     }
@@ -120,6 +120,7 @@ internal static class CampaignSmokeCheck
             Scene activeScene = SceneManager.GetActiveScene();
             Require(EditorApplication.timeSinceStartup < deadline,
                 $"Timed out waiting for {(levelIndex < 0 ? "campaign map" : $"level {Levels[levelIndex]}")} in scene '{activeScene.path}'.");
+            if (reviewEnabled) { ReviewTick(activeScene); return; }
             if (resumeExpected != null && activeScene.name == "menu")
             {
                 if (activeScene.handle == sceneHandle) return;
@@ -166,13 +167,21 @@ internal static class CampaignSmokeCheck
                 var map = Object.FindFirstObjectByType<LevelsMap>();
                 if (map == null || map.CharacterLevel == null)
                     return;
-                Require(markers.Select(marker => marker.Number).SequenceEqual(Enumerable.Range(1, LevelData.CampaignLength)),
+                // The 99 serialized markers remain intact. The QA journey additionally
+                // supplies 150 distinct authored coordinates, including the original IDs.
+                bool journey = LevelData.CampaignLength==150;
+                Require(markers.Select(marker => marker.Number).SequenceEqual(Enumerable.Range(1, journey ? 99 : LevelData.CampaignLength)),
                     $"Map marker IDs are incorrect. Found {markers.Length} markers, highest ID {markers.LastOrDefault()?.Number}.");
                 var mover = Object.FindFirstObjectByType<WaypointsMover>();
                 int lastLegacyWaypoint = mover.Path.Waypoints.IndexOf(markers[54].PathPivot);
                 Require(lastLegacyWaypoint >= 0 && mover.Path.Waypoints.Skip(lastLegacyWaypoint).Take(45)
                     .SequenceEqual(markers.Skip(54).Select(marker => marker.PathPivot)), "Walking route 55–99 is not contiguous.");
                 CheckPortraitAndMapZoom(map.MapCamera);
+                if (journey)
+                {
+                    var ui=Object.FindFirstObjectByType<VillageScreen>();
+                    Require(ui && (AdventureArt.Available ? ui.ValidateJourney() : ui.ValidateChapterGrid()), "Incomplete virtual campaign map");
+                }
                 Debug.Log("CAMPAIGN_SMOKE map: all 99 markers and the walking route 55–99 are present");
             }
             else
@@ -389,6 +398,11 @@ internal static class CampaignSmokeCheck
                     }
                     var village = canvas.transform.Find("Village/Page");
                     Require(village != null && village.gameObject.activeInHierarchy, $"Missing Village UI {scene}");
+                    if(scene=="menu" && AdventureArt.Available)
+                    {
+                        var gems=village.Find("Wallet/GemBalance").GetComponent<TMPro.TextMeshProUGUI>();
+                        Require(gems.text==PlayerPrefs.GetInt("Gems",5).ToString(),"Stale gem balance on cold menu");
+                    }
                     var actions = village.GetComponentsInChildren<UnityEngine.UI.Button>();
                     Require(actions.Length >= 3, $"Missing actions in {scene}");
                     foreach (var action in actions)
@@ -851,8 +865,14 @@ internal static class CampaignSmokeCheck
         if (game.Session.Phase is ShotPhase.Shooting or ShotPhase.Attach) return false;
         if (castAt < 0) castAt = Time.time;
         var trails = game.GetComponentsInChildren<LineRenderer>();
-        pulse |= trails.Any(t => t.name == "Special trail" && t.loop && t.widthMultiplier > 0);
+        if(AdventureArt.Available && AdventureFx.ActiveCastParticles>0 && !pulse)
+        {
+            pulse=true;
+            Debug.Log($"ART_CAST {first}+{second} active={AdventureFx.ActiveCastParticles}");
+        }
+        if(!AdventureArt.Available) pulse |= trails.Any(t => t.name == "Special trail" && t.loop && t.widthMultiplier > 0);
         if (Time.time - castAt < .8f) return false;
+        Require(AdventureFx.ActiveCastParticles==0,"Cast pool did not drain "+first+"+"+second);
         Require(pulse && !trails.Any(t=>t.name=="Special trail"), "Pulse or cleanup "+first+"+"+second);
         Require(game.Session.Sequence == 1 && LevelData.LimitAmount == initialShots-1 &&
             game.LastAttachment >= 0 && game.creatorBall.Board.Model.Fingerprint()!=initialBoard &&

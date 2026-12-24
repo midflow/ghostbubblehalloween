@@ -1,0 +1,10 @@
+mode,scope,source,status,remaining
+Classic,level 1 free win and 7 100 150 loaded,Android emulator,PARTIAL,full play and migration
+Orbit,layout and route validation,model,PARTIAL,touch physics and natural completion
+Rescue,27 Flame stages by three seeds plus stage 4 actual loss and continue,Editor and emulator,PARTIAL,natural unlock and all-stage device play
+Precision,stage 5 wrong wall,emulator,PARTIAL,required bank success on device
+Boss,stage 3 armor HP and counter prompt,emulator,PARTIAL,complete phases and win
+Time Attack,countdown and expiry rules,emulator and Editor,PARTIAL,device pacing and assist
+Clear All,10 shots exhausted and three-shot offer,emulator,PARTIAL,full device play
+Survival,earned Rainbow pair and wave 10 overflow,emulator and Editor,PARTIAL,extended resume and thermal load
+Wave Run,first wave brief and checkpoint contracts,emulator and Editor,PARTIAL,late wave device progression

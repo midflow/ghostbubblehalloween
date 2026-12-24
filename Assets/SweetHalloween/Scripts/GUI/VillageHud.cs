@@ -18,6 +18,26 @@ public sealed partial class VillageScreen
     float previousShots;
     int previousScore, previousTargets, inventory;
 
+    SpriteRenderer launcherView;
+    RectTransform swapArea;
+
+    SpriteRenderer seasonLine,seasonBoo,seasonGround;
+
+    static void SkinFace(Image face,string slot)
+    {
+        var art=SeasonSkin.Find(slot);
+        if(!face || !art) return;
+        if(face.TryGetComponent<UiButton>(out var button))
+        {
+            button.transition=Selectable.Transition.ColorTint;
+            face.overrideSprite=null;
+        }
+        face.sprite=art;
+        face.type=art.border==Vector4.zero ? Image.Type.Simple : Image.Type.Sliced;
+        face.preserveAspect=false;
+        face.pixelsPerUnitMultiplier=1.25f;
+    }
+
     void InstallStage()
     {
         win = transform.Find("MenuComplete");
@@ -28,12 +48,17 @@ public sealed partial class VillageScreen
         if (character)
             foreach (var renderer in character.GetComponentsInChildren<Renderer>(true)) renderer.forceRenderingOff = true;
         var swap = transform.Find("Swap reserve bubble");
+        swapArea=swap as RectTransform;
         if (swap)
         {
             var old = swap.GetComponentInChildren<UnityEngine.UI.Text>(true);
             if (old) old.enabled = false;
-            Face("Capsule",swap,146,0,151,69).raycastTarget = true;
-            if (!Glyph(swap,"swap",146,47))
+            var reserveFace=Face("Capsule",swap,146,0,151,69);
+            reserveFace.raycastTarget=true;
+            if(SeasonSkin.Find("swap")) reserveFace.color=Color.clear;
+            var swapSkin=AdventureArt.Optional("swap");
+            if(swapSkin) Picture(swap,"character_boo_happy",146,1,SeasonSkin.Active!=null?69:47).sprite=swapSkin;
+            else if (!Glyph(swap,"swap",146,47))
                 Label(swap,L("Swap","Đổi"),146,2,24,103);
         }
         game.scorePots=cam.GetComponentsInChildren<Pot>();
@@ -42,7 +67,34 @@ public sealed partial class VillageScreen
         {
             if (!pot.label) continue;
             pot.label.enabled = false;
-            Picture(pot.label.transform,"score_cup_pumpkin",0,26,153);
+            if(ThemeArt.Winter && game.scorePots.Length==5)
+            {
+                var mount=Node(pot.label.transform,"Depth",0,0,1,1);
+                pot.Depth=mount.gameObject.AddComponent<CupDepth>();
+                pot.Depth.InstallWinter(cam,System.Array.IndexOf(game.scorePots,pot));
+                pot.Caption=Label(mount,"",0,0,43,140,Gold);
+                pot.Bonus=Label(mount,"",0,93,56,230,Gold);
+                pot.Bonus.raycastTarget=false;
+                continue;
+            }
+            if(SeasonSkin.Active!=null && game.scorePots.Length==5)
+            {
+                var anchor=Node(pot.label.transform,"Depth",0,0,1,1);
+                pot.Depth=anchor.gameObject.AddComponent<CupDepth>();
+                pot.Depth.Install(cam,System.Array.IndexOf(game.scorePots,pot),SeasonSkin.Active);
+                pot.Caption=Label(anchor,"",0,2,28,105,Color.white);
+                pot.Bonus=Label(anchor,"",0,93,32,128,Gold);
+                pot.Bonus.raycastTarget=false;
+                continue;
+            }
+            foreach(string layer in new[]{"cup.back","cup.inner","cup.front","cup.base","cup.plate","cup.glow"})
+            {
+                var art=AdventureArt.Optional(layer);
+                if(!art && layer!="cup.front") continue;
+                var image=Picture(pot.label.transform,"score_cup_pumpkin",0,26,153);
+                image.name=layer;
+                if(art) { image.sprite=art; image.enabled=true; }
+            }
             pot.Caption = Label(pot.label.transform,"",0,0,43,140,Gold);
             pot.Bonus = Label(pot.label.transform,"",0,93,56,230,Gold);
             pot.Bonus.raycastTarget=false;
@@ -58,14 +110,52 @@ public sealed partial class VillageScreen
         night.sortingLayerID = back.sortingLayerID;
         night.sortingOrder = back.sortingOrder;
         night.sprite = VillageArt.Load("gameplay_pumpkin_village");
+        // Optional world layers follow layout anchors and never own colliders.
+        void Layer(string slot,Transform parent,float width,int order)
+        {
+            var art=AdventureArt.Optional(slot);
+            if(!art) return;
+            var layer=new GameObject(slot).AddComponent<SpriteRenderer>();
+            layer.sprite=art;
+            layer.transform.SetParent(parent,false);
+            layer.transform.localScale=Vector3.one*(width/art.bounds.size.x);
+            layer.sortingLayerID=1133925485;
+            layer.sortingOrder=order;
+        }
+        Layer("next",game.boxSecond.transform,1,-2);
+        if(SeasonSkin.Find("ground") is Sprite ground)
+        {
+            seasonGround=new GameObject("Pedestal").AddComponent<SpriteRenderer>();
+            seasonGround.sprite=ground;
+            seasonGround.sortingLayerID=night.sortingLayerID;
+            seasonGround.sortingOrder=night.sortingOrder+1; // Below CanvasPots on Default.
+            seasonGround.transform.SetParent(cam.transform,false);
+        }
+        if(game.scorePots.Length==5) Layer("ground.contact_shadow",game.scorePots[2].transform,cam.orthographicSize*2*cam.aspect,-5);
+        Layer("walls",night.transform,night.sprite.bounds.size.x,-4);
         var shooter = new GameObject("Pumpkin launcher").AddComponent<SpriteRenderer>();
+        launcherView=shooter;
         shooter.sprite = VillageArt.Load("shooter_pumpkin");
         shooter.sortingLayerID = 1133925485;
         shooter.sortingOrder = -1;
-        shooter.transform.position = game.boxCatapult.transform.position + Vector3.down*.59f;
-        shooter.transform.localScale = Vector3.one * (1.83f / shooter.sprite.bounds.size.x);
+        // ART03 current_ball_center is in top-left pixels on an untrimmed 448px canvas.
+        var center = AdventureArt.Current switch
+        {
+            "classic" => new Vector2(223,91),
+            "halloween" => new Vector2(222,94),
+            _ => new Vector2(225,74)
+        };
+        if(SeasonSkin.Active!=null) center=new Vector2(224,90);
+        if(ThemeArt.Winter) center=new Vector2(225,105);
+        var offset = ThemeArt.Winter || SeasonSkin.Active!=null || AdventureArt.Available
+            ? new Vector3(224-center.x,center.y-224,0)*(1.83f/448)
+            : Vector3.down*.59f;
+        shooter.transform.position = game.boxCatapult.transform.position + offset;
+        shooter.transform.localScale = Vector3.one * (1.83f / Mathf.Max(shooter.sprite.bounds.size.x,shooter.sprite.bounds.size.y));
         shooter.transform.SetParent(game.boxCatapult.transform,true);
+        if(ThemeArt.Winter) ThemeArt.Gun(shooter);
         var boo = new GameObject("Boo").AddComponent<SpriteRenderer>();
+        seasonBoo=boo;
         boo.sprite = VillageArt.Load("character_boo_happy");
         boo.sortingLayerID = shooter.sortingLayerID;
         boo.sortingOrder = -1;
@@ -83,18 +173,31 @@ public sealed partial class VillageScreen
         page.anchorMax = Vector2.one;
         var top = Node(page,"Status",0,-69,800,114);
         top.anchorMin = top.anchorMax = new Vector2(.5f,1);
+#if GB_QA05
+        if(SeasonSkin.Active?.Preview==true && !SeasonSkin.Find("stage"))
+            Label(top,"QA PREVIEW • "+SeasonSkin.Active.Data.id,0,69,19,520,Gold).raycastTarget=false;
+#endif
+        var header=AdventureArt.Optional("hud");
+        if(header) Picture(top,"character_boo_happy",0,0,800).sprite=header;
+        if(SeasonSkin.Find("hud_top_bar"))
+        {
+            var headerFace=Node(top,"Season HUD",-111,0,580,106).gameObject.AddComponent<Image>();
+            SkinFace(headerFace,"hud_top_bar");
+            headerFace.raycastTarget=false;
+        }
         bool classic = LevelData.mode != ModeGame.Rounded;
         bool boss=ChallengeRun.Mode==ChallengeMode.Boss;
         if (boss)
         {
             lastArmor=lastLife=-1;
-            life=BossMeter(top,28,"button_primary_orange");
-            armorFill=BossMeter(top,-28,"button_secondary_purple");
-            armorText=Label(top,"",-193,-28,27,345,new Color(.53f,.95f,1));
+            life=BossMeter(top,33,"button_primary_orange");
+            armorFill=BossMeter(top,-33,"button_secondary_purple");
+            armorText=Label(top,"",-193,-33,30,345,Color.white);
         }
         bool flame=ChallengeRun.Tactics?.Mode==ChallengeMode.Rescue;
         if (flame) FlameMeter(top);
         var goalFace = boss || flame ? null : Face("Capsule",top,-273,0,244,99);
+        if(goalFace && SeasonSkin.Find("hud_top_bar")) goalFace.color=Color.clear;
         if (!boss && !flame) Picture(top,ChallengeRun.Active ? ModeIcon() : classic ? "star_gold" : "character_boo_happy",-344,0,61);
         string goal = ChallengeRun.Active ? ChallengeRun.Mode switch
         {
@@ -107,7 +210,7 @@ public sealed partial class VillageScreen
             _ => L("Endless","Vô tận")
         } :
             classic ? L("Stars","Thu sao") : L("Rescue","Cứu Boo");
-        goalTitle = boss ? Label(top,goal,-275,28,28,158) : Label(top,goal,-242,2,28,136,Gold);
+        goalTitle = boss ? Label(top,goal,-275,33,30,158) : Label(top,goal,-242,2,28,136,Gold);
         if (flame) goalTitle.gameObject.SetActive(false);
         var goals = game.creatorBall.Board.Stage.Goals;
         if (!ChallengeRun.Active && goals.Count > 1)
@@ -123,17 +226,31 @@ public sealed partial class VillageScreen
         }
         score = Label(top,"",boss?90:flame?74:-72,flame?-26:0,flame?26:34,155);
         if (flame) Picture(top,"character_boo_happy",39,25,48);
-        else if (!boss) Face("Capsule",top,89,0,155,82);
-        objective = boss ? Label(top,"",-112,28,30,160) : Label(top,"",flame?108:89,flame?25:1,29,flame?90:118,Mint);
+        else if (!boss) SkinFace(Face("Capsule",top,89,0,155,82),"hud_objective_pill");
+        objective = boss ? Label(top,"",-112,33,32,160) : Label(top,"",flame?108:89,flame?25:1,29,flame?90:118,Mint);
         if (ChallengeRun.Mode==ChallengeMode.Endless) objective.rectTransform.sizeDelta=new Vector2(129,54);
-        ActionButton(top,L("Pause","Tạm dừng"),337,0,102,PauseGame,false,102,"Round","pause");
-        ActionButton(top,"!",224,0,96,()=>Brief(false),false,96,"Round");
+        if(SeasonSkin.Find("btn_pause"))
+        {
+            SkinFace(ActionButton(top,"",337,0,102,PauseGame,false,102,"Round").image,"btn_pause");
+            SkinFace(ActionButton(top,"",224,0,96,()=>Brief(false),false,96,"Round").image,"btn_help");
+        }
+        else
+        {
+            ActionButton(top,L("Pause","Tạm dừng"),337,0,102,PauseGame,false,102,"Round","pause");
+            if(AdventureArt.Available) IconAction(top,"icon_info",224,0,96,()=>Brief(false));
+            else ActionButton(top,"!",224,0,96,()=>Brief(false),false,96,"Round");
+        }
         var bottom = pouch = Node(page,"Pouch",0,78,800,114);
         bottom.anchorMin = bottom.anchorMax = new Vector2(.5f,0);
-        Face("Capsule",bottom,-257,0,265,103);
+        if(game.scorePots!=null)
+            foreach(var pot in game.scorePots)
+                if(pot && pot.Depth) pot.Depth.Fit(launcherView,bottom,swapArea);
+        var moves=Face("Capsule",bottom,-257,0,265,103);
+        if(AdventureArt.Available) Style(moves,"hud_moves_counter");
+        SkinFace(moves,ChallengeRun.Survival || ChallengeRun.Timed ? "timer_pill":"ammo_badge");
         shots = Label(bottom,"",-257,1,30,191,Gold);
         if (!ChallengeRun.Active)
-            ActionButton(bottom,"+",331,0,114,OpenMagic,false,114,"Round","plus");
+            SkinFace(ActionButton(bottom,"+",331,0,114,OpenMagic,false,114,"Round","plus").image,"booster_slot_plus");
         for (int i=0;i<2;i++)
         {
             int slot=i;
@@ -167,6 +284,7 @@ public sealed partial class VillageScreen
     int lastArmor=-1, peakArmor=1, dry=-1, lastRows;
 
     Image flameFill;
+    RawImage seasonalFlame;
     TextMeshProUGUI flameCount;
     int lastFlame=-1;
     void FlameMeter(RectTransform top)
@@ -174,13 +292,38 @@ public sealed partial class VillageScreen
         lastFlame=-1;
         var track=Face("Capsule",top,-194,0,405,100);
         track.raycastTarget=false;
-        flameFill=Picture(track.transform,"button_primary_orange",0,-17,1);
+        if(SeasonSkin.Find("flame_normal"))
+        {
+            // The supplied badge also shows a static example gauge. Only draw
+            // the icon portion alongside the live counter and actual fuse.
+            SkinFace(track,"hud_objective_pill");
+            seasonalFlame=Node(track.transform,"Flame state",-149,0,58,64).gameObject.AddComponent<RawImage>();
+            seasonalFlame.uvRect=new Rect(16f/256,20f/96,56f/256,58f/96);
+            seasonalFlame.raycastTarget=false;
+        }
+        else if(AdventureArt.Available) Picture(track.transform,"icon_flame",-142,1,58);
+        flameFill=Picture(track.transform,"button_primary_orange",24,-19,1);
         flameFill.preserveAspect=false;
-        flameFill.rectTransform.sizeDelta=new Vector2(310,29);
+        if(seasonalFlame) flameFill.useSpriteMesh=false;
+        flameFill.rectTransform.sizeDelta=new Vector2(266,34);
         flameFill.type=Image.Type.Filled;
         flameFill.fillMethod=Image.FillMethod.Horizontal;
         flameFill.fillOrigin=(int)Image.OriginHorizontal.Left;
-        flameCount=Label(track.transform,"",0,15,29,330);
+        flameCount=Label(track.transform,"",24,18,31,268);
+    }
+
+    System.Collections.IEnumerator FlamePulse(RectTransform item,int value,float size)
+    {
+        float began=Time.unscaledTime;
+        yield return null;
+        while(item && lastFlame==value && !Reduced)
+        {
+            float t=(Time.unscaledTime-began)/.54f;
+            if(t>=1) break;
+            item.localScale=Vector3.one*(1+size*Mathf.Sin(Mathf.PI*t));
+            yield return null;
+        }
+        if(item) item.localScale=Vector3.one;
     }
 
     void RefreshFlame(ModeTactics rule)
@@ -189,21 +332,34 @@ public sealed partial class VillageScreen
         int left=rule.Fuse;
         bool low=left<=2;
         flameFill.fillAmount=Mathf.Clamp01((float)left/rule.MaxFuse);
+        if(AdventureArt.Available) flameFill.sprite=AdventureArt.Get("hud_flame_meter_fill_"+(low?"critical":left*2<=rule.MaxFuse?"warning":"safe"));
+        if(seasonalFlame)
+        {
+            seasonalFlame.texture=SeasonSkin.Find(left==0?"flame_empty":low?"flame_warning":"flame_normal").texture;
+            if(seasonBoo) seasonBoo.sprite=SeasonSkin.Find(low?"boo_worried":"mascot");
+        }
         flameFill.color=low ? new Color(1,.32f,.23f) : Color.white;
         flameCount.text=L("Flame ","Lửa ")+left+"/"+rule.MaxFuse+L(" turns"," lượt");
         flameCount.color=low ? new Color(1,.55f,.34f) : Gold;
+        bool warn=!low && left*2<=rule.MaxFuse;
+        if(lastFlame<0 && left>2) Alert(L("Rescue a ghost to refill","Cứu ma để hồi lửa"));
         if (lastFlame>=0 && left>0 && !ChallengeRun.Finished)
         {
             if (left>lastFlame) Alert(L("Flame refilled!","Lửa đã hồi đầy!"));
+            else if(warn) Alert(L("Rescue within ","Cứu ma trong ")+left+L(" turns"," lượt"));
             else if (low)
             {
                 Alert(left==1 ? L("Rescue now or lose!","Cứu ma ngay kẻo thua!") :
                     L("2 turns to rescue!","Còn 2 lượt cứu ma!"),true);
 #if UNITY_ANDROID && !UNITY_EDITOR
-                if (PlayerPrefs.GetInt("Haptic",1)!=0) Handheld.Vibrate();
+                if (lastFlame>2 && PlayerPrefs.GetInt("Haptic",1)!=0) Handheld.Vibrate();
 #endif
             }
         }
+        if(!Reduced && left>0 && (low || warn || lastFlame>=0 && left>lastFlame))
+            StartCoroutine(FlamePulse(flameCount.rectTransform,left,low?.14f:.07f));
+        if(lastFlame>=0 && (low || left>lastFlame))
+            AdventureFx.Accent(left==0?"flame_out":low?"flame_low":"chain_reaction",new Vector2(-185,root.sizeDelta.y*.4f));
         lastFlame=left;
 #if DEVELOPMENT_BUILD
         Debug.Log($"GB_FLAME stage={ChallengeRun.Wave} left={left} max={rule.MaxFuse}");
@@ -214,9 +370,14 @@ public sealed partial class VillageScreen
     {
         var track=Face("Capsule",parent,-193,y,400,61);
         track.raycastTarget=false;
-        var fill=Picture(track.transform,sprite,0,0,1);
+        string kind=y>0?"hud_boss_health_":"hud_boss_armor_";
+        if(AdventureArt.Available) Style(track,kind+"track");
+        if(y>0) SkinFace(track,"boss_hp_bar");
+        if(y<0 && SeasonSkin.Find("boss_armor_icon") is Sprite shield)
+            Picture(track.transform,"character_boo_happy",-172,0,42).sprite=shield;
+        var fill=Picture(track.transform,AdventureArt.Available?kind+"fill":sprite,0,0,1);
         fill.preserveAspect=false;
-        fill.rectTransform.sizeDelta=new Vector2(MeterWidth,44);
+        fill.rectTransform.sizeDelta=new Vector2(MeterWidth,51);
         fill.type=Image.Type.Filled;
         fill.fillMethod=Image.FillMethod.Horizontal;
         fill.fillOrigin=(int)Image.OriginHorizontal.Left;
@@ -252,7 +413,14 @@ public sealed partial class VillageScreen
         rightRail=EnsureRail(game.transform,game.Balls,"RightBorder");
         instruction=Node(page,"Opening tip",0,-185,730,158);
         instruction.gameObject.AddComponent<CanvasGroup>().blocksRaycasts=false;
-        Face("Capsule",instruction,0,0,735,175).raycastTarget=false;
+        var tip=Face("Capsule",instruction,0,0,735,175);
+        tip.raycastTarget=false;
+        if(SeasonSkin.Find("hud_top_bar"))
+        {
+            SkinFace(tip,"hud_top_bar");
+            instruction.anchoredPosition=Vector2.down*125;
+            tip.rectTransform.sizeDelta=new Vector2(706,125);
+        }
         string text=Mechanic();
         if (ChallengeRun.Mode==ChallengeMode.Endless && ChallengeRun.Wave>1 && ChallengeRun.Resume==null)
         {
@@ -276,6 +444,12 @@ public sealed partial class VillageScreen
         if (ChallengeRun.Mode==ChallengeMode.Boss)
         {
             king=Picture(pouch,"special_pumpkin_bomb",324,20,72);
+            king.sprite=AdventureArt.Optional("boss") ?? king.sprite;
+            if(SeasonSkin.Active!=null && ChallengeRun.Tactics!=null)
+            {
+                king.rectTransform.anchoredPosition=new Vector2(329,33);
+                king.rectTransform.sizeDelta=Vector2.one*48;
+            }
         }
         if (ChallengeRun.Survival)
         {
@@ -317,6 +491,8 @@ public sealed partial class VillageScreen
             shownSeconds=ChallengeRun.Pressure.Seconds;
             score.text=$"{shownSeconds/60:00}:{shownSeconds%60:00}";
             score.color=shownSeconds<=10 ? new Color(1,.39f,.19f) : Gold;
+            if (shownSeconds is >0 and <=5 && Time.timeScale>0 && SoundBase.Instance)
+                AdventureFx.Cue(SoundBase.Instance.click);
             if (shownSeconds<=5 && !Reduced) StartCoroutine(PopIn(score.rectTransform,0));
         }
         if (armorFill && lastArmor!=game.creatorBall.Board.ArmorLayers)
@@ -329,6 +505,7 @@ public sealed partial class VillageScreen
             if (lastArmor>=0 && layers!=lastArmor)
                 Alert(layers==0 ? L("Armor broken!","Đã phá hết giáp!") :
                     L("Armor ","Giáp ")+(layers>lastArmor ? "+" : "")+(layers-lastArmor),layers>lastArmor);
+            if(lastArmor>layers) AdventureFx.Accent("armor_break",new Vector2(-193,root.sizeDelta.y*.41f));
             lastArmor=layers;
 #if DEVELOPMENT_BUILD
             Debug.Log($"GB_ARMOR layers={layers} peak={peakArmor}");
@@ -336,6 +513,8 @@ public sealed partial class VillageScreen
         }
         if (king && lastLife!=ChallengeRun.Progress)
         {
+            if(lastLife>=0 && lastLife<ChallengeRun.Progress)
+                AdventureFx.Accent(ChallengeRun.Progress>=ChallengeRun.Target?"boss_defeat":"boss_hit",new Vector2(-193,root.sizeDelta.y*.44f));
             lastLife=ChallengeRun.Progress;
             life.fillAmount=Mathf.Clamp01(1f-(float)lastLife/ChallengeRun.Target);
 #if DEVELOPMENT_BUILD
@@ -555,7 +734,7 @@ public sealed partial class VillageScreen
             bool space = game.Specials[1] == SpecialKind.None || game.Specials[0] == SpecialKind.None;
             int cost = Progress.MagicCost;
             int energy = Progress.Current.energy;
-            Picture(dialog,VillageArt.Special(Profile.Spell(id)),-248,135,83);
+            SpellPicture(dialog,VillageArt.Special(Profile.Spell(id)),-248,135,83);
             Label(dialog,Companions[id]+" • "+Ability(id),41,135,27,471);
             Label(dialog,L("Energy  ","Năng lượng  ")+energy+L("   Cost  ","   Phí  ")+cost,0,44,29,585,Mint);
             Label(dialog,L("Earn energy on first clears. Choose a companion in the album.","Thắng màn mới để lấy năng lượng. Chọn ma trong bộ sưu tập."),0,-65,25,570,Cream,121).textWrappingMode = TextWrappingModes.Normal;
@@ -649,7 +828,8 @@ public sealed partial class VillageScreen
         {
             // Dedicated position in the unused booster slot. No overlay on the trajectory.
             tacticalLabel=rule.Mode==ChallengeMode.Boss ?
-                Label(pouch,"",293,96,23,205,Gold,61) : Label(pouch,"",326,0,25,118,Gold,98);
+                (SeasonSkin.Active!=null ? Label(pouch,"",329,-22,22,123,Gold,59) :
+                    Label(pouch,"",293,96,23,205,Gold,61)) : Label(pouch,"",326,0,25,118,Gold,98);
             tacticalLabel.textWrappingMode=TextWrappingModes.Normal;
             tacticalLabel.raycastTarget=false;
         }
@@ -704,6 +884,8 @@ public sealed partial class VillageScreen
                 else if (game.Specials.LastEarned!=SpecialKind.None) Alert(L("Spell ready!","Đã nhận phép!"));
                 else if (game.ComboCount>=2) Alert("Combo ×"+game.ComboCount);
                 else if (LevelData.mode==ModeGame.Rounded && game.BankShot) Alert(L("Bank shot!","Dội tường!"));
+                if(game.ComboCount>=2) AdventureFx.Accent("chain_reaction",new Vector2(0,-210));
+                if(LevelData.LimitAmount==1) AdventureFx.Accent("last_shot",new Vector2(-225,-root.sizeDelta.y*.42f));
                 if (LevelData.LimitAmount==1) Alert(L("Last shot!","Lượt cuối!"),true);
             }
         }
@@ -727,6 +909,7 @@ public sealed partial class VillageScreen
             int display = frozen ? -10-(clock.frozen+GameplayPressure.Hz-1)/GameplayPressure.Hz : seconds;
             if (display != lastWarning)
             {
+                if(ChallengeRun.Survival && display==2) AdventureFx.Accent("survival_danger",new Vector2(0,-200));
                 lastWarning = display;
                 if (frozen)
                 {
@@ -767,6 +950,19 @@ public sealed partial class VillageScreen
         {
             if (lastTier>=0) Alert(L("Faster descent!","Bàn hạ nhanh hơn!"),true);
             lastTier=clock.tier;
+        }
+        if(SeasonSkin.Find("survival_danger_line") is Sprite stripe)
+        {
+            if(!seasonLine)
+            {
+                seasonLine=new GameObject("Danger stripe").AddComponent<SpriteRenderer>();
+                seasonLine.transform.SetParent(game.transform,false);
+                seasonLine.sprite=stripe;
+                seasonLine.sortingOrder=300;
+                seasonLine.transform.localScale=Vector3.one*(6.8f/stripe.bounds.size.x);
+            }
+            seasonLine.transform.position=new Vector3(0,game.creatorBall.Board.DangerY,-.4f);
+            return;
         }
         if (!dangerLine)
         {
@@ -821,10 +1017,15 @@ public sealed partial class VillageScreen
             {
                 var kind = game.Specials[i];
                 slots[i].interactable = kind != SpecialKind.None;
-                slots[i].image.sprite = VillageArt.Load(game.Specials.Selected(i) ? "button_primary_orange" : "button_secondary_purple");
+                slots[i].image.sprite = AdventureArt.Optional("booster") ?? VillageArt.Load(game.Specials.Selected(i) ? "button_primary_orange" : "button_secondary_purple");
+                if(SeasonSkin.Find("booster"))
+                {
+                    SkinFace(slots[i].image,kind==SpecialKind.None?"booster_slot_empty":"booster");
+                    slots[i].image.color=game.Specials.Selected(i) ? Gold : Color.white;
+                }
                 quantities[i].text = kind == SpecialKind.None ? "" : "1";
                 icons[i].enabled = kind != SpecialKind.None;
-                if (icons[i].enabled) icons[i].sprite = VillageArt.Load(VillageArt.Special(kind));
+                if (icons[i].enabled) icons[i].sprite = ThemeArt.Spell(VillageArt.Special(kind));
                 var label = Caption(slots[i].transform);
                 label.text = icons[i].enabled ? "" : kind == SpecialKind.None ? L("Empty","Trống") : kind.ToString();
                 label.fontSizeMax = 26;
@@ -856,8 +1057,8 @@ public sealed partial class VillageScreen
         bool rescue = offer.gameObject.activeInHierarchy;
         if (!won && !rescue && !lose.gameObject.activeInHierarchy) return;
         if (won) { Victory(); return; }
-        Modal(L("Out of shots","Hết lượt bắn"));
-        Picture(dialog,"character_boo_happy",0,181,270);
+        Modal(L("Out of shots","Hết lượt bắn"),"popup_defeat");
+        Picture(dialog,AdventureArt.Available?"boo_sad":"character_boo_happy",0,181,270);
         Label(dialog,L("Score  ","Điểm  ")+mainscript.Score,0,-6,43);
         if (rescue)
             ActionButton(dialog,"+"+AnimationManager.RescueShots+L(" shots • "," lượt • ")+AnimationManager.RescuePrice+L(" gems"," ngọc"),0,-137,570,()=>{
@@ -872,10 +1073,12 @@ public sealed partial class VillageScreen
     {
         dialog = Node(root,"Victory",0,0,792,1240);
         Dim(dialog);
+        if(SeasonSkin.Find("popup_victory"))
+            SkinFace(Node(dialog,"Victory frame",0,0,795,1160).gameObject.AddComponent<Image>(),"popup_victory");
         int points = mainscript.Score;
         int stars = LevelData.Rating(points);
         var panel = Face("Parchment",dialog,0,-89,795,643);
-        Picture(dialog,"character_boo_happy",0,457,348);
+        Picture(dialog,AdventureArt.Available?"boo_victory":"character_boo_happy",0,457,348);
         Face("Ribbon",dialog,0,119,668,291);
         Label(dialog,game.Cup?.Earned==true ? L("Cup won!","Đạt cúp!") : L("Victory!","Chiến thắng!"),0,150,55,386,Gold);
         for (int i=0;i<3;i++)
@@ -901,10 +1104,15 @@ public sealed partial class VillageScreen
             Face("Capsule",panel.transform,0,-92,402,77);
             Label(panel.transform,L("Rewards","Phần thưởng"),0,-90,29,315);
         }
+        AdventureFx.Accent("victory",new Vector2(0,335));
+        if(coins>0) AdventureFx.Accent("coin_collection",new Vector2(-126,-164));
+        if(gems>0) AdventureFx.Accent("gem_collection",new Vector2(126,-164));
         if (coins>0) Reward("coin_gold",coins,gems>0?-128:0);
         if (gems>0) Reward("gem_pink",gems,coins>0?128:0);
         if (coins==0 && gems==0)
-            Label(panel.transform,L("Level complete","Đã hoàn thành"),0,-129,36,468,dark,64,false);
+            Label(panel.transform,replayingClear && AdventureArt.Available ?
+                L("Replay • No first-clear bonus","Chơi lại • Không có thưởng lần đầu") :
+                L("Level complete","Đã hoàn thành"),0,-129,replayingClear?26:36,468,dark,64,false);
         void Reward(string id,int amount,int x)
         {
             Picture(panel.transform,id,x-62,-164,71);

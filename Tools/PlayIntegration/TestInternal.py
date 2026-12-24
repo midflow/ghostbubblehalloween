@@ -77,3 +77,27 @@ class InternalBuild(unittest.TestCase):
         for marker in [b'Ad privacy choices',b'reviewPrivacy',b'launchPrivacy',b'Contact and deletion',b'Checkout stopped']:
             with self.assertRaises(ValueError):
                 validate(xml,'123456',data.replace(marker,b''),8)
+
+    def test_internal_13(self):
+        xml=XML.replace('versionCode="2"', 'versionCode="13"')
+        data=(b'Signed in QA test card only 1 test ticket Do not repurchase permitted Reward saved Checkout stopped '
+              b'Ad privacy choices reviewPrivacy launchPrivacy Contact and deletion')
+        validate(xml,'123456',data,13)
+        for marker in (b'QA test card only', b'launchPrivacy', b'permitted', b'Reward saved', b'Do not repurchase'):
+            with self.assertRaises(ValueError):
+                validate(xml,'123456',data.replace(marker,b''),13)
+        with self.assertRaises(ValueError):
+            validate(xml.replace('<application>', '<uses-permission android:name="com.google.android.gms.permission.AD_ID"/><application>'),
+                     '123456',data,13)
+
+    def test_internal_14(self):
+        xml=XML.replace('versionCode="2"', 'versionCode="14"')
+        data=(b'Signed in QA test card only 1 test ticket Do not repurchase permitted Reward saved Checkout stopped '
+              b'Ad privacy choices reviewPrivacy launchPrivacy Contact and deletion Funds held')
+        validate(xml,'123456',data,14)
+        for marker in (b'Funds held', b'QA test card only', b'launchPrivacy', b'permitted', b'Reward saved', b'Do not repurchase'):
+            with self.assertRaises(ValueError):
+                validate(xml,'123456',data.replace(marker,b''),14)
+        with self.assertRaises(ValueError):
+            validate(xml.replace('<application>', '<uses-permission android:name="com.google.android.gms.permission.AD_ID"/><application>'),
+                     '123456',data,14)

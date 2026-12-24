@@ -1,5 +1,77 @@
 # Changelog
 
+## GBA-08 · Ad recovery · 24 Dec 2026
+
+Release idle ad resources on Android memory signals. Prevent cancelled and stale loads blocking retries or interfering with newer requests. Allow reloading a released test banner. Track post-dismissal PSS, warm-cycle drift and crash signals instead of applying an ad peak ceiling. Retain the gameplay limit.
+
+## GBA-08 · Android ad memory and privacy · 24 Dec 2026
+
+Keep eligible ad requests available after a no-form privacy review, defer new ads under Android memory pressure and add a standalone QA video control. Retire the historical sandbox follow-up. No release changes.
+
+## GBA-08 · Commerce follow-up · 24 Dec 2026
+
+Guard paid Continue against unresolved orders, isolate sandbox code in commerce Editor checks, fail closed on unsettled UMP and drop scene art references before video. Add read-only review and regional emulator tooling. No track changes.
+
+## GBA-08 · Internal 14
+
+Gate fulfillment on refreshed inventory, recover after cold start and delayed confirmation, route required UMP forms and release unused Unity assets before rewarded video. Released only to Internal testers. Samsung upgrade and held funds verified. Video PSS exceeds budget.
+
+## GBA-08 · Samsung Play delivery
+
+Delivered Internal 11 and 13 in order. Recorded in-place Samsung upgrade, Play Games, sandbox and privacy evidence. Recorded sandbox grant persistence, unresolved confirmation and three demo ad formats. No production rollout.
+
+## GBA-08 · Internal 13
+
+Added the signed Internal 13 build path with isolated per-profile test wallets, Google sample inventory and UMP app binding. Excluded the in-memory platform from Internal players. Added bundle audits and a read-only Samsung update reader. Local gates passed. Play delivery and device service checks remain open.
+
+## GBA-08 · signed local candidate 12
+
+Moved seasonal resource resolution, the five scoring cups and early settings initialization from disposable Guest staging to the shared player. Kept zero-life saves intact, restricted selection to two approved skins and added manifest-pinned artwork and 150-level imports. QA exports retain separate identity and test ads. No Play upload. Added emitted-player checks that reject QA telemetry, synthetic inventory hooks, a mock platform or sample advertising IDs in the commercial AAB.
+
+Validated Android theme parity, 21 swiped combinations, five cup fixtures, timed Continue, natural life recovery and the 50-restart Samsung series. Archived a signed build, mapping, symbols and offline evidence. Store acceptance remains open.
+
+## GBA-07F · Guest follow-up · runtime cebc69bd
+
+Owner accepted the artwork. Guest-only first-save initialization and pre-map migration passed on Android 35 (16 KiB emulator). Original flag-off and Christmas start with 5 lives and 5 gems after a first language switch. An upgrade over the previous pre-map save retained VI. Five stage entries depleted lives and switching back to EN preserved zero. No retrospective credit for already persisted zeros with ambiguous provenance.
+
+21/21 unordered pairs including doubles passed via Android swipes on level 7 seed 1729. Three reached Win. A 21,900 point win retained three stars and 30 coins across two subsequent starts. Graphics, Rescue 4 warning, Flame Out and Retry observed. Use Tools/GBA07F/check_pairs.py on the private handoff. No changes to production assets, economy or release settings. No repeat of the previous Samsung soak. Real-device haptics and audio remain unverified on this revision.
+
+## GBA-07F · Christmas Guest · previous checkpoint
+
+Runtime dcf805be. Isolated 07E import, 29 PNG sources verified, Original with 07A/B retained. No release asset or settings changes. ProgramChecks, seven PlayMode boards and 27 Editor casts passed. Android AVD: four identical shots on level 7 seed 1729, 22 measured UI crossings over five cups, 30 theme transitions, EN/VI Home, game and pause in four profiles. Samsung SM-G998B QA at existing 1080×2400: 50 Rescue 4 restarts in 1202.5 s, 58,185 sampled presentation intervals, 60.05 FPS, P95 16.80 ms, zero sampled intervals above 50 ms. Median/peak PSS 258.34/261.35 MiB across 100 samples. See Tools/GBA07F/evidence.py.
+
+Open: initial language change before first map can show zero lives on both skins, including flag-off Original. Investigate save initialization separately. Android 21-combo coverage, final rewards, full visual states and owner art approval remain open. QA only.
+
+## GBA-07C · Original UI extraction · PARTIAL
+
+Tools/GBA07C records prefab imports and runtime layout. Two isolated Guest Editor runs exited 0. 30 frames across 10 profiles, 47 archived captures, 87 private PNG sources. Verified offline archive integrity and Chrome DOM (87 cards). Splash, Quality, popup reconstruction and bilingual slice comparison remain open. No shipping changes.
+
+## GBA-07B · Guest
+
+[Samsung previews, AVD casts and replay](docs/artwork/GBA07B/RESULTS.md) · Six spell icons verified. No production changes.
+
+07A B accepted. Original now defaults to the approved normal art and six private spell sprites in the four-argument Guest workflow. Production unchanged.
+
+## GBA-07A · Guest only
+
+[Samsung and AVD results](docs/artwork/GBA07A/REGRESSION.md) · A/B traces match. Nine one-unit edge differences in the strict circular check. Owner review pending.
+
+Opt-in Original five-face comparison, isolated importer and A/B probe. Updated the Editor smoke call for Modal’s optional skin argument. Production 11 unchanged.
+
+## GBA-06D2 · Guest integration
+
+[Android Guest a8fe9aaa](docs/artwork/GBA06D2/REGRESSION.md) · 220 fixture catches, five matching stage 7 replays and 50 Home theme switches. Samsung SM-G998B completed 50 Rescue Retry cycles. Five themes recorded. Sub-2-pixel cup alignment remains unverified.
+
+Four approved Gemini gameplay sets, conditional Christmas selection, color symbols and per-sprite cup occlusion. Unity verified four sets of 49 bindings. See [build instructions](docs/artwork/GBA06D2/README.md). Production 11 unchanged.
+
+## GBA-06D1 · PARTIAL
+
+Added seasonal gameplay binding, layered drop presentation, launcher clearance checks, importer staging and isolated QA review tools. [Evidence](docs/artwork/GBA06D1/REGRESSION.md)
+
+## GBA-06A · Original
+
+Restore Original as the default when no valid preference exists. Preserve the three seasonal IDs and add color assist, dynamic chapter bounds, optional art slots and measured scoring anchors. No release or gameplay changes.
+
 ## GBA_ART_01 · Artwork handoff
 
 Document existing sprite bindings, Android formats, source inventory and proposed seasonal production slots. Keep reference art outside Git.
@@ -258,3 +330,34 @@ Confirmed a second full replay pair, four Android campaign captures and four pra
 ## PRODUCT-08 · deterministic scoring
 - Settle drop, combo and spare-shot credit from logical state. Save the winning result before presentation. Added cumulative score checks, draft cadence replay and negative tests. Recalibrated candidate medal thresholds after 306 paired wins.
 - Verified per-turn scores on 519 winning and 42 exhausted draft replays. Added legacy medal diagnostics, mode checks and evidence of the four Android victory totals.
+
+## GBA-04 • Android QA
+- Added an isolated importer for ART-03, seasonal navigation, chapter map virtualization, hit feedback and a private QA restore workflow. Production 11 remains unchanged.
+- Corrected cold-menu gem presentation, bounded Rescue overlays, spaced mode help and language labels, and added manifest-aligned overrides for legacy aliases in QA.
+
+## GBA-04 · ART03 QA follow-up
+
+- Added Shop pack cards, local ticket exchange, companion grid and details, theme feedback and repeat victory copy.
+- Reserved effect slots for spell impacts and added isolated Unity cast and visual review workflows.
+- Verified Android replay reward suppression, Vietnamese local ticket exchange and persistence after process restart. The compact private handoff retains restore inputs and labels simulated views separately.
+
+## GBA-05 · Isolated QA
+
+- Add the separate guest player, gated playtest navigation, locked map feedback, frontier Boo, new stars and more visible Rescue warnings.
+- Verify actual Village layouts with three seeds and preserve the original campaign budgets.
+- Keep locked QA stage previews out of mode records while retaining the real local Continue quote and assisted-run rules.
+
+## GBA-05 QA evidence
+Recorded 45 UI cases, 30 theme switches, guest mode outcomes, campaign route limits and verified storage rotation. No release promotion.
+
+## GBA-05 phone QA
+Added a foreground-guarded Rescue workload and checkpoint analysis. No runtime changes.
+
+## GBA-05 device acceptance
+Verified 53 Rescue retries in one 20-minute Xiaomi session. Recorded recurring Retry frame spikes and post-restart PSS. No runtime change.
+
+## Rescue retry
+Reuse the settled Rescue grid after defeat. Retain full initialization for other result transitions. Add a Xiaomi reset marker and frame comparison.
+
+## Retry regression result
+Verified 0/54 slow Retry windows after 51/53 on the same Xiaomi workload. Added three offline evidence checks.

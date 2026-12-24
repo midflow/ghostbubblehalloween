@@ -1,0 +1,204 @@
+import java.lang.ref.WeakReference;
+import java.util.function.Consumer;
+
+// Host-only deterministic fixtures. No user decisions, SDK calls or ad requests.
+class PrivacyFixture {
+    static final class ActivityManager {
+        static class MemoryInfo { boolean lowMemory; }
+        boolean pressure;
+        void getMemoryInfo(MemoryInfo info) { info.lowMemory=pressure; }
+    }
+    static class android { static class content { static class Context {} } }
+    static final class Activity extends android.content.Context {
+        boolean focus=true;
+        ActivityManager manager=new ActivityManager();
+        ActivityManager getSystemService(Class<ActivityManager> key) { return manager; }
+        Activity getApplicationContext() { return this; }
+        void runOnUiThread(Runnable callback) { callback.run(); }
+        boolean hasWindowFocus() { return focus; }
+    }
+    static class ConsentRequestParameters {
+        static class Builder {
+            ConsentRequestParameters build() { return new ConsentRequestParameters(); }
+        }
+    }
+    static final class ConsentInformation {
+        static final class ConsentStatus { static final int UNKNOWN=0, REQUIRED=1, NOT_REQUIRED=2, OBTAINED=3; }
+        enum PrivacyOptionsRequirementStatus { UNKNOWN, REQUIRED, NOT_REQUIRED }
+        int state=ConsentStatus.NOT_REQUIRED;
+        PrivacyOptionsRequirementStatus options=PrivacyOptionsRequirementStatus.NOT_REQUIRED;
+        boolean allow=true, failed;
+        int getConsentStatus() { return state; }
+        PrivacyOptionsRequirementStatus getPrivacyOptionsRequirementStatus() { return options; }
+        boolean canRequestAds() { return allow; }
+        void requestConsentInfoUpdate(Activity a, ConsentRequestParameters p, Runnable success, Consumer<String> error) {
+            if (failed) error.accept("offline");
+            else success.run();
+        }
+    }
+    static class UserMessagingPlatform {
+        static Consumer<String> form;
+        static String shown;
+        static void showPrivacyOptionsForm(Activity a, Consumer<String> callback) {
+            form=callback;
+            shown="options";
+        }
+        static void loadAndShowConsentFormIfRequired(Activity a, Consumer<String> callback) {
+            shown="initial";
+            form=callback;
+        }
+    }
+    static ConsentInformation consent=new ConsentInformation();
+    static WeakReference<Activity> owner=new WeakReference<>(null);
+    static boolean updated, initializing, initialized, loading, showing, privacyRequired;
+    static String sdk="idle";
+    enum Demand { VIDEO }
+    static String pending="", result="";
+    static int loads, deferrals;
+    static boolean defer(Activity a,Demand d,String id) { deferrals++; return false; }
+    static boolean available(Activity a) { return permitted() && !showing && !loading && pending.isEmpty(); }
+    static final String TEST="sample";
+    static Object interstitial;
+    static String fullscreen="idle",bannerState="off";
+    static int generation;
+    static class AdRequest { static class Builder { AdRequest build() { return new AdRequest(); } } }
+    static class AdError {}
+    static class LoadAdError {}
+    interface InterstitialAdLoadCallback {
+        void onAdLoaded(InterstitialAd ad);
+        void onAdFailedToLoad(LoadAdError error);
+    }
+    static class InterstitialAd {
+        static InterstitialAdLoadCallback callback;
+        static void load(android.content.Context c,String unit,AdRequest r,InterstitialAdLoadCallback cb) {
+            callback=cb;
+        }
+    }
+    static long loadedAt;
+    static class SystemClock { static long elapsedRealtime() { return 1; } }
+    static class Reward { int getAmount() { return 1; } }
+    interface FullScreenContentCallback {
+        void onAdShowedFullScreenContent();
+        void onAdDismissedFullScreenContent();
+        void onAdFailedToShowFullScreenContent(AdError e);
+    }
+    interface RewardedAdLoadCallback {
+        void onAdFailedToLoad(LoadAdError e);
+        void onAdLoaded(RewardedAd ad);
+    }
+    static class RewardedAd {
+        static RewardedAdLoadCallback callback;
+        FullScreenContentCallback screen;
+        Consumer<Reward> reward;
+        static void load(android.content.Context c,String unit,AdRequest r,RewardedAdLoadCallback cb) {
+            loads++;
+            callback=cb;
+        }
+        void setFullScreenContentCallback(FullScreenContentCallback cb) { screen=cb; }
+        void show(Activity a,Consumer<Reward> earned) { reward=earned; }
+    }
+    static int consentEpoch;
+    static void remove() {}
+    static void event(String s) {}
+    static boolean usable(Activity a) { return a!=null; }
+    static void bind(Activity a) { owner=new WeakReference<>(a); }
+
+    // BRIDGE_METHODS
+
+    static void check(boolean ok,String reason) { if (!ok) throw new AssertionError(reason); }
+    public static void main(String[] args) {
+        Activity a=new Activity();
+        launchPrivacy(a);
+        check(!permitted() && UserMessagingPlatform.form==null,"guest refresh should not show a form");
+        start(a);
+        UserMessagingPlatform.form.accept(null);
+        check(permitted() && sdk.equals("permitted"),"startup should allow eligible requests");
+        initialized=true;
+        reviewPrivacy(a);
+        check(review.equals("none") && sdk.equals("ready") && permitted(),"settings lost valid SDK eligibility");
+        consent.allow=false;
+        reviewPrivacy(a);
+        check(!permitted() && sdk.equals("blocked"),"cannot override canRequestAds");
+        consent.allow=true;
+        consent.state=ConsentInformation.ConsentStatus.REQUIRED;
+        reviewPrivacy(a);
+        check(!permitted() && review.equals("waiting") && "initial".equals(UserMessagingPlatform.shown),"required flow");
+        consent.state=ConsentInformation.ConsentStatus.OBTAINED;
+        consent.options=ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
+        UserMessagingPlatform.form.accept(null);
+        check(permitted() && review.equals("closed"),"initial form closed");
+        reviewPrivacy(a);
+        check("options".equals(UserMessagingPlatform.shown) && !permitted(),"options flow");
+        consent.allow=false;
+        UserMessagingPlatform.form.accept(null);
+        check(!permitted() && review.equals("closed"),"revised permission");
+        consent.allow=true;
+        reviewPrivacy(a);
+        UserMessagingPlatform.form.accept("form error");
+        check(!permitted() && review.equals("error"),"form error");
+        consent.state=ConsentInformation.ConsentStatus.UNKNOWN;
+        reviewPrivacy(a);
+        check(!permitted() && review.equals("error"),"unknown state");
+        consent.failed=true;
+        reviewPrivacy(a);
+        check(!permitted() && review.equals("error"),"request failed");
+        consent.failed=false;
+        consent.state=ConsentInformation.ConsentStatus.REQUIRED;
+        a.focus=false;
+        reviewPrivacy(a);
+        check(!permitted() && review.equals("error"),"lost focus");
+        a.focus=true;
+        reviewPrivacy(a);
+        consentEpoch++;
+        blocked();
+        consent.state=ConsentInformation.ConsentStatus.OBTAINED;
+        UserMessagingPlatform.form.accept(null);
+        check(!permitted() && review.equals("error"),"stale callback");
+        consent.options=ConsentInformation.PrivacyOptionsRequirementStatus.NOT_REQUIRED;
+        reviewPrivacy(a);
+        a.manager.pressure=true;
+        video(a,"one");
+        check(result.equals("one:memory") && loads==0 && deferrals==0 && !loading,"stop before SDK");
+        a.manager.pressure=false;
+        video(a,"two");
+        check(pending.equals("two") && loads==1 && deferrals==1 && loading,"retry after pressure");
+        RewardedAdLoadCallback stale=RewardedAd.callback;
+        cancel(a,"two");
+        check(!loading && pending.isEmpty(),"cancel must release the load slot without an SDK callback");
+        video(a,"three");
+        stale.onAdFailedToLoad(new LoadAdError());
+        check(loading && pending.equals("three"),"old failure must not clear a new load");
+        RewardedAd ad=new RewardedAd();
+        RewardedAd.callback.onAdLoaded(ad);
+        releaseIdleAds(false);
+        releaseIdleAds(true);
+        check(showing && pending.equals("three"),"trim interrupted visible ad");
+        ad.reward.accept(new Reward());
+        ad.screen.onAdDismissedFullScreenContent();
+        check(!showing && result.equals("three:earned"),"dismissal lost earned result");
+        video(a,"four");
+        releaseIdleAds(true);
+        RewardedAd.callback.onAdLoaded(new RewardedAd());
+        check(result.equals("four:memory") && !loading && !showing,"trim allowed late load");
+        interstitial=new Object();
+        fullscreen="ready";
+        releaseIdleAds(false);
+        check(interstitial==null && fullscreen.equals("idle"),"cached break retained while hidden");
+        loading=true;
+        fullscreen="loading";
+        preload(a,generation);
+        InterstitialAdLoadCallback oldBreak=InterstitialAd.callback;
+        releaseIdleAds(true);
+        check(!loading && fullscreen.equals("idle"),"trim locked break slot");
+        video(a,"five");
+        oldBreak.onAdLoaded(new InterstitialAd());
+        oldBreak.onAdFailedToLoad(new LoadAdError());
+        check(interstitial==null && loading && pending.equals("five"),"late break affected video");
+        RewardedAd active=new RewardedAd();
+        RewardedAd.callback.onAdLoaded(active);
+        active.screen.onAdDismissedFullScreenContent();
+        active.reward.accept(new Reward());
+        check(result.equals("five:closed") && !showing && !loading,"late reward after dismissal");
+        System.out.println("consent routing passed");
+    }
+}

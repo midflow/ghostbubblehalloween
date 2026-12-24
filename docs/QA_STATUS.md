@@ -1,5 +1,21 @@
 # QA status
 
+## GBA-07B · Guest
+
+[Samsung previews, AVD casts and replay](artwork/GBA07B/RESULTS.md) · Six spell icons verified. No production changes.
+
+## GBA-07A · Guest only
+
+[Samsung and AVD results](artwork/GBA07A/REGRESSION.md) · A/B traces match. Nine one-unit edge differences in the strict circular check. Owner review pending.
+
+## GBA-06D2 · Guest AVD
+
+[Android Guest a8fe9aaa](artwork/GBA06D2/REGRESSION.md) · 220 fixture catches, five matching stage 7 replays and 50 Home theme switches. Samsung SM-G998B completed 50 Rescue Retry cycles. Five themes recorded. Sub-2-pixel cup alignment remains unverified.
+
+## GBA-06D1 · PARTIAL
+
+Unity verified 258 fixed-cadence shots, six variable runs and seven saved wins. AVD covered 50 Home switches and seven cup captures. Xiaomi endurance NOT_RUN. [Evidence](artwork/GBA06D1/REGRESSION.md)
+
 [Relaunch checks](relaunch/REPORT.md) supersede historical identity and artwork status. Clean Unity SDK integration, 53 Python tests, campaign, challenges, emulator offline launch, board continuity and 16 KB smoke passed. No live sandbox or physical performance claim.
 
 ## Historical baseline

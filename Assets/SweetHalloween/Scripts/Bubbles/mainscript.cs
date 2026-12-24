@@ -324,6 +324,9 @@ public class mainscript : MonoBehaviour {
         ChallengeRun.Boundary(this,true);
         Cup?.Shot(Session.Sequence,launchSide,FirstWall,
             Specials.LastSecond!=SpecialKind.None ? 2 : Specials.LastFirst!=SpecialKind.None ? 1 : 0);
+#if GB_QA05
+        if(CupProbe.Seeded) Debug.Log($"GB06_SHOT {Session.Sequence} {attachment} {board.Model.Fingerprint():X8} {Score} {Session.Phase} {GhostBubble.Progress.Current.coins}");
+#endif
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         if (Cup!=null && Session.Phase==ShotPhase.Win)
             Debug.Log($"GB_CUP level={currentLevel} count={Cup.Count} target={Cup.Target} earned={Cup.Earned}");

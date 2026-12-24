@@ -17,7 +17,7 @@ public static class SpecialDisplay
 
     public static void Rune(ball bubble, BoardRune kind)
     {
-        var sprite = VillageArt.Load(kind switch
+        var sprite = ThemeArt.Spell(kind switch
         {
             BoardRune.Bomb => "special_pumpkin_bomb",
             BoardRune.Line => "special_witch_rocket",
@@ -61,6 +61,7 @@ public static class SpecialDisplay
             return;
         }
         bubble.tag = "empty";
+        ThemeArt.Protect(sprite);
         var label = mark ? mark.GetComponent<TextMesh>() : new GameObject("StageCover").AddComponent<TextMesh>();
         label.gameObject.SetActive(true);
         label.transform.SetParent(bubble.transform, false);
@@ -85,6 +86,28 @@ public static class SpecialDisplay
             CoverKind.Barrier => ("<>", new Color(0.79f, 0.41f, 0.24f)),
             _ => ("", Color.white)
         };
+        var overlay = label.transform.Find("Skin");
+        var prisoner = label.transform.Find("Prisoner");
+        if (overlay) overlay.gameObject.SetActive(false);
+        if (prisoner) prisoner.gameObject.SetActive(false);
+        if(AdventureArt.Available || SeasonSkin.Active!=null)
+        {
+            string slot=CoverRules.Kind(tile) switch {
+                CoverKind.Frozen=>"obstacle_ice_full",CoverKind.Shield=>"obstacle_armor",
+                CoverKind.Lock=>"obstacle_locked_overlay",CoverKind.Web=>"obstacle_chain_overlay",_=>null};
+            var skin=AdventureArt.Optional("obstacle."+CoverRules.Kind(tile).ToString().ToLowerInvariant()) ?? AdventureArt.Get(slot);
+            if (skin)
+            {
+                var cover = overlay ? overlay.GetComponent<SpriteRenderer>() : new GameObject("Skin").AddComponent<SpriteRenderer>();
+                cover.transform.SetParent(label.transform, false);
+                cover.sprite = skin;
+                cover.sortingLayerID = sprite.sortingLayerID;
+                cover.sortingOrder = sprite.sortingOrder + 1;
+                cover.transform.localScale = Vector3.one * (.66f / Mathf.Max(skin.bounds.size.x, skin.bounds.size.y));
+                cover.gameObject.SetActive(true);
+                label.text = "";
+            }
+        }
         if (ChallengeRun.Mode==ChallengeMode.Boss && CoverRules.Kind(tile) is CoverKind.Shield or CoverKind.Frozen)
         {
             label.text=CoverRules.Kind(tile)==CoverKind.Shield ? "2" : "1";
@@ -95,12 +118,13 @@ public static class SpecialDisplay
         {
             var ghost = VillageArt.Load("character_boo_happy");
             if (!ghost) return;
-            var icon = mark ? mark.GetComponentInChildren<SpriteRenderer>(true) : null;
+            var icon = prisoner ? prisoner.GetComponent<SpriteRenderer>() : null;
             if (!icon)
             {
                 icon = new GameObject("Prisoner").AddComponent<SpriteRenderer>();
                 icon.transform.SetParent(label.transform,false);
             }
+            icon.gameObject.SetActive(true);
             icon.sprite = ghost;
             icon.sortingLayerID = sprite.sortingLayerID;
             icon.sortingOrder = sprite.sortingOrder+3;
@@ -138,14 +162,31 @@ public static class SpecialDisplay
     public static void Cast(List<GameObject> cells, int impact, IReadOnlyCollection<int> hits,
                             int axis, SpecialKind first, SpecialKind second, SpriteRenderer source=null)
     {
-        if (PlayerPrefs.GetInt("ReducedMotion", 0) != 0) return;
         var origin = cells[impact].transform.position;
+        bool reduced=PlayerPrefs.GetInt("ReducedMotion",0)!=0;
+        if (AdventureFx.Cast(origin,first,second))
+        {
+            // Highlight only cells returned by the resolver. Leave room in the pool
+            // for the lead, accent, combo and subsequent real pop notifications.
+            if (!reduced)
+            {
+                int remaining=6;
+                foreach (int cell in hits)
+                {
+                    if (cell==impact || cell<0 || cell>=cells.Count || !cells[cell]) continue;
+                    AdventureFx.At("bubble_pop",cells[cell].transform.position);
+                    if (--remaining==0) break;
+                }
+            }
+            return;
+        }
+        if (reduced) return;
         if (!source) source = cells[impact].GetComponent<Grid>().Busy?.GetComponent<SpriteRenderer>();
         if (!source) return;
         var material = source.sharedMaterial;
         if (first == SpecialKind.Rocket || second == SpecialKind.Rocket)
         {
-            var art = VillageArt.Load("special_witch_rocket");
+            var art = ThemeArt.Spell("special_witch_rocket");
             float angle = mainscript.Instance.Balls.eulerAngles.z - axis * 60f;
             if (art) mainscript.Instance.StartCoroutine(Launch(art, origin, angle, source.sortingLayerID));
         }

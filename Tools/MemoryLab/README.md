@@ -81,3 +81,33 @@ is reserved for the deliberately separate offline build. All other variants
 must have identical Unity libraries and data except boot.config. Compare
 matching replay states, device and thermal status. The last smaps groups
 overlap Android accounting categories and must not be added to total PSS.
+
+## Rewarded video without Unity
+
+Use the SDK and JDK configuration above. RewardProbe builds an Android-only, QA-signed control
+from the same GuestAds.java, Google sample IDs and Guest.gradle dependencies as Guest QA.
+It has no Play account, purchase, Unity runtime or saved reward. Never distribute it.
+Use a fresh folder under Builds and do not overwrite any installed package.
+
+    python3 -B Tools/MemoryLab/RewardProbe/build.py "$PWD/Builds/ad-control"
+    python3 -B -m unittest discover -s Tools/MemoryLab/RewardProbe -p 'Test*.py'
+
+On a dedicated USB device, verify that com.midflow.ghostbubble.adprobe is absent. Verify
+the built APK, install it without replacement and launch com.midflow.qa.Probe explicitly.
+Tap Check consent. If the SDK reports permitted, run the following from the checkout.
+
+    python3 -B Tools/MemoryLab/RewardProbe/observe.py Builds/control-cold
+    python3 -B Tools/MemoryLab/RewardProbe/report.py Builds/control-cold
+
+Wait at least four seconds after sampling starts before pressing Play sample. Close only the
+test overlay after the earned event. Remain in the app for at least 30 seconds. Repeat to
+a new path for the warm case. Observe with --guest for the QA package's Test ads panel.
+Never send input to another package. Do not use on the Play build. The recorder only reads
+timestamps, app counters, sample events and counts of named SurfaceViews. Zero visible
+SurfaceViews does not rule out other GPU buffers. Each report needs a full, ordered
+lifecycle. Compare video, end card, device, resolution and engine separately.
+Remove only this temporary control after matching its installed APK hash and retaining traces.
+
+Run PlayIntegration tests with JAVA_HOME pointing to the Unity JDK. TestPrivacyCallbacks
+executes the bridge methods on the host with SDK doubles. This does not attest a real
+consent decision or a published message.

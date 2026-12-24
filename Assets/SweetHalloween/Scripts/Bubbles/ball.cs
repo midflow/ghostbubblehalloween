@@ -13,6 +13,7 @@ public class ball : MonoBehaviour
     {
         gameObject.tag = "empty";
         IsStone = stone;
+        ThemeArt.Protect(GetComponent<SpriteRenderer>());
         var sprite = GetComponent<SpriteRenderer>();
         sprite.color = stone ? new Color(0.53f, 0.59f, 0.69f) : new Color(0.87f, 0.69f, 0.54f);
         if (stone)
@@ -345,18 +346,34 @@ public class ball : MonoBehaviour
     {
         var start=transform.position;
         float duration=destinationPot ? Mathf.Clamp(.3f+(start.y-destinationPot.transform.position.y)*.046f,.36f,.81f) : 1.35f;
+        var depth=destinationPot ? destinationPot.Depth : null;
+        int generation=destinationPot ? destinationPot.Generation : 0;
+        var source=depth ? GetComponent<SpriteRenderer>() : null;
+        UnityEngine.UI.Image ghost=null;
         for (float t=0;t<duration;t+=Time.deltaTime)
         {
             if (destinationPot)
             {
                 float p=t/duration;
                 Vector3 end=destinationPot.transform.position+Vector3.up*.32f;
-                transform.position=new Vector3(Mathf.SmoothStep(start.x,end.x,p),Mathf.Lerp(start.y,end.y,p*p),start.z);
+                if(generation!=destinationPot.Generation) { Destroy(gameObject); yield break; }
+                var path=new Vector3(Mathf.SmoothStep(start.x,end.x,p),Mathf.Lerp(start.y,end.y,p*p),start.z);
+                if(depth)
+                {
+                    path=depth.Path(path,p);
+                    if(!ghost && p>=.66f) ghost=depth.Rent(source);
+                    if(ghost) depth.Project(ghost,path);
+                }
+                transform.position=path;
             }
             else transform.position=start+Vector3.down*(12f*t*t);
             yield return null;
         }
-        if (destinationPot) destinationPot.Catch(settledPoints);
+        if(destinationPot && generation==destinationPot.Generation)
+        {
+            if(ghost && depth) depth.Return(ghost);
+            destinationPot.Catch(settledPoints);
+        }
         Destroy(gameObject);
     }
 
@@ -511,7 +528,7 @@ public class ball : MonoBehaviour
             if (mainscript.Instance.FirstWall==0 && DrawLine.Reflects(coll.collider))
                 mainscript.Instance.FirstWall = transform.position.x < 0 ? -1 : 1;
 #if UNITY_EDITOR
-            if (DrawLine.Reflects(coll.collider)) mainscript.Instance.ReplayWallContacts++;
+            if (DrawLine.Reflects(coll.collider)) { mainscript.Instance.ReplayWallContacts++; AdventureFx.At("shooting_trail",transform.position); }
 #endif
         }
         OnTriggerEnter2D( coll.collider );
@@ -704,11 +721,15 @@ public class ball : MonoBehaviour
             yield return new WaitForEndOfFrame();
         }
         //      yield return new WaitForSeconds(0.01f );
+        if(AdventureArt.Available) AdventureFx.At("bubble_pop",transform.position);
+        else
+        {
         GameObject prefab = Resources.Load( "Particles/BubbleExplosion" ) as GameObject;
 
         GameObject explosion = (GameObject)Instantiate( prefab, gameObject.transform.position + Vector3.back * 20f, Quaternion.identity );
         if( mesh != null )
             explosion.transform.parent = mesh.transform;
+        }
         //   if( !isPaused )
         if (!ChallengeRun.Survival) CheckNearCloud();
 

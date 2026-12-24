@@ -89,13 +89,13 @@ namespace InitScriptName
             if( PlayerPrefs.GetInt( "Lauched" ) == 0 )
             {    //First lauching
                 FirstTime = true;
-                Lifes = CapOfLife;
-                Gems = 5;
+                Lifes = PlayerPrefs.GetInt("Lifes", CapOfLife);
+                Gems = PlayerPrefs.GetInt("Gems", 5);
                 PlayerPrefs.SetInt( "Gems", Gems );
                 PlayerPrefs.SetInt( "Lifes", Lifes );
                 PlayerPrefs.SetInt( "Lauched", 1 );
-                PlayerPrefs.SetInt( "Music", 1 );
-                PlayerPrefs.SetInt( "Sound", 1 );
+                if (!PlayerPrefs.HasKey("Music")) PlayerPrefs.SetInt("Music", 1);
+                if (!PlayerPrefs.HasKey("Sound")) PlayerPrefs.SetInt("Sound", 1);
                 PlayerPrefs.Save();
             }
 

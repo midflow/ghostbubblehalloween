@@ -1,5 +1,75 @@
 # Ghost Bubble Halloween 2.0 · Master Plan v1.3
 
+## GBA-08 · Ad recovery · 24 Dec 2026
+
+Owner retired the ad peak ceiling. The 300 MiB gameplay budget remains. ARM64 Guest QA rebuilt and installed with matching SHA on a dedicated Android 35 emulator. [Recovery evidence](GBA08_AD_RECOVERY.md) covers banner reload after trim and backgrounding, two previews plus ten consecutive videos with 60 s post-close samples and a playable shot. Warm tail PSS rose 2.46 MiB. No observed crash or ANR. 93 focused host tests passed. Physical recovery and required UMP forms remain open. Production 11 and Internal 14 unchanged.
+
+## GBA-08 · Android ad memory and privacy · 24 Dec 2026
+
+[Previous assessment](GBA08_AD_CONTROL.md) · Owner closed historical sandbox reconciliation without adjusting balances. No live orders reported. At this checkpoint the now-retired ad peak ceiling and required UMP messages blocked RC. Samsung reproduced peaks above 350 MiB without Unity. Guest QA peaked at 585.65 MiB. No Play or AdMob changes.
+
+## GBA-08 · Commerce follow-up · 24 Dec 2026
+
+[Commerce follow-up](GBA08_COMMERCE_FOLLOWUP.md) · RC blocked. Samsung still holds the disputed sandbox grant. Publisher access is unavailable. Both AdMob messages remain drafts. Preview video peaked at 590.11 MiB on separate QA. Internal 14 and Production 11 unchanged.
+
+## GBA-08 · Internal 14
+
+[Internal 14](GBA08_INTERNAL_14.md) supersedes the 13 checkout assessment. Play refunded the test before the device saved the grant. Fresh inventory now gates delivery. Existing disputed QA funds remain locked. Offline checks passed. Internal 14 shipped to existing testers. Samsung upgraded via Play and automatically held the unmatched QA grant. UMP required-form branch and new checkout remain untested. Video PSS failed at 444.87 MiB. Production 11 unchanged.
+
+## GBA-08 · Internal 13
+
+[Internal 11 → 13](GBA08_INTERNAL_13.md) distributed to existing License testers via Play. Samsung verified upgrade, settings, campaign currency, PGS login and four prices. Test checkout canceled with zero grant, then Play confirmed one no-charge test. One 100-coin test grant survived restart and price refresh without duplication. Reconciliation remains blocked. All three demo formats displayed. Video PSS reached 479.1 MiB in one sample. UMP reported no form. Production unchanged.
+
+## GBA-08 · local RC 12 · COMPLETE_WITH_BLOCKERS
+
+[Build and acceptance record](GBA08_RELEASE_READINESS.md) · [reproduction](../Tools/GBA08/README.md). APK 38496102, AAB dde26bb3. Signed locally, matching symbols and mapping archived. Production 11 and the Play tracks were not changed. The first AAB retained a test double. Only the rebuilt, inspected AAB is in the handoff.
+
+Samsung Christmas Rescue 4 finished 50 consecutive restarts in 1,202.81 s. Peak sampled PSS 248.33 MiB, mean 60.01 fps. Two-theme replay, life recovery, R11 schema fixture and Android 21-pair checks passed within the stated limits. Next gate is an authorized Play-delivered upgrade with test inventory and account verification. Advertising load peak, store checkout and cloud sync on 12 remain unverified.
+
+## GBA-07F · Guest follow-up · runtime cebc69bd
+
+Owner accepted the artwork. Guest-only first-save initialization and pre-map migration passed on Android 35 (16 KiB emulator). Original flag-off and Christmas start with 5 lives and 5 gems after a first language switch. An upgrade over the previous pre-map save retained VI. Five stage entries depleted lives and switching back to EN preserved zero. No retrospective credit for already persisted zeros with ambiguous provenance.
+
+21/21 unordered pairs including doubles passed via Android swipes on level 7 seed 1729. Three reached Win. A 21,900 point win retained three stars and 30 coins across two subsequent starts. Graphics, Rescue 4 warning, Flame Out and Retry observed. Use Tools/GBA07F/check_pairs.py on the private handoff. No changes to production assets, economy or release settings. No repeat of the previous Samsung soak. Real-device haptics and audio remain unverified on this revision.
+
+## GBA-07F · Christmas Guest · previous checkpoint
+
+Runtime dcf805be. Isolated 07E import, 29 PNG sources verified, Original with 07A/B retained. No release asset or settings changes. ProgramChecks, seven PlayMode boards and 27 Editor casts passed. Android AVD: four identical shots on level 7 seed 1729, 22 measured UI crossings over five cups, 30 theme transitions, EN/VI Home, game and pause in four profiles. Samsung SM-G998B QA at existing 1080×2400: 50 Rescue 4 restarts in 1202.5 s, 58,185 sampled presentation intervals, 60.05 FPS, P95 16.80 ms, zero sampled intervals above 50 ms. Median/peak PSS 258.34/261.35 MiB across 100 samples. See Tools/GBA07F/evidence.py.
+
+Open: initial language change before first map can show zero lives on both skins, including flag-off Original. Investigate save initialization separately. Android 21-combo coverage, final rewards, full visual states and owner art approval remain open. QA only.
+
+## GBA-07C · Original UI extraction · PARTIAL
+
+Tools/GBA07C records prefab imports and runtime layout. Two isolated Guest Editor runs exited 0. 30 frames across 10 profiles, 47 archived captures, 87 private PNG sources. Verified offline archive integrity and Chrome DOM (87 cards). Splash, Quality, popup reconstruction and bilingual slice comparison remain open. No shipping changes.
+
+## GBA-07B · Guest
+
+[Samsung previews, AVD casts and replay](artwork/GBA07B/RESULTS.md) · Six spell icons verified. No production changes.
+
+07A B accepted. Original now defaults to the approved normal art and six private spell sprites in the four-argument Guest workflow. Production unchanged.
+
+## GBA-07A · Guest only
+
+[Samsung and AVD results](artwork/GBA07A/REGRESSION.md) · A/B traces match. Nine one-unit edge differences in the strict circular check. Owner review pending.
+
+Opt-in Original five-face comparison, isolated importer and A/B probe. Updated the Editor smoke call for Modal’s optional skin argument. Production 11 unchanged.
+
+## GBA-06D2 · Guest integration
+
+[Android Guest a8fe9aaa](artwork/GBA06D2/REGRESSION.md) · 220 fixture catches, five matching stage 7 replays and 50 Home theme switches. Samsung SM-G998B completed 50 Rescue Retry cycles. Five themes recorded. Sub-2-pixel cup alignment remains unverified.
+
+Four approved Gemini gameplay sets, conditional Christmas selection, color symbols and per-sprite cup occlusion. Unity verified four sets of 49 bindings. See [build instructions](artwork/GBA06D2/README.md). Production 11 unchanged.
+
+## GBA-06D1 · PARTIAL
+
+Guest bf161a05 keeps Original as default. Four opt-in visual previews and cup placement are available for review. Artwork and physical-device acceptance remain open. Production 11 unchanged. [Evidence](artwork/GBA06D1/REGRESSION.md)
+
+## GBA-06A · Original
+
+Guest QA 12 built. Original and three existing themes matched on a controlled four-shot emulator trace. Unity passed 6 singles and 21 pairs. Xiaomi and final visual acceptance remain open. See [regression](artwork/GBA06A/REGRESSION.md).
+
+Private GBA06A_QA_f1c1e21d.zip · 251,472,063 bytes · SHA-256 099e04d3242bc1adecda1ceb29e99c2cd0eb0b8d344b77465767a6993db75b60. Clean extraction verified all 1,049 payload hashes, offline page paths, one APK and extracted cast receipts. After dry run and APK comparison removed only the a1, a2 and reference retry Gradle probe exports. Observed free space increased from 214,471,286,784 to 219,670,863,872 bytes (+5,199,577,088). Kept both GBA05 sets, release and rollback material, inputs, worktrees, APKs and shared caches.
+
 ## GBA_ART_01 · Artwork handoff
 
 [Design handoff](artwork/ART_DIRECTION_REQUIREMENTS.md) reconciles 260 Unity images with 194 textures on the R11 build list. 619 private archive payload hashes verified. GhostBubble_Design_Handoff_GBA_ART_01.zip SHA-256 `81fcd96ab10cfb7bc7e2e58f0b8ee348ce84a498f3674068262a60f476b9a791`. Theme overrides proposed only. No new build or runtime checks.
@@ -291,3 +361,25 @@ Packaging initially stopped before archive creation because a contact filename s
 
 Cross-cadence replay on 41 and 32 now passes 258/258 fixed-input transitions, 18 wins, seeds 1729, 42 and 2026. Before the scroll fix four batch processes failed. The six reference CSVs were frozen before changing gameplay and have identical SHA-256 in both runs. Full acceptance follows.
 83f2336 passed local build gates, the 153-shot parity suite, both seven-board runs, the 27 controlled casts and the adaptive search matrix with 408 contacts. Independent replay of all 258 adaptive winning shots matched the same frozen inputs. Four Android captures and four practice samples passed after recovery of the isolated emulator. No remote CI or physical device acceptance.
+
+GBA-04 Android QA is ongoing on codex/gba-04-visual-integration in draft PR #3. See GBA04_PROGRESS.md for the current checkpoint and GBA04_NEXT_ACTION.md for recovery. No release authorization.
+GBA-04 handoff is PARTIAL_IMPLEMENTATION. QA player source 2cb39e6e. See GBA04_PROGRESS.md for measured results and remaining engineering.
+
+GBA-04 follow-up on PR #3 supersedes the 2cb39e6e handoff. Runtime b1ad2b5d is COMPLETE_WITH_BLOCKERS for QA. See GBA04_PROGRESS.md for the 45-view breakdown, Android replay and ticket persistence, archive and storage audit. Eight views are fixture-only. No Production 11 change.
+
+GBA-05 is in QA on the existing PR. Campaign source and three-seed model results are in GBA05_CAMPAIGN_REPORT.md. The new guest build uses a distinct QA package, isolated data and shortcuts excluded from production. No release or signing change.
+
+## GBA-05 QA 12 review
+Guest bcb6bf5 available for offline review. Physical device and live service gates outstanding. See GBA05_PROGRESS.md and GBA05_NEXT_ACTION.md. Production 11 unchanged.
+
+## GBA-05 Xiaomi 14T partial session
+12 verified Retry cycles before ADB loss. See GBA05_XIAOMI.md. Device endurance and RC remain open.
+
+## Xiaomi run 4
+Rescue 4 endurance PASS, performance PARTIAL. 1208.81 s, 53 Retry cycles, 391 swipes. See GBA05_XIAOMI.md. Guest only, RC gates remain open.
+
+## GBA-05 Rescue Retry
+Defeat Retry on a settled vertical Rescue board now restarts the attempt with the existing grid. Other result paths keep scene initialization. QA guest build and 27 controlled Unity casts passed, along with 52 offline platform checks. First 12-cycle attempt interrupted when the Editor closed ADB. Never run Unity while a physical workload owns ADB. Run the device comparison against run 4 separately.
+
+## Xiaomi run 7
+Rescue 4 defeat Retry PASS on Guest 49bcee9a. 54 retries, 1200.79 s, 391 shots, zero sampled Retry frames above 50 ms. One slow shooting frame. Strict 250 MiB still failed. Platform tests offline only. No Production change.

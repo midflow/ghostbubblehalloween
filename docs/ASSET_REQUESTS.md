@@ -46,3 +46,6 @@ Use [commercial register](ASSET_LICENSE_MANIFEST.md) to clear existing files fir
 |R04 music|Village background loop matching current duration and loop points|Stereo WAV master, 48 kHz, 24-bit|No pivot or alpha, clean loop|P0 recording and composition grants|
 |R05 sound bank|22 one-shot replacements for S/Audio excluding music|Mono WAV masters, 48 kHz, 24-bit, match individual cue duration|No pivot or alpha, preserve attack and tail|P0 cue map and licensed source|
 |R06 inherited FX and clips|Obstacle, character and special animations|Per-frame RGBA PNG at existing aspect and source dimensions, Unity animation clips at existing timing|Preserve attachment pivots, events and transitions, include reduced-motion pose|P0 O01–10, F01–03, C01–06|
+
+### GBA-05 • Companion portraits
+One ART03 batch for Luna, Pumpkin Jack, Ember, Frosty and Shadow. Proposed IDs companion_luna, companion_pumpkin_jack, companion_ember, companion_frosty, companion_shadow. Each 512 × 512 square transparent RGBA PNG, centred pivot, matching Boo lighting, readable silhouette at 119 UI units, neutral and selected poses. P1 for album and detail. Requires cleared character designs. Keep the existing spell icons until delivery.

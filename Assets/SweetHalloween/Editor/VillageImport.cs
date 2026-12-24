@@ -73,6 +73,9 @@ public sealed class VillageImport : AssetPostprocessor, IPreprocessBuildWithRepo
         var pack = JsonUtility.FromJson<Pack>(File.ReadAllText(manifest));
         if (pack.assets.Length != count) throw new Exception("Missing art");
         using var digest = SHA256.Create();
+        // Only the pinned QA importer can replace the legacy ETC2 contract.
+        string[] bindings = Application.dataPath.EndsWith("/Builds/G04/sdk/Assets")
+            ? File.ReadAllLines("textures.tsv") : Array.Empty<string>();
         foreach (var entry in pack.assets)
         {
             string path = folder + Path.GetFileName(entry.file);
@@ -90,6 +93,8 @@ public sealed class VillageImport : AssetPostprocessor, IPreprocessBuildWithRepo
                 // The two backgrounds and logo have widths not divisible by
                 // four. ETC2 silently produced RGBA32 despite the override.
                 bool aligned = entry.canvas_px[0] % 4 == 0 && entry.canvas_px[1] % 4 == 0;
+                if (Array.Exists(bindings, row=>row.StartsWith(path+"\tASTC_4x4\t",StringComparison.Ordinal)))
+                    aligned=false;
                 var requested = aligned ? TextureImporterFormat.ETC2_RGBA8 : TextureImporterFormat.ASTC_4x4;
                 var expected = aligned ? TextureFormat.ETC2_RGBA8 : TextureFormat.ASTC_4x4;
                 if (!android.overridden || android.format != requested ||

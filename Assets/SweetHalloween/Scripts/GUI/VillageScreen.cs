@@ -16,7 +16,7 @@ public sealed partial class VillageScreen : MonoBehaviour
     static readonly Color Mint = new(.29f,.95f,.77f);
     static readonly Color Cream = new(1f,.95f,.84f);
     static readonly string[] Companions = {"Boo","Luna","Pumpkin Jack","Ember","Frosty","Shadow"};
-    static readonly string[] Chapters = {"Pumpkin Village","Moonlight Forest","Ghost Mansion","Witch's Candleworks","Stone Graveyard","Haunted Clocktower","Forbidden Library"};
+    static readonly string[] Chapters = {"Pumpkin Village","Moonlight Forest","Ghost Mansion","Witch's Candleworks","Stone Graveyard","Haunted Clocktower","Forbidden Library","Frozen Hollow","Midnight Carnival","Shadow Kingdom"};
     static bool Vietnamese => PlayerPrefs.GetInt("Language") == 1;
     static string L(string en, string vi) => Vietnamese ? vi : en;
     static bool Reduced => PlayerPrefs.GetInt("ReducedMotion") == 1;
@@ -26,6 +26,7 @@ public sealed partial class VillageScreen : MonoBehaviour
     readonly System.Collections.Generic.List<RectTransform> tiles = new();
     RectTransform hero;
     int initialCoins, initialGems;
+    bool replayingClear;
     TextMeshProUGUI lives;
     int previousLives;
     SpriteRenderer night;
@@ -93,10 +94,13 @@ public sealed partial class VillageScreen : MonoBehaviour
             Hide(child.gameObject);
         }
         root = Node(transform, "Village", 0, 0, 800, 1280);
+        if(scene=="menu" || AdventureArt.Available) AdventureFx.Mount(root,cam);
         if (scene == "game")
         {
             game = mainscript.Instance;
             initialCoins = Progress.Current.coins;
+            int index=game.currentLevel-1;
+            replayingClear=!ChallengeRun.Active && (uint)index<Progress.Current.cleared.Length && Progress.Current.cleared[index];
             initialGems = InitScript.Gems;
             InstallStage();
         }
@@ -106,8 +110,12 @@ public sealed partial class VillageScreen : MonoBehaviour
             background.raycastTarget = true;
         }
         Layout(Screen.safeArea, new Vector2(Screen.width,Screen.height));
-        chapter = Mathf.Clamp((PlayerPrefs.GetInt("OpenLevel",1)-1)/15,0,6);
+        chapter = Mathf.Clamp((PlayerPrefs.GetInt("OpenLevel",1)-1)/15,0,(LevelData.CampaignLength-1)/15);
         Build();
+#if GB_QA05
+        if(scene=="menu" && CupProbe.Stage>0) StartCoroutine(InspectStage());
+        if(scene=="map" && qaTarget>0) StartCoroutine(StartQaLevel());
+#endif
     }
 
     static void Hide(GameObject target)
@@ -124,6 +132,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         root.anchoredPosition = (safe.center - screen/2) / scale;
         root.sizeDelta = new Vector2(800,safe.height/scale);
         ScaleArt();
+        ResizeJourney();
         if (background)
         {
             float ratio = background.sprite.rect.width / background.sprite.rect.height;
@@ -136,6 +145,14 @@ public sealed partial class VillageScreen : MonoBehaviour
             var size = night.sprite.bounds.size;
             float cover = 2 * cam.orthographicSize * Mathf.Max(cam.aspect/size.x,1/size.y);
             night.transform.localScale = Vector3.one * cover;
+            if(seasonGround)
+            {
+                var ground=seasonGround.sprite.bounds.size;
+                float span=2*cam.orthographicSize;
+                float width=Mathf.Max(span*cam.aspect,span*.32f*ground.x/ground.y);
+                seasonGround.transform.localScale=Vector3.one*(width/ground.x);
+                seasonGround.transform.position=new Vector3(cam.transform.position.x,cam.transform.position.y-span*.5f,night.transform.position.z);
+            }
         }
     }
 
@@ -154,6 +171,14 @@ public sealed partial class VillageScreen : MonoBehaviour
         rt.sizeDelta = new Vector2(width,height);
         rt.anchoredPosition = new Vector2(x,y);
         return rt;
+    }
+
+    Image SpellPicture(Transform parent,string id,float x,float y,float size)
+    {
+        var image = Picture(parent,id,x,y,size);
+        image.sprite = ThemeArt.Spell(id);
+        image.enabled = image.sprite != null;
+        return image;
     }
 
     Image Picture(Transform parent,string id,float x,float y,float size)
@@ -177,10 +202,56 @@ public sealed partial class VillageScreen : MonoBehaviour
     }
 
     // Only the narrow uniform middle of buttons and capsules may extend horizontally.
-    static Image Face(string type,Transform parent,float x,float y,float w,float h)
+    Sprite originalCapsule, winterSwap, winterChip;
+    Image Face(string type,Transform parent,float x,float y,float w,float h)
     {
         var image = Control(type,parent,x,y,w,h).GetComponent<Image>();
+        if(AdventureArt.Available)
+        {
+            string slot=type switch {
+                "Primary"=>"button_primary_normal","Secondary"=>"button_secondary_normal",
+                "Round"=>"button_icon_only_round_normal","Capsule"=>"ui_resource_chip",
+                "Tile"=>"level_tile_gold","Parchment"=>"panel_victory","Ribbon"=>"ribbon_purple",_=>null
+            };
+            Style(image,slot);
+            if(slot!=null && slot.EndsWith("_normal") && image.TryGetComponent<UiButton>(out var button))
+            {
+                string prefix=slot.Substring(0,slot.Length-6);
+                button.transition=Selectable.Transition.SpriteSwap;
+                button.spriteState=new SpriteState { pressedSprite=AdventureArt.Get(prefix+"pressed"),
+                    disabledSprite=AdventureArt.Get(prefix+"disabled") };
+            }
+            return image;
+        }
+        if(ThemeArt.Winter)
+        {
+            string slot=type switch {
+                "Secondary"=>"button_blue",
+                "Round"=>"round_red", "Ribbon"=>"ribbon_red", "Parchment"=>"panel_cream", _=>null
+            };
+            if(slot!=null) image.sprite=ThemeArt.Get(slot);
+            if(type=="Capsule")
+            {
+                bool swap=parent.name=="Swap reserve bubble";
+                ref Sprite chip=ref (swap ? ref winterSwap : ref winterChip);
+                if(!chip)
+                {
+                    var art=ThemeArt.Get(swap?"capsule_red":"capsule_blue");
+                    chip=Sprite.Create(art.texture,art.rect,Vector2.one*.5f,art.pixelsPerUnit,0,SpriteMeshType.FullRect,new Vector4(90,0,90,0));
+                }
+                image.sprite=chip;
+            }
+        }
         var sprite = image.sprite;
+        // ART03 shares the texture but imports its border as zero. Restore the
+        // Production 11 slice for this view only, without changing shared metadata.
+        if(type=="Capsule" && sprite && sprite.border==Vector4.zero)
+        {
+            if(!originalCapsule)
+                originalCapsule=Sprite.Create(sprite.texture,sprite.rect,new Vector2(.5f,.5f),
+                    sprite.pixelsPerUnit,0,SpriteMeshType.FullRect,new Vector4(90,0,90,0));
+            image.sprite=sprite=originalCapsule;
+        }
         if (sprite.border.x > 0 && w / h > sprite.rect.width / sprite.rect.height)
         {
             image.preserveAspect = false;
@@ -217,6 +288,9 @@ public sealed partial class VillageScreen : MonoBehaviour
         bool primary=false,float h=104,string skin=null,string glyph=null,bool enabled=true)
     {
         var face = Face(skin ?? (primary ? "Primary" : "Secondary"),parent,x,y,width,h);
+        if(ThemeArt.Winter && parent==page &&
+            (caption==L("Themes","Chủ đề") || caption==L("Shop","Cửa hàng")))
+            face.sprite=ThemeArt.Get("button_red");
         var b = face.GetComponent<UiButton>();
         face.name = caption;
         b.onClick.AddListener(() => {
@@ -253,7 +327,8 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     static bool Glyph(Transform host,string id,float x,float size,bool enabled=true)
     {
-        var sprite = Resources.Load<Sprite>("GlossyV03/glyph_"+id+(enabled ? "_normal" : "_disabled"));
+        string key="glyph_"+id+(enabled ? "_normal" : "_disabled");
+        var sprite = AdventureArt.Get(key) ?? Resources.Load<Sprite>("GlossyV03/"+key);
         if (!sprite) return false;
         var image = Control("Glyph",host,x,1,size,size).GetComponent<Image>();
         image.name = sprite.name;
@@ -279,10 +354,20 @@ public sealed partial class VillageScreen : MonoBehaviour
         page.anchorMin = Vector2.zero;
         page.anchorMax = Vector2.one;
         if (game) { Hud(); return; }
-        if (scene == "map") { Map(); return; }
+        if (scene == "map")
+        {
+            if(AdventureArt.Available && LevelData.CampaignLength==150) JourneyMap();
+            else Map();
+            return;
+        }
+        if(AdventureArt.Available) { AdventureHome(); return; }
 
         hero = Band(Picture(page,"logo_ghost_bubble",0,0,742).rectTransform,.306f);
         ScaleArt();
+        Band(ActionButton(page,L("Themes","Chủ đề"),-218,0,264,ThemePicker,h:90).image.rectTransform,.068f);
+#if GB_QA05
+        Band(ActionButton(page,"QA",0,0,114,QaGuide,h:83).image.rectTransform,.068f);
+#endif
         var shop=ActionButton(page,L("Shop","Cửa hàng"),228,0,250,()=>OpenShop(true),h:90);
         Band((RectTransform)shop.transform,.068f);
         Picture(shop.transform,"coin_gold",-88,0,51);
@@ -308,6 +393,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         var names=ModeNames();
         string[] icons = { Boo,"star_gold","special_pumpkin_bomb","special_thunder_spell",
             "special_witch_rocket","special_rainbow_orb","special_inferno_ball" };
+        if(AdventureArt.Available) icons=new[]{"icon_rescue","icon_precision","icon_boss","icon_wave","icon_time_attack","icon_clear_all","icon_survival"};
         var saved = Progress.Current.pressureSession;
         if (Progress.ValidPressure(saved))
         {
@@ -321,6 +407,12 @@ public sealed partial class VillageScreen : MonoBehaviour
         }
         else Label(dialog,L("Choose a challenge","Chọn thử thách"),0,301,31,540,Gold);
 
+        bool grid=AdventureArt.Available && LevelData.CampaignLength==150;
+        if(grid)
+        {
+            CampaignChoice(false,0);
+            CampaignChoice(true,1);
+        }
         var waveSave=Progress.Current.waveSession;
         bool resumeWave=Progress.ValidWave(waveSave);
         for (int i=0;i<names.Length;i++)
@@ -334,12 +426,28 @@ public sealed partial class VillageScreen : MonoBehaviour
             string detail=infinite ? L("Best wave ","Kỷ lục ")+best : L("Level ","Màn ")+count;
             if (mode==ChallengeMode.Endless && resumeWave)
                 detail=L("Resume • ","Tiếp tục • ")+waveSave.stageId;
+            void PlayMode()
+            {
+                if (mode==ChallengeMode.Endless && resumeWave) WaveChoice(waveSave);
+                else if (infinite) RequestMode(mode,1,Modes);
+                else ChooseStage(mode,title,ChallengeRun.Unlocked(mode));
+            }
+            if(grid)
+            {
+                string goal=mode switch {
+                    ChallengeMode.Rescue=>L("Free ghosts","Cứu ma bị nhốt"),
+                    ChallengeMode.Precision=>L("Bank shots","Dội tường"),
+                    ChallengeMode.Boss=>L("Break armor","Phá giáp"),
+                    ChallengeMode.Endless=>L("Beat waves","Vượt từng đợt"),
+                    ChallengeMode.TimeAttack=>L("Beat the clock","Đua với giờ"),
+                    ChallengeMode.ClearAll=>L("Empty board","Xóa hết bóng"),
+                    _=>L("Hold the line","Giữ vạch đỏ")
+                };
+                ModeCard(i+2,title,goal,icons[i],detail,PlayMode,()=>ModeHelp(mode,title));
+                continue;
+            }
             var tile=ActionButton(dialog,i<4 ? title+" • "+count : title,survival ? 0 : i%2==0 ? -157 : 157,
-                survival ? -208 : 176-126*(i/2),survival ? 560 : 304,()=>{
-                    if (mode==ChallengeMode.Endless && resumeWave) WaveChoice(waveSave);
-                    else if (infinite) RequestMode(mode,1,Modes);
-                    else ChooseStage(mode,title,ChallengeRun.Unlocked(mode));
-                },survival,120);
+                survival ? -208 : 176-126*(i/2),survival ? 560 : 304,PlayMode,survival,120);
             Picture(tile.transform,icons[i],survival ? -166 : -96,0,survival ? 88 : 61);
             var name=Caption(tile.transform);
             name.text=title;
@@ -348,7 +456,7 @@ public sealed partial class VillageScreen : MonoBehaviour
             name.fontSize=name.fontSizeMax=survival ? 35 : 27;
             Label(tile.transform,detail,26,-17,23,survival ? 324 : 182,Gold);
         }
-        ActionButton(dialog,L("Back","Quay lại"),0,-376,334,Build,false,98,glyph:"arrow_left");
+        ActionButton(dialog,L("Back","Quay lại"),0,grid?-433:-376,334,Build,false,grid?85:98,glyph:"arrow_left");
     }
 
     void WaveChoice(Checkpoint saved)
@@ -386,6 +494,15 @@ public sealed partial class VillageScreen : MonoBehaviour
             if (id>max)
             {
                 tile.image.sprite=VillageArt.Load("level_tile_locked_purple");
+                if(AdventureArt.Available)
+                {
+                    tile.transition=Selectable.Transition.None;
+                    tile.image.overrideSprite=null;
+                    Picture(tile.transform,"icon_lock",0,-16,38);
+                    number.rectTransform.anchoredPosition=new Vector2(0,18);
+                    number.fontSizeMax=28;
+                    continue;
+                }
                 tile.image.color=new Color(.78f,.72f,.88f);
                 number.rectTransform.sizeDelta=new Vector2(55,40);
                 number.rectTransform.anchoredPosition=new Vector2(-25,28);
@@ -458,6 +575,37 @@ public sealed partial class VillageScreen : MonoBehaviour
         SceneManager.LoadSceneAsync(next);
     }
 
+#if UNITY_EDITOR
+    public bool ValidateChapterGrid()
+    {
+        int savedChapter=chapter;
+        try
+        {
+            chapter=0;
+            Build();
+            for(int first=1;first<=LevelData.CampaignLength;first+=15)
+            {
+                int count=Mathf.Min(15,LevelData.CampaignLength-first+1);
+                if(tiles.Count!=count) return false;
+                for(int i=0;i<count;i++)
+                {
+                    int id=first+i;
+                    bool unlocked=id==1 || PlayerPrefsMapProgressManager.IsCompleted(id) ||
+                        PlayerPrefsMapProgressManager.IsCompleted(id-1);
+                    var tile=tiles[i].GetComponent<UiButton>();
+                    if(!tile || tile.name!=id.ToString() || tile.interactable!=unlocked ||
+                        !Resources.Load<TextAsset>("Levels/"+id)) return false;
+                }
+                var next=page.Find("Progress/Next chapter").GetComponent<UiButton>();
+                if(next.interactable!=(first+count<=LevelData.CampaignLength)) return false;
+                if(next.interactable) next.onClick.Invoke();
+            }
+            return true;
+        }
+        finally { chapter=savedChapter; Build(); }
+    }
+#endif
+
     void Map()
     {
         var profile = Progress.Current;
@@ -473,7 +621,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         Picture(progress,"star_gold",14,0,50);
         Label(progress,earned+" / "+(3*total),140,0,32,195);
         ActionButton(progress,"Previous chapter",-328,0,102,()=>{chapter--; Build();},false,102,"Round","arrow_left",chapter>0);
-        ActionButton(progress,"Next chapter",328,0,102,()=>{chapter++; Build();},false,102,"Round","arrow_right",chapter<6);
+        ActionButton(progress,"Next chapter",328,0,102,()=>{chapter++; Build();},false,102,"Round","arrow_right",first+total<=LevelData.CampaignLength);
         for (int i=0;i<total;i++)
         {
             int n = first+i;
@@ -545,29 +693,52 @@ public sealed partial class VillageScreen : MonoBehaviour
     void OnDestroy()
     {
         DisconnectServices();
+        if(winterSwap) Destroy(winterSwap); if(winterChip) Destroy(winterChip); if(originalCapsule) Destroy(originalCapsule);
         if (frame) Destroy(frame);
         // Retry, checkpoint resume and direct loads can bypass Go().
         // Drop lookup references only. Other live views retain their own sprites.
         VillageArt.ReleaseSceneArt();
     }
 
-    void Modal(string title)
+    void Modal(string title,string skin=null)
     {
         HideBanner();
         backAction = null;
         ResetPanel(ref dialog);
         dialog = Node(root,"Dialog",0,0,720,1100);
         Dim(dialog);
+        if(skin!=null && SeasonSkin.Find(skin))
+        {
+            SkinFace(Node(dialog,"Season frame",0,0,788,1120).gameObject.AddComponent<Image>(),skin);
+            Label(dialog,title,0,497,37,504,Gold);
+            return;
+        }
+        if(AdventureArt.Available)
+        {
+            string slot=title==L("Settings","Cài đặt") ? "panel_settings" : title==L("Ghost album","Bộ sưu tập ma") ? "panel_collection" :
+                title==L("Shop","Cửa hàng") ? "panel_shop" : "panel_large";
+            var panel=Picture(dialog,slot,0,0,780);
+            panel.rectTransform.sizeDelta=new Vector2(774,1100);
+            Style(panel,slot);
+            // A screen-owned sprite preserves the lifecycle contract on direct scene changes.
+            if(frame) Destroy(frame);
+            frame=Instantiate(panel.sprite);
+            panel.sprite=frame;
+            panel.raycastTarget=true;
+            Face("Capsule",dialog,0,458,594,92);
+            Label(dialog,title,0,458,40,525,Gold);
+            return;
+        }
         var art = VillageArt.Load("panel_purple_witch");
         if (art)
         {
             if (!frame)
                 frame = Sprite.Create(art.texture,art.rect,new Vector2(.5f,.5f),100f,0,
-                    SpriteMeshType.FullRect,new Vector4(52,50,50,112));
+                    SpriteMeshType.FullRect,ThemeArt.Winter?new Vector4(0,56,0,122):new Vector4(52,50,50,112));
             var body = Node(dialog,"Witch frame",0,0,788,1160).gameObject.AddComponent<Image>();
             body.sprite = frame;
             body.type = Image.Type.Sliced;
-            body.pixelsPerUnitMultiplier = .52f;
+            body.pixelsPerUnitMultiplier = ThemeArt.Winter?353f/788:.52f;
             body.raycastTarget = true;
         }
         Face("Ribbon",dialog,0,423,646,280);
@@ -577,15 +748,16 @@ public sealed partial class VillageScreen : MonoBehaviour
     void Daily()
     {
         Modal(L("Daily challenge","Thử thách ngày"));
-        Picture(dialog,"special_pumpkin_bomb",0,214,212);
+        Picture(dialog,AdventureArt.Available?"icon_gift":"special_pumpkin_bomb",0,214,212);
         Label(dialog,L("Weekly wins  ","Thắng tuần  ")+Progress.WeeklyWins+" / "+Progress.WeeklyTarget,0,43,36);
-        ActionButton(dialog,Progress.DailyReady ? L("Claim gift","Nhận quà") : L("Claimed","Đã nhận"),0,-88,495,()=>{Progress.ClaimDaily();Daily();}).interactable = Progress.DailyReady;
+        ActionButton(dialog,Progress.DailyReady ? L("Claim gift","Nhận quà") : L("Claimed","Đã nhận"),0,-88,495,()=>{if(Progress.ClaimDaily()) AdventureFx.Accent("chest_opening",Vector2.zero);Daily();}).interactable = Progress.DailyReady;
         ActionButton(dialog,L("Play level ","Chơi màn ")+Progress.DailyLevel,0,-225,515,()=>Launch(Progress.DailyLevel),true);
         ActionButton(dialog,L("Back","Quay lại"),0,-373,309,Build);
     }
 
     void Collection()
     {
+        if(AdventureArt.Available) { AlbumCards(Progress.Current.albumMask); return; }
         var p = Progress.Current;
         Modal(L("Ghost album","Bộ sưu tập ma"));
         Label(dialog,L("Tokens  ","Thẻ  ")+p.tokens+"     "+L("Coins  ","Xu  ")+p.coins,0,285,28);
@@ -596,7 +768,7 @@ public sealed partial class VillageScreen : MonoBehaviour
             bool unlocked = (p.albumMask & (1<<i)) != 0;
             string state = i == Progress.Companion ? L("Active","Đã chọn") : unlocked ? L("Owned","Đã có") : L("Locked","Khóa");
             var entry = ActionButton(dialog,names[i]+" • "+state,i%2==0?-154:154,164-i/2*117,296,()=>Detail(index),i == Progress.Companion);
-            Picture(entry.transform,i==0 ? "character_boo_happy" : VillageArt.Special(Profile.Spell(i)),-101,0,54);
+            SpellPicture(entry.transform,i==0 ? "character_boo_happy" : VillageArt.Special(Profile.Spell(i)),-101,0,54);
             var caption = Caption(entry.transform);
             caption.rectTransform.anchoredPosition = new Vector2(25,3);
             caption.rectTransform.sizeDelta = new Vector2(183,68);
@@ -680,12 +852,15 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     void Shop()
     {
+#if !GB_PRODUCTION_COMMERCE && !GB_PLAYER_PREVIEW && !GB_PRODUCTION_FREE
+        if(AdventureArt.Available) { ShopCards(); return; }
+#endif
         Modal(L("Shop","Cửa hàng"));
         backAction=shopFromHome ? Build : Collection;
         var p=Progress.Current;
         Picture(dialog,"coin_gold",-220,285,64);
         Label(dialog,p.coins+L(p.coins==1 ? " coin" : " coins"," xu"),-105,285,30,181,Gold);
-        Picture(dialog,"score_cup_pumpkin",58,285,66);
+        Picture(dialog,AdventureArt.Available?"icon_ticket":"score_cup_pumpkin",58,285,66);
         Label(dialog,p.tickets+L(p.tickets==1 ? " ticket" : " tickets"," vé"),168,285,29,155,Mint);
         Label(dialog,L("1 ticket • Effect by mode","1 vé • Tác dụng tùy chế độ"),0,203,30,553);
         string[] names={L("+3 shots","+3 lượt"),L("+10 sec","+10 giây"),L("Refill flame","Hồi lửa")};
@@ -730,7 +905,7 @@ public sealed partial class VillageScreen : MonoBehaviour
     {
         Modal(L("Tickets","Vé trợ giúp"));
         backAction=Shop;
-        for(int i=0;i<6;i++) Picture(dialog,VillageArt.Special((SpecialKind)(i+1)),(i-2.5f)*87,204,80);
+        for(int i=0;i<6;i++) SpellPicture(dialog,VillageArt.Special((SpecialKind)(i+1)),(i-2.5f)*87,204,80);
         Label(dialog,L("Pause in Rescue, Precision, Boss or Wave Run. Pick a spell with an empty slot.","Tạm dừng khi giải cứu, bắn chính xác, đấu trùm hoặc chơi theo đợt. Chọn phép khi có ô trống."),0,48,27,525,Cream,166).textWrappingMode=TextWrappingModes.Normal;
         Label(dialog,L("Or choose Continue after a loss when offered. One aid per run. No ranking.","Hoặc chọn Tiếp tục sau khi thua nếu có. Mỗi ván một trợ giúp. Không xếp hạng."),0,-150,27,520,Gold,166).textWrappingMode=TextWrappingModes.Normal;
         ActionButton(dialog,L("Back","Quay lại"),0,-362,407,Shop);
@@ -780,10 +955,19 @@ public sealed partial class VillageScreen : MonoBehaviour
                 Settings();
             });
             {
+                if(AdventureArt.Available)
+                {
+                    row.transition=Selectable.Transition.ColorTint;
+                    Style(row.image,"ui_card_normal");
+                    var suffixId=on?"_on":"_off";
+                    string kind=i switch {0=>"music"+suffixId,1=>"sound"+suffixId,2=>"vibration"+suffixId,
+                        3=>"reduced_motion",_=>"language"};
+                    Picture(row.transform,"icon_"+kind,-212,0,55);
+                }
                 var title = Caption(row.transform);
                 title.alignment = TextAlignmentOptions.MidlineLeft;
-                title.rectTransform.sizeDelta = new Vector2(295,65);
-                title.rectTransform.anchoredPosition = new Vector2(-57,3);
+                title.rectTransform.sizeDelta = new Vector2(AdventureArt.Available ? 252 : 295,65);
+                title.rectTransform.anchoredPosition = new Vector2(AdventureArt.Available?-42:-57,3);
                 Label(row.transform,suffix.Trim(),153,3,34,105,on ? Mint : Cream);
             }
         }
@@ -926,7 +1110,7 @@ public sealed partial class VillageScreen : MonoBehaviour
             var button=ActionButton(dialog,name,i%2==0?-151:151,112-126*(i/2),294,()=>{
                 Modal(name);
                 backAction=SpellOffer;
-                Picture(dialog,VillageArt.Special(spell),0,178,178);
+                SpellPicture(dialog,VillageArt.Special(spell),0,178,178);
                 Label(dialog,L("Equip for ","Trang bị với ")+cost+"?",0,27,31,500);
                 var result=Label(dialog,"",0,-40,24,500,Gold);
                 ActionButton(dialog,L("Equip","Trang bị"),0,-139,431,()=>{
@@ -935,7 +1119,7 @@ public sealed partial class VillageScreen : MonoBehaviour
                 },true);
                 ActionButton(dialog,L("Cancel","Hủy"),0,-300,360,SpellOffer);
             },h:113,enabled:ticket || wallet.coins>=Progress.ContinueCost);
-            Picture(button.transform,VillageArt.Special(spell),-88,0,65);
+            SpellPicture(button.transform,VillageArt.Special(spell),-88,0,65);
             var caption=Caption(button.transform);
             caption.rectTransform.anchoredPosition=new Vector2(31,0);
             caption.rectTransform.sizeDelta=new Vector2(165,50);
@@ -946,7 +1130,7 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     void PauseMenu()
     {
-        Modal(L("Paused","Tạm dừng"));
+        Modal(L("Paused","Tạm dừng"),"popup_pause");
         backAction = ResumeGame;
         if (ChallengeRun.Survival)
         {
@@ -1008,9 +1192,7 @@ public sealed partial class VillageScreen : MonoBehaviour
                 ActionButton(dialog,L("Restart","Chơi lại"),0,-48,446,()=>{
                     settings.gameObject.SetActive(false);
                     if (ChallengeRun.Mode==ChallengeMode.Endless) { StartMode(ChallengeMode.Endless); return; }
-                    if (LevelData.mode==ModeGame.Vertical && game.Session.Phase==ShotPhase.Ready &&
-                        !game.creatorBall.Moving && !Grid.waitForAnim && !mainscript.StopControl &&
-                        !InitScript.Instance.BoostActivated && !ChallengeRun.Finished)
+                    if (game.Session.Phase==ShotPhase.Ready && !ChallengeRun.Finished && CanReuseGrid())
                         StartCoroutine(RestartBoard());
                     else StartMode(ChallengeRun.Mode,ChallengeRun.StageId);
                 });
@@ -1020,12 +1202,18 @@ public sealed partial class VillageScreen : MonoBehaviour
     }
 
     System.Action backAction;
+    bool CanReuseGrid() => LevelData.mode==ModeGame.Vertical && !game.BoardBusy &&
+        !Grid.waitForAnim && !mainscript.StopControl && !InitScript.Instance.BoostActivated;
+
     System.Collections.IEnumerator RestartBoard()
     {
         loading=true;
         backAction=null;
+        Time.timeScale=1;
         GamePlay.Instance.GameStatus=GameState.BlockedGame;
         ChallengeRun.Begin(ChallengeRun.Mode,ChallengeRun.StageId);
+        AdventureFx.ResetPool();
+        foreach(var pot in game.scorePots) pot.CancelFeedback();
         game.ResetAttempt();
         ResetPanel(ref page);
         // Finish delayed Destroy calls before spawning the next board.
@@ -1036,8 +1224,13 @@ public sealed partial class VillageScreen : MonoBehaviour
         previousProgress=shownTurn=tacticalTurn=lastTurn=lastTier=lastFlame=shownSeconds=-1;
         celebrateAfter=0;
         peakArmor=1;
+        initialCoins=Progress.Current.coins;
+        initialGems=InitScript.Gems;
         Build();
         loading=false;
+#if GB_QA05
+        Debug.Log($"GB_QA_RETRY grid={game.creatorBall.GetInstanceID()} mode={ChallengeRun.Mode} stage={ChallengeRun.StageId} sequence={game.Session.Sequence} score={mainscript.Score} shots={LevelData.LimitAmount} flame={ChallengeRun.Tactics?.Fuse} assisted={ChallengeRun.Assisted}");
+#endif
 #if (DEVELOPMENT_BUILD || GB_RELEASE_PROBE)
         Debug.Log("GB_RESTART reused grid");
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -1076,6 +1269,7 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     void OnApplicationPause(bool paused)
     {
+        if(paused) switching=false;
         if (!paused && canvas) ApplyAudio();
         if (paused && game && ChallengeRun.Active && !dialog && GamePlay.Instance && GamePlay.Instance.GameStatus==GameState.Playing)
             PauseGame();
@@ -1085,9 +1279,10 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     void Detail(int id)
     {
+        if(AdventureArt.Available) { AlbumDetail(id); return; }
         Modal(Companions[id]);
         backAction = Collection;
-        Picture(dialog,VillageArt.Special(Profile.Spell(id)),0,205,176);
+        SpellPicture(dialog,id==0 && AdventureArt.Available ? "boo_happy" : VillageArt.Special(Profile.Spell(id)),0,205,176);
         Label(dialog,Ability(id),0,48,30,610);
         bool owned = Progress.Owns(id);
         bool enough = Progress.Current.tokens >= Progress.UnlockTokens && Progress.Current.coins >= Progress.UnlockCoins;

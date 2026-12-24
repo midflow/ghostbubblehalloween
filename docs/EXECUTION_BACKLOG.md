@@ -1,4 +1,9 @@
 # Master Plan v1.3 delivery
+
+## GBA-06D1 · PARTIAL
+
+Open work includes 06C artwork acceptance, HUD and cover variants, additional aspect ratios and physical endurance. Keep Christmas QA-only. [Evidence](artwork/GBA06D1/REGRESSION.md)
+
 |Stage|Implemented for internal evaluation|Remaining acceptance work|
 |---|---|---|
 |S02 / S04|Visual Pack controls, TMP, home, chapters, status and victory, EN/VI strings|Review renders against concept, art clearances, inventory glyphs, missing chapters, text coverage, accessibility, pause and defeat polish|

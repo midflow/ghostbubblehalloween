@@ -1,5 +1,6 @@
 """Synthetic evidence only. No device, account, real price or reward."""
 import csv
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,7 +9,7 @@ from unittest.mock import patch
 import AdRecovery
 from CheckResources import BOARDS, GROUPS, UNLOCKS
 from CheckSandbox import priced
-from ReviewAdSeries import series
+from ReviewAdSeries import series, trend
 
 
 class PlatformClosure(unittest.TestCase):
@@ -39,6 +40,9 @@ class PlatformClosure(unittest.TestCase):
                 path.mkdir()
                 paths.append(path)
                 (path/'session.txt').write_text('a'*32)
+                health=dict(events=AdRecovery.incident_counts('',AdRecovery.GUEST,0),
+                            same_process=True,target='emulator',package=AdRecovery.GUEST)
+                (path/'health.json').write_text(json.dumps(health))
                 start = i*100000
                 with (path/'memory.csv').open('w',newline='') as f:
                     writer = csv.writer(f)
@@ -60,6 +64,25 @@ class PlatformClosure(unittest.TestCase):
             self.assertEqual(summary[0]['post_60'],320)
             with self.assertRaises(ValueError):
                 list(series(paths[::-1]))
+            summary[0]['tail_median']=901
+            for r in summary[-3:]:
+                r['tail_median']=390
+            self.assertEqual(trend(summary)['tail_median']['change'],70)
+            health['events']['am_crash']=1
+            (paths[-1]/'health.json').write_text(json.dumps(health))
+            with self.assertRaisesRegex(ValueError,'incident'):
+                list(series(paths))
+
+    def test_incidents_are_scoped_to_package_and_current_capture(self):
+        log="""1.000  1 2 I am_kill: [0,5,com.midflow.ghostbubble.qa,0]
+2.000  1 2 I am_anr: [0,5,com.midflow.ghostbubble.qa,0]
+2.010  1 2 I am_crash: [0,5,com.midflow.ghostbubble.qa:service,0]
+2.015  1 2 I am_proc_died: [0,5,com.midflow.ghostbubble.qa,0]
+2.030  1 2 I am_kill: [0,5,com.midflow.ghostbubble,0]"""
+        self.assertEqual(AdRecovery.incident_counts(log,AdRecovery.GUEST,2000),
+                         dict(am_kill=0,am_anr=1,am_crash=1,am_proc_died=1))
+        self.assertEqual(AdRecovery.incident_counts(log,AdRecovery.PACKAGE,2000),
+                         dict(am_kill=1,am_anr=0,am_crash=0,am_proc_died=0))
 
     def test_process_change_stops_capture(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(AdRecovery,'shell',return_value='345'):

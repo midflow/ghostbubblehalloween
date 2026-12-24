@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 namespace GhostBubble
 {
+#if UNITY_EDITOR || (!GB_PRODUCTION_COMMERCE && !GB_INTERNAL_PLAY)
     // Test double for the SDK boundary. Never authenticates real players.
     public sealed class MemoryPlatform : IPlatformService
     {
@@ -55,6 +56,8 @@ namespace GhostBubble
             return Task.FromResult(status);
         }
     }
+
+#endif
 
     // Explicit per-account sync. Ambiguous inventories require a player decision.
     public sealed class ProfileSync

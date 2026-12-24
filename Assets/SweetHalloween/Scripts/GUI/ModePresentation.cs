@@ -228,7 +228,7 @@ public sealed partial class VillageScreen
             "line" => L("Line crossed","Chạm vạch đỏ"),
             _ => L("Out of shots","Hết lượt bắn")
         };
-        Modal(title);
+        Modal(title,won?"popup_victory":"popup_defeat");
         PrepareResultBreak();
         if (won)
         {
@@ -257,8 +257,25 @@ public sealed partial class VillageScreen
         string record=ChallengeRun.Survival ? L("Best  ","Kỷ lục  ")+Progress.Current.survivalScore : endless ? L("Best  ","Kỷ lục  ")+Progress.Current.endlessScore :
             L("Best medals  ","Kỷ lục huy chương  ")+Progress.Current.modeStars[Profile.Slot(mode,wave)]+"/3";
         if (ChallengeRun.Award>0) record+="   +"+ChallengeRun.Award+L(" coins"," xu");
+#if GB_QA05
+        if(ChallengeRun.PreviewStage) record=L("QA preview • No rewards","Chơi thử QA • Không cấp thưởng");
+#endif
         Label(dialog,ChallengeRun.RecordFailed ? L("Record not saved","Chưa lưu kỷ lục") : record,0,-106,28,578,Gold);
-        void Retry() => StartMode(mode,endless ? 1 : wave);
+        void Retry()
+        {
+            if (loading) return;
+            // Reuse only a settled Rescue board. New stages, victories and
+            // other rulesets retain their normal scene initialization.
+            if (mode==ChallengeMode.Rescue && !won && ChallengeRun.Finished &&
+                ChallengeRun.Mode==mode && ChallengeRun.StageId==wave &&
+                GamePlay.Instance.GameStatus==GameState.WaitForPopup &&
+                game.Session.Phase is ShotPhase.Ready or ShotPhase.Lose && CanReuseGrid())
+            {
+                StartCoroutine(RestartBoard());
+                return;
+            }
+            StartMode(mode,endless ? 1 : wave);
+        }
         if (next) ActionButton(dialog,L("Next","Tiếp theo")+"  "+(wave+1),0,-217,507,()=>StartMode(mode,wave+1),true);
         else ActionButton(dialog,L("Retry","Chơi lại"),0,-217,507,Retry,true,glyph:"retry");
         bool aid=ChallengeRun.CanContinue;

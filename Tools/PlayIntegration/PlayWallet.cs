@@ -25,6 +25,10 @@ namespace GhostBubble
         public bool NeedsConfirmation => Array.Exists(profile.orders ?? Array.Empty<StoreEntry>(),
             entry=>entry.state==PaymentState.Granted && entry.videoCoins==0 && entry.bonusDay==0);
 
+        // All routes to paid aid must respect the same hold as ticket exchange.
+        public Profile Spendable => Active && !profile.reviewRefund && !NeedsConfirmation &&
+            profile.pendingRelief==0 ? profile : null;
+
         public bool ExchangeTicket(int cost,long quotedRevision)
         {
             if (!Active || cost<=0 || profile.coins<cost || profile.tickets==int.MaxValue ||

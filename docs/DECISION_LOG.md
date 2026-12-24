@@ -1,5 +1,13 @@
 # Decisions
 
+## GBA-08 · 24 Dec 2026 · Ad recovery
+
+Owner retired the 350 MiB ad peak gate. No substitute ad peak limit. Retain the 300 MiB regular gameplay budget and all crash, ANR and process stability checks. Review recovery across repeated cycles. No production change.
+
+## GBA-08 · 24 Dec 2026 · Scope correction
+
+Owner reports that the game is awaiting publication, with no live purchases. Close the historical sandbox order investigation without a financial adjustment. It is excluded from RC acceptance. Keep the test wallet isolated, preserve the ledger and keep safety checks for future purchases. No Publisher credentials needed to revisit that test. No release authorization or change to the 300/350 MiB limits.
+
 ## GBA-R10
 
 Owner requested a monetized build and authorized separate AdMob registration and units for the new game on the current account. Supersede the free delivery. Keep the old game intact, skip further testing, avoid paid infrastructure and leave publishing to Owner. Local receipt validation is a client check. The trusted verification and automatic refund requirements remain open.

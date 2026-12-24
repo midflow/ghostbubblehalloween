@@ -1,0 +1,28 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+export D1_SOURCE="${1:?absolute preview path}"
+name="${2:?unique build name}"
+[[ "$name" =~ ^d1[a-z0-9]+$ ]]
+host=Builds/G04/sdk
+test ! -f "$host/Assets/Resources/PlayGamesSettings.asset"
+test ! -e "$host/Assets/SweetHalloween/Resources/D1Preview"
+mkdir -p Builds/G06
+sed '/^cp Tools\/GBA05\/QaGuide.cs/a\
+python3 -B Tools/GBA06D1/qa.py "$D1_SOURCE"
+' Tools/GBA05/qa.sh > Builds/G06/export.tmp
+sed 's|Tools/GBA05/qa.sh|Builds/G06/export.tmp|g' Tools/GBA06/build.sh > Builds/G06/one.tmp
+# A Resources directory would otherwise be packaged by a subsequent unrelated export.
+stash="Builds/G06/$name/fixture"
+restore_host() {
+    local d="$host/Assets/SweetHalloween/Resources/D1Preview"
+    if [[ -d "$d" && ! -L "$d" && ! -e "$stash" ]]; then
+        mv "$d" "$stash"
+        if [[ -f "$d.meta" ]]; then mv "$d.meta" "$stash.meta"; fi
+    fi
+    cp Tools/GBA05/QaGuide.cs "$host/Assets/"
+    cp Tools/GBA06/CupProbe.cs "$host/Assets/"
+    python3 Tools/GBA04/prepare.py
+}
+trap restore_host EXIT
+bash Builds/G06/one.tmp "$name"

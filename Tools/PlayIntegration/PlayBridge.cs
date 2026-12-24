@@ -127,7 +127,7 @@ public sealed partial class VillageScreen
                 if (state=="closed" || state=="none")
                 {
                     note.text=state=="closed" ? L("Privacy form closed","Đã đóng tùy chọn") :
-                        L("No form available for this device","Thiết bị này chưa có biểu mẫu");
+                        L("No privacy form required now","Hiện chưa cần biểu mẫu");
                     yield break;
                 }
                 break;
@@ -172,9 +172,10 @@ public sealed partial class VillageScreen
         }
     }
 #if !GB_PRODUCTION_COMMERCE
+    int bannerEpoch;
     void ShowSampleBanner()
     {
-        if (!demoEnabled || checking || watching || preparing || bannerVisible) return;
+        if (!demoEnabled || checking || watching || preparing) return;
         if (Application.internetReachability==NetworkReachability.NotReachable)
         {
             adState.text=L("Offline","Ngoại tuyến");
@@ -182,21 +183,25 @@ public sealed partial class VillageScreen
         }
         try
         {
+            // Android can release the native view while this panel remains open.
+            if (bannerVisible && (AdRead("bannerState") is "ready" or "loading" ||
+                AdRead("sdkState")=="starting")) return;
             bannerVisible=true;
             AdCall("shop",true);
-            StartCoroutine(BannerStatus(adState));
+            StartCoroutine(BannerStatus(adState,++bannerEpoch));
         }
         catch (Exception) { HideBanner(); adState.text=L("Unavailable","Chưa sẵn sàng"); }
     }
-    System.Collections.IEnumerator BannerStatus(TMP_Text status)
+    System.Collections.IEnumerator BannerStatus(TMP_Text status,int epoch)
     {
         status.text=L("Loading…","Đang tải…");
         for (int i=0;i<30 && status && bannerVisible;i++)
         {
             yield return new WaitForSecondsRealtime(.5f);
-            if (!status || !bannerVisible) yield break;
-            var state=AdRead("bannerState");
-            if (state=="ready") { status.text=L("Test banner","Banner mẫu"); yield break; }
+            if (!status || !bannerVisible || epoch!=bannerEpoch) yield break;
+            string state;
+            try { state=AdRead("bannerState"); } catch (Exception) { break; }
+            if (state=="ready") { status.text=L("Banner loaded","Đã tải banner"); yield break; }
             if (state=="failed") break;
         }
         if (bannerVisible) HideBanner();
@@ -304,8 +309,7 @@ public sealed partial class VillageScreen
         }
         var owner=Progress.Current;
         string id=Guid.NewGuid().ToString("N");
-        try { AdCall("video",id); }
-        catch (Exception) { status.text=L("Video unavailable","Video chưa sẵn sàng"); return; }
+
         request=id;
         watching=true;
 #if GB_PRODUCTION_COMMERCE
@@ -313,7 +317,20 @@ public sealed partial class VillageScreen
 #else
         status.text=L("Loading test video…","Đang tải video mẫu…");
 #endif
-        StartCoroutine(AwaitVideo(id,owner,status,refresh,preview,amount,day));
+        StartCoroutine(LoadVideo(id,owner,status,refresh,preview,amount,day));
+    }
+
+    System.Collections.IEnumerator LoadVideo(string id,Profile profile,TMP_Text status,Action refresh,bool preview,int amount,int day)
+    {
+        // Release unreachable scene resources before the decoder and WebView allocate.
+        // Never retarget a request if the modal or profile changed during the sweep.
+        VillageArt.ReleaseSceneArt();
+        yield return Resources.UnloadUnusedAssets();
+        if (request!=id) yield break;
+        if (!status || !ReferenceEquals(profile,Progress.Current)) { CancelRequest(); yield break; }
+        try { AdCall("video",id); }
+        catch (Exception) { CancelRequest(); status.text=L("Video unavailable","Video chưa sẵn sàng"); }
+        if (request==id) yield return AwaitVideo(id,profile,status,refresh,preview,amount,day);
     }
     void CancelRequest()
     {
@@ -329,6 +346,7 @@ public sealed partial class VillageScreen
         for (int i=0;i<450;i++)
         {
             yield return new WaitForSecondsRealtime(.2f);
+            if (request!=id) yield break;
             try { state=AdRead("outcome"); } catch (Exception) { break; }
             if (state.StartsWith(id+":",StringComparison.Ordinal)) break;
         }
@@ -342,6 +360,11 @@ public sealed partial class VillageScreen
             yield break;
         }
         if (!status) yield break;
+        if (state==id+":memory")
+        {
+            status.text=L("Low memory • Try later","Thiếu bộ nhớ • Thử lại sau");
+            yield break;
+        }
 #if !GB_PRODUCTION_COMMERCE
         if (preview)
         {
@@ -401,7 +424,48 @@ public sealed partial class VillageScreen
         if (status) status.text=L("Play prices unavailable","Google Play chưa có giá");
     }
 
-#if (GB_INTERNAL_PLAY && GB_TEST_CHECKOUT) || UNITY_EDITOR
+#if GB_QA05 || (GB_INTERNAL_PLAY && GB_TEST_CHECKOUT) || UNITY_EDITOR
+    void PaintOrderStatus(TMP_Text status,string state)
+    {
+        status.color=state switch
+        {
+            "confirmed" or "already confirmed"=>Mint,
+            "connecting" or "recovering" or "deferred" or "confirming"=>Gold,
+            _=>Cream
+        };
+        status.text=state switch
+            {
+                "offline" => L("Tap Check Play prices","Bấm Tra giá Google Play"),
+                "catalog" => L("Test card only","Chỉ dùng thẻ thử"),
+                "confirmed" => L("Test grant confirmed","Đã xác nhận cấp thử"),
+                "opening" => L("Check the test card in Play","Kiểm tra thẻ thử trong Play"),
+                "reconciliation failed" => L("Orders unavailable • Check again","Chưa tra được đơn • Tra lại"),
+                "disconnected" => L("Disconnected • Check prices again","Mất kết nối • Tra lại giá"),
+                "deferred" => L("Awaiting payment • Check again","Đang chờ • Tra lại sau"),
+                "confirming" => L("Saved • Confirming with Play","Đã lưu • Đang xác nhận"),
+                "connecting" or "recovering" => L("Checking orders…","Đang đối soát…"),
+                "cancelled" => L("Cancelled • No grant","Đã hủy • Không cấp quà"),
+                "already confirmed" => L("Already credited","Đã cấp trước đó"),
+                "review" => L("Order needs review • Do not repurchase","Cần kiểm tra đơn • Đừng mua lại"),
+                "order unavailable" => L("No grant • Check Play history","Chưa cấp • Xem lịch sử Play"),
+                "missing order" => L("Funds held • Check Play order history","Tạm giữ xu/vé • Xem lịch sử Play"),
+                "retry reconciliation" or "confirmation failed" => L("Check orders again • Do not repurchase","Tra lại đơn • Đừng mua lại"),
+                _ => L("Play unavailable • Check again","Play chưa sẵn sàng • Tra lại")
+            };
+    }
+
+#endif
+#if !GB_PRODUCTION_COMMERCE && ((GB_INTERNAL_PLAY && GB_TEST_CHECKOUT) || UNITY_EDITOR)
+#if UNITY_EDITOR
+    void OrderPreview(string state)
+    {
+        Modal("Google Play QA");
+        var status=Label(dialog,"",0,226,25,536);
+        PaintOrderStatus(status,state);
+        Label(dialog,"UI fixture • No transaction",0,-42,26,532,Gold);
+        ActionButton(dialog,L("Back","Quay lại"),0,-271,410,Shop);
+    }
+#endif
     void TestStore()
     {
         Modal("Google Play QA");
@@ -438,7 +502,7 @@ public sealed partial class VillageScreen
                 }
                 TestStore();
             },h:76,enabled:catalog.CanExchange(cost));
-            if (!catalog.HasPrices && !catalog.Busy && !fetching && catalog.Status=="offline")
+            if (!catalog.HasPrices && !catalog.Busy && !fetching && catalog.ColdStart)
             {
                 FetchPrices(status,TestStore);
             }
@@ -469,23 +533,7 @@ public sealed partial class VillageScreen
                 yield break;
             }
             if (catalog.RefundReview) status.text=L("Refund under review • Wallet paused","Đang kiểm tra hoàn tiền • Tạm khóa ví");
-            else if (!fetching) status.text=catalog.Status switch
-            {
-                "offline" => L("Tap Check Play prices","Bấm Tra giá Google Play"),
-                "catalog" => L("Test card only","Chỉ dùng thẻ thử"),
-                "confirmed" => L("Test grant confirmed","Đã xác nhận cấp thử"),
-                "opening" => L("Check the test card in Play","Kiểm tra thẻ thử trong Play"),
-                "reconciliation failed" => L("Orders unavailable • Check again","Chưa tra được đơn • Tra lại"),
-                "disconnected" => L("Disconnected • Check prices again","Mất kết nối • Tra lại giá"),
-                "deferred" => L("Awaiting payment • Check again","Đang chờ • Tra lại sau"),
-                "confirming" => L("Saved • Confirming with Play","Đã lưu • Đang xác nhận"),
-                "connecting" or "recovering" => L("Checking orders…","Đang đối soát…"),
-                "cancelled" => L("Cancelled • No grant","Đã hủy • Không cấp quà"),
-                "already confirmed" => L("Already credited","Đã cấp trước đó"),
-                "review" => L("Order needs review • Do not repurchase","Cần kiểm tra đơn • Đừng mua lại"),
-                "retry reconciliation" or "confirmation failed" => L("Check orders again • Do not repurchase","Tra lại đơn • Đừng mua lại"),
-                _ => L("Play unavailable • Check again","Play chưa sẵn sàng • Tra lại")
-            };
+            else if (!fetching) PaintOrderStatus(status,catalog.Status);
             yield return delay;
         }
     }

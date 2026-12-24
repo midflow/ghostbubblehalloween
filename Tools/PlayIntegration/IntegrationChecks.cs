@@ -8,6 +8,33 @@ using Watch=System.Diagnostics.Stopwatch;
 
 public static class IntegrationChecks
 {
+#if GB_PRODUCTION_COMMERCE
+    // Exercise the real Continue fallback in the isolated batch profile only.
+    static void PaidFallback(PlayWallet wallet, Profile expected)
+    {
+        Check(Application.isBatchMode && typeof(PlayCatalog).GetMethod("BindTest")==null,
+            "commercial checks require isolated host without sandbox binding");
+        var slot=typeof(Progress).GetField("StoreBalance",
+            System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic);
+        var previous=slot.GetValue(null);
+        var local=Progress.Current;
+        int coins=local.coins, tickets=local.tickets;
+        try
+        {
+            slot.SetValue(null,new Func<Profile>(()=>wallet.Spendable));
+            local.tickets=1;
+            Check(ReferenceEquals(Progress.AidWallet,local),"earned ticket first");
+            local.coins=local.tickets=0;
+            Check(ReferenceEquals(Progress.AidWallet,expected??local),"paid fallback eligibility");
+        }
+        finally
+        {
+            slot.SetValue(null,previous);
+            local.coins=coins;
+            local.tickets=tickets;
+        }
+    }
+#endif
     static void Check(bool ok,string message)
     {
         if (!ok) throw new InvalidOperationException(message);
@@ -142,9 +169,21 @@ public static class IntegrationChecks
               PlayCatalog.DisplayState("confirmed",true,false,0,false,1)=="review" &&
               PlayCatalog.DisplayState("confirmed",false,true,0,false,1)=="deferred" &&
               PlayCatalog.DisplayState("catalog",false,false,0,true,1)=="retry reconciliation","reconciliation precedence");
+        Check(PlayCatalog.AfterFetch(true,0,false)=="missing order" &&
+              PlayCatalog.AfterFetch(false,0,false)=="catalog" &&
+              PlayCatalog.AfterFetch(true,1,false)!="missing order" &&
+              PlayCatalog.AfterFetch(true,0,true)!="missing order" &&
+              PlayCatalog.DisplayState("missing order",false,false,0,true,1)=="missing order" &&
+              PlayCatalog.DisplayState("reconciliation failed",false,false,0,true,1)=="reconciliation failed",
+              "distinguish absent, in-flight and offline orders");
+        var empty=new UnityEngine.Purchasing.Orders(Array.Empty<UnityEngine.Purchasing.ConfirmedOrder>(),
+            Array.Empty<UnityEngine.Purchasing.PendingOrder>(), Array.Empty<UnityEngine.Purchasing.DeferredOrder>());
         var shop=new ProfileStore(dir,"shop");
         var cash=shop.Load(()=>new Profile {owner="shop"});
         var isolated=new PlayWallet(cash,shop,()=>cash);
+        Check(!PlayCatalog.VisitOwned(empty,_=>isolated.Write("late",StoreLedger.Coins,PaymentState.Verified)) &&
+              cash.coins==0 && cash.revision==0 && !isolated.NeedsConfirmation,"late notification after refund");
+        Debug.Log("GB_LATE_ORDER empty Play inventory did not grant");
         Check(isolated.Write("pack",StoreLedger.Coins,PaymentState.Verified)==PaymentState.Granted &&
               isolated.ReconcileConfirmed("pack",StoreLedger.Coins,1,()=>true)==PaymentState.Confirmed,"purchase before exchange");
         var quote=cash.revision;
@@ -159,7 +198,10 @@ public static class IntegrationChecks
         var sink=new PlayWallet(active,disk,()=>active);
         string sku=StoreLedger.Coins;
         Check(sink.Write("test",sku,PaymentState.Verified)==PaymentState.Granted && active.coins==100,"grant");
-        Check(sink.NeedsConfirmation && !sink.ExchangeTicket(50,active.revision),"no spending incomplete grant");
+        Check(sink.Spendable==null && sink.NeedsConfirmation && !sink.ExchangeTicket(50,active.revision),"no spending incomplete grant");
+#if GB_PRODUCTION_COMMERCE
+        PaidFallback(sink,null);
+#endif
         active=new Profile {owner="B"};
         Check(sink.ReconcileConfirmed("test",sku,1,()=>true)==PaymentState.Failed &&
               sink.Write("new",sku,PaymentState.Verified)==PaymentState.Failed && active.coins==0,"stale store");
@@ -167,7 +209,25 @@ public static class IntegrationChecks
         Check(!sink.Active && !ReferenceEquals(bound,active),"same account new session");
         sink=new PlayWallet(active,disk,()=>active);
         Check(sink.Write("test",sku,PaymentState.Verified)==PaymentState.Granted && active.coins==100,"resume grant");
+        Check(sink.ReconcileConfirmed("unrelated",sku,1,()=>true)==PaymentState.Failed &&
+              sink.ReconcileConfirmed("test",sku,1,()=>false)==PaymentState.Failed &&
+              sink.NeedsConfirmation && active.coins==100,"unmatched grant remains locked");
         Check(sink.ReconcileConfirmed("test",sku,1,()=>true)==PaymentState.Confirmed,"confirm");
+        Check(ReferenceEquals(sink.Spendable,active),"confirmed funds available");
+#if GB_PRODUCTION_COMMERCE
+        PaidFallback(sink,active);
+#endif
+        active.pendingRelief=-1;
+        Check(sink.Spendable==null,"second reservation blocked");
+        active.pendingRelief=0;
+        active.reviewRefund=true;
+        Check(sink.Spendable==null,"refund must block paid aid");
+#if GB_PRODUCTION_COMMERCE
+        PaidFallback(sink,null);
+        Debug.Log("GB_COMMERCIAL_FALLBACK earned first, held, confirmed and refund passed");
+#endif
+        active.reviewRefund=false;
+        Debug.Log("GB_PAID_AID unconfirmed, confirmed, reserved and review guards passed");
         var packs=new PlayWallet(active,disk,()=>active);
         Check(packs.Write("bulk",StoreLedger.CoinsLarge,PaymentState.Verified)==PaymentState.Granted &&
               packs.Write("five",StoreLedger.Tickets,PaymentState.Verified)==PaymentState.Granted,"bulk packs");

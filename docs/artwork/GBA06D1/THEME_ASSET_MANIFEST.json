@@ -1,0 +1,1770 @@
+{
+  "version": 1,
+  "usage": "reference only, not an import package",
+  "original": "preserved via GlossyV02/03/04",
+  "alias": {
+    "tet_viet": "lunar_new_year"
+  },
+  "assets": [
+    {
+      "theme": "classic",
+      "logic_id": "bubble_red",
+      "slot": "normal.red",
+      "concept": "Ruby Fire Gem",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/classic/bubble_red.png",
+        "sha256": "122bb4adccacef4cefb8378b9eae7e079d9f0a8eda03e66980840b0a3b313ea1",
+        "size": [
+          222,
+          227
+        ],
+        "ppu": 332.8267477203647,
+        "alphaBounds": [
+          1,
+          4,
+          220,
+          223
+        ]
+      }
+    },
+    {
+      "theme": "classic",
+      "logic_id": "bubble_blue",
+      "slot": "normal.blue",
+      "concept": "Sapphire Moon Orb",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/classic/bubble_blue.png",
+        "sha256": "bf7ae3a347a734a0ea7d012287f108630421fa2b63fd68db358fd53aa18af66f",
+        "size": [
+          222,
+          227
+        ],
+        "ppu": 331.30699088145894,
+        "alphaBounds": [
+          2,
+          4,
+          220,
+          223
+        ]
+      }
+    },
+    {
+      "theme": "classic",
+      "logic_id": "bubble_green",
+      "slot": "normal.green",
+      "concept": "Emerald Leaf Gem",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/classic/bubble_green.png",
+        "sha256": "160a838e705d8e6b86bbf03e053c29337523258f9d764e5295269b2843d2b912",
+        "size": [
+          222,
+          227
+        ],
+        "ppu": 332.8267477203647,
+        "alphaBounds": [
+          1,
+          4,
+          220,
+          223
+        ]
+      }
+    },
+    {
+      "theme": "classic",
+      "logic_id": "bubble_yellow",
+      "slot": "normal.yellow",
+      "concept": "Golden Sun Orb",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/classic/bubble_yellow.png",
+        "sha256": "57a9da57c0a02a5ce06861d250cd915e22dbfcdf158a67ab1fbf3851b7ef21d7",
+        "size": [
+          223,
+          227
+        ],
+        "ppu": 334.3465045592705,
+        "alphaBounds": [
+          2,
+          4,
+          222,
+          223
+        ]
+      }
+    },
+    {
+      "theme": "classic",
+      "logic_id": "bubble_purple",
+      "slot": "normal.purple",
+      "concept": "Amethyst Star Gem",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/classic/bubble_purple.png",
+        "sha256": "104a0d2191e85ca4193b7faafbda0836104b015806c7a0a7f29fbf54ac285e47",
+        "size": [
+          222,
+          226
+        ],
+        "ppu": 332.8267477203647,
+        "alphaBounds": [
+          1,
+          4,
+          220,
+          222
+        ]
+      }
+    },
+    {
+      "theme": "classic",
+      "logic_id": "pumpkin_bomb",
+      "slot": "special.pumpkin_bomb",
+      "concept": "Arcane Rune Bomb",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/classic/special_pumpkin_bomb.png",
+        "sha256": "28b5c6033fa1333a19820294b217111cb225ef0bec5338a63f4789141b5a0ca6",
+        "size": [
+          262,
+          297
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          262,
+          293
+        ]
+      }
+    },
+    {
+      "theme": "classic",
+      "logic_id": "witch_rocket",
+      "slot": "special.witch_rocket",
+      "concept": "Emerald Crystal Rocket",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/classic/special_witch_rocket.png",
+        "sha256": "1ede1860cac433142d42e29b42c78e629ad5320df5953070970b1da08754b2d7",
+        "size": [
+          302,
+          281
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          0,
+          4,
+          298,
+          277
+        ]
+      }
+    },
+    {
+      "theme": "classic",
+      "logic_id": "thunder_spell",
+      "slot": "special.thunder_spell",
+      "concept": "Lightning Crystal Orb",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/classic/special_thunder_spell.png",
+        "sha256": "74a5774c007ad5d8d3c75dce5a948975f4278ac670f7d0e660df3397d828dae0",
+        "size": [
+          280,
+          263
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          276,
+          259
+        ]
+      }
+    },
+    {
+      "theme": "classic",
+      "logic_id": "rainbow_orb",
+      "slot": "special.rainbow_orb",
+      "concept": "Prismatic Rainbow Gem",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/classic/special_rainbow_orb.png",
+        "sha256": "c2dad3dfb914fe3b9bef25647769f92862892cf50a1288745df982c72d11977f",
+        "size": [
+          248,
+          248
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          244,
+          244
+        ]
+      }
+    },
+    {
+      "theme": "classic",
+      "logic_id": "ghost_orb",
+      "slot": "special.ghost_orb",
+      "concept": "Forest Spirit Orb",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/classic/special_ghost_orb.png",
+        "sha256": "332348c2f39146c2a173b86a3449a8bb8132d33636050a6e32201f2595c565e3",
+        "size": [
+          281,
+          260
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          277,
+          256
+        ]
+      }
+    },
+    {
+      "theme": "classic",
+      "logic_id": "inferno_ball",
+      "slot": "special.inferno_ball",
+      "concept": "Solar Inferno Orb",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/classic/special_inferno_ball.png",
+        "sha256": "375035cdd998a69539a7fb2ab9e9acd60b5149dc0e53e80d9434113b33dde93d",
+        "size": [
+          318,
+          319
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          314,
+          315
+        ]
+      }
+    },
+    {
+      "theme": "classic",
+      "logic_id": "obstacle",
+      "slot": "obstacle.stone",
+      "concept": "Mossy Rune Stone",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/classic/special_obstacle.png",
+        "sha256": "5e56363845599273225836905a3c9e246a27cc9ac06ad140529175a27ab7f79a",
+        "size": [
+          258,
+          276
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          254,
+          272
+        ]
+      }
+    },
+    {
+      "theme": "classic",
+      "logic_id": "shooter_base",
+      "slot": "shooter",
+      "concept": "Pháo cổ vật đá chạm & pha lê lục bảo",
+      "width": 448,
+      "height": 448,
+      "ppu": 100,
+      "targetASTCBytes": 200704,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/classic/shooter.png",
+        "sha256": "40144d429df9f12b5a2dd97427accfc1b7b56db28550fe718a2f4c5e048376a3",
+        "size": [
+          459,
+          637
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          455,
+          633
+        ]
+      }
+    },
+    {
+      "theme": "classic",
+      "logic_id": "score_cup_back",
+      "slot": "cup.back",
+      "concept": "Hũ pha lê cổ tích đặt trên bệ đá rêu (Back + Inner)",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/classic/cup_back.png",
+        "sha256": "7a638bff13d6b406aa9d38fa2d3ea502e1f9ed22a6fb4ffab4a70ea82f7a0d7b",
+        "size": [
+          495,
+          583
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          491,
+          579
+        ]
+      }
+    },
+    {
+      "theme": "classic",
+      "logic_id": "score_cup_front",
+      "slot": "cup.front",
+      "concept": "Hũ pha lê cổ tích đặt trên bệ đá rêu (Front Lip + Base)",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/classic/cup_front.png",
+        "sha256": "26cc972a4e85e908b75d28b346114c8ba881f61e95913e4180c451931d862907",
+        "size": [
+          495,
+          583
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          208,
+          491,
+          579
+        ]
+      }
+    },
+    {
+      "theme": "classic",
+      "logic_id": "score_cup_plate",
+      "slot": "cup.plate",
+      "concept": "Dynamic Score Plate Frame (9-slice)",
+      "width": 256,
+      "height": 128,
+      "ppu": 100,
+      "targetASTCBytes": 32768,
+      "status": "pending_approval",
+      "preview": null
+    },
+    {
+      "theme": "classic",
+      "logic_id": "boo_happy",
+      "slot": "mascot",
+      "concept": "Boo (Classic Adventure)",
+      "width": 448,
+      "height": 448,
+      "ppu": 590,
+      "targetASTCBytes": 200704,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/classic/boo_happy.png",
+        "sha256": "081b35a7e97dd7e9ee25460495cae8598a757389ca163a7761e3008113a149f2",
+        "size": [
+          370,
+          391
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          366,
+          387
+        ]
+      }
+    },
+    {
+      "theme": "classic",
+      "logic_id": "bg_stage_20x9",
+      "slot": "stage",
+      "concept": "Full 20:9 Stage + Integrated Rail & Ground (Enchanted Forest)",
+      "width": 1080,
+      "height": 2400,
+      "ppu": 100,
+      "targetASTCBytes": 1152000,
+      "status": "pending_approval",
+      "preview": null
+    },
+    {
+      "theme": "halloween",
+      "logic_id": "bubble_red",
+      "slot": "normal.red",
+      "concept": "Crimson Wicked Pumpkin",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/halloween/bubble_red.png",
+        "sha256": "b449117bd0755d20207c13ddb7625a3802edc859cfa171001c58c7fea69aec88",
+        "size": [
+          222,
+          226
+        ],
+        "ppu": 331.30699088145894,
+        "alphaBounds": [
+          2,
+          4,
+          220,
+          222
+        ]
+      }
+    },
+    {
+      "theme": "halloween",
+      "logic_id": "bubble_blue",
+      "slot": "normal.blue",
+      "concept": "Ghost-Flame Lantern",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/halloween/bubble_blue.png",
+        "sha256": "920fa8bb562ab98a72d2c80d309822db28e12c47b8fc99257bdc3c2dac1ecb82",
+        "size": [
+          222,
+          226
+        ],
+        "ppu": 331.30699088145894,
+        "alphaBounds": [
+          2,
+          4,
+          220,
+          222
+        ]
+      }
+    },
+    {
+      "theme": "halloween",
+      "logic_id": "bubble_green",
+      "slot": "normal.green",
+      "concept": "Bubbling Potion Flask",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/halloween/bubble_green.png",
+        "sha256": "632fc0971d656caa801d92ff02bc08eb491a5bc3122c1341b83626b9cd3ee060",
+        "size": [
+          222,
+          226
+        ],
+        "ppu": 331.30699088145894,
+        "alphaBounds": [
+          2,
+          4,
+          220,
+          222
+        ]
+      }
+    },
+    {
+      "theme": "halloween",
+      "logic_id": "bubble_yellow",
+      "slot": "normal.yellow",
+      "concept": "Gold Candle Lantern",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/halloween/bubble_yellow.png",
+        "sha256": "3014f1d01af5dd343915ad2649fe1cd7fcbced7418a7c43b694a5fd5d118bb1a",
+        "size": [
+          222,
+          227
+        ],
+        "ppu": 332.8267477203647,
+        "alphaBounds": [
+          1,
+          4,
+          220,
+          223
+        ]
+      }
+    },
+    {
+      "theme": "halloween",
+      "logic_id": "bubble_purple",
+      "slot": "normal.purple",
+      "concept": "Royal Purple Bat",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/halloween/bubble_purple.png",
+        "sha256": "0e8bfaf6d2ce88a3e1c69898d2627efbbc839cdcd6984a8e6ae79bfcc1506198",
+        "size": [
+          222,
+          226
+        ],
+        "ppu": 331.30699088145894,
+        "alphaBounds": [
+          2,
+          4,
+          220,
+          222
+        ]
+      }
+    },
+    {
+      "theme": "halloween",
+      "logic_id": "pumpkin_bomb",
+      "slot": "special.pumpkin_bomb",
+      "concept": "Jack-o'-Lantern Bomb",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/halloween/special_pumpkin_bomb.png",
+        "sha256": "78f074bf67d3c5b5e7bdcc6c836bc6bbbc3f1a251b7974e47300c816fbe299e6",
+        "size": [
+          257,
+          273
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          257,
+          269
+        ]
+      }
+    },
+    {
+      "theme": "halloween",
+      "logic_id": "witch_rocket",
+      "slot": "special.witch_rocket",
+      "concept": "Witch Broom Rocket",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/halloween/special_witch_rocket.png",
+        "sha256": "5b794ab73f743e0ba93c78ef4a9c3aa96c703390ef57ad4fe254d10c89334c05",
+        "size": [
+          300,
+          299
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          0,
+          4,
+          296,
+          295
+        ]
+      }
+    },
+    {
+      "theme": "halloween",
+      "logic_id": "thunder_spell",
+      "slot": "special.thunder_spell",
+      "concept": "Haunted Thunder Orb",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/halloween/special_thunder_spell.png",
+        "sha256": "3d7a4ab4699b5701e83ef3bf48b80178bf627f7673cb2e596d87b4bece2898a5",
+        "size": [
+          279,
+          278
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          3,
+          4,
+          275,
+          278
+        ]
+      }
+    },
+    {
+      "theme": "halloween",
+      "logic_id": "rainbow_orb",
+      "slot": "special.rainbow_orb",
+      "concept": "Cauldron Rainbow Orb",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/halloween/special_rainbow_orb.png",
+        "sha256": "acdbd579ea994477fa60a618454a8db3eb9df5e21b87f186915106313a1f9edb",
+        "size": [
+          240,
+          239
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          236,
+          235
+        ]
+      }
+    },
+    {
+      "theme": "halloween",
+      "logic_id": "ghost_orb",
+      "slot": "special.ghost_orb",
+      "concept": "Phantom Ghost Orb",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/halloween/special_ghost_orb.png",
+        "sha256": "aec4586420ca37d0f51d586e6e3e0cdb5c26d24d1401068e1ea5099fae992984",
+        "size": [
+          237,
+          237
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          233,
+          233
+        ]
+      }
+    },
+    {
+      "theme": "halloween",
+      "logic_id": "inferno_ball",
+      "slot": "special.inferno_ball",
+      "concept": "Blazing Pumpkin Inferno",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/halloween/special_inferno_ball.png",
+        "sha256": "973c2a8d244ce5a427f069e03c0b8902dc3eacc9d16a4bca1d42162ef24f82c1",
+        "size": [
+          285,
+          321
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          0,
+          281,
+          317
+        ]
+      }
+    },
+    {
+      "theme": "halloween",
+      "logic_id": "obstacle",
+      "slot": "obstacle.stone",
+      "concept": "Chained Cobweb Stone",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/halloween/special_obstacle.png",
+        "sha256": "356a868166834609b5b2c7cde9f1cebc87c198a9e8492e21d31012402964ad22",
+        "size": [
+          237,
+          238
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          233,
+          234
+        ]
+      }
+    },
+    {
+      "theme": "halloween",
+      "logic_id": "shooter_base",
+      "slot": "shooter",
+      "concept": "Pháo bí ngô phát sáng & nòng sắt rèn",
+      "width": 448,
+      "height": 448,
+      "ppu": 100,
+      "targetASTCBytes": 200704,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/halloween/shooter.png",
+        "sha256": "208aac6218e50efb0923bbd60bd32a78e298212875d865722d10cb46966cd148",
+        "size": [
+          458,
+          670
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          454,
+          666
+        ]
+      }
+    },
+    {
+      "theme": "halloween",
+      "logic_id": "score_cup_back",
+      "slot": "cup.back",
+      "concept": "Vạc phép miệng rộng đặt trên nền đá nứt & lửa ngầm (Back + Inner)",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/halloween/cup_back.png",
+        "sha256": "40d2f231ef34b6f290bfe61330d2268a421c9ce901a13e5ce0a9b5ab1ceda1ac",
+        "size": [
+          565,
+          490
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          561,
+          486
+        ]
+      }
+    },
+    {
+      "theme": "halloween",
+      "logic_id": "score_cup_front",
+      "slot": "cup.front",
+      "concept": "Vạc phép miệng rộng đặt trên nền đá nứt & lửa ngầm (Front Lip + Base)",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/halloween/cup_front.png",
+        "sha256": "c8e6d7696d633db33e56c4217aceaf9c90eaa064867d60cdf13e73a15d4220d9",
+        "size": [
+          565,
+          490
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          8,
+          164,
+          556,
+          486
+        ]
+      }
+    },
+    {
+      "theme": "halloween",
+      "logic_id": "score_cup_plate",
+      "slot": "cup.plate",
+      "concept": "Dynamic Score Plate Frame (9-slice)",
+      "width": 256,
+      "height": 128,
+      "ppu": 100,
+      "targetASTCBytes": 32768,
+      "status": "pending_approval",
+      "preview": null
+    },
+    {
+      "theme": "halloween",
+      "logic_id": "boo_happy",
+      "slot": "mascot",
+      "concept": "Boo (Halloween Festival)",
+      "width": 448,
+      "height": 448,
+      "ppu": 590,
+      "targetASTCBytes": 200704,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/halloween/boo_happy.png",
+        "sha256": "885248d6a3036ac060c7c7e018c67e0a1f21604e06ed104dbd9203f3cea2e352",
+        "size": [
+          385,
+          407
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          381,
+          403
+        ]
+      }
+    },
+    {
+      "theme": "halloween",
+      "logic_id": "bg_stage_20x9",
+      "slot": "stage",
+      "concept": "Full 20:9 Stage + Integrated Rail & Ground (Haunted Kingdom)",
+      "width": 1080,
+      "height": 2400,
+      "ppu": 100,
+      "targetASTCBytes": 1152000,
+      "status": "pending_approval",
+      "preview": null
+    },
+    {
+      "theme": "lunar_new_year",
+      "logic_id": "bubble_red",
+      "slot": "normal.red",
+      "concept": "Đèn Lồng Đỏ",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/tet_viet/bubble_red.png",
+        "sha256": "4e1e1c335927c58e2ea2c9a15e846734c8c06c8bc8eb7709cc702e9c69ef57ea",
+        "size": [
+          211,
+          216
+        ],
+        "ppu": 316.1094224924012,
+        "alphaBounds": [
+          2,
+          4,
+          210,
+          212
+        ]
+      }
+    },
+    {
+      "theme": "lunar_new_year",
+      "logic_id": "bubble_blue",
+      "slot": "normal.blue",
+      "concept": "Pháo Hoa Xanh",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/tet_viet/bubble_blue.png",
+        "sha256": "5070087f4d195c43026849ffd0c0a6f97e850a78ecf45b663ff4646da672c990",
+        "size": [
+          211,
+          216
+        ],
+        "ppu": 316.1094224924012,
+        "alphaBounds": [
+          1,
+          4,
+          209,
+          212
+        ]
+      }
+    },
+    {
+      "theme": "lunar_new_year",
+      "logic_id": "bubble_green",
+      "slot": "normal.green",
+      "concept": "Bánh Chưng Lá Dong",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/tet_viet/bubble_green.png",
+        "sha256": "df08957856c7e4c492217a347e7ab6e3cbe1df2a9e5a8cd65394efc1bfb6cc92",
+        "size": [
+          212,
+          216
+        ],
+        "ppu": 316.1094224924012,
+        "alphaBounds": [
+          2,
+          4,
+          210,
+          212
+        ]
+      }
+    },
+    {
+      "theme": "lunar_new_year",
+      "logic_id": "bubble_yellow",
+      "slot": "normal.yellow",
+      "concept": "Thỏi Vàng Tài Lộc",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/tet_viet/bubble_yellow.png",
+        "sha256": "0eed1b029573b481c31eb295c13516e9270b6badeb338c4ce990f878c1a5a516",
+        "size": [
+          213,
+          217
+        ],
+        "ppu": 317.629179331307,
+        "alphaBounds": [
+          2,
+          4,
+          211,
+          213
+        ]
+      }
+    },
+    {
+      "theme": "lunar_new_year",
+      "logic_id": "bubble_purple",
+      "slot": "normal.purple",
+      "concept": "Hoa Đào Tím",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/tet_viet/bubble_purple.png",
+        "sha256": "9adc9adea8aa30fb69a1f8ac80d188177e11b2218290cc3a18aab8e5777edb01",
+        "size": [
+          211,
+          216
+        ],
+        "ppu": 314.58966565349544,
+        "alphaBounds": [
+          2,
+          4,
+          209,
+          212
+        ]
+      }
+    },
+    {
+      "theme": "lunar_new_year",
+      "logic_id": "pumpkin_bomb",
+      "slot": "special.pumpkin_bomb",
+      "concept": "Chùm Pháo Đỏ (Bomb)",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/tet_viet/special_pumpkin_bomb.png",
+        "sha256": "15e0e8197ac09af4893b1801ad961995c3bc439cc497ea491e44e1503f2ee0e9",
+        "size": [
+          270,
+          305
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          270,
+          301
+        ]
+      }
+    },
+    {
+      "theme": "lunar_new_year",
+      "logic_id": "witch_rocket",
+      "slot": "special.witch_rocket",
+      "concept": "Pháo Thăng Thiên (Rocket)",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/tet_viet/special_witch_rocket.png",
+        "sha256": "a42d1317df72e8c7d8e7de924b2f603a61e78b122e73534bf8e606eb75ad0f31",
+        "size": [
+          314,
+          289
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          0,
+          4,
+          310,
+          285
+        ]
+      }
+    },
+    {
+      "theme": "lunar_new_year",
+      "logic_id": "thunder_spell",
+      "slot": "special.thunder_spell",
+      "concept": "Lôi Long Kim Sấm",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/tet_viet/special_thunder_spell.png",
+        "sha256": "88967f1679154dae8fe0a3d5066eb9615437f4049aaef29266846425bdbd03d4",
+        "size": [
+          271,
+          271
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          267,
+          267
+        ]
+      }
+    },
+    {
+      "theme": "lunar_new_year",
+      "logic_id": "rainbow_orb",
+      "slot": "special.rainbow_orb",
+      "concept": "Hoa Sen Ngũ Sắc",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/tet_viet/special_rainbow_orb.png",
+        "sha256": "6c7aa98d60aa3d6b502187ae21f3acb67f654a51395dd83f56d15d709a7d12af",
+        "size": [
+          270,
+          270
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          3,
+          4,
+          266,
+          266
+        ]
+      }
+    },
+    {
+      "theme": "lunar_new_year",
+      "logic_id": "ghost_orb",
+      "slot": "special.ghost_orb",
+      "concept": "Linh Vân Tài Lộc",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/tet_viet/special_ghost_orb.png",
+        "sha256": "b77e3c85a86eb073b9213ff63839a917a800dc44c703489d561f312a9146c0dd",
+        "size": [
+          271,
+          270
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          267,
+          266
+        ]
+      }
+    },
+    {
+      "theme": "lunar_new_year",
+      "logic_id": "inferno_ball",
+      "slot": "special.inferno_ball",
+      "concept": "Phượng Hoàng Lửa",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/tet_viet/special_inferno_ball.png",
+        "sha256": "c8a78a99c7797cd56d60654037c336b64c1e3078b80a4c626231075ba27a5a29",
+        "size": [
+          323,
+          270
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          323,
+          266
+        ]
+      }
+    },
+    {
+      "theme": "lunar_new_year",
+      "logic_id": "obstacle",
+      "slot": "obstacle.stone",
+      "concept": "Rương Gỗ Khóa Đồng",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/tet_viet/special_obstacle.png",
+        "sha256": "cb9e16ad400c6f70c4eb180468fe360d69ddaab45d464c6840c02f998ed91d63",
+        "size": [
+          267,
+          271
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          0,
+          4,
+          263,
+          267
+        ]
+      }
+    },
+    {
+      "theme": "lunar_new_year",
+      "logic_id": "shooter_base",
+      "slot": "shooter",
+      "concept": "Trống hội sơn son thếp vàng bắn bóng",
+      "width": 448,
+      "height": 448,
+      "ppu": 100,
+      "targetASTCBytes": 200704,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/tet_viet/shooter.png",
+        "sha256": "84f8afc6c339b8e0cd588a777b28268c1abd85b54805bd24ff7b05144370916c",
+        "size": [
+          524,
+          628
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          520,
+          624
+        ]
+      }
+    },
+    {
+      "theme": "lunar_new_year",
+      "logic_id": "score_cup_back",
+      "slot": "cup.back",
+      "concept": "Hũ tài lộc sứ đỏ miệng vàng đặt trên bục gỗ chạm (Back + Inner)",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/tet_viet/cup_back.png",
+        "sha256": "656dfff3f7c709c775dbd3b9fd26e1a2b2d9a88ff8a2f72e7b9f6228ecdb10f9",
+        "size": [
+          526,
+          554
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          522,
+          550
+        ]
+      }
+    },
+    {
+      "theme": "lunar_new_year",
+      "logic_id": "score_cup_front",
+      "slot": "cup.front",
+      "concept": "Hũ tài lộc sứ đỏ miệng vàng đặt trên bục gỗ chạm (Front Lip + Base)",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/tet_viet/cup_front.png",
+        "sha256": "e6bcf28c73144cae5374535a21d5e08a05e31e04a6a80af3c5e5efeee4882506",
+        "size": [
+          526,
+          554
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          169,
+          522,
+          550
+        ]
+      }
+    },
+    {
+      "theme": "lunar_new_year",
+      "logic_id": "score_cup_plate",
+      "slot": "cup.plate",
+      "concept": "Dynamic Score Plate Frame (9-slice)",
+      "width": 256,
+      "height": 128,
+      "ppu": 100,
+      "targetASTCBytes": 32768,
+      "status": "pending_approval",
+      "preview": null
+    },
+    {
+      "theme": "lunar_new_year",
+      "logic_id": "boo_happy",
+      "slot": "mascot",
+      "concept": "Boo (Lunar New Year)",
+      "width": 448,
+      "height": 448,
+      "ppu": 590,
+      "targetASTCBytes": 200704,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/tet_viet/boo_happy.png",
+        "sha256": "677858ccd122b6064e1812285f6c5e166788d6d8e0ef50710c9fa1ff818eb60b",
+        "size": [
+          379,
+          376
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          375,
+          372
+        ]
+      }
+    },
+    {
+      "theme": "lunar_new_year",
+      "logic_id": "bg_stage_20x9",
+      "slot": "stage",
+      "concept": "Full 20:9 Stage + Integrated Rail & Ground (Tết Việt · Phố Xuân)",
+      "width": 1080,
+      "height": 2400,
+      "ppu": 100,
+      "targetASTCBytes": 1152000,
+      "status": "pending_approval",
+      "preview": null
+    },
+    {
+      "theme": "christmas",
+      "logic_id": "bubble_red",
+      "slot": "normal.red",
+      "concept": "Quả Châu Bông Tuyết",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/christmas/bubble_red.png",
+        "sha256": "91dcff5d92d0603b303169da65a1334e95a1d89bdf2263b8c7b651e26495d396",
+        "size": [
+          211,
+          215
+        ],
+        "ppu": 316.1094224924012,
+        "alphaBounds": [
+          1,
+          4,
+          209,
+          211
+        ]
+      }
+    },
+    {
+      "theme": "christmas",
+      "logic_id": "bubble_blue",
+      "slot": "normal.blue",
+      "concept": "Cầu Tuyết Cây Thông",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/christmas/bubble_blue.png",
+        "sha256": "1052918171cdcef4c5b1044069c126628b434f1a9953f98e195423187dd4404b",
+        "size": [
+          211,
+          215
+        ],
+        "ppu": 314.58966565349544,
+        "alphaBounds": [
+          2,
+          4,
+          209,
+          211
+        ]
+      }
+    },
+    {
+      "theme": "christmas",
+      "logic_id": "bubble_green",
+      "slot": "normal.green",
+      "concept": "Nhánh Thông & Quả Thông",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/christmas/bubble_green.png",
+        "sha256": "668a08eb39ddf39b93e973919648f65b9d8c67f5f8a2a3170843fdb2a89ab1a7",
+        "size": [
+          211,
+          215
+        ],
+        "ppu": 316.1094224924012,
+        "alphaBounds": [
+          2,
+          4,
+          210,
+          211
+        ]
+      }
+    },
+    {
+      "theme": "christmas",
+      "logic_id": "bubble_yellow",
+      "slot": "normal.yellow",
+      "concept": "Chuông Vàng Giáng Sinh",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/christmas/bubble_yellow.png",
+        "sha256": "bd43ae1d731c1804ef17b14ef690fb644a11bf758a43368b3d3d937171d9a291",
+        "size": [
+          211,
+          215
+        ],
+        "ppu": 316.1094224924012,
+        "alphaBounds": [
+          2,
+          4,
+          210,
+          211
+        ]
+      }
+    },
+    {
+      "theme": "christmas",
+      "logic_id": "bubble_purple",
+      "slot": "normal.purple",
+      "concept": "Hộp Quà Nơ Vàng",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "targetASTCBytes": 173056,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/christmas/bubble_purple.png",
+        "sha256": "2dfe5d0516fcd6126f983047cbe5017b81529cc57ad73a2991c9902c986e7663",
+        "size": [
+          211,
+          215
+        ],
+        "ppu": 314.58966565349544,
+        "alphaBounds": [
+          2,
+          4,
+          209,
+          211
+        ]
+      }
+    },
+    {
+      "theme": "christmas",
+      "logic_id": "pumpkin_bomb",
+      "slot": "special.pumpkin_bomb",
+      "concept": "Quả Châu Pháo Nổ (Bomb)",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/christmas/special_pumpkin_bomb.png",
+        "sha256": "27b74f14ccd7d166eb9e855aad48daa041711e2f7db570ef54d538de18aa0dd2",
+        "size": [
+          261,
+          293
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          260,
+          289
+        ]
+      }
+    },
+    {
+      "theme": "christmas",
+      "logic_id": "witch_rocket",
+      "slot": "special.witch_rocket",
+      "concept": "Tên Lửa Xe Trượt Tuyết",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/christmas/special_witch_rocket.png",
+        "sha256": "3554f6bdf5d2246c8292d8486773b352c89446972b88a0a2f998ce17681eb3b2",
+        "size": [
+          282,
+          285
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          278,
+          281
+        ]
+      }
+    },
+    {
+      "theme": "christmas",
+      "logic_id": "thunder_spell",
+      "slot": "special.thunder_spell",
+      "concept": "Sấm Cực Quang Băng",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/christmas/special_thunder_spell.png",
+        "sha256": "936afe535490b62853181ffab46c06e60cb5d7f4edbf7c86e4e0fe550fbe9a9b",
+        "size": [
+          266,
+          281
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          262,
+          277
+        ]
+      }
+    },
+    {
+      "theme": "christmas",
+      "logic_id": "rainbow_orb",
+      "slot": "special.rainbow_orb",
+      "concept": "Ngôi Sao Ngũ Sắc",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/christmas/special_rainbow_orb.png",
+        "sha256": "5057d31eaad3ce8ab29750d7c9c86c5f2ab021cc6756d38d29dd4b0f9c26bf58",
+        "size": [
+          266,
+          263
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          262,
+          259
+        ]
+      }
+    },
+    {
+      "theme": "christmas",
+      "logic_id": "ghost_orb",
+      "slot": "special.ghost_orb",
+      "concept": "Bóng Ma Tuyết Băng",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/christmas/special_ghost_orb.png",
+        "sha256": "fcbe47eb5b85214d3252a8151754d9cad6897636ee37be4465e6c6f6150fde26",
+        "size": [
+          279,
+          275
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          275,
+          271
+        ]
+      }
+    },
+    {
+      "theme": "christmas",
+      "logic_id": "inferno_ball",
+      "slot": "special.inferno_ball",
+      "concept": "Lò Sưởi Ấm Áp",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/christmas/special_inferno_ball.png",
+        "sha256": "9f2762f08eee49050c4faa8558dbdaf5e6f94a66b53064874b49eccdae7d62d3",
+        "size": [
+          247,
+          248
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          243,
+          244
+        ]
+      }
+    },
+    {
+      "theme": "christmas",
+      "logic_id": "obstacle",
+      "slot": "obstacle.stone",
+      "concept": "Khối Băng Tuyết Đóng Cứng",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/christmas/special_obstacle.png",
+        "sha256": "78c5307cc77a6084ba92862fa00d84da3179ee589a5699422d1321112e4915c3",
+        "size": [
+          259,
+          260
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          255,
+          256
+        ]
+      }
+    },
+    {
+      "theme": "christmas",
+      "logic_id": "shooter_base",
+      "slot": "shooter",
+      "concept": "Pháo xưởng đồ chơi gỗ đỏ có dây cót & chân trượt tuyết",
+      "width": 448,
+      "height": 448,
+      "ppu": 100,
+      "targetASTCBytes": 200704,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/christmas/shooter.png",
+        "sha256": "19b07f2c29933d127ae59d130426847d1bbc13aeaf932d7a16d1d76da549dba6",
+        "size": [
+          450,
+          613
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          446,
+          609
+        ]
+      }
+    },
+    {
+      "theme": "christmas",
+      "logic_id": "score_cup_back",
+      "slot": "cup.back",
+      "concept": "Giỏ quà miệng rộng đan mây đặt lún nhẹ trên sàn tuyết (Back + Inner)",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/christmas/cup_back.png",
+        "sha256": "0292b2c355eb6dc5b52ad7f19ffd5bc4de10e302bfc1b6cb824c0ff31460311e",
+        "size": [
+          589,
+          555
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          585,
+          551
+        ]
+      }
+    },
+    {
+      "theme": "christmas",
+      "logic_id": "score_cup_front",
+      "slot": "cup.front",
+      "concept": "Giỏ quà miệng rộng đan mây đặt lún nhẹ trên sàn tuyết (Front Lip + Base)",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "targetASTCBytes": 262144,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/christmas/cup_front.png",
+        "sha256": "606111464951f4d1b74331a9cd17c1d3f5a75420613ecd74d281f9e4ab29ca92",
+        "size": [
+          589,
+          555
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          52,
+          251,
+          536,
+          551
+        ]
+      }
+    },
+    {
+      "theme": "christmas",
+      "logic_id": "score_cup_plate",
+      "slot": "cup.plate",
+      "concept": "Dynamic Score Plate Frame (9-slice)",
+      "width": 256,
+      "height": 128,
+      "ppu": 100,
+      "targetASTCBytes": 32768,
+      "status": "pending_approval",
+      "preview": null
+    },
+    {
+      "theme": "christmas",
+      "logic_id": "boo_happy",
+      "slot": "mascot",
+      "concept": "Boo (Christmas)",
+      "width": 448,
+      "height": 448,
+      "ppu": 590,
+      "targetASTCBytes": 200704,
+      "status": "pending_approval",
+      "preview": {
+        "relative": "B/06_isolated_sprites_preview/christmas/boo_happy.png",
+        "sha256": "aa81b0d904d237d67600e45d6b2e164412fb2913fe89a36d726ed19121f89caf",
+        "size": [
+          833,
+          869
+        ],
+        "ppu": 100,
+        "alphaBounds": [
+          4,
+          4,
+          829,
+          865
+        ]
+      }
+    },
+    {
+      "theme": "christmas",
+      "logic_id": "bg_stage_20x9",
+      "slot": "stage",
+      "concept": "Full 20:9 Stage + Integrated Rail & Ground (Winter Wonderland)",
+      "width": 1080,
+      "height": 2400,
+      "ppu": 100,
+      "targetASTCBytes": 1152000,
+      "status": "pending_approval",
+      "preview": null
+    }
+  ]
+}
