@@ -53,7 +53,8 @@ public static class ReleaseArt
         const string root="Assets/SweetHalloween/Resources/Seasons/";
         string[] sprites=Directory.GetFiles(root,"*.png",SearchOption.AllDirectories);
         int extra=0;
-        if(Environment.GetEnvironmentVariable("GB_QA_TET")=="1")
+        bool productionTet=Environment.GetEnvironmentVariable("GB_PRODUCTION_COMMERCE")=="1";
+        if(Environment.GetEnvironmentVariable("GB_QA_TET")=="1" || productionTet)
         {
             const string tet=GhostBubble.SeasonWorld.Tet;
             bool isolatedInternal=Environment.GetEnvironmentVariable("GB_INTERNAL_TET")=="1" &&
@@ -62,14 +63,14 @@ public static class ReleaseArt
                 File.Exists("Assets/TetPlay.cs");
             bool festival=Environment.GetEnvironmentVariable("GB_G09G_ART")=="1";
             bool guest=Environment.GetEnvironmentVariable("GB_QA05")=="1";
-            if(festival && (guest==isolatedInternal ||
-                Environment.GetEnvironmentVariable("GB_PRODUCTION_COMMERCE")=="1" ||
-                Environment.GetEnvironmentVariable("GB_PRODUCTION_FREE")=="1"))
-                throw new InvalidDataException("Festival requires Guest or isolated Internal checkout");
+            if((productionTet && (!festival || guest || isolatedInternal)) ||
+                (festival && !productionTet && (guest==isolatedInternal ||
+                Environment.GetEnvironmentVariable("GB_PRODUCTION_FREE")=="1")))
+                throw new InvalidDataException("Festival requires an isolated Guest, Internal or Production build");
             extra=festival?94:49;
-            if((Environment.GetEnvironmentVariable("GB_QA05")!="1" && !isolatedInternal) ||
+            if((Environment.GetEnvironmentVariable("GB_QA05")!="1" && !isolatedInternal && !productionTet) ||
                 Directory.GetFiles(root+tet,"*.png",SearchOption.AllDirectories).Length!=extra)
-                throw new InvalidDataException("Tết is QA only");
+                throw new InvalidDataException("Unexpected Tết build or sprite inventory");
             ComposeAssist(tet);
             if(!SeasonSkin.Prepare(tet,false,out var skin) || skin==null || skin.Images.Count!=49)
                 throw new InvalidDataException("Incomplete Tết set");

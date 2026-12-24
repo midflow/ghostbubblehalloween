@@ -1,4 +1,4 @@
-#if UNITY_ANDROID && !GB_PRODUCTION_COMMERCE && (UNITY_EDITOR || (GB_INTERNAL_PLAY && GB_TEST_CHECKOUT))
+#if UNITY_ANDROID && (GB_PRODUCTION_COMMERCE || UNITY_EDITOR || (GB_INTERNAL_PLAY && GB_TEST_CHECKOUT))
 using GhostBubble;
 using System;
 using System.Collections.Generic;
@@ -10,9 +10,16 @@ using UnityEngine.Purchasing.Security;
 
 namespace GhostBubble
 {
-    // Exclusively staged in the Tết Internal sandbox. Never reuse consumable grant logic.
+    // Non-consumable Tết grants use their own account-bound receipt journal.
     public sealed partial class PlayCatalog
     {
+#if GB_PRODUCTION_COMMERCE
+        internal bool SeasonBound => Paid!=null;
+        bool SeasonWalletReview => Paid?.reviewRefund==true;
+#else
+        internal bool SeasonBound => BoundTest;
+        bool SeasonWalletReview => RefundReview;
+#endif
         const string TetSku=TetEvent.ProposedSku;
         SeasonReceipts receipts;
         string seasonAccount;
@@ -26,7 +33,7 @@ namespace GhostBubble
         {
             if(!checkingOwnership || result?.Product?.definition?.id!=TetSku) return;
             checkingOwnership=false;
-            if(!NegativeEntitlement(BoundTest,requestEpoch==recoveryEpoch,result.Status)) return;
+            if(!NegativeEntitlement(SeasonBound,requestEpoch==recoveryEpoch,result.Status)) return;
             // A second successful query now reports no entitlement. Suspend cached access,
             // never alter the wallet or chapter progress. A signed restore reverses this.
             if(receipts.Revoke()) suspended=true;
@@ -43,7 +50,7 @@ namespace GhostBubble
 
         bool ValidReceipt(string raw,string token=null)
         {
-            if(!BoundTest || validator==null) return false;
+            if(!SeasonBound || validator==null) return false;
             try
             {
                 var all=validator.Validate(raw);
@@ -64,14 +71,21 @@ namespace GhostBubble
         {
             seasonAccount=accountKey;
             fresh=false;
+#if GB_PRODUCTION_COMMERCE
+            string license=PlayLicense.PublicKey;
+            string journal="play-seasons";
+#else
             var file=Resources.Load<TextAsset>("SeasonVerification");
             if(!file) return;
+            string license=file.text;
+            string journal="test-seasons";
+#endif
             try
             {
-                validator=new CrossPlatformValidator(Convert.FromBase64String(file.text),Application.identifier);
-                string path=Path.Combine(Application.persistentDataPath,"test-seasons",accountKey,TetSku+".receipt");
+                validator=new CrossPlatformValidator(Convert.FromBase64String(license),Application.identifier);
+                string path=Path.Combine(Application.persistentDataPath,journal,accountKey,TetSku+".receipt");
                 receipts=new SeasonReceipts(TetEvent.Library,accountKey,TetSku,path,
-                    ()=>BoundTest && seasonAccount==accountKey,raw=>ValidReceipt(raw));
+                    ()=>SeasonBound && seasonAccount==accountKey,raw=>ValidReceipt(raw));
                 store.OnCheckEntitlement+=CheckMissing;
                 suspended=receipts.Suspended;
                 receipts.Restore();
@@ -86,7 +100,7 @@ namespace GhostBubble
         }
         partial void AddSeasonProducts(List<ProductDefinition> products)
         {
-            if(receipts!=null && BoundTest && TetEvent.Installed)
+            if(receipts!=null && SeasonBound && TetEvent.Installed)
                 products.Add(new ProductDefinition(TetSku,ProductType.NonConsumable));
         }
 
@@ -95,7 +109,7 @@ namespace GhostBubble
 
         internal string TetPrice()
         {
-            if(!catalogLoaded || !BoundTest || receipts==null) return null;
+            if(!catalogLoaded || !SeasonBound || receipts==null) return null;
             var product=store.GetProductById(TetSku);
             return product?.definition?.type==ProductType.NonConsumable ?
                 DisplayPrice(product.StoreName,product.availableToPurchase,product.metadata?.localizedPriceString) : null;
@@ -128,7 +142,7 @@ namespace GhostBubble
         {
             var items=order?.CartOrdered?.Items();
             var info=order?.Info;
-            return BoundTest && receipts!=null && items?.Count==1 && items[0]?.Quantity==1 &&
+            return SeasonBound && receipts!=null && items?.Count==1 && items[0]?.Quantity==1 &&
                 items[0].Product?.definition?.type==ProductType.NonConsumable &&
                 info?.Google?.ObfuscatedAccountId==seasonAccount && !string.IsNullOrEmpty(info.TransactionID) &&
                 info.Google.PurchaseToken==info.TransactionID && ValidReceipt(info.Receipt,info.TransactionID);
@@ -174,8 +188,8 @@ namespace GhostBubble
 
         public SeasonLibrary.Offer? TetOffer()
         {
-            if(!BoundTest ||
-                !SeasonCheckoutReady(Status,fresh,RefundReview,wallet.NeedsConfirmation,confirming.Count) ||
+            if(!SeasonBound ||
+                !SeasonCheckoutReady(Status,fresh,SeasonWalletReview,wallet.NeedsConfirmation,confirming.Count) ||
                 Application.internetReachability==NetworkReachability.NotReachable) return null;
             // Base listing only. Do not substitute a display-only discount for a Play offer.
             return TetEvent.Library.Quote(TetEvent.World,TetSku,TetPrice(),TetSku,false);
@@ -198,6 +212,7 @@ namespace GhostBubble
 
 public sealed partial class VillageScreen
 {
+#if !GB_PRODUCTION_COMMERCE
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static async void RestoreTetAfterLogin()
     {
@@ -205,7 +220,7 @@ public sealed partial class VillageScreen
         for(int n=0;n<24 && Application.isPlaying;n++)
         {
             await System.Threading.Tasks.Task.Delay(500);
-            if(!Application.isPlaying || catalog?.BoundTest==true) return;
+            if(!Application.isPlaying || catalog?.SeasonBound==true) return;
             try
             {
                 if(!GooglePlayGames.PlayGamesPlatform.Instance.IsAuthenticated()) continue;
@@ -219,6 +234,8 @@ public sealed partial class VillageScreen
             catch(Exception) { return; }
         }
     }
+
+#endif
 
     partial void SeasonShop(ref Action open) => open=()=>TetShop(false);
 
@@ -238,6 +255,10 @@ public sealed partial class VillageScreen
             note.text=L("Checking purchases…","Đang khôi phục…");
             try
             {
+#if GB_PRODUCTION_COMMERCE
+                await OpenCatalog(true);
+                if(!this || !panel || panel!=dialog) return;
+#else
                 var login=await new PlayServices().SignInFromButton();
                 if(!this || !panel || panel!=dialog) return;
                 if(login.result==ServiceResult.Success)
@@ -247,6 +268,7 @@ public sealed partial class VillageScreen
                     await catalog.Connect();
                 }
                 else note.text=L("Sign in to Play Games to restore","Đăng nhập Play Games để khôi phục");
+#endif
             }
             catch(Exception) { note.text=L("Check account and restart","Kiểm tra tài khoản và mở lại game"); }
         }
@@ -258,7 +280,7 @@ public sealed partial class VillageScreen
         var price=catalog?.TetPrice();
         var last=catalog?.Status;
         bool owned=TetEvent.Library.Owns(SeasonWorld.Spring);
-        if(catalog!=null && catalog.BoundTest)
+        if(catalog!=null && catalog.SeasonBound)
         {
             note.text=last switch {
                 "review" or "confirmation failed" or "retry reconciliation" => L("Check order • Do not repurchase","Cần kiểm tra đơn • Không mua lại"),
@@ -277,7 +299,7 @@ public sealed partial class VillageScreen
                 await System.Threading.Tasks.Task.Delay(350);
                 if(!this || !panel || panel!=dialog) return;
                 if(last!=catalog.Status || owned!=TetEvent.Library.Owns(SeasonWorld.Spring) ||
-                    !catalog.BoundTest || price!=catalog.TetPrice() || PlayCatalog.RefreshOffer(offer,catalog.TetOffer()))
+                    !catalog.SeasonBound || price!=catalog.TetPrice() || PlayCatalog.RefreshOffer(offer,catalog.TetOffer()))
                 { TetShop(false); return; }
             }
         }
@@ -289,7 +311,11 @@ public sealed partial class VillageScreen
         backAction=()=>TetShop(false);
         Label(dialog,L("Tết 2027 • Forever","Tết 2027 • Vĩnh viễn"),0,195,32,560,Gold);
         Label(dialog,offer.Price,0,94,36,550);
+#if GB_PRODUCTION_COMMERCE
+        Label(dialog,L("One-time Google Play purchase","Mua một lần qua Google Play"),0,-12,24,560);
+#else
         Label(dialog,L("QA test card only","Chỉ dùng thẻ thử nghiệm"),0,-12,30,560);
+#endif
         ActionButton(dialog,L("Continue","Tiếp tục"),0,-159,500,()=>{
             if(!dialog || catalog==null) return;
             bool opened=catalog.OpenTet(offer);

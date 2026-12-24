@@ -124,7 +124,10 @@ public sealed partial class VillageScreen
         ActionButton(overlay,L("Restart","Chơi lại"),0,45,432,RestartSeal);
         ActionButton(overlay,L("Map","Bản đồ"),0,-90,432,LeaveSeal);
         ActionButton(overlay,L("How to play","Cách chơi"),0,-225,432,()=>{ ResumeSeal(); SealHelp(); });
-        Label(overlay,practice?L("QA practice • no rewards or save","QA tập thử • không thưởng, không lưu"):
+        Label(overlay,
+#if GB_QA05
+            practice?L("QA practice • no rewards or save","QA tập thử • không thưởng, không lưu"):
+#endif
             L("Your moves are saved after each shot.","Các nước đi được lưu sau mỗi cú."),0,-367,26,702,Mint);
     }
     void RestartSeal()
@@ -168,7 +171,10 @@ public sealed partial class VillageScreen
         bool rage=b.Enraged(s);
         if(guardian) guardian.sprite=FestivalSprite(Guardian+(s.Count==0?"defeated":rage || phase>1?"angry":"idle"));
         int dx=b.Boss?57:0;
-        string title=(practice?"QA ":"")+(b.Boss?L("Boss ","Trùm "):L("Seal ","Ấn "))+b.Stage;
+        string title=(b.Boss?L("Boss ","Trùm "):L("Seal ","Ấn "))+b.Stage;
+#if GB_QA05
+        if(practice) title="QA "+title;
+#endif
         Label(links,title+"   •   "+(b.Boss?L("HP ","Máu "):L("Left ","Còn "))+s.Count+"/"+b.Total,dx,549,33,b.Boss?334:443,Gold);
         string step=b.Boss ? (phase==1?L("Armor","Giáp"):phase==2 && b.Phases==3?L("Seal","Ấn"):L("Core","Lõi")) : L("Tier","Tầng");
         Label(links,step+" "+phase+"/"+b.Phases+(rage?L(" • ENRAGED"," • CUỒNG NỘ"):""),dx,508,26,b.Boss?334:453,rage?Gold:Mint);

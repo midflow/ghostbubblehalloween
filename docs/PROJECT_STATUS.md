@@ -2,6 +2,8 @@
 
 ## Seasonal Worlds
 
+[Production 17 candidate](GBA09_PRODUCTION_17.md) signed and verified locally with commercial AdMob, Tết purchase binding and no QA player labels. Not uploaded. Play-installed acceptance remains open.
+
 Internal 16 active on Google Play for existing Internal testers. Samsung updated via Play. Displayed Tết price 29,000 VND, one no-charge test-card purchase, year-round access and explicit restore after restart verified. Banner, interstitial and video samples displayed. Clean-install restore, UMP required form and Production AAB acceptance remain open.
 
 Owner approved 29,000 VND in Vietnam for gba_tet_2027 with Play conversion in existing markets. This is a catalog instruction only. Verify activation and Internal 15 distribution separately.

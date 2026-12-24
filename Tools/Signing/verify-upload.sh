@@ -18,7 +18,7 @@ if (m.get("package")!="com.midflow.ghostbubble" or m.get(a+"versionName")!="2.0.
     or m.find("application").get(a+"debuggable","false")!="false"
     or "com.midflow.ghostbubblehalloween" in E.tostring(m,encoding="unicode")):
     sys.exit("Invalid relaunch manifest")
-if m.get(a+"versionCode") in ("11", "12"):
+if m.get(a+"versionCode") in ("11", "12", "17"):
     permissions=[p.get(a+"name") for p in m.findall("uses-permission")]
     for required in ("com.google.android.gms.permission.AD_ID", "com.android.vending.BILLING"):
         if permissions.count(required)!=1:

@@ -35,7 +35,10 @@ public sealed partial class VillageScreen
     }
     string Guardian => "boss_"+(district==0?"garden":district==1?"gate":"goat")+"_";
 
-    string FestivalStatus() => TetEvent.Preview ? L("QA preview • Tết 2027","Bản thử QA • Tết 2027") :
+    string FestivalStatus() =>
+#if GB_QA05
+        TetEvent.Preview ? L("QA preview • Tết 2027","Bản thử QA • Tết 2027") :
+#endif
         TetEvent.World.Live(TetEvent.Now) ? L("Free • Days left  ","Miễn phí • Còn ")+TetEvent.World.DaysLeft(TetEvent.Now)+L(""," ngày") :
         TetEvent.Library.Owns(SeasonWorld.Spring) ? L("Owned • Play anytime","Đã sở hữu • Chơi mọi lúc") :
         L("Free Jan 23 – Feb 19, 2027 • UTC+7","Miễn phí 23/1 – 19/2/2027 • UTC+7");
@@ -114,7 +117,9 @@ public sealed partial class VillageScreen
             bool open=stage<=record.Open || SealPreview(stage) || TetEvent.RescuePreview(stage);
             int best=record.stars[stage-1];
             string caption=(stage%6==0 ? L("Boss ","Trùm ") : TetEvent.Puzzle(stage)!=null ? L("Seal ","Ấn ") : "")+stage;
+#if GB_QA05
             if(stage>record.Open && open) caption="QA "+stage;
+#endif
             var b=ActionButton(dialog,open ? caption : "",(j%3-1)*226,91-j/3*152,207,
                 ()=>PlayTet(stage),stage==record.Open,h:108,enabled:open);
             if(!open) FestivalLayer(b.transform,"map_lock",0,0,74,74);
