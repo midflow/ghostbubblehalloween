@@ -2,6 +2,8 @@
 
 ## Seasonal Worlds
 
+Internal 16 active on Google Play for existing Internal testers. Samsung updated via Play. Displayed Tết price 29,000 VND, one no-charge test-card purchase, year-round access and explicit restore after restart verified. Banner, interstitial and video samples displayed. Clean-install restore, UMP required form and Production AAB acceptance remain open.
+
 Owner approved 29,000 VND in Vietnam for gba_tet_2027 with Play conversion in existing markets. This is a catalog instruction only. Verify activation and Internal 15 distribution separately.
 
 [GBA-09H Internal 15](GBA09H.md) supersedes the unsigned local build. Signed bundle verified locally with G2 and 94 art slots. Play distributed Internal 15 and Samsung upgraded from 14. The Tết offer on Samsung was blocked at missing order. See the independent seasonal checkout guard in the GBA-09H follow-up. Checkout, restoration and UMP acceptance remain open.

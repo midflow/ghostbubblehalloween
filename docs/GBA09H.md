@@ -32,6 +32,12 @@ Phiên bản 15 đã phân phối qua Internal Testing và đã được Samsung
 
 AAB 15 đã phân phối vẫn chứa mã cũ. Bản thử tiếp theo cần mã phiên bản mới và lượt thử Play riêng để xác nhận hiển thị giá, thanh toán bằng thẻ thử, không cấp trùng và khôi phục. Cổng kiểm tra Production từ chối thêm dấu hiệu ví thử, biên nhận thử, nhãn thẻ thử và xem trước Tết. Cần chạy trên chính AAB Production dự kiến phát hành.
 
+## Internal 16 · Samsung
+
+Play Console xác nhận bản 16 hoạt động trên kênh nội bộ. Samsung SM-G998B cập nhật từ Play. Giá Tết 29.000 ₫ hiển thị và một đơn bằng thẻ thử luôn phê duyệt được cấp quyền. Google Play ghi rõ đơn không tính phí. Sau khi đóng và mở lại game, Khôi phục trả về Đã sở hữu quanh năm. Bản đồ hiển thị màn đầu có thể chơi. Bài này giữ dữ liệu ứng dụng.
+
+Đã bật mẫu quảng cáo trên Samsung. Banner tải và hiện, video mẫu phát rồi trở về game có phản hồi một vé thử. Interstitial mẫu hiển thị và đóng được. Chưa kiểm tra UMP ở vùng bắt buộc, khôi phục trên bản cài sạch, các ad unit thương mại hoặc AAB Production mới. Play Console báo còn thiếu native debug symbols. Đã tạo ZIP symbol khớp cả ba thư viện.
+
 ## Điều kiện cho lần thử Play
 
 1. Kiểm tra mã 15 còn trống, đối chiếu nhóm License testers. Bản nháp sản phẩm nằm trong GBA09_PLAY_DRAFT.json. Cần chốt giá và thị trường, dùng đúng ID mua một lần. Không tạo SKU thay thế hoặc đặt giá giả nếu thiếu dữ liệu.
