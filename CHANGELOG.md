@@ -2,6 +2,8 @@
 
 ## Seasonal Worlds
 
+GBA-09H follow-up · Keep the consumable wallet hold while evaluating a fresh Tết purchase independently. Display Play price separately from checkout availability. Extend the Production payload audit for seasonal QA markers.
+
 Record the approved one-time Tết purchase option in the Console setup draft. Runtime prices still come exclusively from Google Play.
 
 GBA-09H · Stage the G2 festival in the isolated Internal checkout build. Refresh late and withdrawn quotes, show event availability and prompt for price changes. Audit signed content and IL2CPP preview guards.

@@ -26,6 +26,12 @@ Bản Internal lưu lại biên nhận theo tài khoản sau kiểm tra cục b�
 - Đã kiểm tra bundletool, chữ ký JAR, chứng chỉ upload hiện có, manifest, payload, quảng cáo mẫu, cấu hình UMP, bốn SKU tiêu hao, đường mua Tết và build ID của ba thư viện. Cảnh báo readelf về bảng động của tệp symbol được giữ trong log, cả ba bảng ký hiệu và build ID đều đạt.
 - Không chạy lại bài Samsung của G2. Chưa kiểm tra bản 15 do Play phân phối, màn hình mua thực tế, UMP bắt buộc hoặc khả năng phục hồi quảng cáo trên máy thật.
 
+## Samsung · Internal 15
+
+Phiên bản 15 đã phân phối qua Internal Testing và đã được Samsung cài từ Play. Sản phẩm Tết đã hoạt động với giá Việt Nam 29.000 ₫. Owner thấy giá trên Xiaomi. Samsung báo Price unavailable và log ghi missing order ở bước đọc kho đơn. Bản sửa tách điều kiện mua của gói Tết khỏi một đơn tiêu hao thiếu xác nhận khi Play đã trả ảnh chụp kho quyền Tết mới và hợp lệ. Các đơn tiêu hao đang giữ nguyên. Nếu trạng thái cần rà soát, còn xác nhận đang chạy hoặc chưa có ảnh chụp quyền Tết hợp lệ, mua vẫn bị khóa. Giá từ Play có thể hiện riêng để phân biệt thiếu báo giá với việc mua tạm khóa.
+
+AAB 15 đã phân phối vẫn chứa mã cũ. Bản thử tiếp theo cần mã phiên bản mới và lượt thử Play riêng để xác nhận hiển thị giá, thanh toán bằng thẻ thử, không cấp trùng và khôi phục. Cổng kiểm tra Production từ chối thêm dấu hiệu ví thử, biên nhận thử, nhãn thẻ thử và xem trước Tết. Cần chạy trên chính AAB Production dự kiến phát hành.
+
 ## Điều kiện cho lần thử Play
 
 1. Kiểm tra mã 15 còn trống, đối chiếu nhóm License testers. Bản nháp sản phẩm nằm trong GBA09_PLAY_DRAFT.json. Cần chốt giá và thị trường, dùng đúng ID mua một lần. Không tạo SKU thay thế hoặc đặt giá giả nếu thiếu dữ liệu.

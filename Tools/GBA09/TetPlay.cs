@@ -93,7 +93,7 @@ namespace GhostBubble
         static bool SeasonOrder(Order order) =>
             order?.CartOrdered?.Items()?.Any(item=>item?.Product?.definition?.id==TetSku)==true;
 
-        string TetPrice()
+        internal string TetPrice()
         {
             if(!catalogLoaded || !BoundTest || receipts==null) return null;
             var product=store.GetProductById(TetSku);
@@ -161,10 +161,21 @@ namespace GhostBubble
                 ? "confirmed" : "confirmation failed";
         }
 
+        internal static bool SeasonCheckoutReady(string status,bool fresh,bool reviewing,
+            bool walletUnconfirmed,int confirmations)
+        {
+            if(!fresh || reviewing || confirmations!=0) return false;
+            // The seasonal snapshot has independently ruled out a pending, deferred,
+            // confirmed or suspended Tết purchase. The consumable ledger stays on hold.
+            if(status=="missing order") return walletUnconfirmed;
+            return !walletUnconfirmed &&
+                status is ("catalog" or "cancelled" or "failed" or "confirmed" or "already confirmed");
+        }
+
         public SeasonLibrary.Offer? TetOffer()
         {
-            if(!fresh || Busy || RefundReview || !BoundTest || wallet.NeedsConfirmation ||
-                confirming.Count>0 || Status is not ("catalog" or "cancelled" or "failed" or "confirmed" or "already confirmed") ||
+            if(!BoundTest ||
+                !SeasonCheckoutReady(Status,fresh,RefundReview,wallet.NeedsConfirmation,confirming.Count) ||
                 Application.internetReachability==NetworkReachability.NotReachable) return null;
             // Base listing only. Do not substitute a display-only discount for a Play offer.
             return TetEvent.Library.Quote(TetEvent.World,TetSku,TetPrice(),TetSku,false);
@@ -244,6 +255,7 @@ public sealed partial class VillageScreen
         ActionButton(dialog,L("Restore • Refresh prices","Khôi phục • Tải lại giá"),0,-251,565,()=>TetShop(true),h:94);
         if(offer.HasValue)
             ActionButton(dialog,L("Buy • ","Mua • ")+offer.Value.Price,0,-92,574,()=>ConfirmTet(offer.Value),true);
+        var price=catalog?.TetPrice();
         var last=catalog?.Status;
         bool owned=TetEvent.Library.Owns(SeasonWorld.Spring);
         if(catalog!=null && catalog.BoundTest)
@@ -255,7 +267,8 @@ public sealed partial class VillageScreen
                 "cancelled" => L("Cancelled • No new purchase","Đã hủy mua"),
                 "failed" or "offline" or "disconnected" or "reconciliation failed" => L("Unavailable • Try restore","Chưa sẵn sàng • Thử khôi phục"),
                 _ => owned ? L("Owned • Available year-round","Đã sở hữu • Chơi quanh năm") :
-                    offer.HasValue ? L("One-time purchase","Mua một lần") : L("Price unavailable","Chưa có giá")
+                    offer.HasValue ? L("One-time purchase","Mua một lần") :
+                    price!=null ? price+" • "+L("Checkout unavailable","Chưa thể thanh toán") : L("Price unavailable","Chưa có giá")
             };
             if(priceChanged && offer.HasValue)
                 note.text=L("Offer changed • Check price again","Ưu đãi đã đổi • Vui lòng xem lại giá");
@@ -264,7 +277,7 @@ public sealed partial class VillageScreen
                 await System.Threading.Tasks.Task.Delay(350);
                 if(!this || !panel || panel!=dialog) return;
                 if(last!=catalog.Status || owned!=TetEvent.Library.Owns(SeasonWorld.Spring) ||
-                    !catalog.BoundTest || PlayCatalog.RefreshOffer(offer,catalog.TetOffer()))
+                    !catalog.BoundTest || price!=catalog.TetPrice() || PlayCatalog.RefreshOffer(offer,catalog.TetOffer()))
                 { TetShop(false); return; }
             }
         }

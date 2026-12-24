@@ -18,6 +18,13 @@ public static class SeasonStoreChecks
         SeasonLibrary.Offer? sample=default(SeasonLibrary.Offer);
         Require(PlayCatalog.RefreshOffer(null,sample) && PlayCatalog.RefreshOffer(sample,null) &&
             !PlayCatalog.RefreshOffer(null,null),"late or withdrawn Play price");
+        Require(PlayCatalog.SeasonCheckoutReady("missing order",true,false,true,0) &&
+            !PlayCatalog.SeasonCheckoutReady("missing order",false,false,true,0) &&
+            !PlayCatalog.SeasonCheckoutReady("missing order",true,true,true,0) &&
+            !PlayCatalog.SeasonCheckoutReady("missing order",true,false,true,1) &&
+            !PlayCatalog.SeasonCheckoutReady("review",true,false,true,0) &&
+            !PlayCatalog.SeasonCheckoutReady("order unavailable",true,false,false,0) &&
+            !PlayCatalog.SeasonCheckoutReady("deferred",true,false,false,0),"separate seasonal offer from consumable hold");
         const string sku=TetEvent.ProposedSku;
         const string chapter=SeasonWorld.Spring;
         Require(!StoreLedger.Known(sku),"must not enter the consumable ledger");
