@@ -6,6 +6,15 @@ public static class TetEvent
 {
     public const int Count=18;
     static string[][] stages;
+    static System.Collections.Generic.Dictionary<int,SealPuzzle> seals;
+    public static SealPuzzle Puzzle(int index)
+    {
+        seals ??= SealPuzzle.Parse(Resources.Load<TextAsset>("TetSeals").text);
+        return seals.TryGetValue(index,out var puzzle)?puzzle:null;
+    }
+    public static string Difficulty(int index) => Puzzle(index)?.Difficulty ?? (index switch {
+        1 or 2 or 7=>"Easy",3 or 8 or 13=>"Normal",_=>"Hard"
+    });
     public const string ProposedSku="gba_tet_2027";
     public static readonly SeasonLibrary Library=new();
     static TetEvent() { Library.Register(ProposedSku,SeasonWorld.Spring); }

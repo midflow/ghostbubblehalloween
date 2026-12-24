@@ -1,4 +1,5 @@
 """Same seed, fresh Unity process per strategy. Keep genuine losses as failures in raw evidence."""
+from Seals.catalog import regular
 from pathlib import Path
 import os,sys,subprocess
 seeds=(17,97,509,2027,7919)
@@ -8,7 +9,7 @@ policy=sys.argv[2]
 assert policy in ('full','restricted','swap')
 control=policy!='full'
 out=root/policy
-levels=list(range(1,19))
+levels=list(regular)
 def run(seed,name,ids,strategy):
     tag=f'{seed}-{name}'
     log=out/(tag+'.txt')

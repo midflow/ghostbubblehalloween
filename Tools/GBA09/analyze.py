@@ -1,4 +1,5 @@
 """Verify independent Unity replays and generate a comparable table for each strategy."""
+from Seals.catalog import regular
 import csv,sys,statistics
 from pathlib import Path
 
@@ -28,7 +29,7 @@ def load(root,policy,seed,kind):
                     all(n==stage for n,_ in seq) and seq[-1][1].endswith(','+values['result']),row)
             data[stage]=(values['mode'],values['result'],[m for _,m in seq])
             seq=[]
-    require(len(data)==18 and not seq and set(data)==set(range(1,19)),base)
+    require(len(data)==len(regular) and not seq and set(data)==set(regular),base)
     status=int(any(result!='Win' for mode,result,moves in data.values()))
     require(f'CAMPAIGN_SMOKE result={status}' in text and int(base.with_suffix('.exit').read_text())==status,base)
     return data
@@ -53,7 +54,7 @@ def main(root):
         w.writeheader()
         w.writerows(output)
     print('stage mode shots_min/median/max full swap plain')
-    for n in range(1,19):
+    for n in regular:
         rows=[x for x in output if x['stage']==n]
         shots=[x['shots'] for x in rows]
         print(n,rows[0]['mode'],min(shots),statistics.median(shots),max(shots),len(rows),

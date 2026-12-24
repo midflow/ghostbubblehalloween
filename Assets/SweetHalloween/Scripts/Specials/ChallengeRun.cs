@@ -237,6 +237,7 @@ public static class ChallengeRun
 
     public static bool BeginTet(int index)
     {
+        if(TetEvent.Puzzle(index)!=null) return false;
         var row=TetEvent.Stage(index);
         if (!(Application.isBatchMode && Application.isEditor) &&
             (!TetEvent.Accessible || index>TetEvent.Record.Open)) return false;

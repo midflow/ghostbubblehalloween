@@ -2,6 +2,8 @@
 
 ## Seasonal Worlds
 
+GBA-09F2 · [Seal puzzles](GBA09F2.md). Seven complete unassisted action proofs with 81 Unity hits. 1,067 first-deviation checks. Six seeds on the other 11 stages reproduced 395 original inputs. Guest-only validation. No publication or purchase.
+
 GBA-09 · [Tech Lead handoff](GBA09_TECH_LEAD_VI.md) and [90 paired cases](evidence/GBA09_BALANCE.csv). Verified 519 replay inputs on five additional seeds. 90/90 full, 88/90 swap only, 73/90 fixed ammo. Added a swap hint on Tết 1 and 4. No stage or budget changes. Implemented account-bound non-consumable checkout and recovery only in the opt-in test host. Offline Editor checks passed. Google Play sandbox, final artwork, real device pacing and authoritative refund verification remain open. Production 11 and published tracks unchanged.
 
 **Local Internal 15 only** · Runtime 2b5f10d2ab4d1671597b8484fcdca1e12eb78d9e. Unsigned ARM64 IL2CPP bundle 59,391,019 bytes, SHA-256 c9529aa8b48a181416248dbdb20c7a36f566277cf60ff8a7c5895c1893e90a75. Gradle, bundletool validate, Internal payload and manifest checks passed after synchronizing the dedicated version guard. Offline checks included 65 PlayIntegration tests, 11 GBA08 tests, IntegrationChecks and SeasonStoreChecks. No Play upload, purchase, SKU creation, hardware session or signing. No hosted CI.

@@ -73,9 +73,10 @@ public sealed partial class VillageScreen
         for(int j=0;j<6;j++)
         {
             int stage=district*6+j+1;
-            bool open=stage<=record.Open;
+            bool open=stage<=record.Open || SealPreview(stage);
             int best=record.stars[stage-1];
-            string caption=(stage%6==0 ? "Boss " : "")+stage;
+            string caption=(stage%6==0 ? "Boss " : TetEvent.Puzzle(stage)!=null ? L("Seal ","Ấn ") : "")+stage;
+            if(stage>record.Open && open) caption="QA "+stage;
             if(best>0) caption+=" · "+best+"/3";
             var b=ActionButton(dialog,open ? caption : "",(j%3-1)*202,85-j/3*117,194,
                 ()=>PlayTet(stage),stage==record.Open,h:104,enabled:open);
@@ -124,6 +125,12 @@ public sealed partial class VillageScreen
     void PlayTet(int stage)
     {
         if(loading) return;
+        if(TetEvent.Puzzle(stage) is SealPuzzle puzzle)
+        {
+            if(scene!="menu") { pendingSeal=stage; Go("menu"); return; }
+            OpenSeal(puzzle);
+            return;
+        }
         if(!TetEvent.Accessible || stage>TetEvent.Record.Open || !AdventureArt.EnterEvent() || !ChallengeRun.BeginTet(stage))
         {
             if(scene!="menu") { Go("menu"); return; }

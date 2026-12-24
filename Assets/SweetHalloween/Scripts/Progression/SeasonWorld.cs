@@ -114,6 +114,13 @@ namespace GhostBubble
         public int[] stars, scores;
         public int day=-1,wins,medals,missionMask,collection;
         public bool invited;
+        public string[] sealRuns;
+        public string SavedSeal(int stage) => sealRuns?.Length==stars.Length ? sealRuns[stage-1] : null;
+        public void KeepSeal(int stage,string run)
+        {
+            if(sealRuns?.Length!=stars.Length) Array.Resize(ref sealRuns,stars.Length);
+            sealRuns[stage-1]=run;
+        }
         public int Total => stars.Sum();
         public int Open => Math.Min(stars.Length,1+stars.TakeWhile(x=>x>0).Count());
         public ChapterProgress(string id,int count)

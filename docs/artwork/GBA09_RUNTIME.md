@@ -1,5 +1,7 @@
 # Tết QA and integration
 
+GBA-09F2 supersedes seven rows. [Run the fixed-queue gate](../GBA09F2.md) alongside the eleven regular stages below. The 18-stage mixed-mode scores further down are historical. A released seasonal run now saves each resolved seal action independently of ordinary campaign saves.
+
 Use Unity 6000.3.28f1. Stage approved local inputs per README, including the package in [the contract](GBA09/START_HERE_VI.md). Keep all reference images private. In a Bash shell set UNITY_EDITOR and JAVA_HOME per the Android tools. Use a recent Python 3 with Pillow and PyYAML. Set ART08 to the validated private GBA08 art root, GEMINI to the original 06C ZIP and SDK to the existing isolated PlayIntegration SDK checkout. The reference generator also reads the four Guest layout captures under Builds/G17/avtest. Use a fresh folder for every run.
 
 ```bash
@@ -9,6 +11,7 @@ python3 -B Tools/GBA09/design.py "$ART08" "$GEMINI" "$OUT/Design"
 python3 -B Tools/GBA09/prove.py "$OUT/solver" seek 2
 python3 -B Tools/GBA09/prove.py "$OUT/solver" verify "$OUT/solver/host/Builds/WinSearch/60x2"
 python3 -B Tools/GBA09/check.py "$OUT"
+bash Tools/GBA09/Seals/run.sh "$OUT/seals"
 bash Tools/GBA08/qa.sh "$SDK" "$OUT/qa" "$ART08" "$GEMINI"
 ```
 

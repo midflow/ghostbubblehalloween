@@ -1,5 +1,6 @@
 """Compare Tết content, genuine Unity inputs, replay results and private reference inventory."""
 from pathlib import Path
+from Seals.catalog import regular
 import csv, json, sys, re
 from tet_art import DOC, ROOT, check, inspect_png
 
@@ -42,7 +43,7 @@ def check_replay(root):
         check('CAMPAIGN_SMOKE result=0' in log and not any(s.startswith('CONTACT_DRIFT') for s in log),name)
         counts=[tuple(map(int,m.groups())) for line in log if (m:=re.fullmatch(
             r'PRACTICE mode=\w+ stage=(\d+) level=\d+ sequence=(\d+) progress=\d+ target=\d+ result=Win',line))]
-        check([i for i,n in counts]==list(range(1,19)) and min(n for i,n in counts)>=3,'earned victories')
+        check([i for i,n in counts]==list(regular) and min(n for i,n in counts)>=3,'earned victories')
         for i,n in counts:
             rows=[s.split()[-1] for s in log if s.startswith(f'WIN_STEP level={i} ')]
             check(rows==(root/f'host/Builds/WinSearch/60x2/{i:03}-1729.csv').read_text().splitlines() and

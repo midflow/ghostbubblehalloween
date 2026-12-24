@@ -113,6 +113,13 @@ public sealed partial class VillageScreen : MonoBehaviour
         Layout(Screen.safeArea, new Vector2(Screen.width,Screen.height));
         chapter = Mathf.Clamp((PlayerPrefs.GetInt("OpenLevel",1)-1)/15,0,(LevelData.CampaignLength-1)/15);
         Build();
+        if(scene=="menu" && pendingSeal>0)
+        {
+            int id=pendingSeal;
+            pendingSeal=0;
+            PlayTet(id);
+            return;
+        }
         if(scene=="menu" && !Application.isBatchMode && TetEvent.Accessible && !TetEvent.Record.invited)
             TetInvitation();
 #if GB_QA05
@@ -264,11 +271,12 @@ public sealed partial class VillageScreen : MonoBehaviour
         return image;
     }
 
-    static void Dim(Transform parent)
+    static Image Dim(Transform parent)
     {
         var shade = Node(parent,"Dim gameplay",0,0,4096,4096).gameObject.AddComponent<Image>();
         shade.color = new Color(.025f,.009f,.082f,.75f);
         shade.raycastTarget = true;
+        return shade;
     }
 
     static TextMeshProUGUI Label(Transform parent,string value,float x,float y,int size,float width=660,
@@ -702,6 +710,7 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     void OnDestroy()
     {
+        sealAim?.Dispose();
         DisconnectServices();
         if(winterSwap) Destroy(winterSwap); if(winterChip) Destroy(winterChip); if(originalCapsule) Destroy(originalCapsule);
         if (frame) Destroy(frame);
@@ -1389,6 +1398,7 @@ public sealed partial class VillageScreen : MonoBehaviour
         SampleMemory();
 #endif
         if (Input.GetKeyDown(KeyCode.Escape)) { HandleBack(); return; }
+        if(seal!=null) { SealTick(); return; }
         if (hero) hero.anchoredPosition = Vector2.up * (Reduced ? 0 : 7*Mathf.Sin(Time.unscaledTime*2f));
         if (lives && previousLives != InitScript.Lifes)
             lives.text = (previousLives = InitScript.Lifes)+" / "+InitScript.CapOfLife;

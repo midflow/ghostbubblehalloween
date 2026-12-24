@@ -36,6 +36,7 @@ public static class ProgramChecks
         SpecialChecks.Run();
         ProgressChecks.Run();
         SeasonChecks.Run();
+        SealChecks.Run();
         GhostBubble.Campaign.CampaignAudit.Run();
         UnityEngine.Debug.Log("PROGRAM_CHECKS passed");
     }

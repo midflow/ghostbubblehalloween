@@ -2,6 +2,7 @@
 import sys, shutil, os
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from Seals.catalog import regular
 from VerifyPractice import execute, inject, require
 
 out=Path(sys.argv[1]).resolve()
@@ -24,7 +25,8 @@ if not host.exists():
                 throw new InvalidDataException("Mode result disagrees");
             Debug.Log($"PRACTICE mode={ChallengeRun.Mode} stage={ChallengeRun.SeasonStage} level={id} sequence={Rows.Count} progress={ChallengeRun.Progress} target={ChallengeRun.Target} result={phase}");
             Debug.Log($"WIN_RUN level=''')
-ids=list(map(int,sys.argv[4:])) or list(range(1,19))
+ids=list(map(int,sys.argv[4:])) or list(regular)
+require(set(ids)<=set(regular),"Use Seals/run.sh for fixed queues")
 opt=sys.argv[3]
 args=['-seekWins','-strategy',opt] if opt.isdigit() else ['-verifyWins','-winFolder',str(Path(opt).resolve())]
 log=out/(sys.argv[2]+'.log')

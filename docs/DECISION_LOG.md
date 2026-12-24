@@ -2,6 +2,8 @@
 
 ## Seasonal Worlds
 
+GBA-09F2 · Owner requires a single tactical solution for Tết 5, 6, 10, 12, 15, 17 and 18. Use an exhaustive upper bound independent of aiming followed by a constructive Unity witness. Do not treat sampled angles as coverage of continuous input. Preserve the existing no-assistance season rule.
+
 GBA-09 · Owner approved Master Plan v2.0 and GBA-09. Use hybrid delivery, bundled first. Price proposals and dates are not live offers. The earlier seasonal freeze is superseded.
 
 ## GBA-08 · 24 Dec 2026 · Ad recovery
