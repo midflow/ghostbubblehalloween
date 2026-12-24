@@ -2,6 +2,8 @@
 
 ## Seasonal Worlds
 
+GBA-09 · [Tết Guest integration](artwork/GBA09_RUNTIME.md) includes separate progression, a seasonal map, invitation, rewards, ownership and quote guards. Unity Editor, scene smoke and 18/18 win and replay traces passed with seed 1729 (95 inputs). Art is provisional. No checkout, release or production change.
+
 GBA-09 · Artwork handoff ready for design review. Verified 49 private source bindings, 45 additional proposed slots and 79 private reference PNGs. Final rights and artwork pending. No production change.
 
 ## GBA-08 · Ad recovery · 24 Dec 2026

@@ -7,10 +7,9 @@ public static class ReleaseArt
 {
     // Gemini supplied symbols only. Bake each over the matching full-resolution
     // ball once, so the board, falling copy and launcher all use one sprite.
-    static void ComposeAssist()
+    static void ComposeAssist(string id="G07Faces")
     {
         const string assets="Assets/SweetHalloween/Resources/Seasons/";
-        const string id="G07Faces";
         foreach(string color in new[]{"red","green","blue","purple","yellow"})
         {
             string source=assets+id+"/normal_"+color+".png";
@@ -53,7 +52,20 @@ public static class ReleaseArt
         ComposeAssist();
         const string root="Assets/SweetHalloween/Resources/Seasons/";
         string[] sprites=Directory.GetFiles(root,"*.png",SearchOption.AllDirectories);
-        if(sprites.Length!=45 || LevelData.CampaignLength!=150 ||
+        int extra=0;
+        if(Environment.GetEnvironmentVariable("GB_QA_TET")=="1")
+        {
+            const string tet=GhostBubble.SeasonWorld.Tet;
+            if(Environment.GetEnvironmentVariable("GB_QA05")!="1" ||
+                Directory.GetFiles(root+tet,"*.png",SearchOption.AllDirectories).Length!=49)
+                throw new InvalidDataException("Tết is QA only");
+            ComposeAssist(tet);
+            if(!SeasonSkin.Prepare(tet,false,out var skin) || skin==null || skin.Images.Count!=49)
+                throw new InvalidDataException("Incomplete Tết set");
+            extra=49;
+            Debug.Log("GBA09 Tết 49 slots validated");
+        }
+        if(sprites.Length-extra!=45 || LevelData.CampaignLength!=150 ||
            !VillageArt.Validate("original") || !VillageArt.Validate("christmas"))
             throw new InvalidDataException("RC inventory");
         for (int i=1;i<=150;++i)

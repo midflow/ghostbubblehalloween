@@ -120,13 +120,14 @@ public sealed class ChallengeRules
         return -1;
     }
 
-    public ChallengeRules(ChallengeMode mode, int wave)
+    public ChallengeRules(ChallengeMode mode,int wave) : this(mode,wave,null) {}
+    internal ChallengeRules(ChallengeMode mode,int wave,string[] seasonal)
     {
         if (wave < 1 || (mode != ChallengeMode.Endless && wave > Count(mode)))
             throw new ArgumentOutOfRangeException(nameof(wave));
         Mode = mode;
         Wave = wave;
-        var fields = Boards[(mode==ChallengeMode.Survival ? ChallengeMode.Endless : mode,1+(wave-1)%Count(mode))];
+        var fields = seasonal ?? Boards[(mode==ChallengeMode.Survival ? ChallengeMode.Endless : mode,1+(wave-1)%Count(mode))];
         Level = int.Parse(fields[2]);
         Cells = fields[4].Replace("/", "");
         var anchors = fields[3].Split(',');

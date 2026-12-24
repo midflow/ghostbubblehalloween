@@ -2,6 +2,8 @@
 
 ## Seasonal Worlds
 
+Add the Tết event with 18 layouts, independent rewards and an optional Guest-only art preview. Guard calendar boundaries, account changes, duplicate offers, changed prices and divergent reward histories.
+
 GBA-09 · Add bilingual game planning scope, a private Tết reference exporter and art delivery contract.
 
 ## GBA-08 · Ad recovery · 24 Dec 2026

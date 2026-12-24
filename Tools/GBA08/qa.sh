@@ -22,6 +22,12 @@ cp "$sdk/Assets/Resources/BillingMode.json" "$host/Assets/Resources/"
 cp "$sdk/Packages/"{manifest.json,packages-lock.json} "$host/Packages/"
 python3 -B Tools/GBA08/artwork.py install "${3:?verified GBA08 art directory}" "$host"
 cp Tools/GBA08/{CupProbe,QaGuide,PairProbe}.cs "$host/Assets/"
+if [[ -n "${4:-}" ]]; then
+    python3 -B Tools/GBA09/tet_art.py qa "$4" "$host"
+    export GB_QA_TET=1
+else
+    unset GB_QA_TET
+fi
 d="$out"
 "$E/Unity.app/Contents/MacOS/Unity" -batchmode -quit -projectPath "$host" -buildTarget Android -executeMethod ReleaseArt.Run -logFile "$d/export.log"
 grep '^GB_RELEASE probe' "$d/export.log"

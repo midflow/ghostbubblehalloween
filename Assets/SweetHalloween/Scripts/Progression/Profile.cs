@@ -57,6 +57,18 @@ namespace GhostBubble
     public sealed class Profile
     {
         public const int Capacity = 150;
+        public ChapterProgress[] seasons;
+        public ChapterProgress Tet
+        {
+            get
+            {
+                seasons ??= Array.Empty<ChapterProgress>();
+                var item=Array.Find(seasons,s=>s.chapter==SeasonWorld.Spring);
+                if(item!=null) return item;
+                Array.Resize(ref seasons,seasons.Length+1);
+                return seasons[seasons.Length-1]=new ChapterProgress(SeasonWorld.Spring,TetEvent.Count);
+            }
+        }
         public int schema = 2;
         public StoreEntry[] orders=Array.Empty<StoreEntry>();
         public bool reviewRefund;
@@ -175,6 +187,9 @@ namespace GhostBubble
         public int AchievementCount => Enumerable.Range(0, 36).Count(i => (achievements & (1L << i)) != 0);
 
         public bool Valid(string account) =>
+            (seasons==null || (seasons.All(x=>x!=null && x.Valid() &&
+                (x.chapter!=SeasonWorld.Spring || x.stars.Length==TetEvent.Count)) &&
+                seasons.Select(x=>x.chapter).Distinct().Count()==seasons.Length)) &&
             modeScores?.Length == 115 && modeStars?.Length == 115 && modeOpen?.Length == 5 &&
             modeOpen[3] is >=1 and <=20 && modeOpen[4] is >=1 and <=20 && survivalWave>=0 && survivalScore>=0 &&
             modeOpen[0] is >=1 and <=30 && modeOpen[1] is >=1 and <=30 && modeOpen[2] is >=1 and <=15 &&

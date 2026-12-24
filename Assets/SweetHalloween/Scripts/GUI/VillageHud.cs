@@ -695,6 +695,7 @@ public sealed partial class VillageScreen
             pouch.gameObject.SetActive(false);
             Face("Capsule",dialog,0,65,785,223);
             string value=ChallengeRun.Active ? ModeProgress()+"  "+TacticStatus() : targets.Trim().Replace("\n"," • ");
+            if(ChallengeRun.SeasonStage>0) value="Tết "+ChallengeRun.SeasonStage+" • "+value;
             Label(dialog,value+"   •   "+shots.text,0,101,27,564,Gold,35);
             Label(dialog,Mechanic(),0,46,24,573,Cream,70).textWrappingMode = TextWrappingModes.Normal;
             Face("Capsule",dialog,-162,-109,449,126);

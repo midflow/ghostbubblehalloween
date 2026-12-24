@@ -64,6 +64,7 @@ public sealed partial class VillageScreen : MonoBehaviour
 
     static void Install(Scene scene, LoadSceneMode mode)
     {
+        if(scene.name=="menu") AdventureArt.ReturnHome();
         if ((scene.name is "menu" or "map" or "game") && VillageArt.Load("shooter_pumpkin") &&
             (scene.name != "menu" || VillageArt.Load("logo_ghost_bubble")) && VillageArt.Load("button_primary_orange"))
             GameObject.Find("Canvas").AddComponent<VillageScreen>();
@@ -112,6 +113,8 @@ public sealed partial class VillageScreen : MonoBehaviour
         Layout(Screen.safeArea, new Vector2(Screen.width,Screen.height));
         chapter = Mathf.Clamp((PlayerPrefs.GetInt("OpenLevel",1)-1)/15,0,(LevelData.CampaignLength-1)/15);
         Build();
+        if(scene=="menu" && !Application.isBatchMode && TetEvent.Accessible && !TetEvent.Record.invited)
+            TetInvitation();
 #if GB_QA05
         if(scene=="menu" && CupProbe.Stage>0) StartCoroutine(InspectStage());
         if(scene=="map" && qaTarget>0) StartCoroutine(StartQaLevel());
@@ -362,7 +365,12 @@ public sealed partial class VillageScreen : MonoBehaviour
         }
         if(AdventureArt.Available) { AdventureHome(); return; }
 
-        hero = Band(Picture(page,"logo_ghost_bubble",0,0,742).rectTransform,.306f);
+        if(AdventureArt.Current==SeasonWorld.Tet)
+        {
+            hero=Band(Picture(page,"character_boo_happy",0,0,371).rectTransform,.287f);
+            Band(Label(page,L("Spring of Fortune","Xuân Phú Quý"),0,0,48,531,Gold).rectTransform,.451f);
+        }
+        else hero = Band(Picture(page,"logo_ghost_bubble",0,0,742).rectTransform,.306f);
         ScaleArt();
         Band(ActionButton(page,L("Themes","Chủ đề"),-218,0,264,ThemePicker,h:90).image.rectTransform,.068f);
 #if GB_QA05
@@ -373,6 +381,8 @@ public sealed partial class VillageScreen : MonoBehaviour
         Picture(shop.transform,"coin_gold",-88,0,51);
         Caption(shop.transform).rectTransform.anchoredPosition=new Vector2(20,3);
         Caption(shop.transform).rectTransform.sizeDelta=new Vector2(134,65);
+        if(TetEvent.Installed)
+            Band(ActionButton(page,L("Tết • Spring festival","Tết • Hội xuân"),0,0,425,TetHub,h:85).image.rectTransform,.527f);
         var play = ActionButton(page,L("Play","Chơi"),0,0,520,()=>Go("map"),true,170,glyph:"play");
         Band((RectTransform)play.transform,.648f);
         bool resume = Progress.CanResume;
@@ -1191,6 +1201,7 @@ public sealed partial class VillageScreen : MonoBehaviour
                 Label(dialog,L("Discard this run?","Bỏ tiến trình lượt này?"),0,124,29);
                 ActionButton(dialog,L("Restart","Chơi lại"),0,-48,446,()=>{
                     settings.gameObject.SetActive(false);
+                    if (ChallengeRun.SeasonStage>0) { PlayTet(ChallengeRun.SeasonStage); return; }
                     if (ChallengeRun.Mode==ChallengeMode.Endless) { StartMode(ChallengeMode.Endless); return; }
                     if (game.Session.Phase==ShotPhase.Ready && !ChallengeRun.Finished && CanReuseGrid())
                         StartCoroutine(RestartBoard());

@@ -117,6 +117,15 @@ namespace GhostBubble
             var snapshot = ProfileStore.Encode(profile);
             try
             {
+                if (ChallengeRun.SeasonStage>0)
+                {
+                    if (rating==0) return true;
+                    int award=profile.Tet.Settle(ChallengeRun.SeasonStage,rating,score,TetEvent.Day,TetEvent.Free);
+                    profile.coins=checked(profile.coins+award);
+                    if (WriteProfile(true,true)) return true;
+                    profile=ProfileStore.Decode(snapshot,profile.owner);
+                    return false;
+                }
                 if (ChallengeRun.Expanded) profile.pressureSession=null;
                 if (rules.Mode==ChallengeMode.Endless) profile.waveSession=null;
                 if (!ChallengeRun.Assisted || ChallengeRun.Survival || ChallengeRun.Pressure.spellAid) profile.modeAttempts++;

@@ -7,7 +7,7 @@ internal static class ThemeArt
     internal static Sprite Spell(string id)
     {
         if (string.IsNullOrEmpty(id) || !id.StartsWith("special_")) return VillageArt.Load(id);
-        return (Winter ? Get(id) : Resources.Load<Sprite>("Seasons/G07Spells/" + id)) ?? VillageArt.Load(id);
+        return SeasonSkin.Find(VillageArt.Semantic(id)) ?? (Winter ? Get(id) : Resources.Load<Sprite>("Seasons/G07Spells/" + id)) ?? VillageArt.Load(id);
     }
 
     // Keep the old neutral underlay under wax and stone in Pumpkin Village.

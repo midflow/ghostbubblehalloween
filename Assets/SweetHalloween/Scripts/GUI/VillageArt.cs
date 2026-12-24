@@ -23,6 +23,8 @@ public static class VillageArt
     {
         if(string.IsNullOrEmpty(id)) return null;
         if(cache.TryGetValue(id,out var resident) && resident) return resident;
+        if(id=="menu_pumpkin_village" && AdventureArt.Current==GhostBubble.SeasonWorld.Tet &&
+            SeasonSkin.Find("stage") is Sprite festival) return cache[id]=festival;
         if(ThemeArt.Resolve(id) is Sprite replacementArt) return cache[id]=replacementArt;
         if(id.StartsWith("bubble_") && AdventureArt.Assist)
         {
@@ -49,6 +51,7 @@ public static class VillageArt
 
     public static bool Validate(string id)
     {
+        if(id==GhostBubble.SeasonWorld.Tet) return TetEvent.Installed;
         if(id=="christmas") return ThemeArt.Valid();
         if(id==AdventureArt.Original)
             return Legacy("menu_pumpkin_village") && Legacy("gameplay_pumpkin_village") &&

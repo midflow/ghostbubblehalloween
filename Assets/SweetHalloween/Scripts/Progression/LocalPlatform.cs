@@ -115,7 +115,25 @@ namespace GhostBubble
             }
         }
 
+        // Reward masks and first clears are chapter-local. Even equal coin balances
+        // can correspond to different rewards. Defer divergent histories to conflict UI.
+        static bool SameSeasons(Profile a,Profile b)
+        {
+            var left=a.seasons ?? Array.Empty<ChapterProgress>();
+            var right=b.seasons ?? Array.Empty<ChapterProgress>();
+            if(left.Length!=right.Length) return false;
+            foreach(var x in left)
+            {
+                var y=Array.Find(right,c=>c.chapter==x.chapter);
+                if(y==null || x.collection!=y.collection || x.day!=y.day || x.wins!=y.wins ||
+                    x.medals!=y.medals || x.missionMask!=y.missionMask ||
+                    !x.stars.SequenceEqual(y.stars) || !x.scores.SequenceEqual(y.scores)) return false;
+            }
+            return true;
+        }
+
         static bool SameWallet(Profile a, Profile b) =>
+            SameSeasons(a,b) &&
             // Different claimed first clears cannot safely be merged by wallet maxima.
             !b.reviewRefund && b.pendingRelief==0 &&
             a.modeStars.Select(v=>v>0).SequenceEqual(b.modeStars.Select(v=>v>0)) &&

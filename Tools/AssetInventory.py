@@ -34,7 +34,7 @@ with open('docs/assets.csv', 'w', newline='') as output:
             origin, license_status = 'project campaign thresholds', 'project source'
         elif path.name == 'VillagePuzzles.txt':
             origin, license_status = 'project campaign layouts', 'project source'
-        elif path.name in ('ModeBoards.txt','PressureStages.txt'):
+        elif path.name in ('ModeBoards.txt','PressureStages.txt','Tet2027.txt'):
             origin, license_status = 'project mode layouts', 'project source'
         elif path.parent.name == 'GlossyV02':
             origin, license_status = 'Visual Pack v0.2', 'internal evaluation'

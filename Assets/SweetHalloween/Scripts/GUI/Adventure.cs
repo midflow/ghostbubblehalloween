@@ -17,10 +17,36 @@ public static class AdventureArt
     static readonly HashSet<string> warned=new();
     static string current;
     public static string Current {get { Ensure(); return current; }}
-    public static bool Available => Current!=Original && !ThemeArt.Winter;
+    public static bool Available => Current!=Original && Current!=SeasonWorld.Tet && !ThemeArt.Winter;
     public static bool Assist {get;private set;}
     public static string ResolvePreference(string value) =>
         Array.IndexOf(Themes,SeasonSkin.Canonical(value))>=0 ? SeasonSkin.Canonical(value) : Original;
+
+    const string Previous=Key+".BeforeTet";
+    static string beforeEvent;
+    internal static bool Selectable(string id) => id==SeasonWorld.Tet ? TetEvent.Accessible :
+        Array.IndexOf(Themes,id)>=0;
+
+    internal static bool EnterEvent()
+    {
+        Ensure();
+        if(!TetEvent.Accessible) return false;
+        if(current==SeasonWorld.Tet) return true;
+        if(!SeasonSkin.Prepare(SeasonWorld.Tet,false,out var set) || set==null) return false;
+        beforeEvent=current;
+        current=SeasonWorld.Tet;
+        SeasonSkin.Bind(set);
+        return true;
+    }
+
+    internal static void ReturnHome()
+    {
+        if(beforeEvent==null && (current!=SeasonWorld.Tet || TetEvent.Accessible)) return;
+        string prior=beforeEvent ?? PlayerPrefs.GetString(Previous,Original);
+        beforeEvent=null;
+        current=ResolvePreference(prior);
+        SeasonSkin.Bind(null);
+    }
 
     // No writes on boot. GBA-05 only persisted an explicit selection.
     static void Ensure()
@@ -30,7 +56,10 @@ public static class AdventureArt
         Assist=PlayerPrefs.GetInt("Adventure.ColorAssist",0)==1;
         ReadCatalog("Adventure/catalog");
         ReadCatalog("Adventure/season_slots");
-        var saved=ResolvePreference(PlayerPrefs.GetString(Key,""));
+        string requested=PlayerPrefs.GetString(Key,"");
+        var saved=requested==SeasonWorld.Tet && PlayerPrefs.HasKey(Previous)
+            ? (TetEvent.Accessible ? requested : ResolvePreference(PlayerPrefs.GetString(Previous,Original)))
+            : ResolvePreference(requested);
         if(saved!=Original && VillageArt.Validate(saved) && SeasonSkin.Prepare(saved,false,out var set))
         {
             current=saved;
@@ -61,12 +90,14 @@ public static class AdventureArt
 
     internal static void Select(string theme,SeasonSkin.Set set)
     {
-        if(Array.IndexOf(Themes,theme)<0 || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name!="menu") return;
+        if(!Selectable(theme) || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name!="menu") return;
         current=theme;
         SeasonSkin.Bind(set);
     }
     internal static void Persist()
     {
+        if(current==SeasonWorld.Tet && PlayerPrefs.GetString(Key,"")!=current)
+            PlayerPrefs.SetString(Previous,ResolvePreference(PlayerPrefs.GetString(Key,Original)));
         PlayerPrefs.SetString(Key,current);
         PlayerPrefs.Save();
     }
@@ -91,7 +122,7 @@ public static class AdventureArt
     {
         if(string.IsNullOrEmpty(id)) return null;
         theme??=Current;
-        if(theme==Original || (theme=="christmas")) return null;
+        if(theme==Original || theme==SeasonWorld.Tet || (theme=="christmas")) return null;
         string slot=id switch {
             "menu_pumpkin_village" => Screen.width>=Screen.height ? "bg_wide":"bg_menu",
             "gameplay_pumpkin_village" => Screen.width>=Screen.height ? "bg_wide":"bg_gameplay",
@@ -287,7 +318,7 @@ public sealed partial class VillageScreen
             yield break;
         }
         switching=false;
-        if(scene!="menu" || Array.IndexOf(AdventureArt.Themes,id)<0 || !VillageArt.Validate(id) || !SeasonSkin.Prepare(id,false,out var candidate))
+        if(scene!="menu" || !AdventureArt.Selectable(id) || !VillageArt.Validate(id) || !SeasonSkin.Prepare(id,false,out var candidate))
         {
             ThemeStatus(true);
             yield break;
@@ -342,6 +373,8 @@ public sealed partial class VillageScreen
             text.rectTransform.sizeDelta=new Vector2(382,60);
             Label(b.transform,selected?L("Selected","Đang dùng"):L("Apply","Áp dụng"),78,-30,24,280,selected?Gold:Mint);
         }
+        if(TetEvent.Installed)
+            ActionButton(dialog,AdventureArt.Current==SeasonWorld.Tet ? L("Tết • Selected","Tết • Đang dùng") : L("Tết • Spring festival","Tết • Hội xuân"),0,-213,515,TetHub,h:102);
         ActionButton(dialog,L("Color assist","Ký hiệu màu")+(AdventureArt.Assist?L(" • On"," • Bật"):L(" • Off"," • Tắt")),0,-355,480,()=>{
             AdventureArt.ToggleAssist();
             ThemePicker();
