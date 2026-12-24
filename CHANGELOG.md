@@ -2,6 +2,8 @@
 
 ## Seasonal Worlds
 
+Record the approved one-time Tết purchase option in the Console setup draft. Runtime prices still come exclusively from Google Play.
+
 GBA-09H · Stage the G2 festival in the isolated Internal checkout build. Refresh late and withdrawn quotes, show event availability and prompt for price changes. Audit signed content and IL2CPP preview guards.
 
 GBA-09G2 · Convert Unity regular-board traces into viewport-specific QA touches. Validate the impact, bank count, color, spell inventory and board on Android. Rebalance Tết 7/13 without changing shots and enable unranked, unrewarded Guest previews. Preserve production aiming, save format and both Play releases.

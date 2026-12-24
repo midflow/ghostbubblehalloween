@@ -16,6 +16,15 @@
     }
   },
   "stages": 18,
+  "approvedPlaySetup": {
+    "optionId": "permanent",
+    "type": "BUY",
+    "multiQuantity": false,
+    "baseRegion": "VN",
+    "currency": "VND",
+    "amount": 29000,
+    "otherRegions": "PLAY_CONVERSION_IN_CURRENT_APP_MARKETS"
+  },
   "regionalPrices": null,
   "markets": null,
   "consumableGrants": [],
