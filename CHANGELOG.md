@@ -2,6 +2,8 @@
 
 ## Seasonal Worlds
 
+Verified the revised Tết home screen and the first clear across a cold start on Android 15 Guest. Retained the previously selected home theme after leaving a temporary seasonal stage.
+
 Add the Tết event with 18 layouts, independent rewards and an optional Guest-only art preview. Guard calendar boundaries, account changes, duplicate offers, changed prices and divergent reward histories.
 
 GBA-09 · Add bilingual game planning scope, a private Tết reference exporter and art delivery contract.

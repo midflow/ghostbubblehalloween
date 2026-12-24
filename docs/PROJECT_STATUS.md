@@ -4,6 +4,8 @@
 
 GBA-09 · [Tết Guest integration](artwork/GBA09_RUNTIME.md) includes separate progression, a seasonal map, invitation, rewards, ownership and quote guards. Unity Editor, scene smoke and 18/18 win and replay traces passed with seed 1729 (95 inputs). Art is provisional. No checkout, release or production change.
 
+Guest 8b698568 · Android 15 ARM64 emulator at 720×1280. Verified English and Vietnamese menu, Retry after running out of shots, a double bomb, last-shot victory for 3,050 points, +8 coins, stage 2, first treasure and claimed task after process restart. Entered Tết from Original and returned to Original. Validate-Campaign passed all 99 legacy structures. The separate model audit found 284/297 legacy effective wins and 153/153 candidates. Hardware, multi-seed balance, Play ownership and final art remain open.
+
 GBA-09 · Artwork handoff ready for design review. Verified 49 private source bindings, 45 additional proposed slots and 79 private reference PNGs. Final rights and artwork pending. No production change.
 
 ## GBA-08 · Ad recovery · 24 Dec 2026

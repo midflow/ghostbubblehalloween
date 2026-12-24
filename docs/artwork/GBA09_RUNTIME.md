@@ -24,3 +24,11 @@ The fourth argument stages 49 pinned slots in a private Guest host. The regular 
 ## Commerce release boundary
 
 Use one non-consumable per chapter. The proposed first ID is gba_tet_2027. No SKU was created. A bundle has an explicit immutable list of grants. Reject overlapping paid grants. Use Play-eligible regional offers for returning owners on missing chapters. Do not synthesize prices or discounts. Bind the library on authenticated account changes, supply verified complete inventories only, refresh prices and offer handles immediately before checkout and reject a stale quote. The adapter still needs approved product IDs, a trusted account binding, an authoritative full purchase and revocation feed and durable offline receipts before release. Persist entitlements before acknowledgment. No consumable wallet credits from season ownership. An empty verified inventory revokes, a network failure does not. Preserve guest progress on conflict. Local tests cover these decision rules, not a live purchase.
+
+## Guest evidence · 24 December 2026
+
+Runtime 8b6985682a9c087042448c64218f8d0020984385. Side-by-side Guest 12, 56,832,901 bytes. SHA-256 1a197587b4032f3c369de5644b3b721bec5a06f5ddc7af4594f3cb6700a2a7de matched installed base.apk. Each of the 95 replay inputs matched in the two Unity sessions. Stage shot counts were 8, 5, 3, 8, 5, 3, 3, 3, 9, 3, 6, 3, 5, 9, 3, 6, 9, 4. ProgramChecks, CampaignSmokeCheck, Validate-Campaign, 11 GBA08 tooling tests, package lock, inventory, release export, signing and alignment checks returned zero. No hosted runner was used.
+
+The private delivery contains 134 members including a checksum index. SHA-256 9445d2851446d0ffe33f7c73b2f26976ebe690897e01476080fc935436126804, 99,048,053 bytes. Verified every listed digest and the archive again after cleanup. Open OWNER_REVIEW.html offline. Pass the Design directory only to the design team.
+
+A dry run followed by allowlisted cleanup removed this run's disposable exports, intermediate APK, isolated emulator, temporary validator and isolated build intermediates. 9,167,412,118 logical bytes removed. Free bytes 189,710,929,920 → 197,381,337,088 at cleanup. Retained the final Guest APK, ZIP, raw evidence, private references, original releases and shared caches.
