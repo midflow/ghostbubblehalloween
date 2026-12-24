@@ -170,6 +170,10 @@ namespace GhostBubble
             return TetEvent.Library.Quote(TetEvent.World,TetSku,TetPrice(),TetSku,false);
         }
 
+        internal static bool RefreshOffer(SeasonLibrary.Offer? shown,SeasonLibrary.Offer? current) =>
+            shown.HasValue!=current.HasValue ||
+            (shown.HasValue && !TetEvent.Library.StillAvailable(shown.Value,current));
+
         public bool OpenTet(SeasonLibrary.Offer shown)
         {
             if(!TetEvent.Library.StillAvailable(shown,TetOffer())) return false;
@@ -207,14 +211,14 @@ public sealed partial class VillageScreen
 
     partial void SeasonShop(ref Action open) => open=()=>TetShop(false);
 
-    async void TetShop(bool restore)
+    async void TetShop(bool restore,bool priceChanged=false)
     {
         Modal("Tết 2027");
         backAction=TetMap;
         Label(dialog,L("Permanent chapter & theme","Chương và chủ đề vĩnh viễn"),0,303,32,580,Gold);
         Label(dialog,L("All 18 stages • No future chapters","18 màn • Không gồm chương sau"),0,236,26,570);
-        Label(dialog,L("Free during the festival","Miễn phí trong mùa lễ"),0,174,25,560,Mint);
-        var note=Label(dialog,"Google Play",0,69,26,575,Gold,96);
+        Label(dialog,FestivalStatus(),0,174,25,560,Mint);
+        var note=Label(dialog,L("Sign in via Restore to see the Play price","Chọn Khôi phục để đăng nhập và xem giá Play"),0,69,26,575,Gold,96);
         note.textWrappingMode=TMPro.TextWrappingModes.Normal;
         ActionButton(dialog,L("Back","Quay lại"),0,-396,369,TetMap,h:88);
         var panel=dialog;
@@ -242,7 +246,7 @@ public sealed partial class VillageScreen
             ActionButton(dialog,L("Buy • ","Mua • ")+offer.Value.Price,0,-92,574,()=>ConfirmTet(offer.Value),true);
         var last=catalog?.Status;
         bool owned=TetEvent.Library.Owns(SeasonWorld.Spring);
-        if(catalog!=null)
+        if(catalog!=null && catalog.BoundTest)
         {
             note.text=last switch {
                 "review" or "confirmation failed" or "retry reconciliation" => L("Check order • Do not repurchase","Cần kiểm tra đơn • Không mua lại"),
@@ -253,12 +257,14 @@ public sealed partial class VillageScreen
                 _ => owned ? L("Owned • Available year-round","Đã sở hữu • Chơi quanh năm") :
                     offer.HasValue ? L("One-time purchase","Mua một lần") : L("Price unavailable","Chưa có giá")
             };
+            if(priceChanged && offer.HasValue)
+                note.text=L("Offer changed • Check price again","Ưu đãi đã đổi • Vui lòng xem lại giá");
             while(this && panel && panel==dialog)
             {
                 await System.Threading.Tasks.Task.Delay(350);
                 if(!this || !panel || panel!=dialog) return;
                 if(last!=catalog.Status || owned!=TetEvent.Library.Owns(SeasonWorld.Spring) ||
-                    (offer.HasValue && !TetEvent.Library.StillAvailable(offer.Value,catalog.TetOffer())))
+                    !catalog.BoundTest || PlayCatalog.RefreshOffer(offer,catalog.TetOffer()))
                 { TetShop(false); return; }
             }
         }
@@ -272,8 +278,9 @@ public sealed partial class VillageScreen
         Label(dialog,offer.Price,0,94,36,550);
         Label(dialog,L("QA test card only","Chỉ dùng thẻ thử nghiệm"),0,-12,30,560);
         ActionButton(dialog,L("Continue","Tiếp tục"),0,-159,500,()=>{
-            if(dialog && catalog!=null) catalog.OpenTet(offer);
-            TetShop(false);
+            if(!dialog || catalog==null) return;
+            bool opened=catalog.OpenTet(offer);
+            TetShop(false,!opened);
         },true);
         ActionButton(dialog,L("Cancel","Hủy"),0,-307,406,backAction);
     }

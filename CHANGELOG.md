@@ -2,6 +2,8 @@
 
 ## Seasonal Worlds
 
+GBA-09H · Stage the G2 festival in the isolated Internal checkout build. Refresh late and withdrawn quotes, show event availability and prompt for price changes. Audit signed content and IL2CPP preview guards.
+
 GBA-09G2 · Convert Unity regular-board traces into viewport-specific QA touches. Validate the impact, bank count, color, spell inventory and board on Android. Rebalance Tết 7/13 without changing shots and enable unranked, unrewarded Guest previews. Preserve production aiming, save format and both Play releases.
 
 GBA-09G v2 · Replace automatic seal feedback with manual rules, preserve F2 checkpoints and add four recovery forks. Import the Tết A+B Guest set privately, compare 7,920 regular runs and certify 11 Unity paths. Add isolated checkpoint, Android evidence and Samsung Retry checks. Verify earned-stage replay after relaunch and record regular bot-to-touch differences.

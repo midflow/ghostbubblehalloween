@@ -14,6 +14,10 @@ public static class SeasonStoreChecks
 
     public static void Run()
     {
+        Require(!TetEvent.Preview && !TetEvent.RescuePreview(7) && !TetEvent.RescuePreview(13),"no Guest shortcut");
+        SeasonLibrary.Offer? sample=default(SeasonLibrary.Offer);
+        Require(PlayCatalog.RefreshOffer(null,sample) && PlayCatalog.RefreshOffer(sample,null) &&
+            !PlayCatalog.RefreshOffer(null,null),"late or withdrawn Play price");
         const string sku=TetEvent.ProposedSku;
         const string chapter=SeasonWorld.Spring;
         Require(!StoreLedger.Known(sku),"must not enter the consumable ledger");

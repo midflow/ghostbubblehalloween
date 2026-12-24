@@ -61,8 +61,11 @@ public static class ReleaseArt
                 Environment.GetEnvironmentVariable("GB_TEST_CHECKOUT")=="1" &&
                 File.Exists("Assets/TetPlay.cs");
             bool festival=Environment.GetEnvironmentVariable("GB_G09G_ART")=="1";
-            if(festival && (Environment.GetEnvironmentVariable("GB_QA05")!="1" || isolatedInternal))
-                throw new InvalidDataException("A+B limited to Guest QA");
+            bool guest=Environment.GetEnvironmentVariable("GB_QA05")=="1";
+            if(festival && (guest==isolatedInternal ||
+                Environment.GetEnvironmentVariable("GB_PRODUCTION_COMMERCE")=="1" ||
+                Environment.GetEnvironmentVariable("GB_PRODUCTION_FREE")=="1"))
+                throw new InvalidDataException("Festival requires Guest or isolated Internal checkout");
             extra=festival?94:49;
             if((Environment.GetEnvironmentVariable("GB_QA05")!="1" && !isolatedInternal) ||
                 Directory.GetFiles(root+tet,"*.png",SearchOption.AllDirectories).Length!=extra)

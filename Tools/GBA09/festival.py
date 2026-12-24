@@ -1,4 +1,4 @@
-"""Import checked A+B plus the five approved accessibility overlays into an isolated Guest host."""
+"""Import checked A+B plus the five approved accessibility overlays into an isolated Guest or Internal host."""
 import sys, json, csv
 from pathlib import Path
 from tet_art import old_art, inspect_png, check, sha, profile, write, verify, DOC, WORLD, ROOT

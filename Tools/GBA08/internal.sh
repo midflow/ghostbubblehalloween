@@ -6,7 +6,7 @@ sdk="${1:?Existing isolated Play host}"
 out="${2:?Fresh absolute output directory under Builds}"
 [[ "$out" == "$PWD"/Builds/* && ! -e "$out" && "$out" != */../* ]]
 [[ "$(df -k . | tail -1 | awk '{print $4}')" -gt 31457280 ]]
-unset GB_INTERNAL_TET GB_QA_TET GB_QA05 GB_PLAYER_PREVIEW GB_PRODUCTION_COMMERCE GB_PRODUCTION_FREE
+unset GB_G09G_ART GB_INTERNAL_TET GB_QA_TET GB_QA05 GB_PLAYER_PREVIEW GB_PRODUCTION_COMMERCE GB_PRODUCTION_FREE
 project=$(strings "$sdk/Assets/Resources/PlayGamesSettings.asset" | grep -E '^[1-9][0-9]{5,18}$')
 [[ "$project" =~ ^[1-9][0-9]{5,18}$ ]]
 export GB_INTERNAL_PGS_ID="$project" GB_INTERNAL_RC=1 GB_COMMERCE_QA=1 GB_TEST_CHECKOUT=1
@@ -26,7 +26,13 @@ cp "$tools/GuestAds.java" "$lib/src/main/java/com/midflow/qa/"
 python3 -B Tools/GBA08/internal_manifest.py "$sdk" "$lib/AndroidManifest.xml"
 if [[ -n "${4:-}" ]]; then
     export GB_INTERNAL_TET=1 GB_QA_TET=1
-    python3 -B Tools/GBA09/tet_art.py qa "$4" "$host"
+    if [[ -n "${5:-}" ]]; then
+        export GB_G09G_ART=1
+        python3 -B Tools/GBA09/check_offer.py
+        python3 -B Tools/GBA09/festival.py "$5" "$4" "$host"
+    else
+        python3 -B Tools/GBA09/tet_art.py qa "$4" "$host"
+    fi
     python3 -B Tools/GBA09/stage_store.py "$sdk" "$host"
 fi
 E="$HOME/Applications/Unity/Hub/Editor/6000.3.28f1"
