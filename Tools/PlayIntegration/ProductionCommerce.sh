@@ -34,6 +34,7 @@ if grep -q 'Script attached to.*is missing' "$out/export.log"; then exit 1; fi
 strings="$GB_EXPORT/launcher/src/main/res/values/strings.xml"
 grep -q '<string name="app_name">Ghost Bubble Halloween Shooter</string>' "$strings"
 sed -i '' 's|<string name="app_name">Ghost Bubble Halloween Shooter</string>|<string name="app_name">Ghost Bubble Adventure</string>|' "$strings"
+python3 -B Tools/GBA09/store_icon.py "$GB_EXPORT"
 python3 -B "$tools/FinishRelease.py" "$GB_EXPORT" upload
 grep -F 'com.google.android.gms:play-services-games-v2:' "$GB_EXPORT/graph.txt"
 grep -F 'com.android.billingclient:billing:' "$GB_EXPORT/graph.txt"

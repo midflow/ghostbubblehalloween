@@ -2,6 +2,8 @@
 
 ## Seasonal Worlds
 
+Production 17 Boo supersedes the pumpkin candidate locally. The signed bundle uses the private Store Boo PNG for standard, round and adaptive icons. No Play upload.
+
 GBA-09 · Replace theme previews with three equal Boo buttons and access labels. Explain color symbols and reduced motion. Enlarge menu, profile, privacy and store actions. Exclude the obsolete price helper from commerce and reject sandbox shop labels in signed players.
 
 GBA-09 · Production staging for Tết. Bind the one-time purchase and its receipt journal to the live Play account, import approved artwork and require the commercial ad inventory in the AAB audit. Compile QA labels out of the public player.

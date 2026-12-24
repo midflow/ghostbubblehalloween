@@ -2,7 +2,9 @@
 
 Ứng viên phát hành cục bộ cho com.midflow.ghostbubble. Kiểm tra mã 17 còn trống trong App Bundle Explorer trước khi tải. Bản 16 trên Internal là mốc bằng chứng trên máy thật. Đợt này không thay đổi kênh phát hành trên Google Play.
 
-AAB ký 75.663.053 byte. SHA-256 c86617e81d9f7315b2b60cdbc73bb692da036bef0a7b6e636db7c003f8ff35fe. Đã kiểm tra manifest, đơn vị quảng cáo, chữ ký, mã Tết, thành phần QA, 94 sprite và build ID của ba thư viện native. 76 bài kiểm tra công cụ đạt.
+AAB ký 75.468.242 byte. SHA-256 e11b1f3ca3dc7816493f5aad17301e33130aed475e2383a02a9dbe2b7578a979. Đã kiểm tra manifest, đơn vị quảng cáo, chữ ký, mã Tết, thành phần QA, 94 sprite và build ID của ba thư viện native. 76 bài kiểm tra công cụ đạt.
+
+Bản Boo thay bản icon bí ngô. Khi dựng cần đặt ảnh Store riêng tại `Builds/R01/store/app-icon-512.png`. Ba ảnh trong AAB trùng từng pixel RGBA với ảnh nguồn. Giữ nguyên 527 tệp Unity và native.
 
 ## Rà soát giao diện · 401d2db1
 

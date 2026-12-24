@@ -2,6 +2,8 @@
 
 ## Seasonal Worlds
 
+Production 17 Boo supersedes the pumpkin candidate locally. The signed bundle uses the private Store Boo PNG for standard, round and adaptive icons. No Play upload.
+
 401d2db1 supersedes the unuploaded 17 candidate. Samsung still runs Play Internal 16. Offline Android UI review covered Original, Christmas, locked Tết, settings, Shop and signed-out catalog. Editor, campaign and Android checks passed with the PowerShell step rerun separately.
 
 [Production 17 candidate](GBA09_PRODUCTION_17.md) signed and verified locally with commercial AdMob, Tết purchase binding and no QA player labels. Not uploaded. Play-installed acceptance remains open.
