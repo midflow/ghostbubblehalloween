@@ -117,6 +117,15 @@ namespace GhostBubble
             var snapshot = ProfileStore.Encode(profile);
             try
             {
+                if (ChallengeRun.SeasonStage>0)
+                {
+                    if (rating==0) return true;
+                    int award=profile.Tet.Settle(ChallengeRun.SeasonStage,rating,score,TetEvent.Day,TetEvent.Free);
+                    profile.coins=checked(profile.coins+award);
+                    if (WriteProfile(true,true)) return true;
+                    profile=ProfileStore.Decode(snapshot,profile.owner);
+                    return false;
+                }
                 if (ChallengeRun.Expanded) profile.pressureSession=null;
                 if (rules.Mode==ChallengeMode.Endless) profile.waveSession=null;
                 if (!ChallengeRun.Assisted || ChallengeRun.Survival || ChallengeRun.Pressure.spellAid) profile.modeAttempts++;
@@ -229,6 +238,27 @@ namespace GhostBubble
             // A failed acknowledgement leaves the durable reservation refundable.
             // The next successful save in this session also confirms delivery.
             WriteProfile(true,true);
+        }
+
+        internal static bool CommitSeal(SealSession run,string owner)
+        {
+            var b=run.Board;
+            if(ChallengeRun.Active || Current.owner!=owner || b.Stage>profile.Tet.Open) return false;
+            var snapshot=ProfileStore.Encode(profile);
+            try
+            {
+                profile.Tet.KeepSeal(b.Stage,b.End(run.State)?null:run.Encode());
+                bool win=run.State.Count==0;
+                if(win)
+                {
+                    int coins=profile.Tet.Settle(b.Stage,3,100*b.Total,TetEvent.Day,TetEvent.Free);
+                    profile.coins=checked(profile.coins+coins);
+                }
+                if(WriteProfile(true,win)) return true;
+            }
+            catch(Exception ex) { Debug.LogWarning("Seal save rejected "+ex.GetType().Name); }
+            profile=ProfileStore.Decode(snapshot,owner);
+            return false;
         }
 
         public static bool SaveSettings() => WriteProfile(true);

@@ -5,7 +5,11 @@ from pathlib import Path
 
 PROBES = ('GB06_', 'GB_QA_', 'PairProbe', 'CupProbe', 'QaGuide', 'PAIR_READY',
           'DemoPanel', 'InspectStage', 'qaStage', 'GB_RELEASE_PROBE',
-          'MemoryPlatform', 'get_BoundTest', 'testProfile', 'missing-qa')
+          'MemoryPlatform', 'get_BoundTest', 'testProfile', 'missing-qa',
+          'Test ads', 'Play prices', 'Open test wallet', '1 test ticket',
+          'QC thử', 'Mở ví thử', '1 vé thử', 'Chỉ dùng thẻ thử nghiệm',
+          'QA test card only', 'test-wallet', 'test-seasons', 'gb-test-v3/',
+          'QA preview • Tết 2027', 'QA practice • no rewards or save')
 LIVE = ('ProductionShop', 'PlayLicense', 'PlayCatalog', 'PlayWallet')
 TEST_ID = b'ca-app-pub-3940256099942544'
 

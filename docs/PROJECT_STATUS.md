@@ -1,4 +1,42 @@
-# Ghost Bubble Halloween 2.0 · Master Plan v1.3
+# Ghost Bubble Adventure · Master Plan v2.0
+
+## Seasonal Worlds
+Production 18 (2.0.0) signed locally. Verified package, 527 unchanged Unity files, Store Boo, commercial ads and Tết purchase binding. No upload.
+
+
+Production 17 Boo supersedes the pumpkin candidate locally. The signed bundle uses the private Store Boo PNG for standard, round and adaptive icons. No Play upload.
+
+401d2db1 supersedes the unuploaded 17 candidate. Samsung still runs Play Internal 16. Offline Android UI review covered Original, Christmas, locked Tết, settings, Shop and signed-out catalog. Editor, campaign and Android checks passed with the PowerShell step rerun separately.
+
+[Production 17 candidate](GBA09_PRODUCTION_17.md) signed and verified locally with commercial AdMob, Tết purchase binding and no QA player labels. Not uploaded. Play-installed acceptance remains open.
+
+Internal 16 active on Google Play for existing Internal testers. Samsung updated via Play. Displayed Tết price 29,000 VND, one no-charge test-card purchase, year-round access and explicit restore after restart verified. Banner, interstitial and video samples displayed. Clean-install restore, UMP required form and Production AAB acceptance remain open.
+
+Owner approved 29,000 VND in Vietnam for gba_tet_2027 with Play conversion in existing markets. This is a catalog instruction only. Verify activation and Internal 15 distribution separately.
+
+[GBA-09H Internal 15](GBA09H.md) supersedes the unsigned local build. Signed bundle verified locally with G2 and 94 art slots. Play distributed Internal 15 and Samsung upgraded from 14. The Tết offer on Samsung was blocked at missing order. See the independent seasonal checkout guard in the GBA-09H follow-up. Checkout, restoration and UMP acceptance remain open.
+
+GBA-09G v2 · Guest only. 11 paths certified with 3,000 frame checks. [18-stage comparison](evidence/GBA09G_COMPARISON.csv) and [controller results](evidence/GBA09G_POLICIES.csv). No changes to Play. See [Guest evidence and reproduction](GBA09G.md). SM-G998B at the existing 1080×2400 setting completed 50 retries over 20 minutes, 59.69 FPS, sampled peak 245.02 MiB. AVD confirmed saved progress, rewards and 21 pairs. The G2 update below supersedes the original open items. No flush of user saves or Play publication.
+
+GBA-09G2 · Guest build only. [Checks and reproduction](GBA09G.md) and [balance evidence](evidence/GBA09G2_BALANCE.csv). The projected stage 1 replay matched 24/24 shots on Android 15 AVD at three portrait sizes. Rescue 7 and 13 matched another 11 shots using new portrait plans. All 840 sampled attempts on final Rescue boards needed at least four shots to win. Commercial artwork use confirmed by Owner. No repeat of the previous Samsung soak, no changes to either Play track. Next step is human review of the two Rescue boards.
+
+GBA-09F2 • 803ee17. Android 15 emulator, Guest arm64, all three bosses won and lost with real inputs. [F2 gates](GBA09F2.md). 1,944 timed contacts and 81 disk round trips in Unity. 2,124 bot runs including controls and replay, no claim about player win rates. Review Tết 3 and 8 first for difficulty. The chapter SKU is still a local draft. No real device acceptance or store publish.
+
+GBA-09F2 · [Seal puzzles](GBA09F2.md). Seven complete unassisted action proofs with 81 Unity hits. 1,067 first-deviation checks. Six seeds on the other 11 stages reproduced 395 original inputs. Guest-only validation. No publication or purchase.
+
+GBA-09 · [Tech Lead handoff](GBA09_TECH_LEAD_VI.md) and [90 paired cases](evidence/GBA09_BALANCE.csv). Verified 519 replay inputs on five additional seeds. 90/90 full, 88/90 swap only, 73/90 fixed ammo. Added a swap hint on Tết 1 and 4. No stage or budget changes. Implemented account-bound non-consumable checkout and recovery only in the opt-in test host. Offline Editor checks passed. Google Play sandbox, final artwork, real device pacing and authoritative refund verification remain open. Production 11 and published tracks unchanged.
+
+**Local Internal 15 only** · Runtime 2b5f10d2ab4d1671597b8484fcdca1e12eb78d9e. Unsigned ARM64 IL2CPP bundle 59,391,019 bytes, SHA-256 c9529aa8b48a181416248dbdb20c7a36f566277cf60ff8a7c5895c1893e90a75. Gradle, bundletool validate, Internal payload and manifest checks passed after synchronizing the dedicated version guard. Offline checks included 65 PlayIntegration tests, 11 GBA08 tests, IntegrationChecks and SeasonStoreChecks. No Play upload, purchase, SKU creation, hardware session or signing. No hosted CI.
+
+Private handoff 58,919,753 bytes, 139 entries, SHA-256 e77d95257bb8afee51a94deb96b1d7010280f1b779279d51b6edaac915e81227. Verified before and after allowlisted cleanup. Removed 5,735,769,576 logical bytes of disposable export copies and isolated intermediates following dry run. Available storage moved from 191,475,834,880 to 195,970,043,904 bytes. Kept AAB, ZIP, mapping, symbols, logs and replay evidence.
+
+### Previous Guest milestone
+
+GBA-09 · [Tết Guest integration](artwork/GBA09_RUNTIME.md) includes separate progression, a seasonal map, invitation, rewards, ownership and quote guards. Unity Editor, scene smoke and 18/18 win and replay traces passed with seed 1729 (95 inputs). Art is provisional. No checkout, release or production change.
+
+Guest 8b698568 · Android 15 ARM64 emulator at 720×1280. Verified English and Vietnamese menu, Retry after running out of shots, a double bomb, last-shot victory for 3,050 points, +8 coins, stage 2, first treasure and claimed task after process restart. Entered Tết from Original and returned to Original. Validate-Campaign passed all 99 legacy structures. The separate model audit found 284/297 legacy effective wins and 153/153 candidates. Hardware, multi-seed balance, Play ownership and final art remain open.
+
+GBA-09 · Artwork handoff ready for design review. Verified 49 private source bindings, 45 additional proposed slots and 79 private reference PNGs. Final rights and artwork pending. No production change.
 
 ## GBA-08 · Ad recovery · 24 Dec 2026
 

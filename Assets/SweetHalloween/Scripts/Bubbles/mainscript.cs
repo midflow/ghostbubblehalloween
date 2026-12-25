@@ -233,7 +233,7 @@ public class mainscript : MonoBehaviour {
 
     internal bool BankShot;
     public int FirstWall { get; internal set; }
-#if UNITY_EDITOR
+#if UNITY_EDITOR || GB_QA05
     public int ReplayWallContacts { get; internal set; }
 #endif
     internal int ImpactAxis;
@@ -262,7 +262,7 @@ public class mainscript : MonoBehaviour {
             !Session.Launch((int)LevelData.LimitAmount)) return false;
         FirstWall = 0;
         BankShot = false;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || GB_QA05
         ReplayWallContacts = 0;
 #endif
         creatorBall.Board.BeginTurn();
@@ -325,6 +325,8 @@ public class mainscript : MonoBehaviour {
         Cup?.Shot(Session.Sequence,launchSide,FirstWall,
             Specials.LastSecond!=SpecialKind.None ? 2 : Specials.LastFirst!=SpecialKind.None ? 1 : 0);
 #if GB_QA05
+        if(CupProbe.Seeded && ChallengeRun.SeasonStage>0)
+            Debug.Log($"G09_TOUCH {ChallengeRun.SeasonStage} {Session.Sequence} {before:X8} {ReplayWallContacts} {shotColor} {Specials.Save()}");
         if(CupProbe.Seeded) Debug.Log($"GB06_SHOT {Session.Sequence} {attachment} {board.Model.Fingerprint():X8} {Score} {Session.Phase} {GhostBubble.Progress.Current.coins}");
 #endif
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

@@ -47,10 +47,10 @@ public sealed partial class VillageScreen
 
     void ProductionShop(TMP_Text note)
     {
-        ActionButton(dialog,L("Video rewards","Quà video"),-139,-251,267,()=>Watch(note,Shop),h:88);
-        ActionButton(dialog,"Google Play",139,-251,267,()=>ShowPacks(true),true,88);
-        ActionButton(dialog,L("Ticket guide","Cách dùng vé"),-139,-363,267,TicketGuide,h:88);
-        ActionButton(dialog,L("Back","Quay lại"),139,-363,267,backAction,h:88);
+        ActionButton(dialog,L("Video rewards","Quà video"),-146,-251,278,()=>Watch(note,Shop),h:100);
+        ActionButton(dialog,"Google Play",146,-251,278,()=>ShowPacks(true),true,100);
+        ActionButton(dialog,L("Ticket guide","Cách dùng vé"),-146,-363,278,TicketGuide,h:100);
+        ActionButton(dialog,L("Back","Quay lại"),146,-363,278,backAction,h:100);
         if (scene=="menu" && !ChallengeRun.Active) StartCoroutine(ShopBanner(dialog));
     }
 
@@ -115,11 +115,11 @@ public sealed partial class VillageScreen
         var convert=ActionButton(panel,exchange,0,-207,458,()=>{
             if (catalog!=null && catalog.ConvertCoins(revision)) ShowPacks(false);
             else Alert(L("Balance changed • Refresh","Số dư đã đổi • Tải lại"));
-        },h:78,enabled:false);
+        },h:88,enabled:false);
         Label(panel,L("Changing devices or deleting data can lose purchased items.",
-            "Đổi máy hoặc xóa dữ liệu có thể làm mất vật phẩm đã mua."),0,-284,20,538,Cream,66).textWrappingMode=TextWrappingModes.Normal;
-        ActionButton(panel,L("Refresh","Tải lại"),-137,-382,246,()=>ShowPacks(true),h:87);
-        ActionButton(panel,L("Back","Quay lại"),137,-382,246,Shop,h:87);
+            "Đổi máy hoặc xóa dữ liệu có thể làm mất vật phẩm đã mua."),0,-290,22,550,Cream,66).textWrappingMode=TextWrappingModes.Normal;
+        ActionButton(panel,L("Refresh","Tải lại"),-146,-382,276,()=>ShowPacks(true),h:96);
+        ActionButton(panel,L("Back","Quay lại"),146,-382,276,Shop,h:96);
         IEnumerator Observe()
         {
             while (panel && panel==dialog)

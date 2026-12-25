@@ -1,0 +1,1805 @@
+{
+  "world": "lunar_new_year",
+  "chapter": "tet_2027",
+  "version": 1,
+  "legacySHA256": "696ab5ee9d7aad0b96a838197ea3d29735808b9a6ae5854bd1f4e65f36508a3a",
+  "rim512": {
+    "center": [
+      256,
+      94
+    ],
+    "radii": [
+      125,
+      35
+    ],
+    "occlusionY": 282
+  },
+  "assets": [
+    {
+      "slot": "normal.red",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "normal.blue",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "normal.green",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "normal.yellow",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "normal.purple",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "special.pumpkin_bomb",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "special.witch_rocket",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "special.thunder_spell",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "special.rainbow_orb",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "special.ghost_orb",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "special.inferno_ball",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "obstacle.stone",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "shooter",
+      "width": 448,
+      "height": 448,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "cup.back",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "cup.front",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "cup.plate",
+      "width": 256,
+      "height": 128,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        44,
+        24,
+        44,
+        24
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "cup.shadow",
+      "width": 512,
+      "height": 128,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "cup.glow",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "cup.particle",
+      "width": 256,
+      "height": 256,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "mascot",
+      "width": 448,
+      "height": 448,
+      "ppu": 590,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "boo_worried",
+      "width": 448,
+      "height": 448,
+      "ppu": 590,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "stage",
+      "width": 1080,
+      "height": 1440,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "ground",
+      "width": 1280,
+      "height": 720,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.0
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "rail",
+      "width": 1080,
+      "height": 132,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "hud_top_bar",
+      "width": 512,
+      "height": 128,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        56,
+        28,
+        56,
+        28
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "hud_objective_pill",
+      "width": 256,
+      "height": 128,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        40,
+        24,
+        40,
+        24
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "btn_pause",
+      "width": 128,
+      "height": 128,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "btn_help",
+      "width": 128,
+      "height": 128,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "swap",
+      "width": 128,
+      "height": 128,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "ammo_badge",
+      "width": 128,
+      "height": 96,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        28,
+        20,
+        28,
+        20
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "booster",
+      "width": 160,
+      "height": 160,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        36,
+        36,
+        36,
+        36
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "booster_slot_empty",
+      "width": 160,
+      "height": 160,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        36,
+        36,
+        36,
+        36
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "booster_slot_plus",
+      "width": 160,
+      "height": 160,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        36,
+        36,
+        36,
+        36
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "flame_normal",
+      "width": 256,
+      "height": 96,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "flame_warning",
+      "width": 256,
+      "height": 96,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "flame_empty",
+      "width": 256,
+      "height": 96,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "timer_pill",
+      "width": 220,
+      "height": 84,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        32,
+        18,
+        32,
+        18
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "boss_hp_bar",
+      "width": 512,
+      "height": 64,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        36,
+        14,
+        36,
+        14
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "popup_pause",
+      "width": 792,
+      "height": 960,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        110,
+        110,
+        110,
+        210
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "popup_victory",
+      "width": 792,
+      "height": 1024,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        110,
+        110,
+        110,
+        210
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "popup_defeat",
+      "width": 792,
+      "height": 1024,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        110,
+        110,
+        110,
+        210
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "boss_armor_icon",
+      "width": 128,
+      "height": 128,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "survival_danger_line",
+      "width": 1080,
+      "height": 48,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "thumbnail",
+      "width": 512,
+      "height": 320,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "review"
+    },
+    {
+      "slot": "assist.red",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "retain"
+    },
+    {
+      "slot": "assist.blue",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "retain"
+    },
+    {
+      "slot": "assist.green",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "retain"
+    },
+    {
+      "slot": "assist.yellow",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "retain"
+    },
+    {
+      "slot": "assist.purple",
+      "width": 416,
+      "height": 416,
+      "ppu": 560,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "GBA06D2",
+      "batch": "A",
+      "action": "retain"
+    },
+    {
+      "slot": "bg_menu",
+      "width": 1080,
+      "height": 2400,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "A",
+      "action": "new"
+    },
+    {
+      "slot": "wordmark",
+      "width": 1280,
+      "height": 512,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "A",
+      "action": "new"
+    },
+    {
+      "slot": "invitation",
+      "width": 1080,
+      "height": 540,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "A",
+      "action": "new"
+    },
+    {
+      "slot": "world_card",
+      "width": 960,
+      "height": 540,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "A",
+      "action": "new"
+    },
+    {
+      "slot": "owned",
+      "width": 128,
+      "height": 128,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "A",
+      "action": "new"
+    },
+    {
+      "slot": "limited",
+      "width": 128,
+      "height": 128,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "A",
+      "action": "new"
+    },
+    {
+      "slot": "map_node",
+      "width": 176,
+      "height": 176,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "map_lock",
+      "width": 176,
+      "height": 176,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "event_frame",
+      "width": 792,
+      "height": 1024,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        56,
+        56,
+        56,
+        56
+      ],
+      "source": "proposal",
+      "batch": "A",
+      "action": "new"
+    },
+    {
+      "slot": "mission_card",
+      "width": 640,
+      "height": 160,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        56,
+        56,
+        56,
+        56
+      ],
+      "source": "proposal",
+      "batch": "A",
+      "action": "new"
+    },
+    {
+      "slot": "map_market",
+      "width": 1080,
+      "height": 2400,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "map_lanterns",
+      "width": 1080,
+      "height": 2400,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "map_midnight",
+      "width": 1080,
+      "height": 2400,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "boss_garden_idle",
+      "width": 768,
+      "height": 768,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "boss_garden_hit",
+      "width": 768,
+      "height": 768,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "boss_garden_angry",
+      "width": 768,
+      "height": 768,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "boss_garden_defeated",
+      "width": 768,
+      "height": 768,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "boss_gate_idle",
+      "width": 768,
+      "height": 768,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "boss_gate_hit",
+      "width": 768,
+      "height": 768,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "boss_gate_angry",
+      "width": 768,
+      "height": 768,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "boss_gate_defeated",
+      "width": 768,
+      "height": 768,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "boss_goat_idle",
+      "width": 768,
+      "height": 768,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "boss_goat_hit",
+      "width": 768,
+      "height": 768,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "boss_goat_angry",
+      "width": 768,
+      "height": 768,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "boss_goat_defeated",
+      "width": 768,
+      "height": 768,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "treasure_01",
+      "width": 256,
+      "height": 256,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "treasure_02",
+      "width": 256,
+      "height": 256,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "treasure_03",
+      "width": 256,
+      "height": 256,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "treasure_04",
+      "width": 256,
+      "height": 256,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "treasure_05",
+      "width": 256,
+      "height": 256,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "treasure_06",
+      "width": 256,
+      "height": 256,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "treasure_07",
+      "width": 256,
+      "height": 256,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "treasure_08",
+      "width": 256,
+      "height": 256,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "treasure_09",
+      "width": 256,
+      "height": 256,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "treasure_10",
+      "width": 256,
+      "height": 256,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "treasure_11",
+      "width": 256,
+      "height": 256,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "treasure_12",
+      "width": 256,
+      "height": 256,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "boo_cheer",
+      "width": 448,
+      "height": 448,
+      "ppu": 590,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "boo_cast",
+      "width": 448,
+      "height": 448,
+      "ppu": 590,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "boo_sad",
+      "width": 448,
+      "height": 448,
+      "ppu": 590,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "boo_wave",
+      "width": 448,
+      "height": 448,
+      "ppu": 590,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "fx_petal",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "fx_firework",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "fx_spark",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    },
+    {
+      "slot": "fx_envelope",
+      "width": 512,
+      "height": 512,
+      "ppu": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "proposal",
+      "batch": "B",
+      "action": "new"
+    }
+  ]
+}

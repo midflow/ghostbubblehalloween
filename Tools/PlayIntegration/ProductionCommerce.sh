@@ -8,8 +8,12 @@ out="${2:?Fresh absolute output directory under Builds}"
 export GB_PRODUCTION_COMMERCE=1 GB_PRODUCTION_FREE=0 GB_PLAYER_PREVIEW=0 GB_COMMERCE_QA=0 GB_TEST_CHECKOUT=0
 source Tools/PlayIntegration/StageAndroid.sh
 stageAndroidHost
-unset GB_QA05
+unset GB_QA05 GB_QA_TET GB_INTERNAL_TET GB_INTERNAL_RC
+export GB_G09G_ART=1
 python3 -B Tools/GBA08/artwork.py install "${4:?Verified GBA08 art directory}" "$host"
+python3 -B Tools/GBA09/check_offer.py
+python3 -B Tools/GBA09/festival.py "${5:?Approved Tết A+B art directory}" "$4" "$host"
+cp Tools/GBA09/{TetPlay,SeasonReceipts}.cs "$host/Assets/"
 mkdir -p "$lib/src/main/java/com/midflow/qa" "$host/Assets/Resources"
 cp "$sdk/Assets/Plugins/Android/GooglePlayGamesManifest.androidlib/project.properties" "$lib/"
 cp "$tools/Guest.gradle" "$lib/build.gradle"
@@ -30,6 +34,7 @@ if grep -q 'Script attached to.*is missing' "$out/export.log"; then exit 1; fi
 strings="$GB_EXPORT/launcher/src/main/res/values/strings.xml"
 grep -q '<string name="app_name">Ghost Bubble Halloween Shooter</string>' "$strings"
 sed -i '' 's|<string name="app_name">Ghost Bubble Halloween Shooter</string>|<string name="app_name">Ghost Bubble Adventure</string>|' "$strings"
+python3 -B Tools/GBA09/store_icon.py "$GB_EXPORT"
 python3 -B "$tools/FinishRelease.py" "$GB_EXPORT" upload
 grep -F 'com.google.android.gms:play-services-games-v2:' "$GB_EXPORT/graph.txt"
 grep -F 'com.android.billingclient:billing:' "$GB_EXPORT/graph.txt"
@@ -37,3 +42,4 @@ grep -F 'com.google.android.gms:play-services-ads:' "$GB_EXPORT/graph.txt"
 grep -F 'com.google.android.ump:user-messaging-platform:' "$GB_EXPORT/graph.txt"
 if grep -F ' FAILED' "$GB_EXPORT/graph.txt"; then exit 1; fi
 python3 -B Tools/GBA08/audit_player.py "$GB_EXPORT/launcher/build/outputs/bundle/release/launcher-release.aab"
+python3 -B Tools/GBA09/check_production.py "$GB_EXPORT/launcher/build/outputs/bundle/release/launcher-release.aab" "$3" "$JAVA_HOME/bin/java"

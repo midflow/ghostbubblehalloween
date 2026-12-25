@@ -213,7 +213,12 @@ public sealed partial class VillageScreen
         int wave=ChallengeRun.Wave;
         var mode=ChallengeRun.Mode;
         bool endless=mode is ChallengeMode.Endless or ChallengeMode.Survival;
-        bool next=won && !ChallengeRun.RecordFailed && wave<ChallengeRun.Unlocked(mode);
+        int seasonal=ChallengeRun.SeasonStage;
+        bool next=won && !ChallengeRun.RecordFailed && (seasonal>0 ?
+            seasonal<TetEvent.Count && TetEvent.Accessible : wave<ChallengeRun.Unlocked(mode));
+#if GB_QA05
+        if(seasonal>0 && ChallengeRun.PreviewStage) next=false;
+#endif
         string title=won ? mode switch
         {
             ChallengeMode.Rescue => L("All ghosts safe!","Đã cứu đủ ma!"),
@@ -254,7 +259,8 @@ public sealed partial class VillageScreen
         }
         Label(dialog,ModeProgress()+(mode==ChallengeMode.Boss ? "  "+TacticStatus() : "")+(ChallengeRun.Needed>0 ? L(" • Pumpkins "," • Bí ngô ")+ChallengeRun.Lanterns+"/"+ChallengeRun.Needed : ""),0,31,38,572,Mint);
         Label(dialog,L("Score ","Điểm ")+points.ToString("N0")+"   •   "+L("Shots used ","Đã bắn ")+game.Session.Sequence,0,-39,30,580);
-        string record=ChallengeRun.Survival ? L("Best  ","Kỷ lục  ")+Progress.Current.survivalScore : endless ? L("Best  ","Kỷ lục  ")+Progress.Current.endlessScore :
+        string record=seasonal>0 ? "Tết  "+seasonal+"/18   •   "+L("Best ","Kỷ lục ")+TetEvent.Record.stars[seasonal-1]+"/3" :
+            ChallengeRun.Survival ? L("Best  ","Kỷ lục  ")+Progress.Current.survivalScore : endless ? L("Best  ","Kỷ lục  ")+Progress.Current.endlessScore :
             L("Best medals  ","Kỷ lục huy chương  ")+Progress.Current.modeStars[Profile.Slot(mode,wave)]+"/3";
         if (ChallengeRun.Award>0) record+="   +"+ChallengeRun.Award+L(" coins"," xu");
 #if GB_QA05
@@ -264,6 +270,7 @@ public sealed partial class VillageScreen
         void Retry()
         {
             if (loading) return;
+            if(seasonal>0) { PlayTet(seasonal); return; }
             // Reuse only a settled Rescue board. New stages, victories and
             // other rulesets retain their normal scene initialization.
             if (mode==ChallengeMode.Rescue && !won && ChallengeRun.Finished &&
@@ -276,7 +283,10 @@ public sealed partial class VillageScreen
             }
             StartMode(mode,endless ? 1 : wave);
         }
-        if (next) ActionButton(dialog,L("Next","Tiếp theo")+"  "+(wave+1),0,-217,507,()=>StartMode(mode,wave+1),true);
+        if (next) ActionButton(dialog,L("Next","Tiếp theo")+"  "+((seasonal>0?seasonal:wave)+1),0,-217,507,()=>{
+            if(seasonal>0) PlayTet(seasonal+1);
+            else StartMode(mode,wave+1);
+        },true);
         else ActionButton(dialog,L("Retry","Chơi lại"),0,-217,507,Retry,true,glyph:"retry");
         bool aid=ChallengeRun.CanContinue;
         ActionButton(dialog,L("Home","Trang chủ"),next || aid ? -142 : 0,-353,next || aid ? 266 : 424,()=>{ ResultBreak(); Go("menu"); },glyph:"home");

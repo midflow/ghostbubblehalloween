@@ -25,6 +25,7 @@ public sealed partial class VillageScreen
 
     static void SkinFace(Image face,string slot)
     {
+        if(AdventureArt.Current==SeasonWorld.Tet && slot=="hud_objective_pill") return;
         var art=SeasonSkin.Find(slot);
         if(!face || !art) return;
         if(face.TryGetComponent<UiButton>(out var button))
@@ -55,8 +56,8 @@ public sealed partial class VillageScreen
             if (old) old.enabled = false;
             var reserveFace=Face("Capsule",swap,146,0,151,69);
             reserveFace.raycastTarget=true;
-            if(SeasonSkin.Find("swap")) reserveFace.color=Color.clear;
-            var swapSkin=AdventureArt.Optional("swap");
+            if(AdventureArt.Current!=SeasonWorld.Tet && SeasonSkin.Find("swap")) reserveFace.color=Color.clear;
+            var swapSkin=AdventureArt.Current==SeasonWorld.Tet?null:AdventureArt.Optional("swap");
             if(swapSkin) Picture(swap,"character_boo_happy",146,1,SeasonSkin.Active!=null?69:47).sprite=swapSkin;
             else if (!Glyph(swap,"swap",146,47))
                 Label(swap,L("Swap","Đổi"),146,2,24,103);
@@ -229,7 +230,7 @@ public sealed partial class VillageScreen
         else if (!boss) SkinFace(Face("Capsule",top,89,0,155,82),"hud_objective_pill");
         objective = boss ? Label(top,"",-112,33,32,160) : Label(top,"",flame?108:89,flame?25:1,29,flame?90:118,Mint);
         if (ChallengeRun.Mode==ChallengeMode.Endless) objective.rectTransform.sizeDelta=new Vector2(129,54);
-        if(SeasonSkin.Find("btn_pause"))
+        if(AdventureArt.Current!=SeasonWorld.Tet && SeasonSkin.Find("btn_pause"))
         {
             SkinFace(ActionButton(top,"",337,0,102,PauseGame,false,102,"Round").image,"btn_pause");
             SkinFace(ActionButton(top,"",224,0,96,()=>Brief(false),false,96,"Round").image,"btn_help");
@@ -642,6 +643,9 @@ public sealed partial class VillageScreen
     {
         ChallengeMode.TimeAttack => L("Clear every bubble before zero. Pop a gold star for +4s, up to +12s.",
             "Dọn sạch trước khi hết giờ. Phá sao vàng để thêm 4 giây, tối đa 12 giây."),
+        ChallengeMode.ClearAll when ChallengeRun.SeasonStage is 1 or 4 =>
+            L("Clear the board. Tap the arrows by the shooter to swap colors.",
+              "Dọn sạch bàn. Chạm mũi tên cạnh súng để đổi màu bóng."),
         ChallengeMode.ClearAll => L("Clear every bubble. Match beside ! or hit K with its color.",
             "Dọn sạch bàn. Ghép cạnh ! hoặc bắn đúng màu cạnh K.")+
             (ChallengeRun.Descending ? L(" Three misses drop the board."," Trượt 3 lần bàn hạ xuống.") : ""),
@@ -695,6 +699,7 @@ public sealed partial class VillageScreen
             pouch.gameObject.SetActive(false);
             Face("Capsule",dialog,0,65,785,223);
             string value=ChallengeRun.Active ? ModeProgress()+"  "+TacticStatus() : targets.Trim().Replace("\n"," • ");
+            if(ChallengeRun.SeasonStage>0) value="Tết "+ChallengeRun.SeasonStage+" • "+value;
             Label(dialog,value+"   •   "+shots.text,0,101,27,564,Gold,35);
             Label(dialog,Mechanic(),0,46,24,573,Cream,70).textWrappingMode = TextWrappingModes.Normal;
             Face("Capsule",dialog,-162,-109,449,126);
@@ -1038,7 +1043,10 @@ public sealed partial class VillageScreen
             tutorial.Stop();
         if (!introduced && !Application.isBatchMode && !tutorial.isActiveAndEnabled &&
             game.Session.Phase == ShotPhase.Ready && !game.creatorBall.Moving && !Grid.waitForAnim)
-            Brief(true);
+        {
+            if(ChallengeRun.SeasonStage!=0) introduced=true;
+            else Brief(true);
+        }
         if (dialog) return;
         if (ChallengeRun.Active)
         {
@@ -1073,7 +1081,7 @@ public sealed partial class VillageScreen
     {
         dialog = Node(root,"Victory",0,0,792,1240);
         Dim(dialog);
-        if(SeasonSkin.Find("popup_victory"))
+        if(AdventureArt.Current!=SeasonWorld.Tet && SeasonSkin.Find("popup_victory"))
             SkinFace(Node(dialog,"Victory frame",0,0,795,1160).gameObject.AddComponent<Image>(),"popup_victory");
         int points = mainscript.Score;
         int stars = LevelData.Rating(points);

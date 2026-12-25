@@ -7,10 +7,9 @@ public static class ReleaseArt
 {
     // Gemini supplied symbols only. Bake each over the matching full-resolution
     // ball once, so the board, falling copy and launcher all use one sprite.
-    static void ComposeAssist()
+    static void ComposeAssist(string id="G07Faces")
     {
         const string assets="Assets/SweetHalloween/Resources/Seasons/";
-        const string id="G07Faces";
         foreach(string color in new[]{"red","green","blue","purple","yellow"})
         {
             string source=assets+id+"/normal_"+color+".png";
@@ -53,7 +52,31 @@ public static class ReleaseArt
         ComposeAssist();
         const string root="Assets/SweetHalloween/Resources/Seasons/";
         string[] sprites=Directory.GetFiles(root,"*.png",SearchOption.AllDirectories);
-        if(sprites.Length!=45 || LevelData.CampaignLength!=150 ||
+        int extra=0;
+        bool productionTet=Environment.GetEnvironmentVariable("GB_PRODUCTION_COMMERCE")=="1";
+        if(Environment.GetEnvironmentVariable("GB_QA_TET")=="1" || productionTet)
+        {
+            const string tet=GhostBubble.SeasonWorld.Tet;
+            bool isolatedInternal=Environment.GetEnvironmentVariable("GB_INTERNAL_TET")=="1" &&
+                Environment.GetEnvironmentVariable("GB_INTERNAL_RC")=="1" &&
+                Environment.GetEnvironmentVariable("GB_TEST_CHECKOUT")=="1" &&
+                File.Exists("Assets/TetPlay.cs");
+            bool festival=Environment.GetEnvironmentVariable("GB_G09G_ART")=="1";
+            bool guest=Environment.GetEnvironmentVariable("GB_QA05")=="1";
+            if((productionTet && (!festival || guest || isolatedInternal)) ||
+                (festival && !productionTet && (guest==isolatedInternal ||
+                Environment.GetEnvironmentVariable("GB_PRODUCTION_FREE")=="1")))
+                throw new InvalidDataException("Festival requires an isolated Guest, Internal or Production build");
+            extra=festival?94:49;
+            if((Environment.GetEnvironmentVariable("GB_QA05")!="1" && !isolatedInternal && !productionTet) ||
+                Directory.GetFiles(root+tet,"*.png",SearchOption.AllDirectories).Length!=extra)
+                throw new InvalidDataException("Unexpected Tết build or sprite inventory");
+            ComposeAssist(tet);
+            if(!SeasonSkin.Prepare(tet,false,out var skin) || skin==null || skin.Images.Count!=49)
+                throw new InvalidDataException("Incomplete Tết set");
+            Debug.Log($"GBA09 Tết {extra} slots validated");
+        }
+        if(sprites.Length-extra!=45 || LevelData.CampaignLength!=150 ||
            !VillageArt.Validate("original") || !VillageArt.Validate("christmas"))
             throw new InvalidDataException("RC inventory");
         for (int i=1;i<=150;++i)

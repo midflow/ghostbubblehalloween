@@ -24,7 +24,15 @@ public sealed class GuestBuild : IPostGenerateGradleAndroidProject
         else
         {
             var settings=GooglePlayGames.PlayGamesSettings.LoadInstance();
-            if (!settings || settings.AppId!=project || UnityEditor.PlayerSettings.Android.bundleVersionCode!=(System.Environment.GetEnvironmentVariable("GB_INTERNAL_RC")=="1" ? 14 : System.Environment.GetEnvironmentVariable("GB_PRODUCTION_COMMERCE")=="1" ? 12 : System.Environment.GetEnvironmentVariable("GB_PRODUCTION_FREE")=="1" ? 9 : System.Environment.GetEnvironmentVariable("GB_COMMERCE_QA")=="1" ? 8 : System.Environment.GetEnvironmentVariable("GB_PLAYER_PREVIEW")=="1" ? 4 : System.Environment.GetEnvironmentVariable("GB_TEST_CHECKOUT")=="1" ? 3 : 2))
+            bool Flag(string name) => System.Environment.GetEnvironmentVariable(name)=="1";
+            bool tet=Flag("GB_INTERNAL_TET");
+            if(tet && (!Flag("GB_INTERNAL_RC") || !Flag("GB_COMMERCE_QA") || !Flag("GB_TEST_CHECKOUT") ||
+                Flag("GB_PRODUCTION_COMMERCE") || Flag("GB_PRODUCTION_FREE") || !File.Exists("Assets/TetPlay.cs")))
+                throw new UnityEditor.Build.BuildFailedException("Invalid seasonal checkout host");
+            int expected=tet ? (System.Environment.GetEnvironmentVariable("GB_INTERNAL_TET_CODE")=="16" ? 16 : 15) : Flag("GB_INTERNAL_RC") ? 14 : Flag("GB_PRODUCTION_COMMERCE") ? 18 :
+                Flag("GB_PRODUCTION_FREE") ? 9 : Flag("GB_COMMERCE_QA") ? 8 : Flag("GB_PLAYER_PREVIEW") ? 4 :
+                Flag("GB_TEST_CHECKOUT") ? 3 : 2;
+            if (!settings || settings.AppId!=project || UnityEditor.PlayerSettings.Android.bundleVersionCode!=expected)
                 throw new UnityEditor.Build.BuildFailedException("Internal Play settings mismatch");
             var metadata=xml.CreateElement("meta-data");
             metadata.SetAttribute("name",android,"com.google.android.gms.games.APP_ID");

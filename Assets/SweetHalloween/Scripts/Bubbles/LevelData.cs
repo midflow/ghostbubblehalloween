@@ -62,7 +62,8 @@ public class LevelData
     {
         AttemptSeed = restoredSeed ?? Environment.TickCount;
 #if GB_QA05
-        if(CupProbe.Seeded && !checkpoint && !ChallengeRun.Active) AttemptSeed=CupProbe.Seed;
+        if(CupProbe.Seeded && !checkpoint && (!ChallengeRun.Active || ChallengeRun.SeasonStage>0))
+            AttemptSeed=CupProbe.Seed;
 #endif
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         var arguments = Environment.GetCommandLineArgs();

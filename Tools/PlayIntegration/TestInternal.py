@@ -29,6 +29,17 @@ class InternalBuild(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate(manifest,'123456',data,code)
 
+    def test_seasonal_internal_is_separate(self):
+        xml=XML.replace('versionCode="2"', 'versionCode="15"')
+        legacy=(b'Signed in QA test card only 1 test ticket Do not repurchase permitted Reward saved '
+                b'Checkout stopped Ad privacy choices reviewPrivacy launchPrivacy Contact and deletion Funds held')
+        season=b'gba_tet_2027 test-seasons OpenTet SeasonReceipts'
+        validate(xml,'123456',legacy+b' '+season,15)
+        validate(xml.replace('"15"','"14"'),'123456',legacy,14)
+        for marker in season.split()+[b'Funds held',b'QA test card only',b'reviewPrivacy']:
+            with self.subTest(marker=marker), self.assertRaises(ValueError):
+                validate(xml,'123456',(legacy+b' '+season).replace(marker,b''),15)
+
     def test_guest(self):
         with self.assertRaises(ValueError):
             validate(XML, '123456', b'Play Games not configured')

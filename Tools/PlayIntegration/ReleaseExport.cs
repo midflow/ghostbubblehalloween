@@ -47,6 +47,12 @@ internal static class ReleaseExport
         bool live=Environment.GetEnvironmentVariable("GB_PRODUCTION_COMMERCE")=="1";
         bool production=Environment.GetEnvironmentVariable("GB_PRODUCTION_FREE")=="1";
         bool rc=Environment.GetEnvironmentVariable("GB_INTERNAL_RC")=="1";
+        bool season=Environment.GetEnvironmentVariable("GB_INTERNAL_TET")=="1";
+        if((season || live)!=File.Exists("Assets/TetPlay.cs") || (season && (!rc ||
+            Environment.GetEnvironmentVariable("GB_QA_TET")!="1" ||
+            !File.Exists("Assets/Resources/SeasonVerification.txt") ||
+            !File.Exists("Assets/SeasonReceipts.cs"))))
+            throw new BuildFailedException("Tết checkout requires the dedicated Internal test host");
         if (rc && (live || production || preview || probe || !commerce || !sandbox || !internalPlay ||
             !File.Exists("Assets/Editor/ReleaseArt.cs") || !File.Exists("Assets/PlayBridge.cs") ||
             File.Exists("Assets/Resources/PlayGamesSettings.asset") ||
@@ -86,7 +92,7 @@ internal static class ReleaseExport
                 AssetDatabase.CreateAsset(settings,asset);
                 AssetDatabase.SaveAssets();
             }
-            PlayerSettings.Android.bundleVersionCode=rc ? 14 : live ? 12 : production ? 9 : commerce ? 8 : preview ? 4 : sandbox ? 3 : 2;
+            PlayerSettings.Android.bundleVersionCode=season ? (Environment.GetEnvironmentVariable("GB_INTERNAL_TET_CODE")=="16" ? 16 : 15) : rc ? 14 : live ? 18 : production ? 9 : commerce ? 8 : preview ? 4 : sandbox ? 3 : 2;
         }
         bool sideBySide=Environment.GetEnvironmentVariable("GB_QA05")=="1";
         if(sideBySide)

@@ -16,7 +16,8 @@ public static class ChallengeRun
     public static GhostBubble.Checkpoint Resume { get; private set; }
     public static bool Expanded => UsesPressureSlot(Mode);
     public static bool UsesPressureSlot(ChallengeMode mode) => mode is ChallengeMode.Survival or ChallengeMode.TimeAttack or ChallengeMode.ClearAll;
-    public static bool SavesRun => Expanded || Mode==ChallengeMode.Endless;
+    public static int SeasonStage { get; private set; }
+    public static bool SavesRun => SeasonStage==0 && (Expanded || Mode==ChallengeMode.Endless);
     public static int CarriedScore => carriedScore;
     public static bool PreviousAid => waveAssisted;
     public static bool Survival => Mode==ChallengeMode.Survival;
@@ -131,7 +132,7 @@ public static class ChallengeRun
     public static int Level => rules.Level;
     public static int TotalScore => carriedScore + mainscript.Score;
     public static bool Assisted => waveAssisted || Pressure?.assisted==true || Pressure?.spellAid==true;
-    public static bool CanEquip => Mode is ChallengeMode.Rescue or ChallengeMode.Boss or ChallengeMode.Endless or ChallengeMode.Precision &&
+    public static bool CanEquip => SeasonStage==0 && Mode is ChallengeMode.Rescue or ChallengeMode.Boss or ChallengeMode.Endless or ChallengeMode.Precision &&
         !Finished && !Assisted && Pressure!=null && mainscript.Instance &&
         GamePlay.Instance.GameStatus==GameState.Pause && mainscript.Instance.Session.Phase==ShotPhase.Ready &&
         !Grid.waitForAnim && !mainscript.Instance.creatorBall.Moving && !mainscript.Instance.Specials.Pending &&
@@ -152,7 +153,7 @@ public static class ChallengeRun
         GhostBubble.Progress.ConfirmRelief();
         return true;
     }
-    public static bool CanContinue => Finished && !Won && !RecordFailed && !Assisted && Pressure!=null &&
+    public static bool CanContinue => SeasonStage==0 && Finished && !Won && !RecordFailed && !Assisted && Pressure!=null &&
         Mode is not (ChallengeMode.Survival or ChallengeMode.Precision) &&
         Failure is "shots" or "time" or "fuse" && (Failure!="fuse" || LevelData.LimitAmount>0);
     public static bool Continue(GhostBubble.AidQuote quote)
@@ -179,6 +180,10 @@ public static class ChallengeRun
     public static void End()
     {
         rules = null;
+        SeasonStage=0;
+#if GB_QA05
+        previewRescue=false;
+#endif
         Pressure = null;
         Lanterns=0;
         Tactics = null;
@@ -198,8 +203,10 @@ public static class ChallengeRun
 
 #if GB_QA05
     // A locked shortcut is playable, but cannot grant medals, coins or open the next stage.
-    public static bool PreviewStage => Active && Mode is not (ChallengeMode.Endless or ChallengeMode.Survival)
-        && StageId>Unlocked(Mode);
+    // Latch on entry. Crossing a festival boundary cannot turn practice into a paid clear.
+    static bool previewRescue;
+    public static bool PreviewStage => Active && (SeasonStage!=0 ? previewRescue :
+        Mode is not (ChallengeMode.Endless or ChallengeMode.Survival) && StageId>Unlocked(Mode));
 #endif
     public static bool RecordFailed { get; private set; }
     public static int PreviousCleared { get; private set; }
@@ -231,6 +238,24 @@ public static class ChallengeRun
         rules = next;
         Resume = resume;
         SceneManager.sceneLoaded += SceneChanged;
+    }
+
+    public static bool BeginTet(int index)
+    {
+        if(TetEvent.Puzzle(index)!=null) return false;
+        var row=TetEvent.Stage(index);
+        bool practice=TetEvent.RescuePreview(index);
+        if (!(Application.isBatchMode && Application.isEditor) &&
+            (!TetEvent.Accessible || (index>TetEvent.Record.Open && !practice))) return false;
+        var next=new ChallengeRules(Enum.Parse<ChallengeMode>(row[0]),int.Parse(row[1]),row);
+        End();
+        SeasonStage=index;
+#if GB_QA05
+        previewRescue=practice;
+#endif
+        rules=next;
+        SceneManager.sceneLoaded+=SceneChanged;
+        return true;
     }
 
     internal static StageRules Open()

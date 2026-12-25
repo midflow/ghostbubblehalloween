@@ -1,5 +1,37 @@
 # Changelog
 
+## Seasonal Worlds
+Production 18 (2.0.0) signed locally. Verified package, 527 unchanged Unity files, Store Boo, commercial ads and Tết purchase binding. No upload.
+
+
+Production 17 Boo supersedes the pumpkin candidate locally. The signed bundle uses the private Store Boo PNG for standard, round and adaptive icons. No Play upload.
+
+GBA-09 · Replace theme previews with three equal Boo buttons and access labels. Explain color symbols and reduced motion. Enlarge menu, profile, privacy and store actions. Exclude the obsolete price helper from commerce and reject sandbox shop labels in signed players.
+
+GBA-09 · Production staging for Tết. Bind the one-time purchase and its receipt journal to the live Play account, import approved artwork and require the commercial ad inventory in the AAB audit. Compile QA labels out of the public player.
+
+GBA-09H follow-up · Keep the consumable wallet hold while evaluating a fresh Tết purchase independently. Display Play price separately from checkout availability. Extend the Production payload audit for seasonal QA markers.
+
+Record the approved one-time Tết purchase option in the Console setup draft. Runtime prices still come exclusively from Google Play.
+
+GBA-09H · Stage the G2 festival in the isolated Internal checkout build. Refresh late and withdrawn quotes, show event availability and prompt for price changes. Audit signed content and IL2CPP preview guards.
+
+GBA-09G2 · Convert Unity regular-board traces into viewport-specific QA touches. Validate the impact, bank count, color, spell inventory and board on Android. Rebalance Tết 7/13 without changing shots and enable unranked, unrewarded Guest previews. Preserve production aiming, save format and both Play releases.
+
+GBA-09G v2 · Replace automatic seal feedback with manual rules, preserve F2 checkpoints and add four recovery forks. Import the Tết A+B Guest set privately, compare 7,920 regular runs and certify 11 Unity paths. Add isolated checkpoint, Android evidence and Samsung Retry checks. Verify earned-stage replay after relaunch and record regular bot-to-touch differences.
+
+GBA-09F2 • Add first-try strategy comparisons and six-seed baselines. Capture timer expiration between inputs as a real loss in the isolated control runner. Verify the bilingual draft without contacting Google Play.
+
+GBA-09F2 · Route four Tết puzzles and three bosses to a deterministic seal chamber. Add profile-scoped resume, visible queues, tiered armor and a Physics2D replay certificate. Preserve all other modes.
+
+GBA-09 · Add a separate Google Play non-consumable route to the Tết Internal test host. Keep four consumable products independent and require durable, revalidated ownership before acknowledgment. Compare five seeds across three strategies with replay verification. Teach swapping in Tết Clear All stages 1 and 4.
+
+Verified the revised Tết home screen and the first clear across a cold start on Android 15 Guest. Retained the previously selected home theme after leaving a temporary seasonal stage.
+
+Add the Tết event with 18 layouts, independent rewards and an optional Guest-only art preview. Guard calendar boundaries, account changes, duplicate offers, changed prices and divergent reward histories.
+
+GBA-09 · Add bilingual game planning scope, a private Tết reference exporter and art delivery contract.
+
 ## GBA-08 · Ad recovery · 24 Dec 2026
 
 Release idle ad resources on Android memory signals. Prevent cancelled and stale loads blocking retries or interfering with newer requests. Allow reloading a released test banner. Track post-dismissal PSS, warm-cycle drift and crash signals instead of applying an ad peak ceiling. Retain the gameplay limit.

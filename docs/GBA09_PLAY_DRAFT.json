@@ -1,0 +1,33 @@
+{
+  "state": "LOCAL_DRAFT_ONLY",
+  "package": "com.midflow.ghostbubble",
+  "product": "gba_tet_2027",
+  "unityProductType": "NonConsumable",
+  "chapter": "tet_2027",
+  "theme": "lunar_new_year",
+  "listings": {
+    "vi": {
+      "title": "Tết 2027 · Xuân Phú Quý",
+      "description": "Giữ chủ đề Tết và chơi lại cả 18 màn sau mùa lễ. Không bao gồm các chương năm sau."
+    },
+    "en-US": {
+      "title": "Tết 2027 · Spring Festival",
+      "description": "Keep the Tết theme and replay all 18 stages after the festival. Future chapters sold separately."
+    }
+  },
+  "stages": 18,
+  "approvedPlaySetup": {
+    "optionId": "permanent",
+    "type": "BUY",
+    "multiQuantity": false,
+    "baseRegion": "VN",
+    "currency": "VND",
+    "amount": 29000,
+    "otherRegions": "PLAY_CONVERSION_IN_CURRENT_APP_MARKETS"
+  },
+  "regionalPrices": null,
+  "markets": null,
+  "consumableGrants": [],
+  "grantsFutureChapters": false,
+  "enablesPaidPuzzleAssistance": false
+}
