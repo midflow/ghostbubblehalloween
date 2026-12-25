@@ -1,6 +1,8 @@
 # Changelog
 
 ## Seasonal Worlds
+Production 18 (2.0.0) signed locally. Verified package, 527 unchanged Unity files, Store Boo, commercial ads and Tết purchase binding. No upload.
+
 
 Production 17 Boo supersedes the pumpkin candidate locally. The signed bundle uses the private Store Boo PNG for standard, round and adaptive icons. No Play upload.
 

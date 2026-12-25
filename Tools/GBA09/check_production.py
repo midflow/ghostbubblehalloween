@@ -18,7 +18,7 @@ def audit(bundle, config, java):
     xml = subprocess.check_output([str(java), '-jar', str(tool), 'dump', 'manifest',
                                    '--bundle='+str(bundle), '--module=base'])
     manifest = ET.fromstring(xml)
-    if (manifest.get('package'), manifest.get(android+'versionCode')) != (app, '17'):
+    if (manifest.get('package'), manifest.get(android+'versionCode')) != (app, '18'):
         raise ValueError('Wrong app or production version')
     metadata = [n.get(android+'value') for n in manifest.findall('./application/meta-data')
                 if n.get(android+'name') == 'com.google.android.gms.ads.APPLICATION_ID']
@@ -38,7 +38,7 @@ def audit(bundle, config, java):
     for marker in ('gba_tet_2027', 'play-seasons', 'SeasonReceipts', 'OpenTet'):
         if not any(marker.encode(e) in dll for e in ('utf-8', 'utf-16le')):
             raise ValueError('Missing seasonal purchase binding '+marker)
-    print('Production 17: manifest, commercial ad placements and Tết purchase binding verified')
+    print('Production 18: manifest, commercial ad placements and Tết purchase binding verified')
 
 
 if __name__ == '__main__':

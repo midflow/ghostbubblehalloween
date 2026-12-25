@@ -29,7 +29,7 @@ public sealed class GuestBuild : IPostGenerateGradleAndroidProject
             if(tet && (!Flag("GB_INTERNAL_RC") || !Flag("GB_COMMERCE_QA") || !Flag("GB_TEST_CHECKOUT") ||
                 Flag("GB_PRODUCTION_COMMERCE") || Flag("GB_PRODUCTION_FREE") || !File.Exists("Assets/TetPlay.cs")))
                 throw new UnityEditor.Build.BuildFailedException("Invalid seasonal checkout host");
-            int expected=tet ? (System.Environment.GetEnvironmentVariable("GB_INTERNAL_TET_CODE")=="16" ? 16 : 15) : Flag("GB_INTERNAL_RC") ? 14 : Flag("GB_PRODUCTION_COMMERCE") ? 17 :
+            int expected=tet ? (System.Environment.GetEnvironmentVariable("GB_INTERNAL_TET_CODE")=="16" ? 16 : 15) : Flag("GB_INTERNAL_RC") ? 14 : Flag("GB_PRODUCTION_COMMERCE") ? 18 :
                 Flag("GB_PRODUCTION_FREE") ? 9 : Flag("GB_COMMERCE_QA") ? 8 : Flag("GB_PLAYER_PREVIEW") ? 4 :
                 Flag("GB_TEST_CHECKOUT") ? 3 : 2;
             if (!settings || settings.AppId!=project || UnityEditor.PlayerSettings.Android.bundleVersionCode!=expected)
